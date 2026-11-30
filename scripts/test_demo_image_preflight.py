@@ -19,7 +19,8 @@ class PreflightTests(unittest.TestCase):
             (root/'index.json').write_text(json.dumps({'cases':[case],'configurations':[{'id':'example','config':config,'discovery':discovery}]}))
             def replay(*args,**kwargs):
                 import socket
-                with self.assertRaisesRegex(RuntimeError,'NETWORK_FORBIDDEN'):socket.socket().connect(('example.test',443))
+                with socket.socket() as connection:
+                    with self.assertRaisesRegex(RuntimeError,'NETWORK_FORBIDDEN'):connection.connect(('example.test',443))
                 return dict(status='REPLAY_FINISHED',before='ANSWERED',after='ANSWERED')
             with patch('demo_saved_replay.replay',side_effect=replay),patch('investigator.estate_config.command',return_value=0):
                 result=run(root)

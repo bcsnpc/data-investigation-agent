@@ -20,7 +20,8 @@ class ProviderPolicyTests(unittest.TestCase):
         from datetime import datetime,timezone
         now=datetime(2026,11,22,tzinfo=timezone.utc).timestamp()
         self.assertEqual(model_ceiling(now),policy('anthropic')['ceiling_microdollars'])
-        self.assertEqual(model_ceiling(now),255108251)
+        # Nov30 owner demo envelope: preserved charged237.326068 +40 +8.
+        self.assertEqual(model_ceiling(now),285326068)
 
     def test_approved_topup_allows_first_call_above_superseded_monthly_override(self):
         import tempfile
