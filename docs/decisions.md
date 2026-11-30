@@ -913,3 +913,7 @@ Owner approval, 2026-11-26 (execution UTC 2026-11-27): HealthNet grading packets
 
 
 Owner R28 repair direction, 2026-11-26: branch round-twenty-eight-fixes starts at PR436 head ef9fde1769cba46d0be2d96f508ed1ad04c7c415. Generic candidate/path scoping, bounded delivery retries, named-target setup, read-only string functions, catalog-first form checks and offline discovery completeness are authorized with synthetic practice tests and saved graded traces. HealthNet image8018ca9a, sealed tickets/answers and all remaining control files stay untouched. No Anthropic calls. SuperVL synthetic DEV measurements may use ONLY already-run-and-graded baseline HealthNet tickets; no injections, unrun tickets or official regrades. Existing physical/provider caps,8USD Anthropic protection and95 restoration ceiling remain. New draft PR only, no merge/tag.
+
+
+### Section 8: demo cash confirmation, 2026-11-30
+Owner reports Anthropic Console balance USD121.14. Demo cap remains USD40, stop new admissions at USD35, with USD8 protected for grading and R27. November shared ledger ceiling now equals charged usage plus USD48, funding only this envelope. Counters, reservations, other providers, physical allocations and identity permissions are unchanged. Cash does not refill at December rollover. This is owner-reported cash, not billing API verification. Readback: docs/demo-owner-credit-20261130.json. No model call made.

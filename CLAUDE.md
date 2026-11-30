@@ -1366,3 +1366,11 @@ Owner R28 repair direction, 2026-11-26: branch round-twenty-eight-fixes starts a
 
 ### Section 8: owner demo-kit, 2026-11-30
 The owner requests demo-prep-codex.md and the live-UI steer: separate demo-kit branch from PR437 head892be561, separate dia-demo-2026-12 image, existing Azure RunHarness only, read-only identities/permissions unchanged. Local UI facade holds its ephemeral API token in memory server-side. Demo Anthropic cap40USD, stop admissions35USD, existing shared caps and protected8USD remain. No sealed answer reads/decryption, no ungraded HealthNet ticket, no R27 confirmation runs or changes to either frozen image. No paid SQL continuation. Paused exhausted databases wait for December reset. Existing November100request scan transfer is carried forward unchanged to agree with the cloud ledger. The earlier overnight benchmark no-push instruction is not used to prevent the new requested demo image build; only this demo branch is published for qualification.
+
+
+### Section 8: demo cash confirmation, 2026-11-30
+Owner reports Anthropic Console balance USD121.14. The demo remains capped at USD40 with new admissions stopped at USD35; USD8 stays protected for grading and R27. The November shared ledger ceiling was reconciled to charged usage plus USD48, funding only that envelope rather than all prepaid credit. Usage, reservations, other providers, physical allocations, identities and permissions are unchanged. The independent demo cash counter carries across December; monthly rollover does not refill cash. Owner-reported balance is not a billing API verification. Readback: docs/demo-owner-credit-20261130.json. No model call was made for this change.
+
+
+### Section 8: demo cash confirmation, 2026-11-30
+Owner reports Anthropic Console balance USD121.14. Demo cap remains USD40, stop new admissions at USD35, with USD8 protected for grading and R27. November shared ledger ceiling now equals charged usage plus USD48, funding only this envelope. Counters, reservations, other providers, physical allocations and identity permissions are unchanged. Cash does not refill at December rollover. This is owner-reported cash, not billing API verification. Readback: docs/demo-owner-credit-20261130.json. No model call made.
