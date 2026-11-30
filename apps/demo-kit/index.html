@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIA · Demo room</title><link rel="stylesheet" href="/demo.css"><script src="/demo.js" defer></script></head><body>
+<header><strong>DIA</strong><span>Data Investigation Agent</span><span id="health" role="status">Checking API…</span></header>
+<main><section class="intake"><h1>Why is this number wrong?</h1><p>Trace the number. Read the evidence. Explain the cause.</p>
+<form id="ticket-form"><label>Demo tickets<select id="presets"><option value="">Write your own ticket</option></select></label>
+<label>Estate<select id="estate"><option value="practice-fixture">Practice fixture</option><option value="healthnet">HealthNet</option></select></label>
+<label>Your question<textarea id="text" required rows="5" placeholder="What number are you looking at, and what did you expect?"></textarea></label>
+<label>Screenshot (optional, PNG or JPEG)<input id="screenshot" type="file" accept="image/png,image/jpeg"></label>
+<div class="controls"><label>Mode<select id="mode"><option value="live">Live</option><option value="replay">Replay</option></select></label><label>Replay speed<select id="speed"><option value="1">1×</option><option value="5">5×</option></select></label><button id="submit">Investigate</button></div></form>
+<p id="error" role="alert"></p></section>
+<section class="investigation"><div class="heading"><h2>Investigation</h2><strong id="mode-badge">Ready</strong><time id="elapsed">0:00</time></div>
+<ol id="progress" aria-live="polite"></ol><article id="result" hidden><h2 id="verdict"></h2><p id="explanation"></p><h3>Layer trace</h3><table><thead><tr><th>Layer</th><th>Value found</th></tr></thead><tbody id="layers"></tbody></table><h3>Evidence</h3><div id="evidence"></div><h3>Handoff</h3><pre id="handoff"></pre><p id="metrics"></p></article></section></main>
+<footer>Read-only investigation · Live and replay are always labelled · No data changes</footer></body></html>

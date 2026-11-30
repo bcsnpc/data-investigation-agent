@@ -1,0 +1,129 @@
+"""Local demo presentation over the existing case API and installed run harness.
+
+The browser never receives the backend bearer token. No engine, provider or native
+query route is implemented here. Live execution is an injected, qualified runner.
+"""
+from copy import deepcopy
+from datetime import datetime, timezone
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+from threading import Thread
+import time
+from .investigation_api import Service, ReplayEngine, request, RequestError, create_app
+from .process_tape import uuid4
+
+
+def present(outcome):
+    """Only allowlisted delivered fields cross the UI boundary; never prompts/config."""
+    body = outcome.get('result', outcome)
+    queries = body.get('case', {}).get('queries', [])
+    delivery = body.get('delivery') or {}
+    conclusion = body.get('conclusion') or delivery.get('verdict') or body.get('verdict') or 'UNRESOLVED'
+    if isinstance(conclusion, dict): conclusion = conclusion.get('verdict_class', 'UNRESOLVED')
+    normalized = str(conclusion).upper().replace('_', ' ')
+    badge = ('Deviation' if normalized in ('DEVIATION', 'TRANSFORMATION LOGIC') else
+             'As designed' if normalized == 'AS DESIGNED' else 'Unresolved')
+    evidence = []
+    for row in queries:
+        evidence.append({k: deepcopy(row.get(k)) for k in
+                         ('id', 'layer', 'text', 'status', 'result', 'duration_seconds')})
+    return dict(verdict=badge, raw_verdict=conclusion,
+                explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
+                evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),
+                wall_seconds=body.get('timing', {}).get('wall_seconds'), cost=body.get('cost'),
+                source_capture_seal=outcome.get('capture_seal'), status=body.get('status'))
+
+
+class DemoService(Service):
+    def __init__(self, *, root, estates, recordings, live_runner=None):
+        super().__init__(root=root, estates=estates, engine=ReplayEngine(recordings))
+        self.live_runner = live_runner
+        self.live_enabled = live_runner is not None
+        from .investigation_api import signature
+        self.recorded_progress = {signature(row['request']): row.get('progress', []) for row in recordings}
+
+    def submit(self, submitted, principal, allowed):
+        value = request(submitted)
+        if value.get('mode', 'replay') == 'replay':
+            identity = super().submit(value, principal, allowed)
+            from .investigation_api import signature
+            with self.lock:
+                case = self.get(identity, principal, allowed)
+                case['progress'] = deepcopy(self.recorded_progress.get(signature(value), []))
+                self._write(identity, case)
+            return identity
+        if principal != value['requester']: raise PermissionError('REQUESTER_MISMATCH')
+        if value['estate_id'] not in allowed or value['estate_id'] not in self.estates:
+            raise PermissionError('ESTATE_NOT_AUTHORIZED')
+        if not self.estates[value['estate_id']]['enabled']: raise RequestError('ESTATE_DISABLED')
+        if not self.live_enabled: raise RequestError('LIVE_NOT_INSTALLED')
+        identity = uuid4().hex
+        case = dict(id=identity, estate_id=value['estate_id'], requester=principal, status='RUNNING',
+                    mode='LIVE', request=value, progress=[], events=[],
+                    started_at=datetime.now(timezone.utc).isoformat())
+        # Admission (including the shared budget and round cap) precedes any worker.
+        admission = self.live_runner.admit(value, case_id=identity)
+        case['admission'] = admission
+        with self.lock: self._write(identity, case)
+        Thread(target=self._run, args=(case,), daemon=True).start()
+        return identity
+
+    def _run(self, case):
+        started = time.monotonic()
+        def emit(event):
+            # The runner projects trace events; raw auth/config/prompts never enter here.
+            clean = {k: deepcopy(event[k]) for k in ('phase', 'label', 'evidence_id', 'layer', 'value', 'query', 'at') if k in event}
+            with self.lock:
+                case['progress'].append(clean)
+                case['elapsed_seconds'] = round(time.monotonic() - started, 2)
+                self._write(case['id'], case)
+        try:
+            raw = self.live_runner.run(case['request'], case_id=case['id'], emit=emit)
+            result = present(raw)
+            case.update(status='COMPLETED', result=result)
+            # Recording is the exact projected result plus the authentic progress log.
+            recording = dict(request={**case['request'], 'mode': 'replay'}, result=result,
+                             progress=deepcopy(case['progress']), live_case_id=case['id'])
+            encoded = json.dumps(recording, sort_keys=True).encode()
+            recording['sha256'] = hashlib.sha256(encoded).hexdigest()
+            self._write('recording-' + case['id'], recording)
+        except Exception as error:
+            # Never leak the provider exception, command environment or credential.
+            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Unresolved',
+                        'explanation': 'The run did not finish. Its private capture is retained; use a labelled replay.', 'evidence': []})
+        finally:
+            case['elapsed_seconds'] = round(time.monotonic() - started, 2)
+            with self.lock: self._write(case['id'], case)
+
+
+def browser_app(service, auth, *, port, assets, tickets):
+    """Same-origin facade injects server-held auth into the existing four endpoints."""
+    api = create_app(service, auth, port=port)
+    assets = Path(assets)
+    def app(env, start):
+        host = env.get('HTTP_HOST', '')
+        origin = env.get('HTTP_ORIGIN', '')
+        if host not in (f'localhost:{port}', f'127.0.0.1:{port}') or origin not in ('', 'http://' + host):
+            raw = b'Local same-origin requests only'
+            start('403 Forbidden', [('Content-Type', 'text/plain'), ('Content-Length', str(len(raw)))])
+            return [raw]
+        path = env.get('PATH_INFO', '')
+        if path.startswith('/v1/'):
+            if env.get('REQUEST_METHOD') == 'POST' and env.get('HTTP_X_DIA_DEMO') != '1':
+                start('403 Forbidden', [('Content-Type', 'application/json')]); return [b'{"error":"SAME_ORIGIN_HEADER_REQUIRED"}']
+            env = dict(env, HTTP_AUTHORIZATION='Bearer ' + auth._token)
+            return api(env, start)
+        allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css')}
+        if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json'):
+            start('404 Not Found', [('Content-Type', 'text/plain')]); return [b'Not found']
+        if path == '/tickets.json': raw, kind = json.dumps(tickets).encode(), 'application/json'
+        else:
+            name, kind = allowed[path]; raw = (assets / name).read_bytes()
+        start('200 OK', [('Content-Type', kind + '; charset=utf-8'), ('Content-Length', str(len(raw))),
+            ('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff'),
+            ('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")])
+        return [raw]
+    return app

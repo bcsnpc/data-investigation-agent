@@ -11,7 +11,7 @@ from threading import RLock
 from .process_tape import uuid4
 
 MAX_BODY = 1500000
-REQUEST_KEYS = {'text', 'screenshot', 'report', 'page', 'visual', 'estate_id', 'requester'}
+REQUEST_KEYS = {'text', 'screenshot', 'report', 'page', 'visual', 'estate_id', 'requester', 'mode'}
 
 
 class RequestError(ValueError): pass
@@ -23,6 +23,7 @@ def request(value):
     for key, item in value.items():
         if not isinstance(item, str) or not item.strip() or len(item) > (1000000 if key == 'screenshot' else 100000 if key == 'text' else 500):
             raise RequestError('Invalid field: ' + key)
+    if value.get('mode', 'replay') not in ('live', 'replay'): raise RequestError('Invalid mode')
     if 'screenshot' in value:
         import base64
         try:
@@ -50,6 +51,7 @@ class ReplayEngine:
             self.records[key] = deepcopy(row['result'])
 
     def submit(self, value, *, case_id, requester):
+        if value.get('mode', 'replay') != 'replay': raise RequestError('LIVE_NOT_INSTALLED')
         if value['requester'] != requester: raise PermissionError('REQUESTER_MISMATCH')
         key = signature(value)
         if key not in self.records: raise RequestError('No exact saved replay for this request')
@@ -148,7 +150,7 @@ def create_app(service, auth, *, port):
             principal = auth.check(env.get('HTTP_AUTHORIZATION', ''))
             if env.get('QUERY_STRING'): raise RequestError('Query parameters are not supported')
             if method == 'GET' and path == '/v1/health':
-                status, body = 200, {'status': 'ok', 'mode': service.engine.mode, 'live_enabled': False}
+                status, body = 200, {'status': 'ok', 'mode': service.engine.mode, 'live_enabled': getattr(service, 'live_enabled', False)}
             elif method == 'POST' and path == '/v1/investigations':
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
@@ -165,6 +167,9 @@ def create_app(service, auth, *, port):
                 body = case.get('result', {'status': case['status']}) if match[2] else {
                     'case_id': identity, 'status': case['status'], 'mode': case['mode'],
                     'result_url': '/v1/investigations/' + identity + '/result'}
+                if not match[2]:
+                    body.update(progress=case.get('progress', []), started_at=case.get('started_at'),
+                                elapsed_seconds=case.get('elapsed_seconds'), error=case.get('error'))
                 status = 200
             else: status, body = 404, {'error': 'NOT_FOUND'}
         except PermissionError as error: status, body = 401 if principal is None else 403, {'error': str(error)}

@@ -109,6 +109,10 @@ def _run(plan,context):
     ai_usage=[]
     def record(value):
         if value.get('event')=='AI_NORMALIZED_USAGE':ai_usage.append(value)
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            from investigator.demo_runner import trace_events
+            for event in trace_events(value):
+                context.progress({'demo_event': event})
         return context.record('guided-case-event',value)
     from investigator.ai_cost_report import summarize as step_costs
     intake_resolution=None

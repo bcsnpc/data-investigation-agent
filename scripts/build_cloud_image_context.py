@@ -24,7 +24,7 @@ def admitted(name):
             or (path.parent == PurePosixPath('scripts') and path.name.startswith('requirements-') and path.suffix == '.txt')
             or (path.parent == PurePosixPath('infra/scripts') and path.suffix == '.ps1')
             or (path.parent == PurePosixPath('infra/xmla-reader') and path.name in {'Program.cs', 'Dia.XmlaReader.csproj'})
-            or (path.parent == PurePosixPath('apps/investigator-workspace') and path.suffix in {'.html','.js','.css'})
+            or (path.parent in {PurePosixPath('apps/investigator-workspace'), PurePosixPath('apps/demo-kit')} and path.suffix in {'.html','.js','.css'})
             or name == 'infra/cloud-worker/Dockerfile')
 
 

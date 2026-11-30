@@ -1,0 +1,50 @@
+"""Serve the local demo kit. An installed live adapter is optional; never fallback."""
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+import secrets
+from socketserver import ThreadingMixIn
+from wsgiref.simple_server import WSGIServer, WSGIRequestHandler, make_server
+from investigator.estate_config import load
+from investigator.investigation_api import TokenAuth
+from investigator.demo_service import DemoService, browser_app
+
+
+class Server(ThreadingMixIn, WSGIServer): daemon_threads = True
+class Quiet(WSGIRequestHandler):
+    def log_message(self, *args): pass
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--manifest', type=Path, required=True)
+    p.add_argument('--port', type=int, default=8787)
+    args = p.parse_args()
+    manifest = json.loads(args.manifest.read_bytes())
+    estates = {k: load(v) for k, v in manifest['estates'].items()}
+    recordings = []
+    for path in manifest.get('recordings', []):
+        row = json.loads(Path(path).read_bytes())
+        if row.get('sha256'):
+            import hashlib
+            body = {k: v for k, v in row.items() if k != 'sha256'}
+            if hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest() != row['sha256']:
+                raise ValueError('DEMO_RECORDING_HASH_DIFFERS')
+        recordings.append(row)
+    live = None
+    if manifest.get('live_installation'):
+        # Operator-installed code only; HTTP cannot select an image, command or port.
+        spec = importlib.util.spec_from_file_location('demo_installation', manifest['live_installation'])
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        live = module.install(manifest)
+    auth = TokenAuth(secrets.token_urlsafe(48), principal='demo-presenter', estates=estates)
+    service = DemoService(root=manifest['cases'], estates=estates, recordings=recordings, live_runner=live)
+    app = browser_app(service, auth, port=args.port, assets=Path(__file__).resolve().parents[1]/'apps/demo-kit', tickets=manifest['tickets'])
+    print('DIA demo: http://127.0.0.1:' + str(args.port), flush=True)
+    print('Mode: live + labelled replay' if live else 'Mode: labelled replay only', flush=True)
+    with make_server('127.0.0.1', args.port, app, server_class=Server, handler_class=Quiet) as server:
+        server.serve_forever()
+
+
+if __name__ == '__main__': main()
