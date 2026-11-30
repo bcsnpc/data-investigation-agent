@@ -917,3 +917,6 @@ Owner R28 repair direction, 2026-11-26: branch round-twenty-eight-fixes starts a
 
 ### Section 8: demo cash confirmation, 2026-11-30
 Owner reports Anthropic Console balance USD121.14. Demo cap remains USD40, stop new admissions at USD35, with USD8 protected for grading and R27. November shared ledger ceiling now equals charged usage plus USD48, funding only this envelope. Counters, reservations, other providers, physical allocations and identity permissions are unchanged. Cash does not refill at December rollover. This is owner-reported cash, not billing API verification. Readback: docs/demo-owner-credit-20261130.json. No model call made.
+
+
+2026-11-30 demo plumbing: discovery completeness now verifies Direct Lake bindings using the existing native partition/endpoint resolver, offline, instead of requiring the Import SQL binding shape. Exact supplied bindings must equal native re-derivation; changed addresses or definitions fail. No credential resolution, estate reads, prompt/reasoning change, grant or frozen-image change. Synthetic regression covers success, altered source address, altered definition and forbidden credential/network calls. Missing read/RLS proofs still fail.

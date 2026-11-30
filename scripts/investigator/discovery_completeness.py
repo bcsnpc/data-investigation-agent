@@ -14,6 +14,23 @@ def check(bundle,configuration):
     bindings=bundle.get('source_bindings',[])
     nodes=bundle.get('graph',{}).get('nodes',[])
     edges=bundle.get('graph',{}).get('edges',[])
+    # Fabric Direct Lake declarations use exact native item/partition addresses,
+    # not the SQL-database binding shape used by Import models. Re-derive them
+    # through the engine's existing native resolver; never accept a name match.
+    native_bindings=[]
+    if any('semantic_table' in b for b in bindings):
+        try:
+            from .adapters.ai_native_catalog import NativeCatalog
+            def offline(*args,**kwargs):raise RuntimeError('DISCOVERY_AUDIT_NETWORK_FORBIDDEN')
+            adapters=configuration['installation']['adapters']
+            if len(adapters)!=1 or adapters[0]['implementation']!='microsoft':
+                raise ValueError('UNSUPPORTED_NATIVE_BINDING_ADAPTER')
+            native=NativeCatalog(assets=assets,graph_nodes=nodes,
+                configuration=adapters[0]['options'],
+                endpoint=offline,sql_read=offline,record=offline)
+            native_bindings=native.declared_continuations({'nodes':nodes,'edges':edges})
+        except (ValueError,KeyError,TypeError,RuntimeError):
+            gaps.append('native Fabric source bindings could not be verified offline')
     columns={}
     for a in assets:
         if a['kind']=='SemanticColumn':columns.setdefault(a['parent_id'],set()).add(a['name'])
@@ -44,7 +61,11 @@ def check(bundle,configuration):
         for column in native_columns:
             if column.get('name') not in columns.get(table_id,set()):gaps.append('semantic column missing: '+table_id+'/'+str(column.get('name')))
         matched=[b for b in bindings if b.get('table_asset')==table_id and b.get('model_id')==model]
-        if not matched:gaps.append('source binding missing: '+table_id)
+        fabric=[b for b in bindings if b.get('semantic_table')==table_id]
+        if not matched and not fabric:gaps.append('source binding missing: '+table_id)
+        for binding in fabric:
+            if binding not in native_bindings:
+                gaps.append('native Fabric source binding evidence differs: '+table_id)
         for binding in matched:
             source=index.get(binding.get('source_asset'),{})
             address='sql://'+str(binding.get('server'))+'/'+str(binding.get('sql_database'))
