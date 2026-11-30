@@ -108,6 +108,14 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(split_ticket_attachment(legacy),(legacy,None))
         with self.assertRaises(Exception): split_ticket_attachment({'text':'q','screenshot':{'sha256':'not-a-hash','field_names':[]}})
 
+    def test_arm_get_compatibility_never_rewrites_start(self):
+        from demo_native_installation import control_command
+        cli=['python','-m','azure.cli'];resource='/subscriptions/s/resourceGroups/g/providers/Microsoft.App/jobs/job-demo'
+        read=control_command(cli+['containerapp','job','show','--ids',resource],cli,resource)
+        self.assertEqual(read[len(cli):len(cli)+3],['rest','--method','get'])
+        start=cli+['rest','--method','post','--url','https://management.azure.com'+resource+'/start?api-version=2025-01-01']
+        self.assertEqual(control_command(start,cli,resource),start)
+
     def test_round_stop_and_persistent_claims(self):
         runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:35000000,round_start=0,admit=lambda _: {},progress=None)
         with self.assertRaisesRegex(ValueError,'35USD'): runner.admit({},case_id='one')

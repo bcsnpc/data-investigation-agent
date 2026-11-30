@@ -12,6 +12,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import time
+import re
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
@@ -21,6 +22,24 @@ from investigator.process_tape import bytes_of
 from investigator.planner_recording import _safe
 from investigator.provider_budget import report
 from investigator.build_phase import shared_physical_rows, physical_status
+
+
+def control_command(command, cli, resource):
+    """Same proven ARM GET spelling; never convert or retry a start POST."""
+    if command[:len(cli)] != cli: return command
+    args = command[len(cli):]
+    url = None
+    if args[:3] == ['containerapp', 'job', 'show'] and '--ids' in args and args[args.index('--ids')+1] == resource:
+        url = 'https://management.azure.com' + resource + '?api-version=2025-01-01'
+    elif args[:4] == ['containerapp', 'job', 'execution', 'show'] and '--job-execution-name' in args:
+        name = args[args.index('--job-execution-name')+1]
+        def option(*names):
+            return next((args[args.index(key)+1] for key in names if key in args), None)
+        if (option('-g', '--resource-group') == resource.split('/')[4]
+                and option('-n', '--name') == resource.rsplit('/', 1)[-1]
+                and re.fullmatch(re.escape(resource.rsplit('/', 1)[-1]) + '-[a-z0-9-]+', name)):
+            url = 'https://management.azure.com' + resource + '/executions/' + name + '?api-version=2025-01-01'
+    return cli + ['rest', '--method', 'get', '--url', url, '--output', 'json', '--only-show-errors'] if url else command
 
 
 def install(manifest):
@@ -52,12 +71,14 @@ def install(manifest):
         from datetime import datetime
         if time.time() < datetime.fromisoformat(settings['not_before_utc'].replace('Z', '+00:00')).timestamp():
             raise ValueError('DATABASE_ALLOWANCE_WAIT_UNTIL_2026_12_01_0005_UTC')
+        if settings['cash_available_at_round_start_microdollars'] - (budget()-start) < 12000000:
+            raise ValueError('DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST')
         # Retain the existing shared dollars, $8 protection, estate and disk checks.
         from investigator.disk_hygiene import require_laptop_headroom
         disk = require_laptop_headroom()
         ai = report(state, time.time())['providers']['anthropic']
-        if ai['ceiling_microdollars'] - ai['committed_microdollars'] < 11000000:
-            raise ValueError('DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_3USD_RUN')
+        if ai['ceiling_microdollars'] - ai['committed_microdollars'] < 12000000:
+            raise ValueError('DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST')
         with state.transaction(_read_only=True) as db:
             physical = physical_status(*shared_physical_rows(state, db, time.time()), time.time())
         if physical['limits']['INVESTIGATION'] - physical['used']['INVESTIGATION'] < 80:
@@ -71,9 +92,14 @@ def install(manifest):
     def execute(command, **kwargs):
         if 'scripts/dia.py' in ' '.join(command).replace('\\', '/') and command[-2:] == ['--runtime', 'azure']:
             from investigator.unified_runner import load, azure_launch
-            v = azure_launch(load(command[command.index('--estate') + 1]), command[3], execute=transport.execute)
+            config = load(command[command.index('--estate') + 1])
+            def transported(args, **options):
+                return transport.execute(control_command(args, cli, config['deployment']['resource_id']), **options)
+            v = azure_launch(config, command[3], execute=transported)
             return subprocess.CompletedProcess(command, 0, json.dumps(v), '')
-        return subprocess.run(command, **kwargs)
+        resource = settings['estates'][next(iter(settings['estates']))]['runner']
+        resource = json.loads(Path(resource).read_bytes())['deployment']['resource_id']
+        return subprocess.run(control_command(command, cli, resource), **kwargs)
 
     def prepare(value, identity):
         source = settings['estates'][value['estate_id']]

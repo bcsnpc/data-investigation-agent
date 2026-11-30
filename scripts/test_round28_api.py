@@ -63,6 +63,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(stored['request'], self.submission)
         self.assertEqual(len(stored['events']), 3)
 
+    def test_explicit_replay_mode_matches_legacy_record_but_live_never_falls_back(self):
+        code, admitted = self.call('/v1/investigations', 'POST', dict(self.submission, mode='replay'))
+        self.assertEqual(code, 202)
+        self.assertEqual(self.call(admitted['status_url']+'/result'), (200, self.result))
+        self.assertEqual(self.call('/v1/investigations', 'POST', dict(self.submission, mode='live'))[0], 400)
+
     def test_no_impersonation_estate_escape_or_fallback_to_native(self):
         bad = dict(self.submission, requester='somebody-else')
         self.assertEqual(self.call('/v1/investigations', 'POST', bad)[0], 403)

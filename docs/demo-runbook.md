@@ -24,7 +24,7 @@ Fallback:
 ## Running the talk
 
 1. Check health and the SQL/free-allowance and funding receipts. Submit one qualified live ticket from the page at the start.
-2. Explain the question and show two **Replay** recordings while the live ticket runs. Choose 1× or 5×. Never describe a replay as live.
+2. Explain the question and open the separate replay tab and show two **Replay** recordings while the live ticket runs. Choose 1× or 5×. Never describe a replay as live.
 3. Return to the live case's URL at the end. Open its query evidence and handoff.
 
 Every live attempt goes through `AzureCLIUser` and `RunHarness` → `dia run` → the existing `job-dia-worker`. Configuration uses the proven hash-checked file transport. Progress is projected from actual captured intake/query/check/verdict events; polling reads captures, not extra estate data. Final results are read from the sealed capture. No new investigation engine exists in the web server.
@@ -49,7 +49,7 @@ Earlier saved recordings are available for testing the UI only and labelled **ea
 - **SQL paused / 42119:** keep the free offer and AutoPause unchanged. Wait for the allowance reset; use a replay or video. The brief allows live attempts after December 1, 00:05 UTC (November 30, 18:05 Chicago).
 - **AI provider fails or budget stops admission:** keep the capture, use a replay/video, and do not bypass the shared guard.
 
-The demo has a $40 Anthropic ceiling and stops new admissions at $35. The shared dollar and physical ledgers remain authoritative, with the separate $8 protection intact. Per-run measured costs and pending claims are private under `.local/demo-kit/native/`. An approved round cap does not establish provider cash.
+The demo has a $40 Anthropic ceiling and stops new admissions at $35. The shared dollar and physical ledgers remain authoritative, with the separate $8 protection intact. Per-run measured costs and pending claims are private under `.local/demo-kit/native/`. An approved round cap does not establish provider cash. Admission holds a conservative $4 forecast for the unchanged $3 actual-use worker stop, including its possible final-call overrun; pending or uncertain runs are not silently released. The independent cash bound carries across the month reset.
 
 ## Rehearsal and backup status
 

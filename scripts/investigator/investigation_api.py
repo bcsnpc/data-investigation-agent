@@ -35,7 +35,7 @@ def request(value):
 
 def signature(value):
     # Requester is an authorization/audit field, never a different data credential.
-    return hashlib.sha256(json.dumps({k: v for k, v in value.items() if k != 'requester'},
+    return hashlib.sha256(json.dumps({k: v for k, v in value.items() if k not in ('requester', 'mode')},
                                     sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
