@@ -33,7 +33,10 @@ def present(outcome):
         item['layer'] = layers.get(row.get('layer'), {}).get('label', row.get('layer'))
         evidence.append(item)
     layer_trace = []
-    last = {}
+    context = body.get('case', {}).get('context', {})
+    source = context.get('system_of_record') or {}
+    source_layer = source.get('layer') if all(source.get(k) is True for k in ('admitted_in_case', 'declared', 'reachable')) else None
+    reference = {}
     for item, row in zip(evidence, queries):
         rows = (row.get('result') or {}).get('rows', [])
         if row.get('purpose') not in ('recreate', 'compare') or len(rows) != 1 or not isinstance(rows[0], dict) or len(rows[0]) != 1: continue
@@ -43,9 +46,10 @@ def present(outcome):
             parsed = Decimal(str(number))
             if not parsed.is_finite(): continue
         except InvalidOperation: continue
-        changed = badge == 'Deviation' and metric in last and last[metric] != parsed
-        layer_trace.append(dict(layer=item['layer'], metric=metric, value=number, changed=changed, evidence_id=row['id']))
-        last[metric] = parsed
+        if row.get('layer') == source_layer: reference[metric] = parsed
+        layer_trace.append(dict(layer=item['layer'], metric=metric, value=number, changed=False, evidence_id=row['id']))
+    for point in layer_trace:
+        point['changed'] = badge == 'Deviation' and point['metric'] in reference and Decimal(str(point['value'])) != reference[point['metric']]
     return dict(verdict=badge, raw_verdict=conclusion, layer_trace=layer_trace,
                 explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
                 evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),

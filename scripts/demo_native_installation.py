@@ -87,8 +87,8 @@ def install(manifest):
         cfg = json.loads(Path(source['runner']).read_bytes())
         # Refresh this through the existing read-only Cost Management query.
         cfg['platform_cost_observation'] = json.loads(Path(settings['platform_cost_receipt']).read_bytes())['observation']
-        model_spec = json.loads(Path(source['spec']).read_bytes())
         selected = next((t for t in manifest['tickets'] if t['request']['estate_id'] == value['estate_id'] and t['request']['text'] == value['text']), None)
+        model_spec = json.loads(Path(source.get('ticket_specs', {}).get(value['text'], source['spec'])).read_bytes())
         if selected and selected.get('saved_intake'):
             ticket = {'intake': deepcopy(selected['saved_intake'])}
         else: ticket = {'text': value['text']}

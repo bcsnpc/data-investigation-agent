@@ -89,6 +89,13 @@ class DemoTests(unittest.TestCase):
         v=present({'case':{'context':{'layers':{'opaque':{'label':'Source application'}}},'queries':[{'id':'q','layer':'opaque'}]}})
         self.assertEqual(v['evidence'][0]['layer'],'Source application')
 
+    def test_difference_highlight_uses_declared_source_not_query_order(self):
+        rows=[{'id':str(i),'layer':layer,'purpose':'compare','result':{'rows':[{'units':v}]}}
+              for i,(layer,v)in enumerate([('gold',9),('source',7),('silver',7)])]
+        source={'layer':'source','declared':True,'admitted_in_case':True,'reachable':True}
+        v=present({'conclusion':{'verdict_class':'DEVIATION'},'case':{'context':{'system_of_record':source},'queries':rows}})
+        self.assertEqual([p['changed']for p in v['layer_trace']],[True,False,False])
+
     def test_screenshot_transport_preserves_hash_without_changing_text_or_target(self):
         from cloud_guided_investigator import split_ticket_attachment
         attachment={'sha256':'a'*64,'field_names':[]}
