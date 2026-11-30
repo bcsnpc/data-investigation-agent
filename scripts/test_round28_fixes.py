@@ -136,6 +136,19 @@ class Fixes(TestCase):
             changed=copy.deepcopy(bundle);changed['assets'][-1]['metadata']['content']='{}'
             self.assertFalse(completeness(changed,config)['complete'])
         no_network.assert_not_called()
+
+    def test_calculated_partition_requires_exact_native_model_definition(self):
+        from investigator.discovery_completeness import _model_defined_table
+        parts=[{'mode':'import','source':{'type':'calculated','expression':'DATATABLE("x", INTEGER, {{1}})'}}]
+        table=dict(id='table',kind='SemanticTable',parent_id='model',name='Constants',metadata={'partitions':parts})
+        definition=dict(id='bim',parent_id='model',kind='DefinitionPart',name='model.bim',metadata={
+            'content':json.dumps({'model':{'tables':[{'name':'Constants','partitions':parts}]}})})
+        self.assertTrue(_model_defined_table(table,{'bim':definition}))
+        self.assertFalse(_model_defined_table(table,{}))
+        changed=copy.deepcopy(table);changed['metadata']['partitions'][0]['source']['expression']='OTHER()'
+        self.assertFalse(_model_defined_table(changed,{'bim':definition}))
+        changed=copy.deepcopy(table);changed['metadata']['partitions'][0]['source']['type']='entity'
+        self.assertFalse(_model_defined_table(changed,{'bim':definition}))
     def test_model_requires_readability_and_rls_route_even_without_measures(self):
         b={'assets':[dict(id='model',kind='SemanticModel')]}
         result=completeness(b,{})

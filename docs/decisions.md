@@ -920,3 +920,5 @@ Owner reports Anthropic Console balance USD121.14. Demo cap remains USD40, stop 
 
 
 2026-11-30 demo plumbing: discovery completeness now verifies Direct Lake bindings using the existing native partition/endpoint resolver, offline, instead of requiring the Import SQL binding shape. Exact supplied bindings must equal native re-derivation; changed addresses or definitions fail. No credential resolution, estate reads, prompt/reasoning change, grant or frozen-image change. Synthetic regression covers success, altered source address, altered definition and forbidden credential/network calls. Missing read/RLS proofs still fail.
+
+2026-11-30 demo follow-up plumbing: calculated model partitions require an exact retained BIM partition, rather than an invented external SQL binding. Native dependency checks remain required. Added DIA_DEMO_PROGRESS to the existing runner public environment allowlist so the real live UI path can load its configuration; unrelated environment variables remain refused. Focused runner tests first refused uncommitted source (TAPE_UNCOMMITTED_ENGINE); rerun after committing, with guard unchanged.

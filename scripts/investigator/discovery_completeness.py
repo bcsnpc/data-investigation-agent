@@ -3,6 +3,26 @@
 This does not authenticate, infer mappings by name or confer read permission.
 """
 import re
+import json
+
+
+def _model_defined_table(table,index):
+    """A calculated partition is defined inside its model, not a SQL source.
+
+    Require the exact retained BIM partition declaration. Dependencies remain
+    subject to the same native column/dependency checks below.
+    """
+    parts=table.get('metadata',{}).get('partitions',[])
+    if not parts or any(p.get('source',{}).get('type')!='calculated' for p in parts):return False
+    definitions=[a for a in index.values()if a.get('parent_id')==table['parent_id']
+        and a['kind']=='DefinitionPart'and a.get('name')=='model.bim']
+    if len(definitions)!=1:return False
+    try:
+        tables=json.loads(definitions[0]['metadata']['content'])['model']['tables']
+        matches=[t for t in tables if t.get('name')==table['name']]
+        return len(matches)==1 and matches[0].get('partitions')==parts and all(
+            isinstance(p['source'].get('expression'),(str,list))and bool(p['source']['expression'])for p in parts)
+    except (KeyError,TypeError,ValueError):return False
 
 
 def check(bundle,configuration):
@@ -62,7 +82,7 @@ def check(bundle,configuration):
             if column.get('name') not in columns.get(table_id,set()):gaps.append('semantic column missing: '+table_id+'/'+str(column.get('name')))
         matched=[b for b in bindings if b.get('table_asset')==table_id and b.get('model_id')==model]
         fabric=[b for b in bindings if b.get('semantic_table')==table_id]
-        if not matched and not fabric:gaps.append('source binding missing: '+table_id)
+        if not matched and not fabric and not _model_defined_table(table,index):gaps.append('source binding missing: '+table_id)
         for binding in fabric:
             if binding not in native_bindings:
                 gaps.append('native Fabric source binding evidence differs: '+table_id)
