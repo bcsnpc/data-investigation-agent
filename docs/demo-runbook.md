@@ -65,3 +65,5 @@ Latest practice Opus confirmation remains **14 correct, 2 useful handoffs, 0 rev
 
 
 Nov30 cash/readiness checkpoint: owner confirmed Anthropic USD121.14; demo cap40/stop35 and protection8 unchanged. Ledger receipt docs/demo-owner-credit-20261130.json preserves counters. Offline replay UI was checked again, including readable layer names and explicit Replay label. Local demo/recording/offline-replay-rehearsal.mp4 is a 75-second REPLAY-ONLY rehearsal, not the required final live backup or a cold-laptop rehearsal. Practice discovery needs exact scoped native metadata and readability receipts; a whole-workspace diagnostic is not a readiness result. No live demo run admitted.
+
+Current qualified image and bounded native-read receipts: [demo readiness](demo-readiness-check.md). Exact1366x768 isolatedEdge replay check PASS. Two practice visibility proofs and the source renewal/restore remain before live qualification. These are not model-quality scores.

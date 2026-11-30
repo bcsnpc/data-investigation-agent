@@ -1374,3 +1374,5 @@ Owner reports Anthropic Console balance USD121.14. The demo remains capped at US
 
 ### Section 8: demo cash confirmation, 2026-11-30
 Owner reports Anthropic Console balance USD121.14. Demo cap remains USD40, stop new admissions at USD35, with USD8 protected for grading and R27. November shared ledger ceiling now equals charged usage plus USD48, funding only this envelope. Counters, reservations, other providers, physical allocations and identity permissions are unchanged. Cash does not refill at December rollover. This is owner-reported cash, not billing API verification. Readback: docs/demo-owner-credit-20261130.json. No model call made.
+
+Section8 demo monthly readiness,2026-11-30: existing owner migration path provisioned December model account at standing150USD/month, openingusage0; no worker INSERT permission, identity, secret or grant change. Demo remains40USD/stop35/protected8, cash121.14 independently carried over; no December grant assumed. November/historical counters unchanged. See docs/demo-readiness-check.md.
