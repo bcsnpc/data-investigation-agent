@@ -150,7 +150,7 @@ def create_app(service, auth, *, port):
             principal = auth.check(env.get('HTTP_AUTHORIZATION', ''))
             if env.get('QUERY_STRING'): raise RequestError('Query parameters are not supported')
             if method == 'GET' and path == '/v1/health':
-                status, body = 200, {'status': 'ok', 'mode': service.engine.mode, 'live_enabled': getattr(service, 'live_enabled', False)}
+                status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
             elif method == 'POST' and path == '/v1/investigations':
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))

@@ -2,3 +2,5 @@
 
 /* Keep the complete submission form visible on a 1366 x 768 projector. */
 header{padding:12px 26px}main{padding:18px;gap:20px}section{padding:20px}h1{font-size:32px;margin-bottom:10px}.intake>p{font-size:16px;margin:10px 0}label{font-size:14px;margin:8px 0}select,input,textarea{font-size:16px;line-height:1.25;padding:8px}textarea{height:104px}.controls button{font-size:17px;padding:11px 16px}footer{padding:12px}
+
+#progress li{overflow-wrap:anywhere}table{table-layout:fixed}th:first-child{width:34%}#explanation{overflow-wrap:anywhere}main{overflow:hidden}

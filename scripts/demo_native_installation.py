@@ -49,6 +49,9 @@ def install(manifest):
     start = json.loads(metadata.read_bytes())['anthropic_start']
 
     def admit(value):
+        from datetime import datetime
+        if time.time() < datetime.fromisoformat(settings['not_before_utc'].replace('Z', '+00:00')).timestamp():
+            raise ValueError('DATABASE_ALLOWANCE_WAIT_UNTIL_2026_12_01_0005_UTC')
         # Retain the existing shared dollars, $8 protection, estate and disk checks.
         from investigator.disk_hygiene import require_laptop_headroom
         disk = require_laptop_headroom()
@@ -82,6 +85,8 @@ def install(manifest):
             if Path(name).name != name: raise ValueError('DEMO_SHARED_PATH')
             (inputs / name).write_bytes(path.read_bytes())
         cfg = json.loads(Path(source['runner']).read_bytes())
+        # Refresh this through the existing read-only Cost Management query.
+        cfg['platform_cost_observation'] = json.loads(Path(settings['platform_cost_receipt']).read_bytes())['observation']
         model_spec = json.loads(Path(source['spec']).read_bytes())
         selected = next((t for t in manifest['tickets'] if t['request']['estate_id'] == value['estate_id'] and t['request']['text'] == value['text']), None)
         if selected and selected.get('saved_intake'):
@@ -93,7 +98,7 @@ def install(manifest):
             (inputs / 'screenshot.png').write_bytes(raw)
             model_spec['screenshots'] = {checksum: {'path': '/inputs/screenshot.png', 'sha256': checksum}}
             if 'intake' in ticket: ticket['intake']['screenshot'] = {'sha256': checksum, 'field_names': []}
-            else: raise ValueError('SCREENSHOT_REQUIRES_ADMITTED_ATTACHMENT_INTAKE')
+            else: ticket['screenshot'] = {'sha256': checksum, 'field_names': []}
         (inputs / 'demo-ticket.json').write_bytes(bytes_of(ticket))
         model_spec['ticket'] = dict(path='/inputs/demo-ticket.json', sha256=hashlib.sha256(bytes_of(ticket)).hexdigest())
         (inputs / 'demo-spec.json').write_bytes(bytes_of(model_spec))

@@ -32,10 +32,24 @@ def present(outcome):
         item = {k: deepcopy(row.get(k)) for k in ('id', 'layer', 'text', 'status', 'result', 'duration_seconds')}
         item['layer'] = layers.get(row.get('layer'), {}).get('label', row.get('layer'))
         evidence.append(item)
-    return dict(verdict=badge, raw_verdict=conclusion,
+    layer_trace = []
+    last = {}
+    for item, row in zip(evidence, queries):
+        rows = (row.get('result') or {}).get('rows', [])
+        if row.get('purpose') not in ('recreate', 'compare') or len(rows) != 1 or not isinstance(rows[0], dict) or len(rows[0]) != 1: continue
+        metric, number = next(iter(rows[0].items()))
+        from decimal import Decimal, InvalidOperation
+        try:
+            parsed = Decimal(str(number))
+            if not parsed.is_finite(): continue
+        except InvalidOperation: continue
+        changed = badge == 'Deviation' and metric in last and last[metric] != parsed
+        layer_trace.append(dict(layer=item['layer'], metric=metric, value=number, changed=changed, evidence_id=row['id']))
+        last[metric] = parsed
+    return dict(verdict=badge, raw_verdict=conclusion, layer_trace=layer_trace,
                 explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
                 evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),
-                wall_seconds=body.get('timing', {}).get('wall_seconds'), cost=body.get('cost'),
+                wall_seconds=body.get('timing', {}).get('wall_seconds'), cost=body.get('cost'), model_calls=body.get('model_calls'),
                 source_capture_seal=outcome.get('capture_seal'), status=body.get('status'))
 
 
@@ -51,6 +65,7 @@ class DemoService(Service):
         super().__init__(root=root, estates=estates, engine=ReplayEngine(recordings))
         self.live_runner = live_runner
         self.live_enabled = live_runner is not None
+        self.mode = 'LIVE_AND_REPLAY' if self.live_enabled else 'REPLAY'
         for key in authorized_demo_estates:
             if key not in self.estates: raise ValueError('UNKNOWN_DEMO_ESTATE')
             # Explicit operator demo admission; original installation config stays sealed.

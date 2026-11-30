@@ -89,6 +89,18 @@ class DemoTests(unittest.TestCase):
         v=present({'case':{'context':{'layers':{'opaque':{'label':'Source application'}}},'queries':[{'id':'q','layer':'opaque'}]}})
         self.assertEqual(v['evidence'][0]['layer'],'Source application')
 
+    def test_screenshot_transport_preserves_hash_without_changing_text_or_target(self):
+        from cloud_guided_investigator import split_ticket_attachment
+        attachment={'sha256':'a'*64,'field_names':[]}
+        submitted={'text':'Why this number?', 'screenshot':attachment}
+        plain,pinned=split_ticket_attachment(submitted)
+        self.assertEqual(plain,{'text':'Why this number?'})
+        self.assertEqual(pinned,attachment)
+        self.assertEqual(submitted['screenshot'],attachment)
+        legacy={'intake':{'visual':'selected'}}
+        self.assertEqual(split_ticket_attachment(legacy),(legacy,None))
+        with self.assertRaises(Exception): split_ticket_attachment({'text':'q','screenshot':{'sha256':'not-a-hash','field_names':[]}})
+
     def test_round_stop_and_persistent_claims(self):
         runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:35000000,round_start=0,admit=lambda _: {},progress=None)
         with self.assertRaisesRegex(ValueError,'35USD'): runner.admit({},case_id='one')

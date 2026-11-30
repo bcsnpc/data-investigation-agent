@@ -30,6 +30,16 @@ def metadata_tokens(configuration):
     return provider(credential(configuration['fabric']['auth']))
 
 
+def split_ticket_attachment(submitted):
+    """Detach only the pinned metadata, never image bytes or a new target."""
+    if isinstance(submitted, dict) and set(submitted) == {'text', 'screenshot'}:
+        from jsonschema import Draft202012Validator
+        from investigator.guided_intake import SCHEMA
+        Draft202012Validator(SCHEMA['properties']['screenshot']).validate(submitted['screenshot'])
+        return {'text': submitted['text']}, submitted['screenshot']
+    return submitted, None
+
+
 def specification(options):
     if not isinstance(options,dict) or not {'spec'}<=set(options)<={'spec','ticket'}:
         raise ValueError('GUIDED_RUNNER_OPTIONS')
@@ -127,6 +137,9 @@ def _run(plan,context):
     files,_=recording_stores(storage)
     graph.definition_reader=DefinitionSink(files,storage['account_url']+'/snapshots',recording_class='EXACT',scratch=root).read
     submitted=json.loads(reference(spec['ticket'],maximum=250000).read_bytes())
+    # Transport-only attachment envelope: resolution still uses the existing
+    # intake route, then its existing screenshot reader receives the pinned hash.
+    submitted, screenshot_attachment = split_ticket_attachment(submitted)
     retained=json.loads(reference(spec['assets'],maximum=64*1024*1024).read_bytes())
     assets=retained['assets'] if isinstance(retained,dict) else retained
     if isinstance(retained,dict):assets=[*assets,*retained.get('native_relation_witnesses',[])]
@@ -184,7 +197,7 @@ def _run(plan,context):
     initial_intake_queries=[]
     candidate_binding=None
     operational_admission = None
-    if set(submitted)=={'text'}:
+    if set(submitted)=={'text'} and screenshot_attachment is None:
         from investigator.operational_intake import admit as admit_operational
         admission = admit_operational(submitted, {'candidates': list(catalog.nodes.values())})
         if admission['status'] == 'READY':operational_admission = admission
@@ -209,6 +222,7 @@ def _run(plan,context):
             if mapped.get('code')=='AMBIGUOUS_PRIMARY_FIGURE':proposal.pop('reported_figure',None)
             explicit=explicit_names(catalog,submitted['text'])
             proposal.update(version=VERSION,description=submitted['text'])
+            if screenshot_attachment is not None: proposal['screenshot'] = screenshot_attachment
             proposal.setdefault('issue_type','SOMETHING_ELSE')
             proposal.setdefault('compared_with',{'kind':'NOTHING'})
             pending_inventory=enumerate_targets(catalog,text=submitted['text'],proposal=proposal,explicit=explicit,native_assets=assets)
@@ -220,7 +234,9 @@ def _run(plan,context):
             common={key:value for key,value in proposal.items()if key not in ('report','page','visual','measure','table')}
             common.update(explicit)
             pending_intake={**mapped,'candidate_common_intake':common}
-        else:submitted={'intake':mapped['intake'],'source':mapped['source']}
+        else:
+            submitted={'intake':mapped['intake'],'source':mapped['source']}
+            if screenshot_attachment is not None: submitted['intake']['screenshot'] = screenshot_attachment
     if pending_intake is None and operational_admission is None and (not isinstance(submitted,dict) or not {'intake'}<=set(submitted)<={'intake','source'}):
         raise ValueError('GUIDED_TICKET_ENVELOPE')
     if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
