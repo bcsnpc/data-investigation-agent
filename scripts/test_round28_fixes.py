@@ -138,7 +138,7 @@ class Fixes(TestCase):
         no_network.assert_not_called()
 
     def test_calculated_partition_requires_exact_native_model_definition(self):
-        from investigator.discovery_completeness import _model_defined_table
+        from investigator.adapters.discovery_bindings import model_defined_table as _model_defined_table
         parts=[{'mode':'import','source':{'type':'calculated','expression':'DATATABLE("x", INTEGER, {{1}})'}}]
         table=dict(id='table',kind='SemanticTable',parent_id='model',name='Constants',metadata={'partitions':parts})
         definition=dict(id='bim',parent_id='model',kind='DefinitionPart',name='model.bim',metadata={
