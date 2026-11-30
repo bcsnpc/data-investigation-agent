@@ -1,0 +1,146 @@
+"""Operator-installed demo adapter; delegates to proven Azure run and file transport.
+
+No API key, SQL password, identity change, alternative engine or grading material.
+Installation paths and the qualified image digest live in a private local manifest.
+"""
+from copy import deepcopy
+import base64
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import time
+from urllib.parse import quote
+import xml.etree.ElementTree as ET
+import zipfile
+from investigator.demo_runner import HarnessRunner
+from investigator.investigator_harness import AzureCLIUser
+from investigator.process_tape import bytes_of
+from investigator.planner_recording import _safe
+from investigator.provider_budget import report
+from investigator.build_phase import shared_physical_rows, physical_status
+
+
+def install(manifest):
+    settings = manifest['native']
+    root = Path(manifest['cases']).parent / 'native'
+    root.mkdir(parents=True, exist_ok=True)
+    state = runpy.run_path(settings['state_factory'])['state']
+    cli = settings['cli']
+    image = settings['image']
+    if '@sha256:' not in image: raise ValueError('QUALIFIED_IMAGE_DIGEST_REQUIRED')
+    # The existing proven transport moves identical runner configuration to files.
+    spec = importlib.util.spec_from_file_location('existing_demo_transport', settings['file_transport'])
+    transport = importlib.util.module_from_spec(spec); spec.loader.exec_module(transport)
+    transport.OUT = root
+    metadata = root / 'round-start.json'
+
+    def budget():
+        # Lifetime account sum is informational here: subtract the round start.
+        # This keeps the *round* counter monotonic across the December reset.
+        from investigator.anthropic_credit import pending_exposure
+        with state.transaction(_read_only=True) as db:
+            names = state.sql(db, 'SELECT identity FROM state_accounts WHERE identity LIKE ?', ('model-microdollars:%',)).fetchall()
+            return sum(int(state._totals(db, row[0])['charged']) + pending_exposure(state, db, row[0]) for row in names)
+    if not metadata.exists():
+        metadata.write_text(json.dumps(dict(anthropic_start=budget(), at=time.time())), encoding='utf8')
+    start = json.loads(metadata.read_bytes())['anthropic_start']
+
+    def admit(value):
+        # Retain the existing shared dollars, $8 protection, estate and disk checks.
+        from investigator.disk_hygiene import require_laptop_headroom
+        disk = require_laptop_headroom()
+        ai = report(state, time.time())['providers']['anthropic']
+        if ai['ceiling_microdollars'] - ai['committed_microdollars'] < 11000000:
+            raise ValueError('DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_3USD_RUN')
+        with state.transaction(_read_only=True) as db:
+            physical = physical_status(*shared_physical_rows(state, db, time.time()), time.time())
+        if physical['limits']['INVESTIGATION'] - physical['used']['INVESTIGATION'] < 80:
+            raise ValueError('DEMO_SHARED_PHYSICAL_HEADROOM')
+        source = settings['estates'].get(value['estate_id'])
+        if source is None: raise ValueError('DEMO_ESTATE_NOT_INSTALLED')
+        if value['estate_id'] == 'healthnet' and value['text'] not in source['already_graded_texts']:
+            raise ValueError('HEALTHNET_ONLY_ALREADY_GRADED_TICKETS')
+        return dict(disk=disk, physical=physical, anthropic_headroom=ai['ceiling_microdollars']-ai['committed_microdollars'])
+
+    def execute(command, **kwargs):
+        if 'scripts/dia.py' in ' '.join(command).replace('\\', '/') and command[-2:] == ['--runtime', 'azure']:
+            from investigator.unified_runner import load, azure_launch
+            v = azure_launch(load(command[command.index('--estate') + 1]), command[3], execute=transport.execute)
+            return subprocess.CompletedProcess(command, 0, json.dumps(v), '')
+        return subprocess.run(command, **kwargs)
+
+    def prepare(value, identity):
+        source = settings['estates'][value['estate_id']]
+        folder = root / identity; folder.mkdir(exist_ok=False)
+        inputs = folder / 'inputs'; inputs.mkdir()
+        # Only shared definitions and the submitted ticket enter this archive.
+        for name in source['shared_files']:
+            path = Path(source['inputs']) / name
+            if Path(name).name != name: raise ValueError('DEMO_SHARED_PATH')
+            (inputs / name).write_bytes(path.read_bytes())
+        cfg = json.loads(Path(source['runner']).read_bytes())
+        model_spec = json.loads(Path(source['spec']).read_bytes())
+        selected = next((t for t in manifest['tickets'] if t['request']['estate_id'] == value['estate_id'] and t['request']['text'] == value['text']), None)
+        if selected and selected.get('saved_intake'):
+            ticket = {'intake': deepcopy(selected['saved_intake'])}
+        else: ticket = {'text': value['text']}
+        if value.get('screenshot'):
+            raw = base64.b64decode(value['screenshot'], validate=True)
+            checksum = hashlib.sha256(raw).hexdigest()
+            (inputs / 'screenshot.png').write_bytes(raw)
+            model_spec['screenshots'] = {checksum: {'path': '/inputs/screenshot.png', 'sha256': checksum}}
+            if 'intake' in ticket: ticket['intake']['screenshot'] = {'sha256': checksum, 'field_names': []}
+            else: raise ValueError('SCREENSHOT_REQUIRES_ADMITTED_ATTACHMENT_INTAKE')
+        (inputs / 'demo-ticket.json').write_bytes(bytes_of(ticket))
+        model_spec['ticket'] = dict(path='/inputs/demo-ticket.json', sha256=hashlib.sha256(bytes_of(ticket)).hexdigest())
+        (inputs / 'demo-spec.json').write_bytes(bytes_of(model_spec))
+        archive = folder / 'input.zip'
+        with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
+            for path in sorted(inputs.iterdir()): z.write(path, path.name)
+        raw = archive.read_bytes(); sha = hashlib.sha256(raw).hexdigest()
+        blob = 'demo-kit/inputs/' + identity + '.zip'
+        url = cfg['capture']['account_url'] + '/captures/' + blob
+        upload = subprocess.run(cli + ['storage', 'blob', 'upload', '--account-name', settings['storage_account'],
+            '--container-name', 'captures', '--name', blob, '--file', str(archive), '--auth-mode', 'login',
+            '--content-md5', base64.b64encode(hashlib.md5(raw).digest()).decode(), '--only-show-errors', '-o', 'none'],
+            capture_output=True, text=True, timeout=180)
+        if upload.returncode: raise RuntimeError('DEMO_INPUT_UPLOAD_FAILED')
+        old = cfg['run_id']; cfg['run_id'] = identity; cfg['image'] = image
+        cfg['capture']['prefix'] = 'demo-kit/runner'
+        env = json.loads(json.dumps(cfg['environment']).replace(old, identity))
+        policy = json.loads(env['DIA_PLATFORM_GATEWAY_POLICY'])
+        for actor in policy['identities'].values():
+            for grant in actor.get('http', []):
+                if grant.get('method') == 'GET' and grant.get('url') == cfg['input']['url']: grant['url'] = url
+        env['DIA_PLATFORM_GATEWAY_POLICY'] = json.dumps(policy, sort_keys=True)
+        env['DIA_DEMO_PROGRESS'] = '1'
+        cfg['environment'] = env
+        cfg['checks'] = {'demo': dict(kind='guided-investigation', options={'spec': dict(path='/inputs/demo-spec.json', sha256=hashlib.sha256(bytes_of(model_spec)).hexdigest())})}
+        cfg['input'] = dict(url=url, sha256=sha, directory='/inputs', compressed_limit=len(raw)+1024,
+                            expanded_limit=sum(p.stat().st_size for p in inputs.iterdir())+4096)
+        _safe(bytes_of(cfg))
+        path = folder / 'runner.json'; path.write_bytes(bytes_of(cfg))
+        return AzureCLIUser(path, execute=execute), dict(id=identity, target='demo', **ticket)
+
+    seen = {}
+    def progress(user, run):
+        base = user.config['capture']['account_url'] + '/captures/'
+        prefix = user.config['capture']['prefix'].strip('/') + '/' + run['run_id'] + '/'
+        document = ET.fromstring(user.fetch(base + '?restype=container&comp=list&prefix=' + quote(prefix, safe='')))
+        records = []
+        fetched = seen.setdefault(run['run_id'], set())
+        from investigator.run_capture import record_value
+        for blob in document.findall('./Blobs/Blob'):
+            name = blob.findtext('Name')
+            if name in fetched or not name.endswith('-progress.json'): continue
+            raw = user.fetch(base + quote(name, safe='/'))
+            saved = record_value(raw)
+            if 'demo_event' in saved:
+                # Projected capture events are wrapped for the same trace projector.
+                records.append({'demo_event': saved['demo_event']})
+            fetched.add(name)
+        return records
+    return HarnessRunner(root=root, prepare=prepare, budget=budget, round_start=start, admit=admit, progress=progress)

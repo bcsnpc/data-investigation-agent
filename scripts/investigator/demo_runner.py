@@ -10,8 +10,21 @@ from .demo_service import present
 def trace_events(value):
     """Project actual retained facts, never invented progress or model prose."""
     if not isinstance(value, dict): return []
+    if 'demo_event' in value: return [value['demo_event']]
     events = []
     event = value.get('event', '')
+    if event == 'DEMO_INTAKE':
+        intake = value.get('intake') or {}
+        events.append(dict(phase='Understand', label='Extracted ticket fields',
+                           value={k: intake[k] for k in ('details', 'reported_figure', 'compared_with', 'issue_type') if k in intake}))
+        if value.get('target_names'):
+            events.append(dict(phase='Pick target', label='Admitted native names', value=value['target_names']))
+    if event == 'QUERY_RESULT':
+        row = value['query']
+        events.append(dict(phase='Query', label=row.get('purpose', 'Read-only check'), evidence_id=row.get('id'),
+                           layer=row.get('layer'), value=row.get('result', {}).get('rows'), query=row.get('text'), at=row.get('time')))
+    if event == 'DELIVERY_EVALUATION_CLASSIFIED':
+        events.append(dict(phase='Checks', label='Delivery checks recorded', value={k: value[k] for k in ('hard', 'soft', 'status') if k in value}))
     if event in ('GUIDED_INTAKE_RESULT', 'INTAKE_RESULT', 'GUIDED_INTAKE_ADMITTED', 'GUIDED_INTAKE_ADMISSION'):
         events.append(dict(phase='Understand', label='Intake result', value=value.get('result', value.get('intake'))))
     case = value.get('case', value.get('case_file', {}))
@@ -24,7 +37,8 @@ def trace_events(value):
     if case.get('checks'):
         events.append(dict(phase='Checks', label='Recorded checks', value=case['checks']))
     if value.get('conclusion'):
-        events.append(dict(phase='Verdict', label=str(value['conclusion'])))
+        c = value['conclusion']
+        events.append(dict(phase='Verdict', label=str(c.get('verdict_class', 'UNRESOLVED') if isinstance(c, dict) else c)))
     return events
 
 
@@ -75,7 +89,10 @@ class HarnessRunner:
                     if key not in seen: emit(event); seen.add(key)
         def poll(run):
             state = original_poll(run)
-            publish(self.progress(user, run))
+            try: publish(self.progress(user, run))
+            except Exception as error:
+                # A presentation fetch cannot cancel or duplicate a running case.
+                log.append('PROGRESS_UNAVAILABLE', {'error_type': type(error).__name__})
             return state
         user.poll = poll
         before = self.budget()

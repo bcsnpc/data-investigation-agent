@@ -39,7 +39,8 @@ def main():
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         live = module.install(manifest)
     auth = TokenAuth(secrets.token_urlsafe(48), principal='demo-presenter', estates=estates)
-    service = DemoService(root=manifest['cases'], estates=estates, recordings=recordings, live_runner=live)
+    service = DemoService(root=manifest['cases'], estates=estates, recordings=recordings, live_runner=live,
+                          authorized_demo_estates=manifest.get('authorized_demo_estates', []))
     app = browser_app(service, auth, port=args.port, assets=Path(__file__).resolve().parents[1]/'apps/demo-kit', tickets=manifest['tickets'])
     print('DIA demo: http://127.0.0.1:' + str(args.port), flush=True)
     print('Mode: live + labelled replay' if live else 'Mode: labelled replay only', flush=True)

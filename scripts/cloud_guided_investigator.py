@@ -223,6 +223,11 @@ def _run(plan,context):
         else:submitted={'intake':mapped['intake'],'source':mapped['source']}
     if pending_intake is None and operational_admission is None and (not isinstance(submitted,dict) or not {'intake'}<=set(submitted)<={'intake','source'}):
         raise ValueError('GUIDED_TICKET_ENVELOPE')
+    if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+        selected = submitted.get('intake') or {}
+        record({'event': 'DEMO_INTAKE', 'intake': selected,
+                'target_names': {key: catalog.nodes[identity]['label'] for key, identity in selected.items()
+                                 if key in ('report', 'page', 'visual', 'measure', 'table') and identity in catalog.nodes}})
     meter=Meter(state,{'environment':manifest['environment']},spec['max_requests'],reporting_mirror=False,enforce_limit=True)
     def physical(kind,call):
         if meter.used>=spec['max_requests']:raise UsageHold('GUIDED_PHYSICAL_CAP_REACHED')

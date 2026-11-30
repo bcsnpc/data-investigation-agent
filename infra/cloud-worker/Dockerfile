@@ -25,6 +25,7 @@ COPY acceptance/ /app/acceptance/
 COPY infra/scripts/ /app/infra/scripts/
 COPY infra/xmla-reader/ /app/infra/xmla-reader/
 COPY apps/investigator-workspace/ /app/apps/investigator-workspace/
+COPY apps/demo-kit/ /app/apps/demo-kit/
 COPY image-source-manifest.json /app/image-source-manifest.json
 RUN groupadd --gid 10001 dia && useradd --uid 10001 --gid dia --no-create-home dia \
     && mkdir /results /work /inputs /app/.local && chown dia:dia /results /work /inputs /app/.local

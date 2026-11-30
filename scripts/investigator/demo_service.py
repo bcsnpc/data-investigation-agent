@@ -20,6 +20,7 @@ def present(outcome):
     """Only allowlisted delivered fields cross the UI boundary; never prompts/config."""
     body = outcome.get('result', outcome)
     queries = body.get('case', {}).get('queries', [])
+    layers = body.get('case', {}).get('context', {}).get('layers', {})
     delivery = body.get('delivery') or {}
     conclusion = body.get('conclusion') or delivery.get('verdict') or body.get('verdict') or 'UNRESOLVED'
     if isinstance(conclusion, dict): conclusion = conclusion.get('verdict_class', 'UNRESOLVED')
@@ -28,8 +29,9 @@ def present(outcome):
              'As designed' if normalized == 'AS DESIGNED' else 'Unresolved')
     evidence = []
     for row in queries:
-        evidence.append({k: deepcopy(row.get(k)) for k in
-                         ('id', 'layer', 'text', 'status', 'result', 'duration_seconds')})
+        item = {k: deepcopy(row.get(k)) for k in ('id', 'layer', 'text', 'status', 'result', 'duration_seconds')}
+        item['layer'] = layers.get(row.get('layer'), {}).get('label', row.get('layer'))
+        evidence.append(item)
     return dict(verdict=badge, raw_verdict=conclusion,
                 explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
                 evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),
@@ -38,10 +40,21 @@ def present(outcome):
 
 
 class DemoService(Service):
-    def __init__(self, *, root, estates, recordings, live_runner=None):
+    def _write(self, name, value):
+        path = self.root / (name + '.json')
+        if re.fullmatch('[0-9a-f]{32}', name) and path.exists():
+            retained = json.loads(path.read_bytes()).get('events', [])
+            value['events'] = retained + [e for e in value.get('events', []) if e not in retained]
+        super()._write(name, value)
+
+    def __init__(self, *, root, estates, recordings, live_runner=None, authorized_demo_estates=()):
         super().__init__(root=root, estates=estates, engine=ReplayEngine(recordings))
         self.live_runner = live_runner
         self.live_enabled = live_runner is not None
+        for key in authorized_demo_estates:
+            if key not in self.estates: raise ValueError('UNKNOWN_DEMO_ESTATE')
+            # Explicit operator demo admission; original installation config stays sealed.
+            self.estates[key]['enabled'] = True
         from .investigation_api import signature
         self.recorded_progress = {signature(row['request']): row.get('progress', []) for row in recordings}
 
@@ -65,7 +78,11 @@ class DemoService(Service):
                     mode='LIVE', request=value, progress=[], events=[],
                     started_at=datetime.now(timezone.utc).isoformat())
         # Admission (including the shared budget and round cap) precedes any worker.
-        admission = self.live_runner.admit(value, case_id=identity)
+        try: admission = self.live_runner.admit(value, case_id=identity)
+        except ValueError as error:
+            from .planner_recording import _safe
+            _safe(str(error).encode())
+            raise RequestError(str(error)) from None
         case['admission'] = admission
         with self.lock: self._write(identity, case)
         Thread(target=self._run, args=(case,), daemon=True).start()

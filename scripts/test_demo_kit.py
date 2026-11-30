@@ -80,6 +80,14 @@ class DemoTests(unittest.TestCase):
         v=present({'conclusion':'UNRESOLVED','environment':{'secret':'never'},'case':{'queries':[]}})
         self.assertNotIn('secret',json.dumps(v))
         self.assertEqual(trace_events({'case':{'queries':[{'id':'q','result':{'rows':[[7]]}}]}})[0]['value'],[[7]])
+        self.assertEqual(trace_events({'event':'QUERY_RESULT','query':{'id':'q','result':{'rows':[[9]]}}})[0]['value'],[[9]])
+        self.assertEqual(trace_events({'demo_event':{'phase':'Query','value':9}}),[{'phase':'Query','value':9}])
+        self.assertEqual(present({'conclusion':{'verdict_class':'AS DESIGNED'}})['verdict'],'As designed')
+        self.assertEqual(present({'conclusion':'CONSISTENT_TO_BOUNDARY'})['verdict'],'Unresolved')
+
+    def test_presentation_keeps_visible_layer_names(self):
+        v=present({'case':{'context':{'layers':{'opaque':{'label':'Source application'}}},'queries':[{'id':'q','layer':'opaque'}]}})
+        self.assertEqual(v['evidence'][0]['layer'],'Source application')
 
     def test_round_stop_and_persistent_claims(self):
         runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:35000000,round_start=0,admit=lambda _: {},progress=None)

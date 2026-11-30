@@ -1,94 +1,64 @@
-# Investigator demo: ticket to evidence to defect draft
+# DIA demo room
 
-For a business audience, use the [business-user demo](business-user-demo.md):
-Orders -> report screenshot -> plain-language question -> investigation -> result.
-The operator review flow below remains available for a technical audience.
+Worktree: `C:\temp\dia-r26-build`, branch `demo-kit`, based on qualified PR #437 head `892be561`. This kit does not modify the frozen HealthNet or R27 images. Do not use it to resume confirmation or ungraded HealthNet tickets.
 
-## What this demonstration proves
+## Start and stop
 
-This is a repeatable, isolated demonstration of the existing investigator review
-UI, ticket API, approval, worker, record comparison, local cause verification and
-defect-draft preparation. The scenario subtracts a refund twice in Gold.
-It uses three coherent fixture orders and the shared Gold transformation logic.
-It does not modify the live 100,000-order SQL/Fabric estate.
-
-The lab planner uses a fixed USD / Net Cash / all-orders scope, not an LLM.
-Narrative text does not change that scope. The UI identifies this explicitly.
-The verified cause is local replay evidence, not a production root-cause claim.
-
-## Start a fresh presentation
-
-In PowerShell, from the existing configured project environment:
+From the worktree:
 
 ```powershell
-Set-Location D:\data_investigation_agent
-$demoFolder = '.local/demo-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python scripts/demo.py prepare --folder $demoFolder
-python scripts/demo.py inject --folder $demoFolder
-$env:INVESTIGATOR_API_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-Set-Clipboard -Value $env:INVESTIGATOR_API_TOKEN
-python scripts/demo.py serve --folder $demoFolder --port 8772
+.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest.json
 ```
 
-Open http://127.0.0.1:8772 and paste the token into Connect. Keep PowerShell
-running. If port 8772 is occupied, stop the earlier demo or select another port.
-Injection reports NOT_READY because the fixture intentionally differs from its
-baseline. This is expected. No cloud credentials are required for the lab.
+Open `http://127.0.0.1:8787`. Use Edge full screen (F11) for the projector. The health indicator says whether a qualified live runner is installed. The browser calls the same `/v1/health`, `/v1/investigations`, status and result endpoints. Its server-held API token is ephemeral, never displayed or stored in the browser. Requests cannot choose an image or execution command.
 
-## Eight-minute presentation
+Stop with Ctrl+C **after the active run finishes**. If interrupted, preserve `.local/demo-kit/cases/` and `native/`: the submit intent and execution ID prevent blind duplicate submission. Reconcile the existing Azure execution and shared reservations before starting another live case. A new API process does not release pending admissions.
 
-1. **Context (one minute).** Explain that the live estate has 100,000 related
-   orders, SQL ingestion, Fabric layers, a semantic model and reports. You may
-   show the existing [orders portal](https://orderops-portal-9696025.azurewebsites.net)
-   and [Fabric workspace](https://app.powerbi.com/groups/09cea7db-63ec-41f0-9cf0-872a6dc5c61d/list).
-   These require their existing logins and are optional context; their current
-   availability is not part of the isolated rehearsal acceptance.
-2. **State the boundary.** Say: "I will now reproduce a controlled defect in an
-   isolated dataset so we can demonstrate evidence and approval safely."
-3. **Submit (one minute).** Expand Start a new investigation. Title: `Net cash
-   is USD 99 too low`. Report: `Lab Net Cash`. Leave page and order blank.
-   Description: `Compare Silver and Gold net cash in USD and explain affected
-   orders.` Click Submit ticket, then Generate draft.
-4. **Review (one minute).** Open the draft. Verify Net Cash, USD, all orders.
-   Check the confirmation box and click Approve and queue. The UI opens the
-   approved child ticket. Refresh status after a few seconds if needed.
-5. **Evidence (two minutes).** Show COMPLETED / TECHNICAL_DEFECT. Silver total
-   is 154.0000; Gold is 55.0000; difference is -99.0000 USD. ORD-000001 is
-   affected. The local replay verifies that the refund was subtracted twice.
-   Explain that a mismatch alone would not prove a cause; replay supplies the
-   additional evidence for this supported scenario.
-6. **Draft (one minute).** Click Prepare routing review. Show the proposed
-   defect, affected order, impact and simulated Demo Data Team owner. Leave it
-   awaiting review. No GitHub issue or email is sent by this demo.
-7. **Close (one minute).** State the remaining production gaps from
-   [demo-pending.md](demo-pending.md). Do not present the fixed lab planner as
-   autonomous LLM reasoning or this local replay as live Power BI verification.
-
-## Reset and repeat
-
-Press Ctrl+C in the server PowerShell, then:
+Fallback:
 
 ```powershell
-python scripts/demo.py reset --folder $demoFolder
-Remove-Item Env:INVESTIGATOR_API_TOKEN
-Set-Clipboard -Value ''
+.\dia-demo.ps1 -Ticket HN-011 -Replay
+# Omit -Replay only after the qualified live installation and funding checks pass.
 ```
 
-Reset must return READY. Saved tickets, findings and drafts remain available in
-the folder for review. Use a fresh timestamped folder for the next presentation.
-The server processes one approved investigation per session; it stops processing
-after that job or after 15 minutes. Restart for another session.
+## Running the talk
 
-## Automated rehearsal / fallback evidence
+1. Check health and the SQL/free-allowance and funding receipts. Submit one qualified live ticket from the page at the start.
+2. Explain the question and show two **Replay** recordings while the live ticket runs. Choose 1× or 5×. Never describe a replay as live.
+3. Return to the live case's URL at the end. Open its query evidence and handoff.
 
-```powershell
-$rehearsalFolder = '.local/rehearsal-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python scripts/demo.py rehearse --folder $rehearsalFolder
-Get-Content "$rehearsalFolder/rehearsal.json"
-```
+Every live attempt goes through `AzureCLIUser` and `RunHarness` → `dia run` → the existing `job-dia-worker`. Configuration uses the proven hash-checked file transport. Progress is projected from actual captured intake/query/check/verdict events; polling reads captures, not extra estate data. Final results are read from the sealed capture. No new investigation engine exists in the web server.
 
-This drives the real review API and worker in-process, checks the classification
-and impact, prepares the draft and resets even on failure. PASSED is printed
-only after the complete path succeeds. The saved JSON includes ticket, plan,
-investigation, draft and reset evidence. Existing folders are never overwritten.
-It is a fallback evidence record, not a substitute for the browser presentation.
+## Candidate list and qualification
+
+| Candidate | Intended demonstration | New demo qualification |
+|---|---|---|
+| Practice 7,661 → 8,765 | Fan-out deviation | Pending two UI live runs |
+| Practice repeated Gold record | Record duplication | Pending two UI live runs |
+| Practice absent record | Checked missing record | Pending two UI live runs |
+| Practice screenshot | Investigate the pictured record | Pending two UI live runs |
+| HN-001 | Visits, implemented exclusion rules | Pending two UI live runs |
+| HN-011 | Collections, payment/reversal/repost | Pending two UI live runs |
+
+Earlier saved recordings are available for testing the UI only and labelled **earlier recording**. They are not a claim of two successful demo-image runs. The kept list, fastest ticket and measured live-slot time will be filled from new results, never guessed.
+
+## Fallbacks
+
+- **API does not start:** check the console and local manifest paths; start replay-only without a live installation. If it still fails, use the backup video.
+- **Live run exceeds 25 minutes:** leave it running and show a labelled replay. Do not resubmit. Retrieve the existing execution and result later.
+- **SQL paused / 42119:** keep the free offer and AutoPause unchanged. Wait for the allowance reset; use a replay or video. The brief allows live attempts after December 1, 00:05 UTC (November 30, 18:05 Chicago).
+- **AI provider fails or budget stops admission:** keep the capture, use a replay/video, and do not bypass the shared guard.
+
+The demo has a $40 Anthropic ceiling and stops new admissions at $35. The shared dollar and physical ledgers remain authoritative, with the separate $8 protection intact. Per-run measured costs and pending claims are private under `.local/demo-kit/native/`. An approved round cap does not establish provider cash.
+
+## Rehearsal and backup status
+
+Two cold **application-process** rehearsals can be done without rebooting the owner's laptop. They must not be reported as cold laptop starts. Two full live rehearsals and the ≤8-minute clean backup recording remain pending until live qualification. Intended backup location: `demo/recording/dia-demo-backup.mp4`; large videos stay out of git. Do not claim this file exists until recording is verified.
+
+## Slide corrections from saved evidence
+
+The 425-encounter gap belongs to **HN-001**, not HN-011: 250,000 − 249,798 = **202** soft-deleted encounters; 249,798 − 249,575 = **223** encounters belonging to deleted patients. The baseline saved read and final explanation support the split. HN-011 instead checks three distinct payment rows (payment, reversal, repost), net **1,939.26**, and was graded AS DESIGNED.
+
+Official frozen HealthNet progress: **9 fully correct, 5 useful handoffs, 0 reviewed harmful across 18 graded outcomes**; the test is incomplete. R28's separate initial SuperVL development run: **0/8 correct, 0 useful handoffs, 0 harmful** (one grader), not a replacement official score. Those eight free-generation runs cost $0 each; wall-time min/median/max **6.98 / 347.97 / 575.73 seconds**, including the intake hold. Do not present the free-model generation cost as an Opus cost. Revised R28 attempts lacking complete grades are excluded from that distribution.
+
+Latest practice Opus confirmation remains **14 correct, 2 useful handoffs, 0 reviewed harmful out of 21/25 completed**, guard 14/16 measured; it is incomplete and on its own frozen image. These are not demo scores or a passed gate. See `round-twenty-seven-summary.md` and `round-twenty-eight-fixes.md` for separate cohorts and limitations.
