@@ -29,18 +29,24 @@ Fallback:
 
 Every live attempt goes through `AzureCLIUser` and `RunHarness` → `dia run` → the existing `job-dia-worker`. Configuration uses the proven hash-checked file transport. Progress is projected from actual captured intake/query/check/verdict events; polling reads captures, not extra estate data. Final results are read from the sealed capture. No new investigation engine exists in the web server.
 
-## Candidate list and qualification
+## Qualified choices
 
-| Candidate | Intended demonstration | New demo qualification |
-|---|---|---|
-| Practice 7,661 → 8,765 | Fan-out deviation | Pending two UI live runs |
-| Practice repeated Gold record | Record duplication | Pending two UI live runs |
-| Practice absent record | Checked missing record | Pending two UI live runs |
-| Practice screenshot | Investigate the pictured record | Pending two UI live runs |
-| HN-001 | Visits, implemented exclusion rules | Pending two UI live runs |
-| HN-011 | Collections, payment/reversal/repost | Pending two UI live runs |
+Each kept candidate has two actual browser-UI live runs matching its earlier graded finding. OpenAI grading credit expired; these are comparisons with earlier grades, not new independent scores.
 
-Earlier saved recordings are available for testing the UI only and labelled **earlier recording**. They are not a claim of two successful demo-image runs. The kept list, fastest ticket and measured live-slot time will be filled from new results, never guessed.
+| Ticket ID | Finding | Engine seconds, two UI runs | Opus cost, two UI runs |
+|---|---|---|---|
+| `form-v2-fixture-quantity-v1` | Deviation: 7,661 ? 8,765 at the rate join | 259.3 / 190.6 | $0.6825 / $0.8908 |
+| `form-v2-record-absent-everywhere-v1` | As designed in checked scope, retention limit explicit | 187.0 / 188.3 | $0.5554 / $0.8363 |
+| `form-v2-screenshot-record-01-v1` | As designed: unique 17-unit record matches source | 157.0 / 130.8 | $0.4883 / $0.3457 |
+| `HN-011` | As designed: payment/reversal/repost net 1,939.26 | 318.0 / 196.2 | $0.5942 / $0.7532 |
+
+Use the screenshot ticket for the live slot: fastest kept engine time 130.8 seconds. End-to-end UI time also includes startup, polling and publication. Full records: `demo-live-results.json`. Repeated-Gold record and HN-001 are dropped because their second answers were unresolved. No extra reasoning attempts or prompt tuning were used to qualify them.
+
+```powershell
+.\dia-demo.ps1 -Ticket form-v2-screenshot-record-01-v1
+```
+
+Omitting `-Replay` selects Live. The shell and UI use the same submit/status/result API and the same existing Azure runner, never a separate engine path.
 
 ## Fallbacks
 
@@ -53,7 +59,9 @@ The demo has a $40 Anthropic ceiling and stops new admissions at $35. The shared
 
 ## Rehearsal and backup status
 
-Two cold **application-process** rehearsals can be done without rebooting the owner's laptop. They must not be reported as cold laptop starts. Two full live rehearsals and the ≤8-minute clean backup recording remain pending until live qualification. Intended backup location: `demo/recording/dia-demo-backup.mp4`; large videos stay out of git. Do not claim this file exists until recording is verified.
+Two cold API/browser-process rehearsals were performed. **Two cold laptop boots were not performed**: rebooting would interrupt the owner's open work. This remains an owner rehearsal action; process restarts are not laptop starts.
+
+Backup: `demo/recording/dia-demo-backup.mp4`, **6m 45.4s**, SHA-256 `7ae898f29128703a45cbae0391189584afd2840751d61c38c271fb3b8b6edabc`. Actual live submission/result and two labelled replays are shown. Waiting was edited and visibly disclosed; this is not continuous real-time footage. Private Cool Blob copy verified against Azure Content-MD5 without download; see `demo-backup-video.json`.
 
 ## Slide corrections from saved evidence
 
@@ -64,9 +72,24 @@ Official frozen HealthNet progress: **9 fully correct, 5 useful handoffs, 0 revi
 Latest practice Opus confirmation remains **14 correct, 2 useful handoffs, 0 reviewed harmful out of 21/25 completed**, guard 14/16 measured; it is incomplete and on its own frozen image. These are not demo scores or a passed gate. See `round-twenty-seven-summary.md` and `round-twenty-eight-fixes.md` for separate cohorts and limitations.
 
 
-Nov30 cash/readiness checkpoint: owner confirmed Anthropic USD121.14; demo cap40/stop35 and protection8 unchanged. Ledger receipt docs/demo-owner-credit-20261130.json preserves counters. Offline replay UI was checked again, including readable layer names and explicit Replay label. Local demo/recording/offline-replay-rehearsal.mp4 is a 75-second REPLAY-ONLY rehearsal, not the required final live backup or a cold-laptop rehearsal. Practice discovery needs exact scoped native metadata and readability receipts; a whole-workspace diagnostic is not a readiness result. No live demo run admitted.
+## Image and daily readiness
 
-Current qualified image and bounded native-read receipts: [demo readiness](demo-readiness-check.md). Exact1366x768 isolatedEdge replay check PASS. Two practice visibility proofs and the source renewal/restore remain before live qualification. These are not model-quality scores.
+Worker pinned to `sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55` (`dia-demo-2026-12`), source `d0ede114`. Do not rebuild or retag after rehearsal. Host-only display and polling source `f07f8979` passed 6,278 tests, 54 skipped, all eight shards; it did not publish or change the worker image.
 
+Platform cost observations expire. Read native costs with the existing maintenance helper:
 
-Shell rehearsal requirement (owner December 1): `./dia-demo.ps1 -Ticket <kept-ticket-id>` defaults to **live** and posts to the same `/v1/investigations` endpoint used by the browser. It polls the same status/result endpoints and opens the same result page; `-Replay` is the explicit recorded alternative. Include one actual shell live run in the rehearsal log, in addition to both browser runs per candidate, and charge it to the same demo cap. Until recorded, this remains pending.
+```powershell
+.local\llm-env\Scripts\python.exe scripts\renew_platform_cost_observation.py --apply --output .local\demo-kit\cost-maintenance
+```
+
+Only after success, install its generated `.local/demo-kit/platform-cost-observation-current.json` as `.local/demo-kit/platform-cost-current.json`. A 429 is a failed refresh; never retimestamp an old receipt. Do not use `--publish-schedules` for the demo. Use Replay while a required observation is expired.
+
+Explicit replay-only server fallback:
+
+```powershell
+.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest-replay-only.json
+```
+
+The December source restoration and scoped visibility checks passed: original source hashes restored, application model 7,661, warehouse model 8,765. These are observational snapshots, not proof of aligned versions or global absence of RLS. Frozen R27 and HealthNet checkpoints remain unchanged; no sealed answers were opened for rehearsal.
+
+Shell live rehearsal completed: Azure `job-dia-worker-u2js9zi` Succeeded; same API, As designed, 299.24 seconds end to end / 255.55 seconds engine, four model calls, $0.688481. Receipt: `demo-shell-live-rehearsal.json`.

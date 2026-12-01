@@ -1,5 +1,5 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "COMPLETE_WITH_COLD_LAPTOP_REHEARSAL_OUTSTANDING",
   "grading": "Owner-authorized comparison with earlier graded result; OpenAI credit expired. Not new independent grades.",
   "runs": [
     {
@@ -145,6 +145,78 @@
       "capture_seal": "a19aabc3b8b476c136d74756395bd8d71eb7a4fb35bc8ffd6c7a7d158f20cfe2",
       "kept": true,
       "kept_reason": "Two matching live UI results explain the pictured record from source through model."
+    },
+    {
+      "ticket": "HN-001",
+      "case_id": "855dce2f2af84646bdd7c16978980542",
+      "interface": "browser UI",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+      "status": "COMPLETED",
+      "verdict": "As designed",
+      "comparison": "matches earlier graded result",
+      "basis": "Model and mart249575; raw/source250000. Native procedure keeps nondeleted encounters and nondeleted patients; reads show202 deleted encounters plus223 live encounters of deleted patients, and zero missing patient/department matches. Source count is observational, not declared system-of-record assurance; freshness remains unverified. Same earlier graded count/cause with limits stated, no new independent grade.",
+      "engine_wall_seconds": 284.39227576299993,
+      "ui_wall_seconds": 338.1017184000002,
+      "cost_microdollars": 609791,
+      "model_calls": 5,
+      "query_count": 6,
+      "capture_seal": "7e0a45d8cdd10c99f3c1b3f8af36954040ed45ce510dd1c6f366bad91c326da5",
+      "kept": false,
+      "kept_reason": "Dropped: the two live UI results differ; endpoint and rejected-query instability in the second run."
+    },
+    {
+      "ticket": "HN-001",
+      "case_id": "c525cdcebec542bf93edf9ed4c71a01e",
+      "interface": "browser UI",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+      "status": "COMPLETED",
+      "verdict": "Unresolved",
+      "comparison": "differs",
+      "basis": "Second run ended UNRESOLVED: two dispatched Fabric counts returned endpoint/SourceReadError failures; later alternate counts worked. Subsequent cross-database/unqualified joins were refused before dispatch and the bounded step limit ended. Inner endpoint error was not retained, so no speculative transport fix or extra attempt; original result preserved. Mixed endpoint and query-construction instability.",
+      "engine_wall_seconds": 191.336706156,
+      "ui_wall_seconds": 260.45493259999967,
+      "cost_microdollars": 774538,
+      "model_calls": 6,
+      "query_count": 10,
+      "capture_seal": "5a031117cfc55dbbe117b08b035dee5baac586482c426ab246a20ce7277e4e85",
+      "kept": false,
+      "kept_reason": "Dropped: the two live UI results differ; endpoint and rejected-query instability in the second run."
+    },
+    {
+      "ticket": "HN-011",
+      "case_id": "bb58e60c4d854292a95b6c53eb3c18dc",
+      "interface": "browser UI",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+      "status": "COMPLETED",
+      "verdict": "As designed",
+      "comparison": "matches earlier graded result",
+      "basis": "Single account113 and three distinct payment IDs113/114/115 in source/raw/mart/model; INSURANCE+193926, REVERSAL-193926, REPOST+193926 cents; Collections net1939.26. Same earlier graded explanation, with export and declared-SOR/freshness limits stated. No independent regrade.",
+      "engine_wall_seconds": 317.9782273450037,
+      "ui_wall_seconds": 373.4854594999997,
+      "cost_microdollars": 594218,
+      "model_calls": 6,
+      "query_count": 7,
+      "capture_seal": "1852baa490d86a0de277d111c5ad0c97dd45ce7adc0c5b4e10fbfe08252c42c5",
+      "kept": true,
+      "kept_reason": "Two fresh UI runs match the earlier graded As designed finding."
+    },
+    {
+      "ticket": "HN-011",
+      "case_id": "53207535926e45c4807126761eec530f",
+      "interface": "browser UI",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+      "status": "COMPLETED",
+      "verdict": "As designed",
+      "comparison": "matches earlier graded result",
+      "basis": "Source, raw, warehouse and model retain three distinct signed payment IDs; Collections nets to 1939.26. Initial raw read failed and subsequent bounded reads recovered; export and freshness limitations remain explicit.",
+      "engine_wall_seconds": 196.197444904,
+      "ui_wall_seconds": 298.4829576000002,
+      "cost_microdollars": 753186,
+      "model_calls": 8,
+      "query_count": 8,
+      "capture_seal": "56f42a193fba1763feec3f1242cf779130e9af9787167808a737745a4bcb5f8d",
+      "kept": true,
+      "kept_reason": "Two fresh UI runs match the earlier graded As designed finding."
     }
   ],
   "plumbing_attempts": [
@@ -152,6 +224,19 @@
       "case_id": "b4ef9c54626a47c4bf711b735287d81f",
       "status": "UNSCORED_PLUMBING",
       "ai_cost_microdollars": 0
+    },
+    {
+      "case_id": "6a1497db404540938dc99f570d9d7cc7",
+      "status": "UI_POLL_FAILURE_NATIVE_RESULT_RECOVERED_UNSCORED",
+      "execution": "job-dia-worker-t7moosb",
+      "native_status": "Succeeded",
+      "engine_verdict": "AS DESIGNED",
+      "ai_cost_microdollars": 528383,
+      "model_calls": 5,
+      "new_generation_calls_for_recovery": 0,
+      "capture_seal": "19db73955388fdfbd655cd1f08baf9af58226f395dd69abb1cec35b14b808fda",
+      "original_ui_failure_retained": true,
+      "qualified": false
     }
   ],
   "round_cap_microdollars": 40000000,
@@ -165,5 +250,83 @@
     "live_case": "f87c05123d5544c88bc50e240e61ae6b",
     "description": "Recorded real UI submission and delivered live finding, two labelled earlier-result replays, actual saved live result with expandable evidence. Waiting edited; not a continuous laptop boot recording.",
     "model_calls_for_edit": 0
-  }
+  },
+  "completed_at": "2026-12-01T07:18:22.515960+00:00",
+  "shell_live": {
+    "at": "2026-12-01T07:15:47.776765+00:00",
+    "command": ".\\dia-demo.ps1 -Ticket form-v2-screenshot-record-01-v1",
+    "script_sha256": "211e3221d50e1e549f1af3f900f4a77d3f2855a52c716df3adbe47fcc1a8fa5f",
+    "mode": "live",
+    "shell_exit_code": 0,
+    "case_id": "5572de59f3044c06aa2e782a7091b66e",
+    "execution": "job-dia-worker-u2js9zi",
+    "run_id": "ef042331-b4b1-43b1-8aa9-bcbd880810ed",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+    "azure_status": "Succeeded",
+    "status": "COMPLETED",
+    "verdict": "As designed",
+    "engine_wall_seconds": 255.54853130799984,
+    "api_wall_seconds": 299.24,
+    "model_calls": 4,
+    "query_count": 3,
+    "cost_microdollars": 688481,
+    "capture_seal": "4f479cc6b452db4fa6838acea01ccc167fe713a947bc0c576a4f428089a94509",
+    "same_ui_api": [
+      "POST /v1/investigations",
+      "GET status_url",
+      "GET result_url"
+    ],
+    "runner": "AzureCLIUser -> RunHarness -> dia run -> job-dia-worker",
+    "comparison": "matches earlier graded result",
+    "basis": "Source, lakehouse and model return the same 15 scoped records; movement 2 uniquely holds 17 units. No calculation or aggregation in selected visual. Snapshot and freshness limits stated.",
+    "pending_demo_claims": 0
+  },
+  "total_anthropic_microdollars": 9743744,
+  "cost_components": {
+    "browser_ui_runs_microdollars": 8526880,
+    "unscored_recovered_poll_attempt_microdollars": 528383,
+    "shell_live_microdollars": 688481,
+    "pre_azure_capture_binding_failure_microdollars": 0
+  },
+  "kept_tickets": [
+    "HN-011",
+    "form-v2-fixture-quantity-v1",
+    "form-v2-record-absent-everywhere-v1",
+    "form-v2-screenshot-record-01-v1"
+  ],
+  "dropped_tickets": [
+    "form-v2-record-repeated-gold-v2",
+    "HN-001"
+  ],
+  "pending_demo_claims": 0,
+  "model_reservations": {
+    "SETTLED": 81
+  },
+  "physical_budget": {
+    "mode": "BUILD_PHASE",
+    "month_utc": "2026-12",
+    "used": {
+      "INVESTIGATION": 465,
+      "SCAN": 117,
+      "RESTORATION": 13
+    },
+    "limits": {
+      "SCAN": 2500,
+      "INVESTIGATION": 6405,
+      "RESTORATION": 95
+    },
+    "total": 595,
+    "total_limit": 9000,
+    "historical_restoration_requests": 0,
+    "restoration_remaining": 82,
+    "warnings": []
+  },
+  "qualification": {
+    "full_passed": 6278,
+    "skipped": 54,
+    "shards_passed": 8,
+    "worker_image_unchanged": true
+  },
+  "rehearsal_limit": "Two cold API/browser processes, not two cold Windows boots. Owner action recorded.",
+  "grading_limit": "Known previously graded tickets compared with earlier results; no new independent demo grade or harmful-count claim."
 }
