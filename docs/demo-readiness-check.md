@@ -18,3 +18,5 @@ No live demo ticket is admitted yet. Keep source free-offer AutoPause unchanged.
 
 
 December 1 continuation: the pinned-image saved-response preflight completed all six candidates with unchanged ANSWERED classifications and no estate reads or model calls. HealthNet config passed. Practice config remains NOT_READY solely for the two model visibility proofs; Azure execution `job-dia-worker-pkzkuvn` therefore exited Failed as designed. See `demo-saved-preflight.json`. This is not a live rehearsal. Original-source restoration is underway before any live admission.
+
+December 1 restoration completed: original source business/schema hashes matched before and after; original-definition copy completed; application model returned 7,661. A separate qualified Linux worker visibility check succeeded with warehouse 406 rows/8,765 and application 360 rows/7,661 under the actual investigator path. No permissions changed. See `demo-restoration-and-visibility.json`. Final config/saved-trace preflight is running with those scoped proofs.

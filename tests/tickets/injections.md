@@ -697,3 +697,5 @@ Clarification for Round27 opus-confirmation/injections/form-current-history (Nov
 Round27 history g1 HISTORY_COHORT_TICKETS_COMPLETED; restoration_required=False. Native41-load47-change versions and original360row/schema hash restore: .local\round-twenty-seven\opus-confirmation\injections\form-current-history-archive-retry1\status.json. Temporal history ON; native historical versions retained.
 
 Round27 history scored ticket retained, never repeated. Its original restoration copy failed native3161; source was already hash-restored. Separate original-definition restoration recovery: PRECHECK; receipt .local\round-twenty-seven\opus-confirmation\injections\history-restoration-copy-recovery1\status.json. Old failed load and charges retained.
+
+Demo prerequisite: original Round27 ticket retained and NOT rerun. Its original restoration copy failed native3161; source was already hash-restored. Separate original-definition restoration recovery: ORIGINAL360_COPY_HASH_AND_MODEL7661_VERIFIED; receipt .local\demo-kit\restoration\history-restoration-copy-recovery2\status.json. Old failed load and charges retained.
