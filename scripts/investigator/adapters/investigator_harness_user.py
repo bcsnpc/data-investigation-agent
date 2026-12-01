@@ -28,6 +28,17 @@ class AzureCLIUser:
         self.cli = self.config['deployment'].get('cli', ['az'])
         self.fetch = fetch or self._fetch; self._token = None
 
+    @staticmethod
+    def retryable_poll(error):
+        if isinstance(error, HTTPError): return error.code in (408, 429, 500, 502, 503, 504)
+        if isinstance(error, (subprocess.TimeoutExpired, ConnectionError, IncompleteRead, URLError)): return True
+        if not isinstance(error, subprocess.CalledProcessError): return False
+        detail = str(getattr(error, 'stderr', '') or '').casefold()
+        compact = re.sub(r'[\s_-]+', '', detail)
+        return bool(re.search(r'\b(?:408|429|500|502|503|504)\b', detail) or any(word in compact for word in
+            ('badgateway', 'gatewaytimeout', 'serviceunavailable', 'toomanyrequests',
+             'connectionreset', 'connectionaborted', 'connectionbroken')))
+
     def _json(self, args):
         operation=args[len(self.cli):] if args[:len(self.cli)]==self.cli else []
         read_only=operation[:4]in (['containerapp','job','execution','show'],['containerapp','job','execution','list'])
@@ -43,7 +54,7 @@ class AzureCLIUser:
                 try:_safe(bytes_of(diagnostic))
                 except ValueError:diagnostic = {**diagnostic,'stderr':'REDACTED_UNSAFE_CONTROL_ERROR','stdout':''}
                 self.control(diagnostic)
-                transient=isinstance(error,subprocess.TimeoutExpired)or any(word in detail.casefold()for word in ('badgateway','gatewaytimeout','serviceunavailable','too many requests','429'))
+                transient=self.retryable_poll(error)
                 if not read_only or not transient or attempt==2:raise
                 try:_safe(detail.encode())
                 except ValueError:detail='REDACTED_UNSAFE_PROVIDER_ERROR'

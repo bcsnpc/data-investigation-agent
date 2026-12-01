@@ -173,7 +173,10 @@ def install(manifest):
                             expanded_limit=sum(p.stat().st_size for p in inputs.iterdir())+4096)
         _safe(bytes_of(cfg))
         path = folder / 'runner.json'; path.write_bytes(bytes_of(cfg))
-        return AzureCLIUser(path, execute=execute), dict(id=identity, target='demo', **ticket)
+        def control(event):
+            raw = bytes_of(event); _safe(raw)
+            with (folder / 'control.jsonl').open('ab') as stream: stream.write(raw + b'\n')
+        return AzureCLIUser(path, execute=execute, control=control), dict(id=identity, target='demo', **ticket)
 
     seen = {}
     def progress(user, run):

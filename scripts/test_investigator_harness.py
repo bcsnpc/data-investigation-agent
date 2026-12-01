@@ -14,6 +14,39 @@ import test_ledger_investigator as fixtures
 
 
 class HarnessTests(unittest.TestCase):
+    def test_transient_poll_failure_waits_for_same_execution_without_resubmit(self):
+        import subprocess
+        error=subprocess.CalledProcessError(1,['az','rest'],stderr='ERROR: TooManyRequests (429)')
+        user=SimpleNamespace(submit=Mock(return_value={'run_id':'one','execution_name':'existing'}),
+            poll=Mock(side_effect=[error,{'status':'Succeeded'}]),
+            outcome=Mock(return_value={'ticket':{'text':'original'}}),retryable_poll=AzureCLIUser.retryable_poll)
+        ticks=[0]
+        def sleep(seconds):ticks[0]+=seconds
+        with tempfile.TemporaryDirectory()as tmp:
+            log=CaseLog(Path(tmp)/'case.jsonl')
+            RunHarness(user,log,admit=lambda _:None,clock=lambda:ticks[0],sleep=sleep).run({'text':'original'})
+            self.assertEqual(user.submit.call_count,1);self.assertEqual(user.poll.call_count,2)
+            self.assertEqual(ticks[0],30)
+            self.assertTrue(any(e['event']=='POLL_RETRY_DELAY'for e in log.events))
+
+    def test_poll_retry_never_extends_existing_deadline_or_retries_permission_error(self):
+        import subprocess
+        transient=subprocess.CalledProcessError(1,['az','rest'],stderr='Bad Gateway (502)')
+        user=SimpleNamespace(submit=Mock(return_value={'run_id':'one'}),poll=Mock(side_effect=transient),
+            retryable_poll=AzureCLIUser.retryable_poll)
+        ticks=[0]
+        with tempfile.TemporaryDirectory()as tmp:
+            harness=RunHarness(user,CaseLog(Path(tmp)/'one.jsonl'),admit=lambda _:None,
+                clock=lambda:ticks[0],sleep=lambda seconds:ticks.__setitem__(0,ticks[0]+seconds))
+            with self.assertRaises(RunStillActive):harness.run({'text':'original'},timeout_seconds=20)
+            self.assertEqual(ticks[0],20);self.assertEqual(user.submit.call_count,1)
+            denied=subprocess.CalledProcessError(1,['az','rest'],stderr='AuthorizationFailed (403)')
+            self.assertFalse(AzureCLIUser.retryable_poll(denied))
+            user.poll=Mock(side_effect=denied)
+            with self.assertRaises(subprocess.CalledProcessError):
+                RunHarness(user,CaseLog(Path(tmp)/'two.jsonl'),admit=lambda _:None).run({'text':'original'})
+            user.poll.assert_called_once()
+
     def test_case_log_records_utc_admission_clock_without_changing_ticket(self):
         from datetime import datetime
         with tempfile.TemporaryDirectory()as folder:
