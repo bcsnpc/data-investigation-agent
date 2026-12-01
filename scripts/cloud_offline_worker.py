@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST_MODULES = (
     'test_demo_kit.py',
     'test_demo_image_preflight.py',
+    'test_demo_engine_fixes.py',
     'test_round24_parallel_capture.py',
     'test_round24_legacy_native.py',
     'test_round24_retained_schema.py',

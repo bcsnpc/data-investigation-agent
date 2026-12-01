@@ -1,4 +1,4 @@
-﻿"""Generic fixes proved against a projected saved Practice failure; no live calls."""
+"""Generic fixes proved against a projected saved Practice failure; no live calls."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from investigator.terminal_findings import report
 
 class DemoFixesTests(unittest.TestCase):
     def setUp(self):
-        self.trace=json.loads((Path(__file__).resolve().parents[1]/'tests/fixtures/demo-fixes-filtered-trace.json').read_bytes())
+        self.trace=json.loads((Path(__file__).resolve().parent/'fixtures/demo-fixes-filtered-trace.json').read_bytes())
 
     def test_saved_correct_draft_no_longer_rejected_as_display_verification(self):
         f=self.trace;case={'intake':deepcopy(f['intake']),'context':f['context'],'queries':f['queries']}

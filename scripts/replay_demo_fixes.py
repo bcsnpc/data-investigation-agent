@@ -1,4 +1,4 @@
-﻿"""Offline replay of saved demo evidence and delivery contracts; never dispatches."""
+"""Offline replay of saved demo evidence and delivery contracts; never dispatches."""
 import json,hashlib,subprocess,types
 from copy import deepcopy
 from pathlib import Path
@@ -30,7 +30,7 @@ for path in sorted((root/'native').glob('*.jsonl')):
    previous=check(baseline.validate);contract=check(validate);assert previous==contract,(path,previous,contract)
   results.append({'attempt':path.stem,'before':before,'after':after,'saved_conclusion_contract':contract,'queries':len(case.get('queries',[]))})
 for name,sha in hashes.items():assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==sha
-f=json.loads(Path('tests/fixtures/demo-fixes-filtered-trace.json').read_bytes());source=f['intake']['source'];intake=comparison_proposal(source['text'],{'proposal':f['intake'],'figure_mentions':source['figure_mentions']})
+f=json.loads(Path('scripts/fixtures/demo-fixes-filtered-trace.json').read_bytes());source=f['intake']['source'];intake=comparison_proposal(source['text'],{'proposal':f['intake'],'figure_mentions':source['figure_mentions']})
 draft=deepcopy(f['draft']);draft['evidence_ids']=draft['checked']
 validate(draft,{'intake':intake,'context':f['context'],'queries':f['queries']})
 report={'status':'PASS','estate_reads':0,'model_calls':0,'saved_outcomes_replayed':len(results),'classification_regressions':0,'saved_files_unchanged':True,'results':results,'counterfactual_saved_first_draft':{'original_final':'UNRESOLVED','saved_first_draft':'DEVIATION','fixed_contract':'ACCEPTED','note':'Revalidates the recorded draft, not a new live answer or quality score.'}}
