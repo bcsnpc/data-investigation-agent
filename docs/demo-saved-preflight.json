@@ -1,48 +1,42 @@
 {
-  "execution": "job-dia-worker-pkzkuvn",
-  "image_source": "b1c8bfac15a72133da53d555af71e3f60d36c348",
-  "status": "NOT_READY",
+  "execution": "job-dia-worker-d3kv7ym",
+  "image_source": "d0ede114b5af5bd23e2a8e5f80a19597241d0010",
+  "status": "PASS",
   "saved_cases": [
     {
       "id": "form-v2-fixture-quantity-v1",
-      "classification_before": "ANSWERED",
-      "classification_after": "ANSWERED",
-      "finished": "REPLAY_FINISHED",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
       "passed": true
     },
     {
       "id": "form-v2-record-repeated-gold-v2",
-      "classification_before": "ANSWERED",
-      "classification_after": "ANSWERED",
-      "finished": "REPLAY_FINISHED",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
       "passed": true
     },
     {
       "id": "form-v2-record-absent-everywhere-v1",
-      "classification_before": "ANSWERED",
-      "classification_after": "ANSWERED",
-      "finished": "REPLAY_FINISHED",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
       "passed": true
     },
     {
       "id": "form-v2-screenshot-record-01-v1",
-      "classification_before": "ANSWERED",
-      "classification_after": "ANSWERED",
-      "finished": "REPLAY_FINISHED",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
       "passed": true
     },
     {
       "id": "HN-001",
-      "classification_before": "ANSWERED",
-      "classification_after": "ANSWERED",
-      "finished": "REPLAY_FINISHED",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
       "passed": true
     },
     {
       "id": "HN-011",
-      "classification_before": "ANSWERED",
-      "classification_after": "ANSWERED",
-      "finished": "REPLAY_FINISHED",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
       "passed": true
     }
   ],
@@ -54,11 +48,10 @@
     },
     {
       "estate": "practice-fixture",
-      "exit_code": 2,
-      "passed": false
+      "exit_code": 0,
+      "passed": true
     }
   ],
   "estate_reads": 0,
-  "live_model_calls": 0,
-  "limitation": "Practice readiness has two unproved RLS visibility routes; baseline aggregate comparison pending. Failed Azure exit reflects NOT_READY, not a live ticket failure."
+  "live_model_calls": 0
 }
