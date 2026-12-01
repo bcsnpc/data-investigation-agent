@@ -7,17 +7,17 @@ Worktree: `C:\temp\dia-r26-build`, branch `demo-kit`, based on qualified PR #437
 From the worktree:
 
 ```powershell
-.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest.json
+.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest.json --port 8788
 ```
 
-Open `http://127.0.0.1:8787`. Use Edge full screen (F11) for the projector. The health indicator says whether a qualified live runner is installed. The browser calls the same `/v1/health`, `/v1/investigations`, status and result endpoints. Its server-held API token is ephemeral, never displayed or stored in the browser. Requests cannot choose an image or execution command.
+Open `http://127.0.0.1:8788`. Use Edge full screen (F11) for the projector. The health indicator says whether a qualified live runner is installed. The browser calls the same `/v1/health`, `/v1/investigations`, status and result endpoints. Its server-held API token is ephemeral, never displayed or stored in the browser. Requests cannot choose an image or execution command.
 
 Stop with Ctrl+C **after the active run finishes**. If interrupted, preserve `.local/demo-kit/cases/` and `native/`: the submit intent and execution ID prevent blind duplicate submission. Reconcile the existing Azure execution and shared reservations before starting another live case. A new API process does not release pending admissions.
 
 Fallback:
 
 ```powershell
-.\dia-demo.ps1 -Ticket HN-011 -Replay
+.\dia-demo.ps1 -Ticket HN-011 -Replay -BaseUrl http://127.0.0.1:8788
 # Omit -Replay only after the qualified live installation and funding checks pass.
 ```
 
@@ -43,7 +43,7 @@ Each kept candidate has two actual browser-UI live runs matching its earlier gra
 Use the screenshot ticket for the live slot: fastest kept engine time 130.8 seconds. End-to-end UI time also includes startup, polling and publication. Full records: `demo-live-results.json`. Repeated-Gold record and HN-001 are dropped because their second answers were unresolved. No extra reasoning attempts or prompt tuning were used to qualify them.
 
 ```powershell
-.\dia-demo.ps1 -Ticket form-v2-screenshot-record-01-v1
+.\dia-demo.ps1 -Ticket form-v2-screenshot-record-01-v1 -BaseUrl http://127.0.0.1:8788
 ```
 
 Omitting `-Replay` selects Live. The shell and UI use the same submit/status/result API and the same existing Azure runner, never a separate engine path.
@@ -87,7 +87,7 @@ Only after success, install its generated `.local/demo-kit/platform-cost-observa
 Explicit replay-only server fallback:
 
 ```powershell
-.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest-replay-only.json
+.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest-replay-only.json --port 8788
 ```
 
 The December source restoration and scoped visibility checks passed: original source hashes restored, application model 7,661, warehouse model 8,765. These are observational snapshots, not proof of aligned versions or global absence of RLS. Frozen R27 and HealthNet checkpoints remain unchanged; no sealed answers were opened for rehearsal.
@@ -106,3 +106,7 @@ All four replays pass the visible-text and layer-state checks, with unchanged re
 ```powershell
 .local/demo-kit/browser-env/Scripts/python.exe scripts/check_demo_display_replays.py
 ```
+
+## New questions, December 1
+
+The dropdown now has three once-run questions under **New questions**: HealthNet people versus patient numbers, a missing Practice movement, and a Practice current-total/late-data question. The fourth proposed question stopped during setup at its existing request cap and is excluded. These are curated matching verdicts, not independent grades or twice-qualified backups. See `demo-new-questions.md` for every question, expected numbers, actual answer and wording cautions. Source presets are in `demo/new-questions.json`; the local manifest retains their captured replays. Current UI: http://127.0.0.1:8788.

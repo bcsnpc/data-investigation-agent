@@ -1,0 +1,187 @@
+{
+  "predeclared_at": "2026-12-01T18:33:08.532010+00:00",
+  "proposals_sha256": "52a2e7b1a0a421e071beb6bafc2f659d485bbe01492d41a3d6efd2148b504912",
+  "proposals": [
+    {
+      "id": "demo-new-practice-total",
+      "kind": "no numbers given",
+      "estate": "practice-fixture",
+      "text": "The Movement Units number on Inventory Health is higher than the stock app even after I clear all filters. Where is the extra stock coming from?",
+      "expected_verdict": "Deviation",
+      "expected_numbers": {
+        "source_units": 7661,
+        "report_units": 8765,
+        "gap": 1104,
+        "source_product_7_units": 1104,
+        "model_product_7_units": 2208
+      },
+      "expected_answer": "The product-rate join repeats product 7 movements; the extra 1,104 units appear when Gold is built. This is a technical difference, not a decision about which business total is intended.",
+      "known_basis": "Previously graded Practice quantity/fan-out behaviour and retained native join definition."
+    },
+    {
+      "id": "demo-new-healthnet-people",
+      "kind": "As designed",
+      "estate": "healthnet",
+      "text": "Why does Doctor Productivity show 57,764 Unique Patients when the patient list for those same visits contains 58,332 patient numbers? Are these counting different things?",
+      "expected_verdict": "As designed",
+      "expected_numbers": {
+        "unique_people": 57764,
+        "patient_ids": 58332,
+        "difference": 568,
+        "eligible_visits": 249575
+      },
+      "expected_answer": "The measure counts merged master-patient identities, not individual patient numbers; several patient numbers can refer to the same person. Choosing the intended definition remains a business-owner decision.",
+      "known_basis": "Already run and independently graded HN-003 only; no sealed answer or ungraded scenario."
+    },
+    {
+      "id": "demo-new-practice-missing",
+      "kind": "missing record",
+      "estate": "practice-fixture",
+      "text": "Movement 900099 is missing from Application Load Support. Could you check the stock app too and tell me whether it disappeared between the app and the report?",
+      "expected_verdict": "As designed",
+      "expected_numbers": {
+        "source_matching_records": 0,
+        "model_matching_records": 0,
+        "retained_matching_versions": 0,
+        "earliest_retained": "2026-10-23 22:43:47.943414"
+      },
+      "expected_answer": "No matching current record is present in either the app or model, and none appears in the retained temporal history. This does not prove it never existed before the retention boundary.",
+      "known_basis": "Previously graded Practice absent-record behaviour, current-table temporal history only."
+    },
+    {
+      "id": "demo-new-practice-late",
+      "kind": "late/stale-data question",
+      "estate": "practice-fixture",
+      "text": "Is the stock report late? Application Load Support still shows 7,661 units. Has the stock app moved on to a different total, or is that its current total too?",
+      "expected_verdict": "As designed",
+      "expected_numbers": {
+        "source_units": 7661,
+        "model_units": 7661,
+        "source_records": 360,
+        "model_records": 360,
+        "observed_gap": 0
+      },
+      "expected_answer": "The current app and report-model reads agree at 7,661 units on 360 records. There is no observed total difference demonstrating a late load; matching snapshots alone do not establish freshness, exact alignment or the automatic-update setting.",
+      "known_basis": "Already verified restored Practice baseline and graded application-record path; no stale injection or remaining R27 ticket."
+    }
+  ],
+  "verification": {
+    "model_calls": 0,
+    "bound_physical_requests_charged": 17,
+    "original_probe": "job-dia-worker-63ba6z5",
+    "sql_probe": "job-dia-worker-73c4aii",
+    "corrected_probe": "job-dia-worker-uwocz9o",
+    "successful_reads": [
+      {
+        "route": "practice-model",
+        "query": "EVALUATE ROW(\"quantity\", [Handled Quantity], \"rows\", COUNTROWS(Activity), \"movements\", DISTINCTCOUNT(Activity[movement_id]), \"product7_units\", CALCULATE([Handled Quantity], Activity[product_id]=7))",
+        "rows": [
+          {
+            "[movements]": 360,
+            "[product7_units]": 2208,
+            "[quantity]": 8765,
+            "[rows]": 406
+          }
+        ],
+        "at": 1796149634.1941628,
+        "read_only_verified": "DAX read"
+      },
+      {
+        "route": "practice-application",
+        "query": "EVALUATE ROW(\"quantity\", [Movement Units], \"rows\", COUNTROWS(Movements), \"missing_record\", COUNTROWS(FILTER(Movements, Movements[movement_id]=900099)))",
+        "rows": [
+          {
+            "[missing_record]": null,
+            "[quantity]": 7661,
+            "[rows]": 360
+          }
+        ],
+        "at": 1796149663.697111,
+        "read_only_verified": "DAX read"
+      },
+      {
+        "route": "healthnet-model",
+        "query": "EVALUATE ROW(\"unique_people\", [Unique Patients], \"patient_ids\", DISTINCTCOUNT(mart_encounter[patient_id]), \"visits\", COUNTROWS(mart_encounter))",
+        "rows": [
+          {
+            "[patient_ids]": 58332,
+            "[unique_people]": 57764,
+            "[visits]": 249575
+          }
+        ],
+        "at": 1796149668.1210115,
+        "read_only_verified": "DAX read"
+      },
+      {
+        "route": "practice-source",
+        "query": "SELECT COUNT_BIG(*) AS rows, SUM(CAST(units AS bigint)) AS units, SUM(CASE WHEN product_id=7 THEN CAST(units AS bigint) ELSE 0 END) AS product7_units, MAX(source_modified_at_utc) AS latest_source_change FROM [app].[stock_movements_round_two_20261003]",
+        "rows": [
+          {
+            "latest_source_change": "2026-10-03 22:51:16.882024",
+            "product7_units": "1104",
+            "rows": "360",
+            "units": "7661"
+          }
+        ],
+        "at": 1796149888.3884063,
+        "read_only_verified": true
+      },
+      {
+        "route": "practice-source",
+        "query": "SELECT COUNT_BIG(*) AS matching_rows FROM [app].[stock_movements_round_two_20261003] WHERE movement_id=900099",
+        "rows": [
+          {
+            "matching_rows": "0"
+          }
+        ],
+        "at": 1796149890.9096725,
+        "read_only_verified": true
+      },
+      {
+        "route": "practice-source",
+        "query": "SELECT MIN(r22_valid_from) AS earliest_retained, SUM(CASE WHEN movement_id=900099 THEN 1 ELSE 0 END) AS matching_versions FROM [app].[stock_movements_round_two_20261003] FOR SYSTEM_TIME ALL",
+        "rows": [
+          {
+            "earliest_retained": "2026-10-23 22:43:47.943414",
+            "matching_versions": "0"
+          }
+        ],
+        "at": 1796149892.423751,
+        "read_only_verified": true
+      },
+      {
+        "route": "healthnet-warehouse",
+        "query": "SELECT COUNT_BIG(*) AS visits, COUNT(DISTINCT patient_id) AS patient_ids, COUNT(DISTINCT mpi_patient_id) AS unique_people FROM [dbo].[mart_encounter]",
+        "rows": [
+          {
+            "patient_ids": "58332",
+            "unique_people": "57764",
+            "visits": "249575"
+          }
+        ],
+        "at": 1796149893.990197,
+        "read_only_verified": true
+      },
+      {
+        "route": "practice-application",
+        "query": "EVALUATE ROW(\"matching_records\", COALESCE(COUNTROWS(FILTER(Movements, Movements[movement_id]=900099)),0))",
+        "rows": [
+          {
+            "[matching_records]": 0
+          }
+        ],
+        "at": 1796149922.1769948,
+        "read_only_verified": "DAX read"
+      }
+    ],
+    "limitations": [
+      "INFO.PARTITIONS metadata query returned HTTP400; no successful refresh-time read is claimed.",
+      "Initial SQL probe omitted protocol bounds; next omitted child policy propagation. Both were probe plumbing, not engine or permission defects; all reservations retained as charged.",
+      "Matching current totals do not prove aligned versions or historical freshness."
+    ]
+  },
+  "new_wording_not_in_prior_demo_cases": true,
+  "sealed_answers_opened": false,
+  "ungraded_healthnet_scenarios_used": false,
+  "remaining_r27_tickets_used": false
+}
