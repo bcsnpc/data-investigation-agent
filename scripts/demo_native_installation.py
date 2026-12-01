@@ -58,6 +58,25 @@ def control_command(command, cli, resource):
     return cli + ['rest', '--method', 'get', '--url', url, '--output', 'json', '--only-show-errors'] if url else command
 
 
+def check_frozen_case_budget(remaining):
+    """The pinned worker accepts only its default $3 allowance, not a new cap."""
+    if type(remaining) is not int or not 0 < remaining <= 3000000:
+        raise ValueError('DEMO_REMAINING_COST_BOUND')
+    if remaining != 3000000:
+        raise ValueError('DEMO_FROZEN_WORKER_CANNOT_RESUME_WITH_REDUCED_BUDGET')
+
+
+def frozen_budget_spec(spec, remaining):
+    check_frozen_case_budget(remaining)
+    # Preserve the installed spec byte-for-byte in this area. An absent diagnostic
+    # override already means $3; adding a partial override breaks the worker schema.
+    value = deepcopy(spec)
+    expected = {'label': 'UNSCORED_STATIC_DIAGNOSTIC', 'actual_usage_limit_microdollars': 3000000}
+    if 'diagnostic_budget' in value and value['diagnostic_budget'] != expected:
+        raise ValueError('GUIDED_OWNER_DIAGNOSTIC_BUDGET_REQUIRED')
+    return value
+
+
 def install(manifest):
     settings = manifest['native']
     root = Path(manifest['cases']).parent / 'native'
@@ -131,11 +150,7 @@ def install(manifest):
         cfg['platform_cost_observation'] = json.loads(Path(settings['platform_cost_receipt']).read_bytes())['observation']
         selected = next((t for t in manifest['tickets'] if t['request']['estate_id'] == value['estate_id'] and t['request']['text'] == value['text']), None)
         model_spec = json.loads(Path(source.get('ticket_specs', {}).get(value['text'], source['spec'])).read_bytes())
-        if value.get('_demo_remaining_microdollars') is not None:
-            remaining = value['_demo_remaining_microdollars']
-            if type(remaining) is not int or not 0 < remaining <= 3000000: raise ValueError('DEMO_REMAINING_COST_BOUND')
-            limits = model_spec.setdefault('diagnostic_budget', {})
-            limits['actual_usage_limit_microdollars'] = min(limits.get('actual_usage_limit_microdollars', 3000000), remaining)
+        model_spec = frozen_budget_spec(model_spec, value.get('_demo_remaining_microdollars', 3000000))
         if selected and selected.get('saved_intake'):
             ticket = {'intake': deepcopy(selected['saved_intake'])}
         else:
@@ -219,4 +234,5 @@ def install(manifest):
         if any(t.get('saved_intake') and t['request']['text'] == value['text'] and t['request']['estate_id'] == value['estate_id'] for t in manifest['tickets']): return None
         return questions(value)
     runner.clarify = clarify
+    runner.validate_remaining = check_frozen_case_budget
     return runner

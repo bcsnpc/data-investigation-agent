@@ -933,3 +933,5 @@ Owner explicitly permits read-only wake-up of idle serverless ordersops; stop on
 
 
 2026-12-01 owner UI request: add the demo portal question/reply flow using local hash-verified native catalog choices and the existing runner. Preserve the frozen worker image and old outcomes. No new model or estate calls for validation; mocks and seven unchanged replays only. Exact native report names in choices distinguish actual fixture copies. See docs/demo-portal.md.
+
+2026-12-01 demo host repair: preserve the pinned worker budget spec (absent override already defaults to $3); do not inject a partial diagnostic override. Reject reduced-budget continuation before admission because the frozen worker does not support it; never raise the remaining allowance. Release only the zero-cost failed attempt host forecast after Azure terminal readback. Worker image and shared usage unchanged. See docs/demo-portal.md and demo-portal-budget-fix.json.

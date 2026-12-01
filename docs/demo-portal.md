@@ -12,7 +12,7 @@ The host now checks report/page/visual names against its existing hash-verified 
 
 This check uses existing local catalog evidence, with no model call or estate read. Explicit selections are passed into the unchanged worker's text intake as user-confirmed choices. A worker-returned NEEDS_INPUT question is also presented for reply. A reply resumes the host case through the existing runner with the user's added information; it does not restore a model conversation inside the worker. Each worker attempt has its own execution ID and capture.
 
-The pinned worker image remains unchanged. Read-only enforcement, same-origin/server-held authentication, the shared dollar guard, protection and physical limits remain in force. The $3 case model-cost allowance is reduced by prior completed clarification attempts. The HealthNet wording allowlist is unchanged. Interrupted results are labelled stopped before completion and no longer mark every step finished.
+The pinned worker image remains unchanged. Read-only enforcement, same-origin/server-held authentication, the shared dollar guard, protection and physical limits remain in force. The host tracks prior clarification costs. The frozen worker supports only its default $3 budget, so the native adapter refuses a paid follow-up that would need a smaller remaining allowance before admitting another worker. Free catalog replies can continue normally. No allowance is silently raised. The HealthNet wording allowlist is unchanged. Interrupted results are labelled stopped before completion and no longer mark every step finished.
 
 ## Validation
 
@@ -22,3 +22,13 @@ The pinned worker image remains unchanged. Read-only enforcement, same-origin/se
 - No new paid ticket, model call or estate read was used to validate this change. Real Azure continuation with a user reply has not been exercised in this change.
 
 Browser captures and machine-readable checks are local under `.local/demo-kit/portal-qa/`. Reproduce the browser conversation test with `scripts/check_demo_portal.py` in an environment containing the existing test dependencies and Playwright/Edge. The installed API was restarted only after confirming its admissions file was empty.
+
+## Worker-budget regression fix
+
+The first real portal attempt after report selection reached Azure but failed before intake with `GUIDED_OWNER_DIAGNOSTIC_BUDGET_REQUIRED`. The host incorrectly added `diagnostic_budget: {actual_usage_limit_microdollars: 3000000}`. The pinned worker accepts either no override (already defaults to $3) or its complete, specifically labelled diagnostic override; the host had sent a partial override. The earlier mock-only runner checks missed this boundary.
+
+The adapter now preserves the installed worker budget specification unchanged. Regression tests call the actual worker specification validator: the saved bad shape is rejected, the default and complete valid shapes pass, and reduced remaining budgets are refused locally before worker admission. The entry-point source is identical to the pinned image's source d0ede114. This fix changes no worker image, engine rule, paid cap or permission.
+
+The original failed case, capture and answer placeholder remain unchanged. Azure execution job-dia-worker-lmhq182 is Failed, its worker exit is 1 at guided-investigation, and its recorded shared Anthropic delta is zero. Its unused $4 host-only admission forecast was released after terminal readback; no shared usage counter was altered. See `demo-portal-budget-fix.json`. A new submission is required to retry the original failed case; no paid retry was launched by this change.
+
+Validation: 45 focused tests passed, including the real worker-validator regression, plus the mock Edge desktop/mobile question/reply/reload flow. The exact installed Practice specification passes the actual validator offline. No new live ticket, estate query or AI call was made. The local API was restarted with the corrected adapter. Real Azure investigation after this fix remains untested.

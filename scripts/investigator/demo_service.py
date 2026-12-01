@@ -114,6 +114,10 @@ class DemoService(Service):
             return
         spent = sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case.get('attempts', []))
         if spent >= 3000000: raise RequestError('CASE_ACTUAL_COST_LIMIT_REACHED')
+        check_budget = getattr(self.live_runner, 'validate_remaining', None)
+        try:
+            if check_budget: check_budget(3000000 - spent)
+        except ValueError as error: raise RequestError(str(error)) from None
         execution_id = uuid4().hex
         try: admission = self.live_runner.admit(case['request'], case_id=execution_id)
         except ValueError as error: raise RequestError(str(error)) from None
