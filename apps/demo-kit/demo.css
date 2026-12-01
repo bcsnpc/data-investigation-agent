@@ -72,3 +72,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border:1px
 .main{align-content:start}
 
 table{table-layout:fixed;min-width:560px}th:nth-child(2){width:90px}th:nth-child(3){width:34%}td.num{white-space:normal}
+
+/* Conversation portal: exact native choice names remain distinguishable. */
+.conversation h2{margin:0}.conversation #conversation{display:grid;gap:12px;margin-top:18px;max-height:420px;overflow:auto}.message{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{justify-self:end;background:#eaf1fb}.message.assistant{justify-self:start;background:var(--soft)}.message strong{display:block;font-size:12px;color:var(--mute);margin-bottom:5px}.conversation-empty{color:var(--mute);font-size:14px}#reply-form{border-top:1px solid var(--rule);margin-top:18px;padding-top:12px}#clarifying-question{font-weight:600}#reply-error{color:#a22;font-size:14px}.interrupted{background:#fff7e8!important;border-color:#b87913!important}.interrupted .badge{background:#946511!important}.waiting{background:#fff7d6;color:#6b5200}.conversation button{margin-top:8px}#case-state{white-space:normal}

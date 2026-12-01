@@ -142,8 +142,8 @@ def create_app(service, auth, *, port):
     def app(env, start):
         status, body, principal, identity = 500, {'error': 'INTERNAL_ERROR'}, None, None
         method, path = env.get('REQUEST_METHOD', ''), env.get('PATH_INFO', '')
-        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/result)?', path)
-        route = '/v1/investigations/{id}' + ('/result' if match and match[2] else '') if match else path if path in ('/v1/health', '/v1/investigations') else 'UNKNOWN'
+        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/(?:result|replies))?', path)
+        route = '/v1/investigations/{id}' + (match[2] or '') if match else path if path in ('/v1/health', '/v1/investigations') else 'UNKNOWN'
         try:
             if env.get('HTTP_HOST') not in hosts or env.get('HTTP_ORIGIN') not in (None, '', *('http://' + host for host in hosts)):
                 raise PermissionError('LOOPBACK_SAME_ORIGIN_REQUIRED')
@@ -151,7 +151,7 @@ def create_app(service, auth, *, port):
             if env.get('QUERY_STRING'): raise RequestError('Query parameters are not supported')
             if method == 'GET' and path == '/v1/health':
                 status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
-            elif method == 'POST' and path == '/v1/investigations':
+            elif method == 'POST' and (path == '/v1/investigations' or match and match[2] == '/replies'):
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
                 except ValueError: raise RequestError('Content-Length required') from None
@@ -159,9 +159,13 @@ def create_app(service, auth, *, port):
                 from .provider_tape_contract import parse
                 try: value = parse(env['wsgi.input'].read(length))
                 except (ValueError, UnicodeError): raise RequestError('Invalid JSON') from None
-                identity = service.submit(value, principal, auth.estates)
+                if match:
+                    identity = match[1]
+                    if not hasattr(service, 'reply'): raise RequestError('REPLIES_NOT_INSTALLED')
+                    identity = service.reply(identity, value, principal, auth.estates)
+                else: identity = service.submit(value, principal, auth.estates)
                 status, body = 202, {'case_id': identity, 'status_url': '/v1/investigations/' + identity}
-            elif method == 'GET' and match:
+            elif method == 'GET' and match and match[2] != '/replies':
                 identity = match[1]
                 case = service.get(identity, principal, auth.estates)
                 body = case.get('result', {'status': case['status']}) if match[2] else {
@@ -170,6 +174,9 @@ def create_app(service, auth, *, port):
                 if not match[2]:
                     body.update(progress=case.get('progress', []), started_at=case.get('started_at'),
                                 elapsed_seconds=case.get('elapsed_seconds'), error=case.get('error'))
+                    if 'conversation' in case: body['conversation'] = case['conversation']
+                    if case.get('status') == 'CLARIFYING':
+                        body.update(question=case['question'], reply_url='/v1/investigations/' + identity + '/replies')
                 status = 200
             else: status, body = 404, {'error': 'NOT_FOUND'}
         except PermissionError as error: status, body = 401 if principal is None else 403, {'error': str(error)}

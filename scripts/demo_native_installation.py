@@ -131,9 +131,16 @@ def install(manifest):
         cfg['platform_cost_observation'] = json.loads(Path(settings['platform_cost_receipt']).read_bytes())['observation']
         selected = next((t for t in manifest['tickets'] if t['request']['estate_id'] == value['estate_id'] and t['request']['text'] == value['text']), None)
         model_spec = json.loads(Path(source.get('ticket_specs', {}).get(value['text'], source['spec'])).read_bytes())
+        if value.get('_demo_remaining_microdollars') is not None:
+            remaining = value['_demo_remaining_microdollars']
+            if type(remaining) is not int or not 0 < remaining <= 3000000: raise ValueError('DEMO_REMAINING_COST_BOUND')
+            limits = model_spec.setdefault('diagnostic_budget', {})
+            limits['actual_usage_limit_microdollars'] = min(limits.get('actual_usage_limit_microdollars', 3000000), remaining)
         if selected and selected.get('saved_intake'):
             ticket = {'intake': deepcopy(selected['saved_intake'])}
-        else: ticket = {'text': value['text']}
+        else:
+            from investigator.demo_conversation import worker_text
+            ticket = {'text': worker_text(value)}
         if value.get('screenshot'):
             raw = base64.b64decode(value['screenshot'], validate=True)
             checksum = hashlib.sha256(raw).hexdigest()
@@ -196,4 +203,20 @@ def install(manifest):
                 records.append({'demo_event': saved['demo_event']})
             fetched.add(name)
         return records
-    return HarnessRunner(root=root, prepare=prepare, budget=budget, round_start=start, admit=admit, progress=progress)
+    runner = HarnessRunner(root=root, prepare=prepare, budget=budget, round_start=start, admit=admit, progress=progress)
+    from investigator.demo_conversation import CatalogQuestions, asset_catalog
+    catalogs = {}
+    for estate, source in settings['estates'].items():
+        spec = json.loads(Path(source['spec']).read_bytes())
+        ref = spec['assets']
+        path = Path(source['inputs']) / Path(ref['path']).name
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != ref['sha256']: raise ValueError('DEMO_CATALOG_HASH_DIFFERS')
+        retained = json.loads(raw)
+        catalogs[estate] = asset_catalog(retained['assets'] if isinstance(retained, dict) else retained)
+    questions = CatalogQuestions(catalogs)
+    def clarify(value):
+        if any(t.get('saved_intake') and t['request']['text'] == value['text'] and t['request']['estate_id'] == value['estate_id'] for t in manifest['tickets']): return None
+        return questions(value)
+    runner.clarify = clarify
+    return runner

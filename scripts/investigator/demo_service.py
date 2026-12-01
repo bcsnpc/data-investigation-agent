@@ -89,6 +89,75 @@ def present(outcome):
 
 
 class DemoService(Service):
+    def _ask(self, case, question):
+        """Names/choices are catalog or engine evidence, not browser assertions."""
+        if not isinstance(question, dict) or not question.get('text'):
+            raise RequestError('CLARIFICATION_QUESTION_REQUIRED')
+        fields = []
+        for field in question.get('fields', []):
+            if field.get('field') not in ('report', 'page', 'visual'): continue
+            choices = [{'id': str(c['id']), 'name': str(c['name'])} for c in field.get('choices', [])
+                       if isinstance(c, dict) and c.get('id') and c.get('name')]
+            if choices: fields.append({'field': field['field'], 'choices': choices})
+        case['question'] = {'id': uuid4().hex, 'text': question['text'], 'fields': fields}
+        case['status'] = 'CLARIFYING'
+        case.setdefault('conversation', []).append({'role': 'assistant', 'text': question['text']})
+        case.pop('result', None)
+        self._write(case['id'], case)
+
+    def _continue(self, case):
+        checker = getattr(self.live_runner, 'clarify', None)
+        try: question = checker(case['request']) if checker else None
+        except ValueError as error: raise RequestError(str(error)) from None
+        if question:
+            with self.lock: self._ask(case, question)
+            return
+        spent = sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case.get('attempts', []))
+        if spent >= 3000000: raise RequestError('CASE_ACTUAL_COST_LIMIT_REACHED')
+        execution_id = uuid4().hex
+        try: admission = self.live_runner.admit(case['request'], case_id=execution_id)
+        except ValueError as error: raise RequestError(str(error)) from None
+        case.update(status='RUNNING', admission=admission)
+        case.pop('question', None)
+        case.setdefault('attempts', []).append({'execution_id': execution_id, 'status': 'RUNNING'})
+        case['remaining_microdollars'] = 3000000 - spent
+        with self.lock: self._write(case['id'], case)
+        Thread(target=self._run, args=(case, execution_id), daemon=True).start()
+
+    def reply(self, identity, submitted, principal, allowed):
+        with self.lock:
+            case = self.get(identity, principal, allowed)
+            if case['status'] != 'CLARIFYING': raise RequestError('CASE_NOT_WAITING_FOR_REPLY')
+            question = case['question']
+            if not isinstance(submitted, dict) or not {'question_id', 'answers'} <= set(submitted) <= {'question_id', 'answers', 'text'}:
+                raise RequestError('QUESTION_ID_AND_ANSWERS_REQUIRED')
+            if submitted['question_id'] != question['id']: raise RequestError('STALE_QUESTION')
+            answers = submitted['answers']
+            if not isinstance(answers, dict) or set(answers) != {f['field'] for f in question['fields']}:
+                raise RequestError('ANSWER_EACH_REQUESTED_FIELD')
+            reply_text = submitted.get('text', '')
+            if not isinstance(reply_text, str) or len(reply_text) > 2000:
+                raise RequestError('REPLY_TEXT_BOUND')
+            if not question['fields'] and not reply_text.strip(): raise RequestError('REPLY_REQUIRED')
+            selected = {}
+            for field in question['fields']:
+                choices = [c for c in field['choices'] if c['id'] == answers[field['field']]]
+                if len(choices) != 1: raise RequestError('ANSWER_OUTSIDE_OFFERED_CHOICES')
+                selected[field['field']] = choices[0]['name']
+            case['request'].update(selected)
+            if reply_text.strip():
+                case['request']['text'] += '\n\nUser reply: ' + reply_text.strip()
+                if len(case['request']['text']) > 100000: raise RequestError('TICKET_TEXT_BOUND')
+            case['conversation'].append({'role': 'user', 'text': '; '.join(k + ': ' + v for k, v in selected.items()) or reply_text.strip()})
+            # Serialize retries/replies: a duplicate POST must never launch twice.
+            case['status'] = 'RESUMING'
+            self._write(identity, case)
+            try: self._continue(case)
+            except Exception:
+                case['status'] = 'CLARIFYING'; self._write(identity, case)
+                raise
+        return identity
+
     def _write(self, name, value):
         path = self.root / (name + '.json')
         if re.fullmatch('[0-9a-f]{32}', name) and path.exists():
@@ -126,19 +195,18 @@ class DemoService(Service):
         identity = uuid4().hex
         case = dict(id=identity, estate_id=value['estate_id'], requester=principal, status='RUNNING',
                     mode='LIVE', request=value, progress=[], events=[],
+                    conversation=[{'role': 'user', 'text': value['text']}],
                     started_at=datetime.now(timezone.utc).isoformat())
         # Admission (including the shared budget and round cap) precedes any worker.
-        try: admission = self.live_runner.admit(value, case_id=identity)
-        except ValueError as error:
-            from .planner_recording import _safe
-            _safe(str(error).encode())
-            raise RequestError(str(error)) from None
-        case['admission'] = admission
         with self.lock: self._write(identity, case)
-        Thread(target=self._run, args=(case,), daemon=True).start()
+        try: self._continue(case)
+        except Exception:
+            case.update(status='FAILED', error='ADMISSION_REFUSED')
+            with self.lock: self._write(identity, case)
+            raise
         return identity
 
-    def _run(self, case):
+    def _run(self, case, execution_id=None):
         started = time.monotonic()
         def emit(event):
             # The runner projects trace events; raw auth/config/prompts never enter here.
@@ -148,9 +216,21 @@ class DemoService(Service):
                 case['elapsed_seconds'] = round(time.monotonic() - started, 2)
                 self._write(case['id'], case)
         try:
-            raw = self.live_runner.run(case['request'], case_id=case['id'], emit=emit)
+            run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', 3000000)}
+            raw = self.live_runner.run(run_request, case_id=execution_id or case['id'], emit=emit)
+            body = raw.get('result', raw)
+            if body.get('status') == 'NEEDS_INPUT':
+                question = body.get('question') or body.get('intake', {}).get('question')
+                if isinstance(question, dict):
+                    case['attempts'][-1].update(status='CLARIFYING', result=present(raw))
+                    with self.lock: self._ask(case, question)
+                    return
             result = present(raw)
-            case.update(status='COMPLETED', result=result)
+            status = 'INTERRUPTED' if result.get('status') in ('INTERRUPTED', 'FAILED', 'HELD') else 'COMPLETED'
+            case.update(status=status, result=result)
+            case['attempts'][-1].update(status=status, result=deepcopy(result))
+            result['conversation_cost_microdollars'] = sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case['attempts'])
+            case['conversation'].append({'role': 'assistant', 'text': result['explanation']})
             # Recording is the exact projected result plus the authentic progress log.
             recording = dict(request={**case['request'], 'mode': 'replay'}, result=result,
                              progress=deepcopy(case['progress']), live_case_id=case['id'])
