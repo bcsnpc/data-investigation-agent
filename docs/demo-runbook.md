@@ -93,3 +93,16 @@ Explicit replay-only server fallback:
 The December source restoration and scoped visibility checks passed: original source hashes restored, application model 7,661, warehouse model 8,765. These are observational snapshots, not proof of aligned versions or global absence of RLS. Frozen R27 and HealthNet checkpoints remain unchanged; no sealed answers were opened for rehearsal.
 
 Shell live rehearsal completed: Azure `job-dia-worker-u2js9zi` Succeeded; same API, As designed, 299.24 seconds end to end / 255.55 seconds engine, four model calls, $0.688481. Receipt: `demo-shell-live-rehearsal.json`.
+
+
+## Display refresh, December 1
+
+The demo page follows the supplied `dia-ui-target.html`: readable ticket and chips, five progress pills, six role-based layer boxes, newest-first activity, concise verdict and math, calculation/limitations, routing, expandable query evidence and metrics. SQL/DAX stays behind details; raw JSON opens only on request. No AI writes the display prose. Unknown event kinds show Working and are logged. Native query timestamps are shown where available; other times are when the view observed the event.
+
+Layer values are observations, not invented full-path proof. Noncomparable subset totals and diagnostic counts cannot overwrite a full total. Report stays unchecked when only the model was queried. A shared HealthNet warehouse is displayed once as Gold, with Silver unchecked. A bookmarked case has no original question in the existing status contract: this tab remembers its own submitted text; a new tab without it shows an explicit unavailable message rather than guessing.
+
+All four replays pass the visible-text and layer-state checks, with unchanged returned JSON, zero AI calls and zero live admissions. Screenshots (in-progress and result for each) are in `.local/demo-kit/ui-screens/`; receipt `demo-display-check.json`. Repeat the browser check with:
+
+```powershell
+.local/demo-kit/browser-env/Scripts/python.exe scripts/check_demo_display_replays.py
+```
