@@ -24,6 +24,22 @@ from investigator.provider_budget import report
 from investigator.build_phase import shared_physical_rows, physical_status
 
 
+def rebind_capture(policy, *, account_url, old_prefix, new_prefix, run_id):
+    """Move exactly one existing capture binding to this demo's private prefix."""
+    from investigator.adapters.runner_blobs import declaration
+    value = deepcopy(policy)
+    matches = []
+    for actor in value['identities'].values():
+        for grant in actor.get('runner_captures', []):
+            if (grant['account_url'] == account_url and grant['prefix'] == old_prefix
+                    and grant['run_id'] == run_id):
+                matches.append(grant)
+    if len(matches) != 1: raise ValueError('DEMO_EXACT_CAPTURE_BINDING_REQUIRED')
+    matches[0]['prefix'] = new_prefix
+    declaration(matches[0])
+    return value
+
+
 def control_command(command, cli, resource):
     """Same proven ARM GET spelling; never convert or retry a start POST."""
     if command[:len(cli)] != cli: return command
@@ -140,9 +156,12 @@ def install(manifest):
             capture_output=True, text=True, timeout=180)
         if upload.returncode: raise RuntimeError('DEMO_INPUT_UPLOAD_FAILED')
         old = cfg['run_id']; cfg['run_id'] = identity; cfg['image'] = image
+        old_prefix = cfg['capture']['prefix']
         cfg['capture']['prefix'] = 'demo-kit/runner'
         env = json.loads(json.dumps(cfg['environment']).replace(old, identity))
-        policy = json.loads(env['DIA_PLATFORM_GATEWAY_POLICY'])
+        policy = rebind_capture(json.loads(env['DIA_PLATFORM_GATEWAY_POLICY']),
+            account_url=cfg['capture']['account_url'], old_prefix=old_prefix,
+            new_prefix=cfg['capture']['prefix'], run_id=identity)
         for actor in policy['identities'].values():
             for grant in actor.get('http', []):
                 if grant.get('method') == 'GET' and grant.get('url') == cfg['input']['url']: grant['url'] = url

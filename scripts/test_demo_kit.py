@@ -116,6 +116,23 @@ class DemoTests(unittest.TestCase):
         start=cli+['rest','--method','post','--url','https://management.azure.com'+resource+'/start?api-version=2025-01-01']
         self.assertEqual(control_command(start,cli,resource),start)
 
+    def test_demo_capture_rebinding_survives_actual_execution_binding(self):
+        from demo_native_installation import rebind_capture
+        from investigator.adapters.runner_schedule import bind_execution
+        scope=dict(account_url='https://example.blob.core.windows.net',prefix='prior/run',run_id='demo-one',max_bytes=1024)
+        policy={'identities':{'capture':{'runner_captures':[scope]}}}
+        updated=rebind_capture(policy,account_url=scope['account_url'],old_prefix='prior/run',new_prefix='demo-kit/runner',run_id='demo-one')
+        self.assertEqual(scope['prefix'],'prior/run')
+        cfg={'per_execution':True,'run_id':'demo-one','capture':dict(account_url=scope['account_url'],prefix='demo-kit/runner'),
+             'environment':{'DIA_PLATFORM_GATEWAY_POLICY':json.dumps(updated)},'checks':{}}
+        bound=bind_execution(cfg,identifier='fresh-worker')
+        grant=json.loads(bound['environment']['DIA_PLATFORM_GATEWAY_POLICY'])['identities']['capture']['runner_captures'][0]
+        self.assertEqual(grant,{**scope,'prefix':'demo-kit/runner','run_id':'fresh-worker'})
+        with self.assertRaisesRegex(ValueError,'EXACT_CAPTURE'):
+            rebind_capture(policy,account_url=scope['account_url'],old_prefix='unknown',new_prefix='demo-kit/runner',run_id='demo-one')
+        with self.assertRaisesRegex(ValueError,'EXACT_CAPTURE'):
+            rebind_capture({'identities':{'capture':{'runner_captures':[scope,scope]}}},account_url=scope['account_url'],old_prefix='prior/run',new_prefix='demo-kit/runner',run_id='demo-one')
+
     def test_round_stop_and_persistent_claims(self):
         runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:35000000,round_start=0,admit=lambda _: {},progress=None)
         with self.assertRaisesRegex(ValueError,'35USD'): runner.admit({},case_id='one')
