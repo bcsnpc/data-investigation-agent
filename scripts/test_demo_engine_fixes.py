@@ -8,10 +8,13 @@ from investigator.conclusion_contract import validate
 from investigator.ai_investigation import read_attempt_status
 from investigator.terminal_findings import report
 
+FIXTURE=Path(__file__).resolve().parent/'fixtures/demo-fixes-filtered-trace.json'
+
 class DemoFixesTests(unittest.TestCase):
     def setUp(self):
-        self.trace=json.loads((Path(__file__).resolve().parent/'fixtures/demo-fixes-filtered-trace.json').read_bytes())
+        self.trace=json.loads(FIXTURE.read_bytes()) if FIXTURE.exists() else None
 
+    @unittest.skipUnless(FIXTURE.exists(), 'Saved trace data is intentionally excluded from the public code-only image; exercised by the full-repository gate')
     def test_saved_correct_draft_no_longer_rejected_as_display_verification(self):
         f=self.trace;case={'intake':deepcopy(f['intake']),'context':f['context'],'queries':f['queries']}
         draft=deepcopy(f['draft']);draft['evidence_ids']=draft['checked']
@@ -43,6 +46,7 @@ class DemoFixesTests(unittest.TestCase):
         a={'proposal':{'compared_with':{'kind':'NOTHING'}},'figure_mentions':[{'role':'COMPARISON','reference':reference(text,x)}for x in ('30','32')]}
         with self.assertRaisesRegex(ValueError,'COMPETING_COMPARISON'):comparison_proposal(text,a)
 
+    @unittest.skipUnless(FIXTURE.exists(), 'Saved trace data is intentionally excluded from the public code-only image; exercised by the full-repository gate')
     def test_saved_timeout_has_later_success_visible_without_false_scope_equivalence(self):
         qs=self.trace['queries'];rows=read_attempt_status(qs);row=next(r for r in rows if r['failed_query_id']==qs[0]['id'])
         self.assertIn(qs[8]['id'],row['later_successful_query_ids'])
@@ -51,6 +55,7 @@ class DemoFixesTests(unittest.TestCase):
         self.assertEqual(read_attempt_status([qs[0],later])[0]['status'],'RECOVERED_SAME_QUERY')
         self.assertEqual(qs[0]['status'],'ERROR')
 
+    @unittest.skipUnless(FIXTURE.exists(), 'Saved trace data is intentionally excluded from the public code-only image; exercised by the full-repository gate')
     def test_saved_decisive_rows_are_not_lost_from_delivery(self):
         f=self.trace;before=deepcopy(f['queries']);r=report(outcome={'status':'ANSWERED'},queries=f['queries'],context=f['context'])
         for q in f['queries']:
