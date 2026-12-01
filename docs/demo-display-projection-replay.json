@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "case": "earlier:form-v2-fixture-quantity-v1",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [
+        "warehouse_gold_e1b8e1"
+      ],
+      "new_highlights": [
+        "warehouse_gold_e1b8e1"
+      ]
+    },
+    {
+      "case": "earlier:form-v2-record-absent-everywhere-v1",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "earlier:form-v2-record-repeated-gold-v2",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "earlier:form-v2-screenshot-record-01-v1",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "earlier:HN-001",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "earlier:HN-011",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "demo:344e73c0caf74e9fba146096e232bf09",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "demo:74571afd66ef4415b0f1cf1c995b6601",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "demo:aec5867db750412da53a6f0ce704e979",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": [
+        "warehouse_gold_e1b8e1"
+      ]
+    },
+    {
+      "case": "demo:bf903ffce11b4680ac95dc71da1a25b0",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "demo:da673a83194f44ce8f154dba9d4b476a",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [],
+      "new_highlights": []
+    },
+    {
+      "case": "demo:f87c05123d5544c88bc50e240e61ae6b",
+      "classification_unchanged": true,
+      "answer_and_evidence_unchanged": true,
+      "old_highlights": [
+        "warehouse_gold_e1b8e1"
+      ],
+      "new_highlights": [
+        "warehouse_gold_e1b8e1"
+      ]
+    }
+  ],
+  "classification_changes": 0,
+  "answer_or_evidence_changes": 0,
+  "ai_calls": 0,
+  "estate_reads": 0,
+  "scope": "Host-only display projection; pinned live worker remains6886. Six earlier saved traces plus completed live captures; not a new investigation replay or grade."
+}

@@ -1,0 +1,21 @@
+{
+  "video": {
+    "file": "C:\\temp\\dia-r26-build\\demo\\recording\\dia-demo-backup.mp4",
+    "seconds": 405.4,
+    "bytes": 5176736,
+    "sha256": "7ae898f29128703a45cbae0391189584afd2840751d61c38c271fb3b8b6edabc",
+    "live_case": "f87c05123d5544c88bc50e240e61ae6b",
+    "description": "Recorded real UI submission and delivered live finding, two labelled earlier-result replays, actual saved live result with expandable evidence. Waiting edited; not a continuous laptop boot recording.",
+    "model_calls_for_edit": 0
+  },
+  "storage": {
+    "blob": "https://diaplatformd5dd7d65.blob.core.windows.net/captures/demo-kit/backup/7ae898f29128703a45cbae0391189584afd2840751d61c38c271fb3b8b6edabc.mp4",
+    "sha256": "7ae898f29128703a45cbae0391189584afd2840751d61c38c271fb3b8b6edabc",
+    "bytes": 5176736,
+    "tier": "Cool",
+    "azure_content_md5_matches": true,
+    "downloaded": false,
+    "local_copy_retained": true,
+    "credentials_or_signin_shown": false
+  }
+}
