@@ -34,6 +34,12 @@ class DemoFixesTests(unittest.TestCase):
         self.assertEqual(p['compared_with']['figure']['precision'],'EXACT')
         self.assertEqual(args['proposal']['compared_with']['kind'],'NOTHING')
 
+    def test_existing_source_comparison_does_not_require_unstated_numeric_precision(self):
+        from test_round23_text_resolver import reference
+        text='Report 37, source around 30.'
+        a={'proposal':{'compared_with':{'kind':'SOURCE_SYSTEM','source':'declared-source'}},'figure_mentions':[{'role':'COMPARISON','reference':reference(text,'around 30')}]}
+        self.assertEqual(comparison_proposal(text,a),a['proposal'])
+
     def test_identifiers_dates_and_missing_comparison_do_not_invent_one(self):
         from test_round23_text_resolver import reference
         text='Record 91 on 2026-01-02 has 37 units.'

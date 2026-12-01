@@ -74,6 +74,8 @@ def extraction_tools(catalog=None):
 def comparison_proposal(text,args):
     ts=tokens(text)
     proposal=deepcopy(args['proposal'])
+    if proposal.get('compared_with',{}).get('kind','NOTHING')!='NOTHING':
+        return proposal  # Existing mapped comparisons keep their established validation path.
     # A role-labelled, verbatim comparison numeral cannot disappear just
     # because the mapper failed to bind the external system's catalog ID.
     comparisons={}
