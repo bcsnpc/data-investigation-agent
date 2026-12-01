@@ -108,6 +108,18 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(split_ticket_attachment(legacy),(legacy,None))
         with self.assertRaises(Exception): split_ticket_attachment({'text':'q','screenshot':{'sha256':'not-a-hash','field_names':[]}})
 
+    def test_sum_aliases_highlight_only_matching_unfiltered_integer_quantity(self):
+        layers={k:{'label':k,'objects':[{'id':k,'metadata':{'columns':[{'name':'units','data_type':'bigint'}]}}]} for k in ('source','gold')}
+        rows=[dict(id='s',layer='source',asset_ids=['source'],purpose='compare',text='SELECT SUM(CAST(units AS bigint)) AS source_units FROM app.movements',result={'rows':[{'source_units':7}]}),
+              dict(id='g',layer='gold',asset_ids=['gold'],purpose='compare',text='SELECT SUM(units) AS gold_units FROM dbo.values_table',result={'rows':[{'gold_units':9}]}),
+              dict(id='subset',layer='gold',asset_ids=['gold'],purpose='compare',text='SELECT SUM(units) AS product_units FROM dbo.values_table WHERE product_id=7',result={'rows':[{'product_units':3}]})]
+        context={'layers':layers,'system_of_record':{'layer':'source','declared':True,'admitted_in_case':True,'reachable':True}}
+        v=present({'conclusion':'DEVIATION','case':{'context':context,'queries':rows}})
+        self.assertEqual([x['changed']for x in v['layer_trace']],[False,True,False])
+        layers['source']['objects'][0]['metadata']['columns'][0]['data_type']='decimal'
+        v=present({'conclusion':'DEVIATION','case':{'context':context,'queries':rows}})
+        self.assertFalse(any(x['changed']for x in v['layer_trace']))
+
     def test_arm_get_compatibility_never_rewrites_start(self):
         from demo_native_installation import control_command
         cli=['python','-m','azure.cli'];resource='/subscriptions/s/resourceGroups/g/providers/Microsoft.App/jobs/job-demo'

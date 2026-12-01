@@ -16,6 +16,34 @@ from .investigation_api import Service, ReplayEngine, request, RequestError, cre
 from .process_tape import uuid4
 
 
+def scalar_metric(row, layers):
+    """Compare integer sums across aliases, only for unfiltered single-table reads."""
+    try:
+        import sqlglot
+        from sqlglot import exp
+        node = sqlglot.parse_one(row['text'], read='tsql')
+        if (not isinstance(node, exp.Select) or len(node.expressions) != 1
+                or any(node.args.get(k) for k in ('where', 'group', 'having', 'joins', 'distinct'))
+                or len(list(node.find_all(exp.Table))) != 1 or list(node.find_all(exp.Subquery))):
+            return None
+        value = node.expressions[0].unalias()
+        if not isinstance(value, exp.Sum): return None
+        column = value.this
+        if isinstance(column, exp.Cast):
+            if column.args['to'].sql().upper() != 'BIGINT': return None
+            column = column.this
+        if not isinstance(column, exp.Column): return None
+        objects = layers.get(row.get('layer'), {}).get('objects', [])
+        selected = [o for o in objects if o.get('id') in row.get('asset_ids', [])]
+        types = {str(c.get('data_type', '')).lower() for o in selected
+                 for c in o.get('metadata', {}).get('columns', [])
+                 if c.get('name', '').lower() == column.name.lower()}
+        if not types or not types <= {'tinyint', 'smallint', 'int', 'integer', 'bigint'}: return None
+        return ('unfiltered-integer-sum', column.name.lower())
+    except Exception:
+        return None
+
+
 def present(outcome):
     """Only allowlisted delivered fields cross the UI boundary; never prompts/config."""
     body = outcome.get('result', outcome)
@@ -36,7 +64,7 @@ def present(outcome):
     context = body.get('case', {}).get('context', {})
     source = context.get('system_of_record') or {}
     source_layer = source.get('layer') if all(source.get(k) is True for k in ('admitted_in_case', 'declared', 'reachable')) else None
-    reference = {}
+    reference = {}; keys = {}
     for item, row in zip(evidence, queries):
         rows = (row.get('result') or {}).get('rows', [])
         if row.get('purpose') not in ('recreate', 'compare') or len(rows) != 1 or not isinstance(rows[0], dict) or len(rows[0]) != 1: continue
@@ -46,10 +74,13 @@ def present(outcome):
             parsed = Decimal(str(number))
             if not parsed.is_finite(): continue
         except InvalidOperation: continue
-        if row.get('layer') == source_layer: reference[metric] = parsed
+        key = scalar_metric(row, layers) or ('named-output', metric)
+        keys[row['id']] = key
+        if row.get('layer') == source_layer: reference[key] = parsed
         layer_trace.append(dict(layer=item['layer'], metric=metric, value=number, changed=False, evidence_id=row['id']))
     for point in layer_trace:
-        point['changed'] = badge == 'Deviation' and point['metric'] in reference and Decimal(str(point['value'])) != reference[point['metric']]
+        key = keys[point['evidence_id']]
+        point['changed'] = badge == 'Deviation' and key in reference and Decimal(str(point['value'])) != reference[key]
     return dict(verdict=badge, raw_verdict=conclusion, layer_trace=layer_trace,
                 explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
                 evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),
