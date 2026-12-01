@@ -1,0 +1,34 @@
+{
+  "status": "IN_PROGRESS",
+  "grading": "Owner-authorized comparison with earlier graded result; OpenAI credit expired. Not new independent grades.",
+  "runs": [
+    {
+      "ticket": "form-v2-fixture-quantity-v1",
+      "case_id": "f87c05123d5544c88bc50e240e61ae6b",
+      "interface": "browser UI",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+      "status": "COMPLETED",
+      "verdict": "Deviation",
+      "comparison": "matches earlier graded result",
+      "basis": "Same source/Bronze/Silver7661 versusGold8765, extra product7 rate match doubles1104 to2208; observed406rows360IDs; nine current read-only queries and native join definition cited. No new independent grade; OpenAI credit expired.",
+      "engine_wall_seconds": 259.348801354,
+      "ui_wall_seconds": 387.4440507999998,
+      "cost_microdollars": 682464,
+      "model_calls": 4,
+      "query_count": 9,
+      "capture_seal": "5629d3fe3974fa386897792933b29e6e742663dda834d20c648f7990800e22f9",
+      "kept": false,
+      "kept_reason": "Second matching live UI run required"
+    }
+  ],
+  "plumbing_attempts": [
+    {
+      "case_id": "b4ef9c54626a47c4bf711b735287d81f",
+      "status": "UNSCORED_PLUMBING",
+      "ai_cost_microdollars": 0
+    }
+  ],
+  "round_cap_microdollars": 40000000,
+  "admission_stop_microdollars": 35000000,
+  "protected_microdollars": 8000000
+}
