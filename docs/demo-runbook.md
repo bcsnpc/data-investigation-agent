@@ -12,6 +12,10 @@ Use one question box and Start investigation. Use an example only fills the box.
 
 Open a saved issue using http://127.0.0.1:8788/# followed by its API case ID. For a labelled replay, open http://127.0.0.1:8788/#replay, choose an example and start. Replay makes no live estate/model calls. The original raw replay result is unchanged; hash-pinned presentation metadata supplies its scanned lineage and native definitions.
 
+Investigations reopens the retained issue rather than starting a new one. Switching to Estates, reloading, or reopening the portal preserves the last case reference. Only New investigation opens a blank composer. After updating the frontend, use Ctrl+Shift+R once. A stopped issue remains Interrupted; it is not silently submitted again.
+
+Report choices highlight immediately and show Sending your answer while the reply is in flight. Duplicate clicks are ignored. If the reply is refused, the reason stays beside the question and the controls re-enable; do not create another ticket to refresh an active one. The existing one-run budget guard still applies. See demo-ui-navigation-fix.md for the owner stop and the navigation/reply race regression tests.
+
 Click the blue SQL, DAX or definition tags to inspect captured text, object, duration, rows or error. For developers contains the observed path, code excerpts, proof, limitations and run details. Copy handoff for engineer includes the recorded queries. Missing data is omitted; untraced links are dashed. HealthNet's shared physical warehouse is one Silver / Gold node, not two claimed reads. A Report value labelled recreated via model is a measure recreation, not a screenshot read.
 
 The demo cap is unchanged: stop new live admissions at $35, with the existing $8 cash protection and shared dollar/physical ledgers. Every live ticket has a durable intent, execution ID and measured cost; never resubmit just because a browser closed. Reopen the existing case and reconcile its execution first. SQL inactivity auto-pause is normal; a read wakes it. Error 42119 or any paid-continuation prompt stops live admissions. Never enable paid SQL.
