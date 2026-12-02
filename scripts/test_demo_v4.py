@@ -201,6 +201,26 @@ class BrowserNavigationTests(unittest.TestCase):
     def completed(self):
         self.page.locator('#developers').wait_for(state='attached',timeout=15000)
 
+    def test_saved_ratio_answer_in_browser_without_live_calls(self):
+        from unittest.mock import patch
+        fixture=json.loads(Path('tests/fixtures/demo-receipt-share-display.json').read_bytes())
+        result={'verdict':'As designed','display':fixture,'evidence':fixture['queries'],'explanation':fixture['conclusion']['direct_answer']}
+        self.setup.runner.clarify=lambda _:None
+        self.setup.submitted['text']='Receipt Share is about 0.62 for this selection. Why is it different?'
+        with patch('investigator.demo_service.present',return_value=result):
+            self.submit();self.completed()
+        self.page.locator('#tab-activity').click()
+        text=self.page.locator('#answer').inner_text()
+        self.assertIn('92 of the 149',text);self.assertIn('0.67',text)
+        self.assertIn('0.62',self.page.locator('#title').inner_text())
+        self.assertEqual(self.page.locator('.trail-value').all_text_contents(),['0.6174','0.6174'])
+        output=Path('.local/demo-kit/ui-screens-v5/ratio');output.mkdir(parents=True,exist_ok=True)
+        self.page.screenshot(path=str(output/'ticket8-answer.png'),full_page=True)
+        self.page.locator('.lineage-link').click()
+        self.assertTrue(self.page.locator('#lineage-drawer').is_visible())
+        self.page.screenshot(path=str(output/'ticket8-drawer.png'),full_page=True)
+        self.assertEqual(self.errors,[])
+
     def test_explicit_report_selection_and_free_text_reply(self):
         self.submit();self.page.locator('.opt').first.wait_for()
         names=self.page.locator('.opt').all_text_contents();self.assertEqual(len(names),len(set(names)))

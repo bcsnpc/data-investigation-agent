@@ -36,13 +36,14 @@ function sentence(e){if(e.sentence)return sentences(e.sentence,1)||'Working…';
  const templates={'Ticket':'Read the submitted question.','Understand':'Read the question and supplied comparison.','Pick target':'Found the target visual and its recorded scope.','Path':'Loaded the declared upstream path.','Query started':'Started a read-only check.','Planning started':'Working out the next check.','Planning finished':'Finished planning the next check.','Definition':'Read the recorded definition.','Checks':'Recorded the proof check.','Verdict':'Prepared the answer from the checked evidence.','Heartbeat':'The runner is still working.','Question':'Waiting for your answer.','Assumption':clean(e.value)};
  if(templates[p])return templates[p];console.info('DIA untemplated event',p);return 'Working…';}
 function sections(result){const exact=result.display?.conclusion; if(exact&&typeof exact==='object')return {lead:exact.direct_answer||'',calculation:exact.calculation_explanation||'',limits:(exact.undecided||[]).join(' '),routing:exact.routing||'',technical:result.display?.technical||''}; const raw=result.explanation||result.display?.business||'',head=raw.split(/\nVerdict class:/i)[0];const take=(start,end)=>{const m=raw.match(start);return m?raw.slice(m.index+m[0].length).split(end)[0].trim():'';};return {lead:head,calculation:take(/How it is calculated:\s*/i,/Could not decide:|Routing:/i),limits:take(/Could not decide:\s*/i,/Routing:/i),routing:take(/Routing:\s*/i,/\n/),technical:result.display?.technical||(typeof result.handoff==='string'?result.handoff:'')};}
-function targetMeasure(g){
+function targetMeasure(g,qs=[]){
  const nodes=g?.nodes||[],measures=nodes.filter(n=>n.kind==='MEASURE'),visuals=nodes.filter(n=>n.kind==='VISUAL');
  const linked=measures.filter(m=>(g?.edges||[]).some(e=>visuals.some(v=>v.id===e.source)&&e.target===m.id));
- return linked.length===1?linked[0]:measures.length===1?measures[0]:null;
+ const recreated=measures.filter(m=>qs.some(q=>q.layer==='Model'&&q.purpose==='recreate'&&!q.error_class&&q.asset_ids?.includes(m.asset_id)));
+ return linked.length===1?linked[0]:measures.length===1?measures[0]:recreated.length===1?recreated[0]:null;
 }
 function recreatedMetric(g,qs){
- const target=targetMeasure(g);if(!target)return null;
+ const target=targetMeasure(g,qs);if(!target)return null;
  const keyName=k=>k.replace(/^.*\[|\]$/g,'').toLowerCase();
  for(const q of qs.filter(q=>q.layer==='Model'&&q.purpose==='recreate'&&!q.error_class)){
   const rows=q.result?.rows||q.rows||[];if(rows.length!==1)continue;
@@ -77,14 +78,14 @@ function answerContent(result){const s=sections(result),d=result.display||{},qs=
 }
 function nodeStates(graph,qs,active,reported){const vs=values(qs,reported),source=vs['Source app']?.value;return (graph?.nodes||[]).map(n=>{const reads=qs.filter(q=>q.asset_ids?.includes(n.asset_id));const exact=reads.map(q=>({q,m:metric(q,reported)})).find(x=>x.m&&x.m.rank>=1);let state='unchecked',value=null,reason='not checked yet';if(exact){value=exact.m.value;state=source==null?'checked':value===source?'matches':'changed';reason=source==null?'value read':state==='matches'?'matches the source':'differs from source';}else if(reads.length){state='checked';reason='read completed';}if(active&&active.asset_ids?.includes(n.asset_id)){state='checking';reason='being checked';}return {...n,state,value,reason};});}
 function numberTrail(g,qs,reported,display={}){
- const eligible=qs.filter(q=>!['lookup','metadata'].includes(q.purpose));const vs=values(eligible,reported),nodes=g?.nodes||[],source=vs['Source app']?.value,items=[];const recreated=recreatedMetric(g,eligible);if(recreated)vs.Model=recreated;else if(targetMeasure(g)||(nodes.filter(n=>n.kind==='MEASURE').length>1))delete vs.Model;
+ const eligible=qs.filter(q=>!['lookup','metadata'].includes(q.purpose));const vs=values(eligible,reported),nodes=g?.nodes||[],source=vs['Source app']?.value,items=[];const recreated=recreatedMetric(g,eligible);if(recreated)vs.Model=recreated;else if(targetMeasure(g,eligible)||(nodes.filter(n=>n.kind==='MEASURE').length>1))delete vs.Model;
  for(const layer of ROLES.filter(x=>x!=='Build step'&&x!=='Report')){const v=vs[layer];if(!v)continue;const ids=v.query.asset_ids||[];let names;
  if(layer==='Model')names=v.measure?[v.measure.label]:nodes.filter(n=>n.kind==='MEASURE'&&ids.includes(n.asset_id)).map(n=>n.label);
  else names=[v.query.object].filter(Boolean);
  if(!names.length)continue;
  const others=eligible.filter(q=>q.layer===layer&&metric(q,reported)?.value===v.value).flatMap(q=>layer==='Model'?nodes.filter(n=>n.kind==='MEASURE'&&q.asset_ids?.includes(n.asset_id)).map(n=>n.label):[q.object]).filter(Boolean);
  names=[...new Set(layer==='Model'&&v.measure?names:[...names,...others])];items.push({layer,name:names[0],others:names.slice(1),value:v.value,query:v.query});}
- const model=items.find(n=>n.layer==='Model'),visual=nodes.find(n=>n.kind==='VISUAL');if(model&&visual)items.push({layer:'Report',name:visual.label,value:model.value,query:model.query});
+ const model=items.find(n=>n.layer==='Model'),visual=nodes.find(n=>n.kind==='VISUAL');if(model&&visual&&((g.edges||[]).some(e=>e.source===visual.id&&e.target===recreated?.measure?.id)||(nodes.filter(n=>n.kind==='MEASURE').length===1)))items.push({layer:'Report',name:visual.label,value:model.value,query:model.query});
  const first=items.find(n=>source!=null&&n.value!=null&&n.value!==source);for(const n of items)n.state=source==null||n.value==null?'checked':n.value===source?'matches':n===first?'changed':'carry';
  const lead=display.conclusion?.direct_answer||'',changedName=first?.query?.object?.split(' / ').at(-1)?.replace(/^.*\./,'');const definition=(display.definitions||[]).find(d=>/\bjoin(?:s|ed|ing)?\b/i.test(lead)&&(/\bjoin\b/i.test(d.text||'')||(changedName&&String(d.text||'').includes(changedName)&&/\bwrite\b|\bINSERT\b|\bCREATE\b/i.test(d.text||''))));
  if(first&&definition&&nodes.some(n=>n.layer==='Build step')){const primary=new Set(items.flatMap(n=>n.query?.asset_ids||[])),changedNodes=new Set(nodes.filter(n=>first.query?.asset_ids?.includes(n.asset_id)).map(n=>n.id)),causeNodes=new Set((g.edges||[]).filter(e=>changedNodes.has(e.source)&&nodes.some(n=>n.id===e.target&&n.layer==='Build step')).map(e=>e.target)),sideIds=new Set((g.edges||[]).filter(e=>causeNodes.has(e.source)).map(e=>nodes.find(n=>n.id===e.target)?.asset_id));const side=eligible.filter(q=>q.asset_ids?.some(id=>!primary.has(id)&&sideIds.has(id))).map(q=>q.object?.split(' / ').at(-1)).filter(Boolean);items.push({layer:'Build step',name:definition.object,state:'changed',side:side.length?'joins '+[...new Set(side)].join(', '):'',definition});}
@@ -104,7 +105,7 @@ function drawerNodes(g,qs,reported,display={}){
    const row=norm(rows[0]),key=Object.keys(row).find(k=>k.toLowerCase()===n.label.toLowerCase());
    if(key&& (row[key]===null||typeof row[key]==='number'||typeof row[key]==='string'&&/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(row[key]))){n.value=row[key]===null?null:Number(row[key]);n.state='checked';break;}
   }
-  if(n.kind==='MEASURE'&&targetMeasure(g)?.asset_id===n.asset_id)t=trail.items.find(x=>x.layer==='Model');
+  if(n.kind==='MEASURE'&&targetMeasure(g,qs)?.asset_id===n.asset_id)t=trail.items.find(x=>x.layer==='Model');
  }
 
  return {...n,state:n.layer==='Build step'&&(causeIds.has(n.id)||ns.filter(x=>x.layer==='Build step').length===1)&&trail.items.some(t=>t.layer==='Build step')?'changed':t?.state||n.state,value:t?t.value:n.value,reads:qs.filter(q=>q.asset_ids?.includes(n.asset_id)),title:n.layer==='Model'?'Model '+(n.kind==='MEASURE'?'measure':'table'):n.layer==='Report'?'Report visual':n.layer};});
