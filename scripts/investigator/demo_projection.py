@@ -136,7 +136,7 @@ def estate_graph(value, estate):
         addresses=list(layer.get('objects',[]))
         for ref in layer.get('connectors',[]):
             connector=connectors.get(ref,{})
-            if connector.get('kind') in ('azure-sql','fabric-sql'):
+            if connector.get('kind','').endswith('-sql'):
                 addresses.extend(connector.get('objects',[]))
         for asset in addresses:
             root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
