@@ -7,6 +7,22 @@ from investigator.adapters.demo_cloud_plan import prepare
 from investigator.demo_cloud_inputs import canonical
 
 class PlanTests(unittest.TestCase):
+    def test_curated_image_includes_lazy_capture_validation(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+        from investigator.adapters.demo_cloud_plan import packaging_selftest
+        from build_demo_web_context import SEEDS
+        self.assertIn('investigator.adapters.blob_artifacts',SEEDS)
+        packaging_selftest()
+        root=Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as folder:
+            subprocess.run([sys.executable,str(root/'scripts/build_demo_web_context.py'),
+                '--output',folder],check=True,capture_output=True)
+            code=('import sys;sys.path.insert(0,'+repr(str(Path(folder)/'scripts'))+');'
+                'from investigator.adapters.demo_cloud_plan import packaging_selftest;packaging_selftest()')
+            subprocess.run([sys.executable,'-I','-c',code],cwd=folder,check=True,capture_output=True)
+
     def test_only_ticket_descriptor_uploaded_and_exact_archive_read_retained(self):
         account='https://testaccount.blob.core.windows.net'
         archive=account+'/captures/config/old/immutable.zip'

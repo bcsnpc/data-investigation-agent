@@ -53,5 +53,9 @@ if __name__=='__main__':
         for forbidden in ('agent_loop.py','adaptive_runtime.py','runtime.py','ledger_investigator.py'):
             assert not (Path(__file__).parent/'investigator'/forbidden).exists()
         assert not (Path(__file__).parent/'cloud_guided_investigator.py').exists()
+        # Exercise the launcher's lazy imports inside the curated image, not
+        # merely in a checkout where omitted modules remain importable.
+        from investigator.adapters.demo_cloud_plan import packaging_selftest
+        packaging_selftest()
         print('Web imports passed; non-root; engine implementation absent; no network calls.')
     else:main()

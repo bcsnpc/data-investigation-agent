@@ -7,6 +7,17 @@ from ..demo_cloud_inputs import canonical, ticket_files
 from .demo_cloud_launcher import descriptor_bootstrap, user
 
 
+def packaging_selftest():
+    """Exercise lazy capture validation in the curated image without I/O."""
+    from demo_native_installation import rebind_capture
+    account='https://testaccount.blob.core.windows.net'
+    policy={'identities':{'worker':{'runner_captures':[{'account_url':account,
+        'prefix':'old','run_id':'a'*32,'max_bytes':1024}]}}}
+    checked=rebind_capture(policy,account_url=account,old_prefix='old',
+        new_prefix='demo-kit/runner',run_id='a'*32)
+    assert checked['identities']['worker']['runner_captures'][0]['prefix']=='demo-kit/runner'
+
+
 def prepare(request, identity, *, blueprint, runner_config, transport, root,
             bootstrap, materializer_source, image, control=lambda row:None):
     from demo_native_installation import rebind_capture, check_frozen_case_budget
