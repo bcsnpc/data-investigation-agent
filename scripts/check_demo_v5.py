@@ -45,7 +45,10 @@ def main():
     assert page.locator('#developers').count(),(entry['id'],page.locator('body').inner_text()[-300:],errors)
     assert page.locator('#statustx').inner_text()==entry['verdict'];assert not errors,errors
     def content_check():
+     page.wait_for_timeout(60)
      text=page.locator('body').inner_text()
+     assert page.locator('.lin').evaluate('(n)=>n.scrollWidth<=n.clientWidth+1'),(entry['id'],'lineage overflow')
+     assert page.locator('.step>div').evaluate_all('(nodes)=>nodes.filter(n=>n.getClientRects().length).every(n=>n.getBoundingClientRect().width>150)'),(entry['id'],'squeezed activity')
      assert not re.search(r'[{]|\[\{|":|\b(?=[0-9a-f]*[a-f])[0-9a-f]{9,}\b|native:|query:|case-evidence:|fabric://|sql://|Verdict class|Findings per layer|Catalog bookkeeping|attestation|provenance|collector|observational snapshots',text,re.I),(entry['id'],text)
      assert '1 rows'not in text
      assert not page.evaluate('document.documentElement.scrollWidth>innerWidth'),(entry['id'],page.viewport_size,page.evaluate('({scroll:document.documentElement.scrollWidth,inner:innerWidth,wide:[...document.querySelectorAll("*")].filter(n=>n.scrollWidth>n.clientWidth+10&&!n.closest(".lin")).slice(0,20).map(n=>[n.tagName,n.id,n.className,n.scrollWidth,n.clientWidth])})'),page.evaluate("[...document.querySelectorAll('body *')].filter(n=>n.getBoundingClientRect().right>innerWidth&&!n.closest('.lin')).slice(0,12).map(n=>[n.tagName,n.id,n.className,n.getBoundingClientRect().right])"))

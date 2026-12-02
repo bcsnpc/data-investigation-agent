@@ -39,3 +39,11 @@ Both pages passed live visible-content and overflow checks with no JavaScript er
 This task spent $1.461751; total demo spend is $27.033319 / $35. All local demo admission claims are settled. Screenshots are under .local/demo-kit/ui-screens-v5/ (live-coastal and live-quantity plus 39 replay folders).
 
 Use dia-demo-2026-12d. No runner-side file changed, so 12e was not built. Original fallback remains dia-demo-2026-12. The change merges into demo-kit only and updates draft PR #439; no main merge or tag.
+
+
+## Responsive follow-up
+The owner's screenshot exposed a missed layout defect: event markup has two children (marker, content), while the copied CSS allocated three columns (56px, 18px, remaining space). Text landed in the 18px column and wrapped vertically. Activity now uses a 12px marker plus the full remaining content width, with a non-wrapping timestamp above the sentence.
+
+The owner also superseded the original allowance for internal lineage scrolling. Native nodes now reflow into width-dependent bands, retaining side inputs and existing native edges; resizing redraws positions without querying anything. Node labels retain their readable size rather than shrinking the whole graph. No horizontal lineage scroll is needed at the tested desktop and phone widths. Regression checks measure actual visible activity text width and lineage scroll width, in addition to the earlier page-overflow and content checks. Display only; no live/model calls or engine changes.
+
+Follow-up validation: 23 focused tests passed, the augmented layout browser test passed, and all 39 saved replay records passed the new visible-text-width and lineage-overflow assertions at 1366, 1920 and 390 pixels. Original raw results are unchanged. Updated screenshots remain in .local/demo-kit/ui-screens-v5/. No new AI cost.

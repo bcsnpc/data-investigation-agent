@@ -242,6 +242,7 @@ class BrowserNavigationTests(unittest.TestCase):
         for w,h in [(1366,768),(1920,1080),(390,844)]:
             self.page.set_viewport_size({'width':w,'height':h})
             self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth>innerWidth'))
+            self.assertTrue(self.page.locator('.step>div').evaluate_all('(nodes)=>nodes.filter(n=>n.getClientRects().length).every(n=>n.getBoundingClientRect().width>150)'))
         self.assertEqual(self.errors,[])
 
     def test_interrupted_issue_preserved(self):
