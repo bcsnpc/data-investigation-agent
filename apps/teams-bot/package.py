@@ -1,4 +1,4 @@
-"""Build an owner-only, personal-scope Teams package from the deployment receipt."""
+﻿"""Build an owner-only, personal-scope Teams package from the deployment receipt."""
 import argparse,json,zipfile
 from pathlib import Path
 from PIL import Image,ImageDraw
@@ -8,7 +8,7 @@ def build(receipt,output):
     host='dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io'
     notice='https://github.com/bcsnpc/data-investigation-agent/blob/teams-bot/docs/teams-privacy.md'
     manifest={'$schema':'https://developer.microsoft.com/en-us/json-schemas/teams/v1.24/MicrosoftTeams.schema.json',
-      'manifestVersion':'1.24','version':'0.1.0','id':app,
+      'manifestVersion':'1.24','version':'1.0.0','id':app,
       'developer':{'name':'Skynwhy','websiteUrl':'https://skynwhy.com','privacyUrl':notice,'termsOfUseUrl':notice+'#evaluation-use'},
       'name':{'short':'DIA','full':'DIA Data Investigation Agent'},
       'description':{'short':'Investigate disputed report numbers with read-only evidence.',
@@ -30,3 +30,4 @@ def build(receipt,output):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('receipt',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     build(json.loads(a.receipt.read_bytes()),a.output);print(a.output/'dia-teams.zip')
+

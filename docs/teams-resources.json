@@ -1,0 +1,46 @@
+{
+  "resource_group": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform",
+  "rollback_revision": "dia-demo-web--0000017",
+  "staging_callback": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/.auth/login/aad/callback",
+  "spend": 0,
+  "application": {
+    "id": "0c821635-cf68-4799-b180-98957c882d78",
+    "appId": "efe6078c-a4c0-4084-a937-6e558887cf8e",
+    "displayName": "dia-teams-bot"
+  },
+  "app_role_id": "d87a3272-7583-49c3-bd83-d689782e6c1e",
+  "service_principal": {
+    "id": "4b3a248c-1bb9-4950-b805-f2b210051290"
+  },
+  "identity": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/dia-teams-bot",
+    "tenantId": "aeb4d0a9-e637-4a7e-8efc-63cf0c3827df",
+    "principalId": "4216d7a3-78d1-40ad-a73f-4f7199c68f57",
+    "clientId": "45dbd707-b83f-4b74-b512-7f250c823219"
+  },
+  "federation": {
+    "id": "34026ccf-1193-4d25-b8ed-badac8c55e38",
+    "subject": "4216d7a3-78d1-40ad-a73f-4f7199c68f57"
+  },
+  "api_role_assignment": {
+    "id": "o9cWQtF4rUCnP09xmcaPV6fAXa2EXslJmeltGP8QXqs",
+    "principalId": "4216d7a3-78d1-40ad-a73f-4f7199c68f57",
+    "resourceId": "4b3a248c-1bb9-4950-b805-f2b210051290",
+    "appRoleId": "d87a3272-7583-49c3-bd83-d689782e6c1e"
+  },
+  "staging_callback_added": true,
+  "bot": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.BotService/botServices/dia-teams-bot",
+    "sku": {
+      "name": "F0"
+    }
+  },
+  "staged_revision": "dia-demo-web--teams-9a12d52e",
+  "staged_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:a8e90fad730c293af555578902aa4972890535b0f8dc5196f04913cdc0e6fddf",
+  "container_app": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerapps/dia-teams-bot",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:1e46ce83c0a50cb0a26a573ac2312be612ec9af84856f152b31d9a02760ed320",
+    "mode": "replay"
+  },
+  "staging_url": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io"
+}
