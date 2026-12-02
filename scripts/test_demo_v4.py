@@ -255,5 +255,24 @@ class BrowserNavigationTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted')
         self.assertEqual(len(self.posts),1);self.assertEqual(self.page.locator('#ask').count(),0)
 
+    def test_late_admission_response_does_not_replace_the_selected_tab(self):
+        from threading import Event
+        release=Event();self.addCleanup(release.set);self.setup.runner.clarify=lambda _:None
+        def run(request,*,case_id,emit):
+            self.setup.runner.calls.append(request);release.wait(30)
+            return {'conclusion':'AS DESIGNED','business':'Mock finished.','case':{'queries':[]}}
+        self.setup.runner.run=run
+        self.page.evaluate("""() => {const fetch0=window.fetch;window.fetch=async(...args)=>{
+          const response=await fetch0(...args);if(args[0]==='/v1/investigations'&&args[1]?.method==='POST'){
+            const body=await response.text();await new Promise(r=>window.releaseAdmission=r);
+            return new Response(body,{status:response.status,headers:{'Content-Type':'application/json'}});
+          }return response;};}""")
+        self.submit();self.page.wait_for_function('() => typeof window.releaseAdmission === "function"')
+        self.page.locator('#nav-estates').click();self.page.evaluate('window.releaseAdmission()');self.page.wait_for_timeout(200)
+        self.assertTrue(self.page.locator('#estate-list').is_visible())
+        self.page.locator('#nav-investigations').click();self.page.locator('#live').wait_for()
+        self.assertTrue(self.page.locator('#caseview').is_visible());self.assertEqual(len(self.posts),1)
+        release.set();self.page.locator('#developers').wait_for();self.assertEqual(self.errors,[])
+
 
 if __name__=='__main__':unittest.main()
