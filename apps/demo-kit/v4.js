@@ -47,17 +47,17 @@ function draw(){
  const order=[...groups.keys()].sort((a,b)=>(ROLES.indexOf(a)<0?99:ROLES.indexOf(a))-(ROLES.indexOf(b)<0?99:ROLES.indexOf(b)));
  $('graph').replaceChildren();const boxes=new Map();
  for(const name of order){const members=groups.get(name),box=el('div','gnode');box.dataset.layer=name;
-  const value=vs[name]?.value,checking=members.some(n=>n.state==='checking');box.dataset.state=checking?'checking':value==null?'unchecked':source==null?'checked':value===source?'matches':'changed';
-  box.append(el('small','',clean(name)),el('div','val',value==null?'?':fmt(value)));
+  const recreated=name==='Report'&&members.some(n=>n.kind==='VISUAL')&&vs.Model!=null;const value=recreated?vs.Model.value:vs[name]?.value,checking=members.some(n=>n.state==='checking');box.dataset.state=checking?'checking':value==null?'unchecked':source==null?'checked':value===source?'matches':'changed';
+  box.append(el('small','',clean(name)),el('div','val',value==null?'\u2014':fmt(value)));
   for(const n of members){const label=el('div','object',clean(n.label));if(!box.innerText.includes(label.textContent))box.append(label);}
-  box.append(el('small','',checking?'being checked':value==null?'not checked yet':source==null?'value read':value===source?'matches the source':'differs from source'));
+  box.append(el('small','',checking?'being checked':recreated?'recreated via model':value==null?'not checked yet':source==null?'value read':value===source?'matches the source':'differs from source'));
   boxes.set(name,box);$('graph').append(box);
  }
  $('links').replaceChildren();const links=[];const seenLinks=new Set();
  for(const edge of graph.edges||[]){const a=ns.find(n=>n.id===edge.source),b=ns.find(n=>n.id===edge.target);if(!a||!b||a.layer===b.layer)continue;
   const key=b.layer+'>'+a.layer;if(seenLinks.has(key))continue;seenLinks.add(key);links.push({from:b.layer,to:a.layer,traced:true});
  }
- for(const name of order){if(!links.some(e=>e.from===name||e.to===name))$('links').append(el('div','unknown',clean(name)+' ? not traced'));}
+ for(const name of order){if(!links.some(e=>e.from===name||e.to===name))$('links').append(el('div','unknown',clean(name)+' \u2014 not traced'));}
  if(boxes.has('Source app')&&boxes.has('Bronze')&&!links.some(e=>e.from==='Source app'&&e.to==='Bronze'))links.push({from:'Source app',to:'Bronze',traced:false});
  requestAnimationFrame(()=>{const host=$('graph'),r=host.getBoundingClientRect();if(!r.width)return;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('edges');svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);svg.setAttribute('aria-label','Native dependency links; dashed links are not traced');
   for(const link of links){const a=boxes.get(link.from)?.getBoundingClientRect(),b=boxes.get(link.to)?.getBoundingClientRect();if(!a||!b)continue;const path=document.createElementNS(svg.namespaceURI,'path'),x=a.x-r.x+a.width/2,y=a.y-r.y+a.height/2,u=b.x-r.x+b.width/2,v=b.y-r.y+b.height/2;path.setAttribute('d','M '+x+' '+y+' L '+u+' '+v);path.setAttribute('class',(!link.traced?'unknown':boxes.get(link.to).dataset.state==='changed'?'changed':'')+(boxes.get(link.to).dataset.state==='checking'?' flow':''));svg.append(path);
