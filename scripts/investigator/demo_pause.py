@@ -52,3 +52,13 @@ def send(state, key, text):
         if old['body']!=value:raise ValueError('DEMO_REPLY_ALREADY_RECORDED')
         return
     state.put(NAMESPACE,key,value)
+
+
+def resume(state, cases, case_id, engine, answer):
+    """Resume the same engine and settle its existing application case row."""
+    saved=state.get(cases.namespace,case_id)
+    if saved['body'].get('status')!='NEEDS_INPUT' or engine.case_id!=case_id:
+        raise ValueError('DEMO_RESUME_CASE_BINDING')
+    outcome=engine.resume_answer(answer)
+    state.put(cases.namespace,case_id,{**saved['body'],'status':outcome['status'],'outcome':deepcopy(outcome)},revision=saved['revision'])
+    return outcome

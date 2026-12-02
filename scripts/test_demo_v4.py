@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import Mock
 from investigator.demo_projection import event, graph, definitions, presentation, query,estate_graph
 from investigator.demo_runner import trace_events
-from investigator.demo_pause import wait,send,NAMESPACE
+from investigator.demo_pause import wait,send,resume,NAMESPACE
 
 
 class ProjectionTests(unittest.TestCase):
@@ -72,6 +72,13 @@ a.equal(d.sections({explanation:'Explained.\\nHow it is calculated: SUM.\\nCould
 
 
 class PauseTests(unittest.TestCase):
+    def test_same_case_row_is_updated_after_resuming_without_another_submit(self):
+        state=Mock();state.get.return_value={'body':{'id':'original','status':'NEEDS_INPUT','intake':{'picked':'native'}},'revision':3}
+        engine=Mock();engine.case_id='original';engine.resume_answer.return_value={'status':'ANSWERED','business':'Checked.'}
+        cases=Mock();cases.namespace='case-table'
+        self.assertEqual(resume(state,cases,'original',engine,'North')['status'],'ANSWERED')
+        state.put.assert_called_once_with('case-table','original',{'id':'original','status':'ANSWERED','intake':{'picked':'native'},'outcome':engine.resume_answer.return_value},revision=3)
+        cases.submit.assert_not_called()
     def test_timeout_uses_recorded_candidate_and_emits_assumption(self):
         state=Mock();state.get.side_effect=KeyError;clock=[0];events=[]
         def sleep(seconds):clock[0]+=seconds
