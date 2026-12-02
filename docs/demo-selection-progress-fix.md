@@ -9,3 +9,5 @@ The wrapped three-column lineage grid and diagonal SVG lines are replaced by com
 Validation: 39 focused tests passed. Browser tests explicitly verify selection makes zero reply requests and zero runner calls until Send answer, waiting has no running spinner, elapsed time advances, and one stage is current. Saved replay screenshots and checks are under `.local/demo-kit/ui-screens-v4/`; replay completion is recorded in checks.json.
 
 Display/client changes only. No API, investigator, evaluator or model changes; no live investigations, estate reads or model calls. The pinned worker and fallback images are unchanged. Reload the browser with Ctrl+Shift+R to load this script.
+
+Final replay result: **32/32 passed**, raw results unchanged, no JavaScript errors; desktop/mobile screenshots refreshed. All five strengthened browser tests also passed.
