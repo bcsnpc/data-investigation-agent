@@ -1379,3 +1379,7 @@ Section8 demo monthly readiness,2026-11-30: existing owner migration path provis
 
 
 Section8 demo restoration executed December1 UTC: after free allowance renewal, existing original-definition practice copy completed; original360 business/schema hashes match before and after, app model7661. Four bounded actual-engine model/metadata visibility reads returned main406/8765 and app360/7661, identity/settings unchanged. No R27 confirmation ticket, model call, permission change or paid SQL continuation. See docs/demo-restoration-and-visibility.json.
+
+### Section 8: cloud demo owner approvals, 2026-12-02
+
+Implement demo-cloud-codex.md on demo-cloud, preserving local backup and frozen engine images. Initial allow-listed Microsoft account and $10 budget alert recipient are leelamounika14@gmail.com (owner confirmed). Additional input-storage approval: create new blobs only under demo-kit/inputs/ in the existing runner container, enforced by Azure ABAC; no overwrite/delete/other prefixes. If prefix isolation is unavailable, use only a new dia-inputs container. Inputs contain ticket text, optional screenshot and run-config reference, no secrets. Record exact scopes/conditions and removal in docs/demo-cloud.md and teardown. No broader grants approved.

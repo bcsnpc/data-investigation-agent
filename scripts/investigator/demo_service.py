@@ -348,7 +348,30 @@ def browser_app(service, auth, *, port, assets, tickets):
             if env.get('REQUEST_METHOD') == 'POST' and env.get('HTTP_X_DIA_DEMO') != '1':
                 start('403 Forbidden', [('Content-Type', 'application/json')]); return [b'{"error":"SAME_ORIGIN_HEADER_REQUIRED"}']
             env = dict(env, HTTP_AUTHORIZATION='Bearer ' + auth._token)
-            return api(env, start)
+            display_name = getattr(auth, 'display_name', None)
+            if not display_name: return api(env, start)
+            if env.get('REQUEST_METHOD') == 'POST' and path == '/v1/investigations':
+                from .investigation_api import MAX_BODY
+                try:
+                    length=int(env.get('CONTENT_LENGTH','0'))
+                    if not 0 < length <= MAX_BODY: raise ValueError()
+                    submitted=json.loads(env['wsgi.input'].read(length))
+                    submitted['requester']=auth.principal
+                    payload=json.dumps(submitted).encode('utf8')
+                except (ValueError,TypeError):
+                    start('400 Bad Request',[('Content-Type','application/json')]);return [b'{"error":"INVALID_REQUEST"}']
+                env.update({'wsgi.input':io.BytesIO(payload),'CONTENT_LENGTH':str(len(payload))})
+            response=[]
+            raw=b''.join(api(env,lambda status,headers:response.append((status,headers))))
+            from .demo_cloud_auth import display_people
+            body=display_people(json.loads(raw),legacy_name=display_name)
+            if path=='/v1/health':
+                body['principal']=display_name
+                body['initials']=''.join(word[0].upper() for word in display_name.split()[:2])
+            raw=json.dumps(body,ensure_ascii=False).encode('utf8')
+            status,headers=response[0]
+            start(status,[(k,v) for k,v in headers if k.lower()!='content-length']+[('Content-Length',str(len(raw)))])
+            return [raw]
         allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
         font = re.fullmatch(r'/fonts/([a-z-]+-\d+\.(?:ttf|woff2))', path)
         if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json') and not font:

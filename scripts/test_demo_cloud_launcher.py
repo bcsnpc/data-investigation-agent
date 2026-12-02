@@ -1,0 +1,34 @@
+import base64
+import hashlib
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import Mock
+import zlib
+from investigator.demo_cloud_launcher import file_template, ManagedIdentityCommands
+
+
+class LauncherTests(unittest.TestCase):
+    def test_file_transport_roundtrip_keeps_image_and_config_identical(self):
+        raw=json.dumps({'checks':{'demo':{}},'environment':{'large':'x'*200000}})
+        template={'containers':[{'image':'pinned@sha256:'+'a'*64,'command':['original'],
+             'env':[{'name':'DIA_RUNNER_ESTATE_JSON','value':raw}]}]}
+        value,proof=file_template(template,'verified bootstrap')
+        env={r['name']:r['value'] for r in value['containers'][0]['env']}
+        restored=zlib.decompress(base64.b64decode(''.join(env['DIA_HEALTHNET_FILE_CONFIG_'+str(i)] for i in range(int(env['DIA_HEALTHNET_FILE_CONFIG_PARTS'])))))
+        self.assertEqual(restored,raw.encode())
+        self.assertEqual(proof['config_sha256'],hashlib.sha256(restored).hexdigest())
+        self.assertEqual(value['containers'][0]['image'],template['containers'][0]['image'])
+        self.assertEqual(template['containers'][0]['command'],['original'])
+
+    def test_no_arbitrary_command_or_other_job(self):
+        transport=Mock();transport.job='/approved';transport.account='account'
+        commands=ManagedIdentityCommands(transport,'bootstrap')
+        with self.assertRaises(ValueError): commands(['az','role','assignment','create'])
+        with self.assertRaises(ValueError):
+            commands(['az','rest','--method','post','--url','https://management.azure.com/other/start','--body','@unused'])
+        with self.assertRaises(ValueError):commands.fetch('https://other.blob.core.windows.net/captures/x')
+        transport.start.assert_not_called()
+
+
+if __name__=='__main__':unittest.main()

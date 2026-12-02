@@ -5,6 +5,25 @@ import unittest
 from pathlib import Path
 
 class DisplayTests(unittest.TestCase):
+    def test_selected_blank_does_not_become_record_value_or_zero_gap(self):
+        source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        script=r"""
+const assert=require('node:assert/strict'),d=require(SOURCE);
+const graph={nodes:[{kind:'MEASURE',layer:'Model',label:'Volume',asset_id:'measure'},{kind:'VISUAL',layer:'Report',label:'Volume card'}]};
+const qs=[{layer:'Source app',purpose:'record',object:'app.events',text:'SELECT * FROM events',result:{rows:[{units:9,event_day:'2030-04-03'}]}},
+{layer:'Model',purpose:'recreate',asset_ids:['measure'],text:'EVALUATE ROW(...)',result:{rows:[{'[Volume]':null,'[Volume_anyday]':9}]}},
+{layer:'Model',purpose:'compare',asset_ids:['measure'],text:'EVALUATE ROW(...)',result:{rows:[{'[Other_scope]':9}]}}];
+const c=d.comparisonSummary(graph,qs);assert.equal(c.model.value,null);assert.equal(c.comparable,false);
+const t=d.numberTrail(graph,qs);assert.equal(t.items.find(x=>x.layer==='Model').value,null);assert.equal(t.items.find(x=>x.layer==='Report').value,null);assert.match(t.summary,/blank/);
+const original='Bronze and Silver field values were not fetched.';
+const rows=['Bronze','Silver'].map(layer=>({layer,result:{rows:[{quantity:9,day:'2030-04-03'}]}}));
+assert.match(d.checkedLimitations([original],rows)[0],/original answer flags/);
+assert.equal(d.checkedLimitations(['The payer field was not fetched.'],rows)[0],'The payer field was not fetched.');
+assert.equal(d.checkedLimitations([original],rows.slice(0,1))[0],original);
+""".replace('SOURCE',json.dumps(str(source)))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_plain_templates_and_layer_states(self):
         source=Path(__file__).resolve().parents[1]/'apps/demo-kit/demo.js'
         script=r"""

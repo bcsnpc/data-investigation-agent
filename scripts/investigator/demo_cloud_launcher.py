@@ -1,0 +1,73 @@
+"""Managed-identity execution of the existing CLI-shaped runner transport port."""
+import base64
+import copy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+from urllib.parse import urlsplit
+import zlib
+
+
+def file_template(template, bootstrap):
+    """Same compressed, hash-checked file transport as the qualified local path."""
+    value = copy.deepcopy(template)
+    if len(value.get('containers', [])) != 1: raise ValueError('SINGLE_WORKER_REQUIRED')
+    container = value['containers'][0]
+    env = {v['name']:v['value'] for v in container['env'] if 'value' in v}
+    raw = env['DIA_RUNNER_ESTATE_JSON'].encode('utf8')
+    sha = hashlib.sha256(raw).hexdigest()
+    encoded = base64.b64encode(zlib.compress(raw,9)).decode('ascii')
+    if len(encoded) >= 1000000: raise ValueError('FILE_CONFIG_BOUND')
+    if zlib.decompress(base64.b64decode(encoded)) != raw: raise ValueError('FILE_CONFIG_ROUNDTRIP')
+    container['command'] = ['python','-c',bootstrap]
+    container['args'] = []
+    container['env'] = [v for v in container['env'] if v['name'] not in ('DIA_RUNNER_ESTATE_JSON','DIA_PLATFORM_GATEWAY_POLICY')]
+    container['env'] += [{'name':'DIA_HEALTHNET_FILE_CONFIG_PARTS','value':str((len(encoded)+59999)//60000)},
+                         {'name':'DIA_HEALTHNET_CONFIG_SHA256','value':sha},
+                         {'name':'DIA_HEALTHNET_STARTUP_ONLY','value':'0'}]
+    container['env'] += [dict(name='DIA_HEALTHNET_FILE_CONFIG_'+str(i//60000),value=encoded[i:i+60000]) for i in range(0,len(encoded),60000)]
+    if max(len(v.get('value','')) for v in container['env']) >= 120000: raise ValueError('FILE_ENVIRONMENT_BOUND')
+    return value, dict(config_sha256=sha, original_bytes=len(raw), compressed_characters=len(encoded),
+                       roundtrip_identical=True, image=container['image'], image_unchanged=True)
+
+
+class ManagedIdentityCommands:
+    """No subprocess or az login: exact allowed control commands become ARM calls."""
+    def __init__(self, transport, bootstrap, *, record=lambda value:None):
+        self.transport, self.bootstrap, self.record = transport, bootstrap, record
+
+    def __call__(self, args, **kwargs):
+        def option(name): return args[args.index(name)+1]
+        if 'scripts/dia.py' in ' '.join(args).replace('\\','/') and args[-2:] == ['--runtime','azure']:
+            from .unified_runner import load, azure_launch
+            config = load(option('--estate'))
+            result = azure_launch(config,args[3],execute=self)
+        elif 'containerapp' in args:
+            tail = args[args.index('containerapp'):]
+            if tail[:3] == ['containerapp','job','show'] and option('--ids') == self.transport.job:
+                result = self.transport.job_definition()
+            elif tail[:4] == ['containerapp','job','execution','show'] and option('-n') == self.transport.job.rsplit('/',1)[-1]:
+                result = self.transport.status(option('--job-execution-name'))
+            else: raise ValueError('CLOUD_CONTROL_OPERATION_NOT_APPROVED')
+        elif 'rest' in args and option('--method').lower() == 'post':
+            target = urlsplit(option('--url'))
+            if target.scheme!='https' or target.netloc!='management.azure.com' or target.path != self.transport.job+'/start':
+                raise ValueError('CLOUD_JOB_SCOPE_REFUSED')
+            template = json.loads(Path(option('--body').removeprefix('@')).read_bytes())
+            template, proof = file_template(template,self.bootstrap)
+            self.record(proof)
+            result = self.transport.start(template)
+        else: raise ValueError('CLOUD_CONTROL_OPERATION_NOT_APPROVED')
+        return subprocess.CompletedProcess(args,0,json.dumps(result),'')
+
+    def fetch(self,url):
+        prefix = f'https://{self.transport.account}.blob.core.windows.net/captures/'
+        if not url.startswith(prefix): raise ValueError('CLOUD_CAPTURE_HOST_REFUSED')
+        return self.transport.capture(url[len(prefix):])
+
+
+def user(runner, transport, bootstrap, *, control=lambda value:None):
+    from .adapters.investigator_harness_user import AzureCLIUser
+    commands = ManagedIdentityCommands(transport,bootstrap,record=control)
+    return AzureCLIUser(runner,execute=commands,fetch=commands.fetch,control=control)
