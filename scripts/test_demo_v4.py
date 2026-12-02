@@ -39,6 +39,8 @@ class ProjectionTests(unittest.TestCase):
     def test_missing_fields_not_invented_and_no_reference_is_called_definition_read(self):
         self.assertEqual(definitions({'evidence':{'id':{'kind':'RETAINED_DEFINITION_REFERENCE'}}}),[])
         self.assertIsNone(presentation({})['business']);self.assertEqual(presentation({})['definitions'],[])
+        value=presentation({'outputs':{'technical':json.dumps({'stopping_point':'Source unavailable','private_debug_blob':{'internal_field':'hidden'}})}})
+        self.assertEqual(value['technical'],{'stopping_point':'Source unavailable'})
 
     def test_exact_excerpt_uses_retained_native_span(self):
         text='# metadata {}\njoin(a,b)\n';start=text.index('join')

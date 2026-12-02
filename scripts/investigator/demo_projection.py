@@ -166,7 +166,10 @@ def presentation(body):
     rows = case.get('queries', [])
     delivery = body.get('delivery', {})
     technical = body.get('technical') or body.get('outputs', {}).get('technical')
-    handoff = {k:deepcopy(technical[k]) for k in ('cause','checked','numbers','qualifications','routing') if k in technical} if isinstance(technical,dict) else technical
+    if isinstance(technical,str) and technical.lstrip().startswith(('{','[')):
+        try:technical=json.loads(technical)
+        except ValueError:technical=None  # malformed serialization remains raw-only
+    handoff = {k:deepcopy(technical[k]) for k in ('cause','checked','numbers','qualifications','routing','stopping_point','ruled_out','next_checks') if k in technical} if isinstance(technical,dict) else technical
     target=[]
     retained={a['id']:a for a in context.get('retained_native_definitions',[]) if a.get('id')}
     for node in context.get('path',{}).get('nodes',[]):
