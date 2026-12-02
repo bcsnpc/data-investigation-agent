@@ -71,6 +71,15 @@ class History:
                 return dict(zip(COLUMNS, row))
         finally: connection.close()
 
+    def teams_test_spend(self, object_id):
+        """All history, not a truncated UI page; uncertain attempts stay charged."""
+        connection=self.connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT COALESCE(SUM(GREATEST(COALESCE(ai_microdollars,0), CASE WHEN status IN ('RUNNING','RESUMING','FAILED','STOPPING') THEN 3000000 ELSE 0 END)),0) FROM dia_web.investigations WHERE requester_object_id="+self.placeholder,(object_id,))
+                return int(cursor.fetchone()[0])
+        finally:connection.close()
+
 
 def summary(case, *, requester_object_id=None, imported=False):
     from .demo_cloud_auth import person_name

@@ -54,8 +54,10 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
                 if not permitted(env):raise PermissionError('ACCOUNT_NOT_ALLOWED')
                 import re
                 match=re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(?:/result|/replies)?',path)
-                if match and service.history.get(match[1]).get('requester_object_id')!=user['object_id']:
-                    raise PermissionError('ACCOUNT_NOT_ALLOWED')
+                if match:
+                    try:owner=service.history.get(match[1]).get('requester_object_id')
+                    except KeyError:raise PermissionError('ACCOUNT_NOT_ALLOWED') from None
+                    if owner!=user['object_id']:raise PermissionError('ACCOUNT_NOT_ALLOWED')
         except PermissionError as error:
             if str(error) == 'ACCOUNT_NOT_ALLOWED':
                 return reply(start, '403 Forbidden', {'error': 'ACCOUNT_NOT_ALLOWED'})
@@ -106,9 +108,8 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
                 value = json.loads(env['wsgi.input'].read(size))
                 value['requester'] = user['name']
                 if is_teams and value.get('mode')=='live':
-                    rows=[r for r in service.list_history(requester=user['name']) if r.get('requester_object_id')==user['object_id']]
-                    spent=sum(max(int(r.get('ai_microdollars') or 0),3000000 if r.get('status') in ('RUNNING','RESUMING','FAILED','STOPPING') else 0) for r in rows)
-                    if spent>=8000000 or spent+3000000>10000000:
+                    spent=service.history.teams_test_spend(user['object_id'])
+                    if spent>=8000000 or spent+3250000>10000000:
                         return reply(start,'409 Conflict',{'error':'TEAMS_TEST_SPEND_STOP'})
                 raw = json.dumps(value).encode('utf8')
             except (ValueError, TypeError):

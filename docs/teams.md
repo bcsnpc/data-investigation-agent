@@ -44,9 +44,16 @@ Only the original authenticated requester and conversation can reply, and the
 current question ID is checked again against the API. Uncertain submissions are
 not retried automatically. No per-event messages are posted.
 
-Local SQLite stores conversation references, message IDs and submission state;
-no secrets or complete result copies. Durable scale-to-zero recovery must be
-qualified before deployment; local ephemeral storage alone is not sufficient.
+Local tests use SQLite. Production stores conversation references, message IDs
+and submission state through a user-namespaced web API in the existing
+`dia_web.run_control` table. The bot has no database or storage credentials.
+Restart recovery resumes polling without submitting another investigation.
+Cloud scale-to-zero recovery still requires verification before promotion.
+
+Owner approved only the stable `staging` label's exact sign-in callback on the
+existing web app registration. No roles, scopes or credentials may change.
+Remove the added URI after successful promotion unless staging remains in use;
+record that choice here and include the URI in the teardown receipt.
 
 ## Installation and user changes
 
@@ -58,6 +65,12 @@ granted through this channel.
 
 ## Current verification
 
-Initial 8 offline channel tests pass. Full suite, eight image shards, SDK HTTP
-authentication, replay card sweep, local Playground, deployment and live tests
-are pending. Live investigation spend for this task: $0.
+At a8d11330, Linux CI 46985812102: 6,395 passed, 63 skipped; all eight image
+shards green. Separate bot image build 46985811850 passed. The partial Windows
+suite showed failures and was stopped; it is not claimed as a successful run.
+Latest focused tests: 11 channel, 6 service-identity, 7 history tests passed.
+SDK missing/forged-token checks and seven saved replay-card checks passed.
+Microsoft Agents Playground completed a local API replay with one card created
+and then updated in place. Screenshots: `.local/teams/screens/`.
+Final-source qualification, staging deployment and live checks remain pending.
+Live investigation spend for this task: $0.

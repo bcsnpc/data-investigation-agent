@@ -1,12 +1,13 @@
 'use strict';
 // Reuse the portal projection. This module does not interpret evidence or call AI.
 const ui=require('../demo-kit/v4.js');
-const text=(s,extra={})=>({type:'TextBlock',text:ui.prose(s),wrap:true,...extra});
+const text=(s,extra={})=>({type:'TextBlock',text:ui.prose(s).replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gi,x=>x.replaceAll('_',' ')),wrap:true,...extra});
 function card(state, result, link){
  const final=!!result, failed=['FAILED','STOPPED','CANCELLED'].includes(state.status);
  const body=[text(state.mode==='REPLAY'?'Replay':'Live',{isSubtle:true})];
  const actions=[{type:'Action.OpenUrl',title:'Open full investigation',url:link}];
  if(final){
+  result={...result,display:result.display||state.display};
   const verdict=result.verdict||'Unresolved', d=result.display||{}, answer=ui.answerContent(result), sections=ui.sections(result);
   body.push(text(verdict,{weight:'Bolder',color:verdict==='Deviation'?'Attention':verdict==='As designed'?'Good':'Default'}));
   const lead=ui.sentences(answer.lead.join(' '),2);if(lead)body.push(text(lead));
@@ -33,7 +34,10 @@ function card(state, result, link){
   body.push({type:'Input.Text',id:'reply_text',placeholder:'Or explain in your own words',isMultiline:true,maxLength:2000});
   actions.push({type:'Action.Submit',title:'Send answer',data:{action:'reply',case_id:state.case_id,question_id:state.question.id,answers:{}}});
  }else{
-  body.push(text('Investigating',{weight:'Bolder'}),text('Understand → Find the visual → Trace layers → Check proof → Answer'));
+  const phases={'Ticket':0,'Understand':0,'Pick target':1,'Path':2,'Query':2,'Query started':2,'Definition':2,'Finding':3,'Checks':3,'Verdict':4};
+  const phase=(state.progress||[]).filter(e=>phases[e.phase]!=null).at(-1)?.phase;
+  const step=phases[phase]??0;
+  body.push(text('Investigating',{weight:'Bolder'}),{type:'RichTextBlock',inlines:['Understand','Find the visual','Trace layers','Check proof','Answer'].map((t,i)=>({type:'TextRun',text:(i?' → ':'')+t,weight:i===step?'Bolder':'Default',color:i===step?'Accent':'Default'}))});
   const events=state.progress||[];if(events.length)body.push(text(ui.sentence(events.at(-1))));
   const d=state.display||{}, qs=d.queries||[];
   for(const item of ui.numberTrail(d.graph||{},qs,undefined,d).items)body.push(text(item.layer+(item.value==null?'':' · '+ui.fmt(item.value))));

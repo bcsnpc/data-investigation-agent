@@ -28,7 +28,7 @@ def render(state, result, portal):
     if not re.fullmatch('[a-zA-Z0-9_-]{1,80}', identity): raise ValueError('Invalid investigation reference')
     link = portal.rstrip('/')+'/?investigation='+identity
     p = subprocess.run(['node',str(Path(__file__).with_name('cards.cjs'))],
-        input=json.dumps(dict(state=state,result=result,link=link)),text=True,capture_output=True,timeout=10)
+        input=json.dumps(dict(state=state,result=result,link=link)),text=True,encoding='utf-8',capture_output=True,timeout=10)
     if p.returncode: raise ValueError('Card rendering unavailable')
     return json.loads(p.stdout)
 

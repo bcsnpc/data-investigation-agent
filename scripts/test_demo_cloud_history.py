@@ -4,6 +4,16 @@ from investigator.demo_cloud_history import History, summary
 
 
 class HistoryTests(unittest.TestCase):
+    def test_teams_spend_includes_all_rows_and_uncertain_attempts(self):
+        connection=Mock();cursor=Mock();cursor.fetchone.return_value=(8100000,)
+        connection.cursor.return_value.__enter__=Mock(return_value=cursor)
+        connection.cursor.return_value.__exit__=Mock(return_value=False)
+        self.assertEqual(History(lambda:connection).teams_test_spend('owner'),8100000)
+        sql,args=cursor.execute.call_args.args
+        self.assertNotIn('LIMIT',sql)
+        self.assertIn("'FAILED'",sql)
+        self.assertEqual(args,('owner',))
+        connection.close.assert_called_once()
     def test_failed_import_with_null_conclusion_stays_unresolved(self):
         row=summary(dict(id='a'*32,estate_id='practice',status='FAILED',
                          result={'verdict':'Unresolved','display':{'conclusion':None}}),imported=True)

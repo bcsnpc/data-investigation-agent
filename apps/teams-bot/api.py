@@ -23,7 +23,11 @@ class API:
     async def history(self,user):
         value=await self.call('GET','/v1/investigations',user)
         return value.get('investigations',[])[:5]
-    async def health(self,user):return await self.call('GET','/v1/health',user)
+    async def health(self,user):
+        health=await self.call('GET','/v1/health',user)
+        status=await self.call('GET','/v1/run-status',user)
+        if status.get('blocking'):health['ready']=False
+        return health
 
 class RemoteStore:
     """Conversation references through the API; no database or storage credentials."""

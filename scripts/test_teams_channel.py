@@ -75,4 +75,24 @@ class ChannelTests(unittest.IsolatedAsyncioTestCase):
         for url,kind in [('http://localhost/private','image/png'),('https://evil.example/a','image/png'),('https://allowed.example/a','application/json')]:
             with self.assertRaises(ValueError):await s.image_attachment([dict(contentUrl=url,contentType=kind)],AsyncMock(),'not-a-real-token',{'allowed.example'})
 
+    async def test_resume_stored_reference_without_resubmitting(self):
+        record=dict(case_id='case1',user=self.c.user(activity()),ref={'serviceUrl':activity()['serviceUrl'],'conversation':activity()['conversation']},updated=0,message_id='old-card')
+        await self.store.put('active',record)
+        await self.c.restore();await asyncio.gather(*self.c.tasks)
+        self.api.submit.assert_not_called()
+        self.assertEqual(self.msg.update.call_args.args[1],'old-card')
+        self.assertEqual((await self.store.get('active'))['status'],'closed')
+
+    async def test_poll_timeout_is_not_an_investigation_verdict(self):
+        self.api.get.return_value={'case_id':'case1','status':'RUNNING'}
+        async def long_sleep(n):self.t+=3601
+        self.c.sleep=long_sleep
+        await self.c.receive(activity());await asyncio.gather(*self.c.tasks)
+        self.assertIn('may still be running',self.msg.update.call_args.args[2])
+        self.api.result.assert_not_called()
+
+    def test_utf8_card_symbols_survive_windows_subprocess(self):
+        card=s.render({'case_id':'case1','status':'RUNNING','mode':'REPLAY'},None,'https://portal.example')
+        self.assertNotIn('\u00c2',json.dumps(card,ensure_ascii=False))
+
 if __name__=='__main__':unittest.main()
