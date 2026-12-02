@@ -32,5 +32,14 @@ class HistoryTests(unittest.TestCase):
         connection.close.assert_called_once()
         with self.assertRaises(ValueError):history.list(limit=1000)
 
+    def test_get_is_bound_and_missing_row_fails_without_a_run(self):
+        connection = Mock(); cursor = Mock();cursor.fetchone.return_value=None
+        connection.cursor.return_value.__enter__=Mock(return_value=cursor)
+        connection.cursor.return_value.__exit__=Mock(return_value=False)
+        history=History(lambda:connection)
+        with self.assertRaises(KeyError):history.get('a'*32)
+        self.assertEqual(cursor.execute.call_args.args[1], ('a'*32,))
+        connection.close.assert_called_once()
+
 
 if __name__ == '__main__':unittest.main()

@@ -31,4 +31,17 @@ class LauncherTests(unittest.TestCase):
         transport.start.assert_not_called()
 
 
+
+class DescriptorBootstrapTests(unittest.TestCase):
+    def test_materializer_precedes_unchanged_runner(self):
+        from investigator.adapters.demo_cloud_launcher import descriptor_bootstrap
+        base = "try:result=run(config,next(iter(config['checks'])))\nexcept Exception:raise\n"
+        descriptor = {'url':'https://example.invalid/input','sha256':'a'*64,'size':42}
+        script = descriptor_bootstrap(base, {'spec':{},'archive':{}}, descriptor, 'def materialize(*a,**kw): pass')
+        compile(script, '<bootstrap>', 'exec')
+        self.assertLess(script.index('materializer["materialize"]'), script.index('try:result=run'))
+        self.assertIn('config.pop("input",None)',script)
+        self.assertIn(base.strip(),script)
+        with self.assertRaises(ValueError): descriptor_bootstrap('no entry', {}, descriptor, '')
+
 if __name__=='__main__':unittest.main()

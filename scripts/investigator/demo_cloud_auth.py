@@ -2,7 +2,7 @@
 import io
 import json
 import secrets
-from urllib.parse import urlencode
+from urllib.parse import urlencode, parse_qs
 
 PLACEHOLDERS = frozenset(('demo-presenter', 'presenter', 'demo', 'demo-user'))
 
@@ -79,6 +79,16 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
             return reply(start, '302 Found', {}, [('Location', '/.auth/login/aad?' + urlencode({'post_login_redirect_uri': '/'}))])
         if env.get('HTTP_ORIGIN', '') not in ('', 'https://' + hostname):
             return reply(start, '403 Forbidden', {'error': 'SAME_ORIGIN_REQUIRED'})
+        if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/investigations' and hasattr(service, 'list_history'):
+            try:
+                query = parse_qs(env.get('QUERY_STRING', ''), strict_parsing=True)
+                if set(query) - {'search','verdict','estate','requester'} or any(len(v)!=1 for v in query.values()):
+                    raise ValueError('HISTORY_FILTER_INVALID')
+                rows = service.list_history(**{k:v[0] for k,v in query.items()})
+                rows = [r for r in rows if r['estate'] in service.estates]
+                return reply(start, '200 OK', {'investigations':rows})
+            except ValueError:
+                return reply(start, '400 Bad Request', {'error':'HISTORY_FILTER_INVALID'})
         proxy = dict(env, HTTP_HOST='127.0.0.1:8080', HTTP_ORIGIN='http://127.0.0.1:8080')
         if env.get('REQUEST_METHOD') == 'POST' and path == '/v1/investigations':
             try:
@@ -93,5 +103,8 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
         auth = TokenAuth(secrets.token_hex(32), principal=user['name'], estates=service.estates)
         # Trusted principal crosses the same API boundary as local mode. No
         # provider, query, or investigation path is introduced here.
-        return browser_app(service, auth, port=8080, assets=assets, tickets=tickets)(proxy, start)
+        from contextlib import nullcontext
+        context=service.request_identity(user) if hasattr(service, 'request_identity') else nullcontext()
+        with context:
+            return browser_app(service, auth, port=8080, assets=assets, tickets=tickets)(proxy, start)
     return app

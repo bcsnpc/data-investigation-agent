@@ -58,6 +58,17 @@ class History:
                 return [dict(zip(COLUMNS,row)) for row in cursor.fetchall()]
         finally: connection.close()
 
+    def get(self, identity):
+        if not re.fullmatch('[0-9a-f]{32}', str(identity)): raise KeyError(identity)
+        connection = self.connect()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT '+','.join(COLUMNS)+' FROM dia_web.investigations WHERE id='+self.placeholder, (identity,))
+                row = cursor.fetchone()
+                if row is None: raise KeyError(identity)
+                return dict(zip(COLUMNS, row))
+        finally: connection.close()
+
 
 def summary(case, *, requester_object_id=None, imported=False):
     from .demo_cloud_auth import person_name

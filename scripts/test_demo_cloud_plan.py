@@ -1,0 +1,32 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from unittest.mock import Mock,patch
+from investigator.adapters.demo_cloud_plan import prepare
+from investigator.demo_cloud_inputs import canonical
+
+class PlanTests(unittest.TestCase):
+    def test_only_ticket_descriptor_uploaded_and_exact_archive_read_retained(self):
+        account='https://testaccount.blob.core.windows.net'
+        archive=account+'/captures/config/immutable.zip'
+        blueprint={'spec':{},'archive':{'url':archive,'sha256':'b'*64,'compressed_limit':1000,'expanded_limit':2000}}
+        capture={'account_url':account,'prefix':'prior-captures','channel':'worker'}
+        policy={'identities':{'worker':{'runner_captures':[{'account_url':account,'prefix':'prior-captures','run_id':'old','max_bytes':1024}], 'http':[{'method':'GET','url':archive,'purpose':'platform_blob'}]}}}
+        cfg={'run_id':'old','capture':capture,'environment':{'DIA_PLATFORM_GATEWAY_POLICY':json.dumps(policy)},'input':{'url':archive},'checks':{}}
+        transport=Mock();transport.create_input.return_value={'url':account+'/captures/demo-kit/inputs/'+'a'*32+'.json','sha256':'c'*64,'size':100}
+        with tempfile.TemporaryDirectory() as folder, patch('investigator.adapters.demo_cloud_plan.user',return_value='same-runner') as user:
+            native,ticket=prepare({'text':'Why is this blank?'},'a'*32,blueprint=blueprint,runner_config=cfg,transport=transport,root=folder,
+                bootstrap="try:result=run(config,next(iter(config['checks'])))\nexcept Exception:raise", materializer_source='',image='registry/image@sha256:'+'d'*64)
+            self.assertEqual(native,'same-runner')
+            self.assertEqual(ticket['text'],'Why is this blank?')
+            uploaded=transport.create_input.call_args.kwargs
+            self.assertEqual(set(uploaded),{'text','config_reference'})
+            self.assertEqual(uploaded['config_reference'],'sha256:'+hashlib.sha256(canonical(blueprint)).hexdigest())
+            saved=json.loads(user.call_args.args[0].read_bytes())
+            grants=json.loads(saved['environment']['DIA_PLATFORM_GATEWAY_POLICY'])['identities']['worker']['http']
+            self.assertEqual([g['url'] for g in grants],[archive,transport.create_input.return_value['url']])
+            self.assertEqual(cfg['run_id'],'old')
+            self.assertEqual(saved['image'],'registry/image@sha256:'+'d'*64)
+
+if __name__=='__main__':unittest.main()

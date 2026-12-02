@@ -11,7 +11,7 @@ function Invoke-AzChecked([string[]]$Arguments) {
 }
 # Remove the database grant before deleting the identity; retain history by default.
 if (-not $env:PGSERVICE) { throw 'Set PGSERVICE to the existing platform owner connection before teardown.' }
-& psql -v ON_ERROR_STOP=1 -c 'REVOKE EXECUTE ON FUNCTION dia_web.send_worker_reply(text,text) FROM "id-dia-demo-web"; REVOKE ALL ON dia_web.investigations FROM "id-dia-demo-web"; REVOKE USAGE ON SCHEMA dia_web FROM "id-dia-demo-web"; DROP ROLE "id-dia-demo-web";'
+& psql -v ON_ERROR_STOP=1 -c 'REVOKE EXECUTE ON FUNCTION dia_web.send_worker_reply(text,text) FROM "id-dia-demo-web"; REVOKE ALL ON dia_web.investigations,dia_web.run_control FROM "id-dia-demo-web"; REVOKE USAGE ON SCHEMA dia_web FROM "id-dia-demo-web"; REVOKE SELECT ON dia_state.state_schema_versions,dia_state.state_accounts,dia_state.state_reservations,dia_state.state_documents,dia_state.state_usage,dia_state.state_read_allocations FROM "id-dia-demo-web"; REVOKE USAGE ON SCHEMA dia_state FROM "id-dia-demo-web"; DROP ROLE "id-dia-demo-web";'
 if ($LASTEXITCODE -ne 0) { throw 'Database grant removal failed; cloud resources left unchanged.' }
 if ($receipt.container_app) {
     if ($receipt.container_app.name -ne 'dia-demo-web') { throw 'Unexpected application in receipt' }

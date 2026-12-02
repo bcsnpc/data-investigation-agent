@@ -32,6 +32,32 @@ def file_template(template, bootstrap):
                        roundtrip_identical=True, image=container['image'], image_unchanged=True)
 
 
+def descriptor_bootstrap(base, blueprint, descriptor, materializer_source):
+    """Materialize approved ticket-only input, then invoke the same runner.
+
+    The descriptor and immutable blueprint are bound by hashes. Native archive
+    bytes and all engine code remain unchanged.
+    """
+    from ..demo_cloud_inputs import canonical
+    encoded = base64.b64encode(zlib.compress(canonical(blueprint), 9)).decode('ascii')
+    sha = hashlib.sha256(canonical(blueprint)).hexdigest()
+    if descriptor.get('size', 0) > 13000000: raise ValueError('TICKET_DESCRIPTOR_BOUND')
+    marker = 'try:result=run(config,next(iter(config["checks"])))'
+    original = "try:result=run(config,next(iter(config['checks'])))"
+    if base.count(original) != 1: raise ValueError('BOOTSTRAP_ENTRY_NOT_UNIQUE')
+    prelude = (
+        '\nfrom cloud_stage_worker import transport,extract\n'
+        'download,_=transport(config["capture"])\n'
+        'blueprint_raw=zlib.decompress(base64.b64decode('+repr(encoded)+'))\n'
+        'assert hashlib.sha256(blueprint_raw).hexdigest()=='+repr(sha)+'\n'
+        'materializer={}\nexec('+repr(materializer_source)+',materializer)\n'
+        'descriptor_raw=download('+repr(descriptor['url'])+','+str(descriptor['size']+1)+')\n'
+        'materializer["materialize"](descriptor_raw,json.loads(blueprint_raw),descriptor_sha256='+repr(descriptor['sha256'])+',download=download,extract=extract,root="/inputs")\n'
+        'config.pop("input",None)\n'
+    )
+    return base.replace(original, prelude+original)
+
+
 class ManagedIdentityCommands:
     """No subprocess or az login: exact allowed control commands become ARM calls."""
     def __init__(self, transport, bootstrap, *, record=lambda value:None):

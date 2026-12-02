@@ -103,3 +103,7 @@ Qualification checkpoint: the earlier source passed all eight image shards, but 
 `DIA Demo Capture Reader` has only blobs/read at that same container scope. Its condition permits GET only on `demo-kit/runner/*`, and List only with a requested prefix under `demo-kit/runner/`. No other captures or input reads were granted to the web identity.
 
 The operation distinction follows [Microsoft?s storage ABAC actions and suboperations](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-auth-abac-attributes). No general blob write, tag-write or delete role was assigned.
+
+Budget/status read access (same approved platform database): SELECT only on dia_state.state_schema_versions, state_accounts, state_reservations, state_documents, state_usage and state_read_allocations, with schema USAGE. This supports existing shared-budget checks and status reads; no ledger mutation is granted. Exact table grants are read back in demo-cloud-postgres-grants.json, and teardown revokes them.
+
+`dia_web.run_control` stores only the active application admission and small worker execution references (64 KiB bound), with the same web-role SELECT/INSERT/UPDATE/DELETE scope. Its unique admission row prevents another app instance or restart from admitting a duplicate; ambiguous submissions remain held for reconciliation. No budget reservations or counters are stored or changed here. No live claim has been created.
