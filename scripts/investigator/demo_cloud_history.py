@@ -77,7 +77,7 @@ def summary(case, *, requester_object_id=None, imported=False):
     return dict(id=case['id'], title=request.get('text','')[:160], ticket_text=request.get('text',''),
         requester_name='Prasad' if imported else person_name(case.get('requester')),
         requester_object_id=requester_object_id, estate=case['estate_id'], status=case['status'],
-        verdict=result.get('verdict'), routing=(result.get('display') or {}).get('conclusion',{}).get('routing'),
+        verdict=result.get('verdict'), routing=((result.get('display') or {}).get('conclusion') or {}).get('routing'),
         started_at=case.get('started_at'), ended_at=case.get('ended_at'),
         duration_seconds=result.get('wall_seconds',case.get('elapsed_seconds')),
         ai_microdollars=(result.get('cost') or {}).get('charged_microdollars'),

@@ -1,10 +1,20 @@
 import unittest
 import json
+import base64
 from types import SimpleNamespace
 from investigator.demo_cloud_auth import EntraIdentity, cloud_facade, person_name
 
 
 class AuthTests(unittest.TestCase):
+    def test_platform_mode_requires_aad_tenant_and_allowlisted_object(self):
+        identity=EntraIdentity(tenant_id='tenant',client_id='app',allowed_object_ids=['owner'],platform_auth=True)
+        def headers(claims,provider='aad'):
+            body={'auth_typ':provider,'claims':[{'typ':k,'val':v} for k,v in claims.items()]}
+            return {'HTTP_X_MS_CLIENT_PRINCIPAL':base64.b64encode(json.dumps(body).encode()).decode()}
+        self.assertEqual(identity.resolve(headers({'tid':'tenant','oid':'owner','name':'Actual Owner'}))['name'],'Actual Owner')
+        for value in ({},headers({'tid':'other','oid':'owner'}),headers({'tid':'tenant','oid':'other'}),headers({'tid':'tenant','oid':'owner'},'github')):
+            with self.assertRaises(PermissionError):identity.resolve(value)
+
     def setUp(self):
         self.claims = {'tid': 'tenant', 'oid': 'owner', 'name': 'Actual Owner'}
         self.identity = EntraIdentity(tenant_id='tenant', client_id='app', allowed_object_ids=['owner'], verify=lambda t:self.claims)

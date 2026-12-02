@@ -58,7 +58,8 @@ def restore(row, *, controls, captures, estates, image_tag):
         recording=captures.saved_case(reference.removeprefix('replay:'))
         from investigator.investigation_api import signature
         if signature(recording['request'])!=signature(ui['request']):raise ValueError('REPLAY_REFERENCE_DIFFERS')
-        return {**ui,'events':[],'progress':recording.get('progress',[]),'result':recording['result'],'status':'COMPLETED'}
+        return {**ui,'events':[],'progress':recording.get('progress',[]),'display':recording.get('display'),
+                'result':recording['result'],'status':'COMPLETED'}
     if not reference.startswith('native:'):
         from investigator.demo_cloud_auth import display_people
         return display_people(captures.saved_case(reference),legacy_name='Prasad')

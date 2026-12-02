@@ -4,6 +4,12 @@ from investigator.demo_cloud_history import History, summary
 
 
 class HistoryTests(unittest.TestCase):
+    def test_failed_import_with_null_conclusion_stays_unresolved(self):
+        row=summary(dict(id='a'*32,estate_id='practice',status='FAILED',
+                         result={'verdict':'Unresolved','display':{'conclusion':None}}),imported=True)
+        self.assertIsNone(row['routing'])
+        self.assertEqual(row['verdict'],'Unresolved')
+
     def test_summary_keeps_original_date_and_excludes_large_evidence(self):
         case=dict(id='a'*32,estate_id='practice',status='COMPLETED',requester='demo-presenter',
                   started_at='2026-12-01T01:02:03Z', request={'text':'Question'},
