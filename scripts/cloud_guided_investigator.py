@@ -137,6 +137,8 @@ def _run(plan,context):
     files,_=recording_stores(storage)
     graph.definition_reader=DefinitionSink(files,storage['account_url']+'/snapshots',recording_class='EXACT',scratch=root).read
     submitted=json.loads(reference(spec['ticket'],maximum=250000).read_bytes())
+    if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+        context.progress({'demo_event':{'phase':'Ticket'}})
     # Transport-only attachment envelope: resolution still uses the existing
     # intake route, then its existing screenshot reader receives the pinned hash.
     submitted, screenshot_attachment = split_ticket_attachment(submitted)

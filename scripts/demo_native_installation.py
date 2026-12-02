@@ -221,6 +221,7 @@ def install(manifest):
     runner = HarnessRunner(root=root, prepare=prepare, budget=budget, round_start=start, admit=admit, progress=progress)
     from investigator.demo_pause import send
     runner.reply = lambda key,text:send(state,key,text)
+    runner.image_tag = settings.get('image_tag')
     from investigator.demo_conversation import CatalogQuestions, asset_catalog
     catalogs = {}
     for estate, source in settings['estates'].items():

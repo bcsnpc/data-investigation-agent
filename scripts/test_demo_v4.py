@@ -119,6 +119,7 @@ class InflightPauseTests(unittest.TestCase):
             time.sleep(.01)
         self.assertEqual(state['status'],'COMPLETED');self.assertEqual(len(setup.runner.calls),1)
         self.assertEqual(received,[('a'*64,'North, September only.')])
+        self.assertTrue(any(m['text']=='North, September only.' for m in state['conversation']))
 
 
 if __name__=='__main__':unittest.main()

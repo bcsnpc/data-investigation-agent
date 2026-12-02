@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import logging
+import json
 import re
 
 
@@ -121,7 +122,28 @@ def presentation(body):
     delivery = body.get('delivery', {})
     technical = body.get('technical') or body.get('outputs', {}).get('technical')
     handoff = {k:deepcopy(technical[k]) for k in ('cause','checked','numbers','qualifications','routing') if k in technical} if isinstance(technical,dict) else technical
+    target=[]
+    retained={a['id']:a for a in context.get('retained_native_definitions',[]) if a.get('id')}
+    for node in context.get('path',{}).get('nodes',[]):
+        if node.get('kind') not in ('VISUAL','MEASURE'):continue
+        native=retained.get(node.get('provenance',{}).get('source_id'),{})
+        metadata=native.get('metadata',{})
+        expression=metadata.get('expression')
+        if isinstance(expression,str):target.append(dict(kind='definition',object=plain(node['label']),text=expression,read_only=True))
+        text=metadata.get('content')
+        if isinstance(text,str) and node['kind']=='VISUAL':
+            # Exact native lines only. Opaque IDs/serialized objects are raw-only.
+            lines=[line for line in text.splitlines() if re.search(r'"(?:queryRef|visualType)"\s*:',line)
+                   and not re.search(r'[{}]|\b[0-9a-f]{16,}\b',line,re.I)]
+            if lines:target.append(dict(kind='definition',object=plain(node['label']),text='\n'.join(lines),read_only=True))
+    for binding in context.get('path',{}).get('declared_route_bridges',[]):
+        source=binding.get('partition_source',{})
+        if isinstance(source,dict):
+            binding_rows=[{'Property':k,'Value':v} for k,v in source.items() if isinstance(v,str) and k.lower() in ('entityname','schemaname','type')]
+            if binding_rows:target.append(dict(kind='definition',object='Model table binding',rows=binding_rows,read_only=True))
     return dict(graph=graph(context, rows), queries=[query(q, context) for q in rows], definitions=definitions(case),
+                target_definitions=target, conclusion=deepcopy(body.get('conclusion')),
+                proof_checks=deepcopy((body.get('delivery_evaluation') or {}).get('checks',{})),
                 business=body.get('business') or body.get('outputs', {}).get('business'),
                 technical=handoff,
                 delivery=deepcopy(delivery), run_id=body.get('case_id'),

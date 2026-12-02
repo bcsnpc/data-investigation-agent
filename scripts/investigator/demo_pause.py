@@ -43,6 +43,8 @@ def wait(state, case_id, value, emit, *, timeout=1800, clock=time.monotonic, sle
 def send(state, key, text):
     if not isinstance(key,str) or len(key)!=64 or not isinstance(text,str) or not 0<len(text)<=4000:
         raise ValueError('DEMO_REPLY_BOUND')
+    from .planner_recording import _safe
+    _safe(text.encode())
     value={'question_key':key,'text':text}
     try: old=state.get(NAMESPACE,key)
     except KeyError: old=None

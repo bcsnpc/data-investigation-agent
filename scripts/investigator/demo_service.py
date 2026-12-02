@@ -170,6 +170,9 @@ class DemoService(Service):
             reply_text = submitted.get('text', '')
             if not isinstance(reply_text, str) or len(reply_text) > 2000:
                 raise RequestError('REPLY_TEXT_BOUND')
+            from .planner_recording import _safe
+            try:_safe(reply_text.encode())
+            except ValueError:raise RequestError('REPLY_SECRET_PROTECTION') from None
             if not reply_text.strip() and set(answers) != {f['field'] for f in question['fields']}: raise RequestError('ANSWER_EACH_REQUESTED_FIELD')
             if not question['fields'] and not reply_text.strip(): raise RequestError('REPLY_REQUIRED')
             selected = {}
@@ -187,9 +190,18 @@ class DemoService(Service):
             if case.get('worker_resume_key'):
                 responder = getattr(self.live_runner,'reply',None)
                 if not callable(responder): raise RequestError('WORKER_RESUME_NOT_INSTALLED')
-                responder(case['worker_resume_key'], reply_text.strip() or '; '.join(selected.values()))
                 case['status']='RESUMING'; case.pop('question',None)
                 self._write(identity,case)
+                active=self._active.get(identity)
+                if active is not None:
+                    active.update({k:deepcopy(case[k]) for k in ('request','conversation','answered_once','status')})
+                    active.pop('question',None)
+                try:responder(case['worker_resume_key'], reply_text.strip() or '; '.join(selected.values()))
+                except Exception:
+                    case.update(status='CLARIFYING',question=question)
+                    if active is not None:active.update(status='CLARIFYING',question=question)
+                    self._write(identity,case)
+                    raise
                 return identity
             # Serialize retries/replies: a duplicate POST must never launch twice.
             case['status'] = 'RESUMING'
@@ -210,6 +222,7 @@ class DemoService(Service):
     def __init__(self, *, root, estates, recordings, live_runner=None, authorized_demo_estates=()):
         super().__init__(root=root, estates=estates, engine=ReplayEngine(recordings))
         self.live_runner = live_runner
+        self._active = {}
         self.live_enabled = live_runner is not None
         self.mode = 'LIVE_AND_REPLAY' if self.live_enabled else 'REPLAY'
         for key in authorized_demo_estates:
@@ -252,6 +265,7 @@ class DemoService(Service):
 
     def _run(self, case, execution_id=None):
         started = time.monotonic()
+        with self.lock:self._active[case['id']]=case
         done = Event()
         def emit(event):
             # The runner projects trace events; raw auth/config/prompts never enter here.
@@ -266,7 +280,8 @@ class DemoService(Service):
                 case['elapsed_seconds'] = round(time.monotonic() - started, 2)
                 self._write(case['id'], case)
         def heartbeat():
-            while not done.wait(5): emit({'phase':'Heartbeat'})
+            while not done.wait(5):
+                if not done.is_set():emit({'phase':'Heartbeat'})
         Thread(target=heartbeat, daemon=True).start()
         try:
             run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', 3000000)}
@@ -298,6 +313,8 @@ class DemoService(Service):
             done.set()
             case['elapsed_seconds'] = round(time.monotonic() - started, 2)
             with self.lock: self._write(case['id'], case)
+            with self.lock:
+                if self._active.get(case['id']) is case:self._active.pop(case['id'],None)
 
 
 def browser_app(service, auth, *, port, assets, tickets):
