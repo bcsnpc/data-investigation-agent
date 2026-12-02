@@ -6,8 +6,19 @@ from azure.identity.aio import ManagedIdentityCredential
 import httpx
 from fastapi import FastAPI
 from microsoft_teams.apps import App, FastAPIAdapter
+from service import uploaded_attachments, image_attachment
 
 class SDKAuthentication(unittest.IsolatedAsyncioTestCase):
+    async def test_inline_teams_body_is_not_an_upload(self):
+        body={'contentType':'text/html','content':'<p>help</p>'}
+        self.assertEqual(uploaded_attachments([body]),[])
+        self.assertIsNone(await image_attachment([body],None,'',set()))
+        image={'contentType':'image/png','contentUrl':'https://example.test/image'}
+        self.assertEqual(uploaded_attachments([body,image]),[image])
+        remote={'contentType':'text/html','contentUrl':'https://example.test/body'}
+        with self.assertRaises(ValueError):
+            await image_attachment([remote],None,'',set())
+
     async def test_container_app_identity_transport_constructs_offline(self):
         with patch.dict(os.environ, {'IDENTITY_ENDPOINT':'http://127.0.0.1:1/msi/token', 'IDENTITY_HEADER':'synthetic'}, clear=False):
             credential=ManagedIdentityCredential(client_id='00000000-0000-0000-0000-000000000001')

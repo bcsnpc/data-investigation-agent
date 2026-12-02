@@ -32,7 +32,14 @@ def render(state, result, portal):
     if p.returncode: raise ValueError('Card rendering unavailable')
     return json.loads(p.stdout)
 
+def uploaded_attachments(attachments):
+    # Teams sends the formatted message body as inline text/html. It is not
+    # an uploaded file and must never be fetched as one.
+    return [item for item in attachments or []
+            if not (item.get('contentType') == 'text/html' and not item.get('contentUrl'))]
+
 async def image_attachment(attachments, client, token, hosts):
+    attachments=uploaded_attachments(attachments)
     if not attachments:return None
     if len(attachments)!=1:raise ValueError('Please attach one PNG or JPEG, up to 1 MiB.')
     item=attachments[0]; kind=item.get('contentType'); url=item.get('contentUrl',''); u=urlsplit(url)

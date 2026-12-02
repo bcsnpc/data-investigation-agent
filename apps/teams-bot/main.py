@@ -7,7 +7,7 @@ from microsoft_teams.apps import App
 from microsoft_teams.api import MessageActivityInput
 from microsoft_teams.cards import AdaptiveCard
 from azure.identity.aio import ManagedIdentityCredential
-from service import Channel, Store, image_attachment
+from service import Channel, Store, image_attachment, uploaded_attachments
 from api import API, RemoteStore
 
 class Messenger:
@@ -38,10 +38,11 @@ def build():
         try:
             channel.user(activity)  # Authorize before downloading any attachment.
             screenshot=None
-            if activity.get('attachments'):
+            attachments=uploaded_attachments(activity.get('attachments'))
+            if attachments:
                 bot_token=await app._get_bot_token()
                 async with httpx.AsyncClient(timeout=20) as client:
-                    screenshot=await image_attachment(activity['attachments'],client,str(bot_token),set(os.getenv('TEAMS_ATTACHMENT_HOSTS','').split(',')))
+                    screenshot=await image_attachment(attachments,client,str(bot_token),set(os.getenv('TEAMS_ATTACHMENT_HOSTS','').split(',')))
             await channel.receive(activity,screenshot)
         except (ValueError,PermissionError) as error:await ctx.send(str(error))
         except Exception:await ctx.send('DIA is temporarily unavailable. Check the portal before trying again; the request may have been received.')
