@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 import zlib
 
 
@@ -40,7 +40,7 @@ class ManagedIdentityCommands:
     def __call__(self, args, **kwargs):
         def option(name): return args[args.index(name)+1]
         if 'scripts/dia.py' in ' '.join(args).replace('\\','/') and args[-2:] == ['--runtime','azure']:
-            from .unified_runner import load, azure_launch
+            from ..unified_runner import load, azure_launch
             config = load(option('--estate'))
             result = azure_launch(config,args[3],execute=self)
         elif 'containerapp' in args:
@@ -62,12 +62,21 @@ class ManagedIdentityCommands:
         return subprocess.CompletedProcess(args,0,json.dumps(result),'')
 
     def fetch(self,url):
-        prefix = f'https://{self.transport.account}.blob.core.windows.net/captures/'
-        if not url.startswith(prefix): raise ValueError('CLOUD_CAPTURE_HOST_REFUSED')
-        return self.transport.capture(url[len(prefix):])
+        parts = urlsplit(url)
+        if parts.scheme != 'https' or parts.netloc != self.transport.account + '.blob.core.windows.net' or parts.fragment:
+            raise ValueError('CLOUD_CAPTURE_HOST_REFUSED')
+        if parts.path.rstrip('/') == '/captures' and parts.query:
+            values = parse_qs(parts.query, strict_parsing=True)
+            if set(values) != {'restype','comp','prefix'} or values['restype'] != ['container'] or values['comp'] != ['list'] or len(values['prefix']) != 1:
+                raise ValueError('CLOUD_CAPTURE_LIST_REFUSED')
+            return self.transport.list_captures(values['prefix'][0])
+        if not parts.path.startswith('/captures/') or parts.query:
+            raise ValueError('CLOUD_CAPTURE_HOST_REFUSED')
+        return self.transport.capture(parts.path[len('/captures/'):])
+
 
 
 def user(runner, transport, bootstrap, *, control=lambda value:None):
-    from .adapters.investigator_harness_user import AzureCLIUser
+    from .investigator_harness_user import AzureCLIUser
     commands = ManagedIdentityCommands(transport,bootstrap,record=control)
     return AzureCLIUser(runner,execute=commands,fetch=commands.fetch,control=control)

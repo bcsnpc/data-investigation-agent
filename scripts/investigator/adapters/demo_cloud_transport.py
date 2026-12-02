@@ -83,7 +83,7 @@ class CloudTransport:
         url = f'https://{self.account}.blob.core.windows.net/{self.container}/{path}'
         self._request('PUT', url, 'https://storage.azure.com/.default', data=raw, headers={
             'x-ms-version': '2023-11-03', 'x-ms-blob-type': 'BlockBlob',
-            'x-ms-tags': 'purpose=dia-ticket-input', 'If-None-Match': '*',
+            'If-None-Match': '*',
             'Content-Type': 'application/json; charset=utf-8',
             'Content-MD5': base64.b64encode(hashlib.md5(raw).digest()).decode('ascii')})
         return dict(url=url, sha256=hashlib.sha256(raw).hexdigest(), size=len(raw))
@@ -95,14 +95,28 @@ class CloudTransport:
         return self._request('GET', url, 'https://storage.azure.com/.default',
                              headers={'x-ms-version': '2023-11-03'}).content
 
+    def list_captures(self, prefix):
+        if not prefix.startswith('demo-kit/runner/') or any(x in prefix for x in ('..', '?', '#', '\\')):
+            raise ValueError('CAPTURE_PATH_NOT_APPROVED')
+        url = f'https://{self.account}.blob.core.windows.net/captures?restype=container&comp=list&prefix=' + quote(prefix, safe='')
+        return self._request('GET', url, 'https://storage.azure.com/.default',
+                             headers={'x-ms-version':'2023-11-03'}).content
+
 
 def input_role_condition():
-    """No unconditional grant: add must be tagged create in the approved path.
+    """No unconditional grant: only create-capable operations in the input path.
 
     Blob.Write.WithTagHeaders excludes Append Block, which otherwise shares the
     add/action permission. Overwrite requires write, absent from the role.
     """
     return """(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action'}
 AND SubOperationMatches{'Blob.Write.WithTagHeaders'}
-AND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/inputs/*'
-AND @Request[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:tags<purpose>] StringEquals 'dia-ticket-input')"""
+AND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/inputs/*')"""
+
+
+def capture_role_condition():
+    return """(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'}
+AND ((SubOperationMatches{'Blob.List'}
+AND @Request[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:prefix] StringLike 'demo-kit/runner/*')
+OR (!(SubOperationMatches{'Blob.List'})
+AND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/runner/*')))"""

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02",
+  "role": [
+    [
+      "id-dia-demo-web",
+      false,
+      false,
+      false
+    ]
+  ],
+  "function_execute_and_direct_insert_update_delete": [
+    [
+      true,
+      false,
+      false,
+      false
+    ]
+  ],
+  "mailbox": "dia_state.state_documents",
+  "namespace": "demo_investigation_replies_v1"
+}

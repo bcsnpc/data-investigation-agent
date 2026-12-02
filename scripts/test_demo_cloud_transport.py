@@ -1,7 +1,7 @@
 import json
 import unittest
 from unittest.mock import Mock
-from investigator.demo_cloud_transport import CloudTransport, input_role_condition
+from investigator.adapters.demo_cloud_transport import CloudTransport, input_role_condition
 
 
 class TransportTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(set(json.loads(call.kwargs['data'])), {'text', 'config_reference'})
         self.assertEqual(call.kwargs['headers']['If-None-Match'], '*')
         self.assertEqual(call.kwargs['headers']['x-ms-blob-type'], 'BlockBlob')
-        self.assertEqual(call.kwargs['headers']['x-ms-tags'], 'purpose=dia-ticket-input')
+        self.assertNotIn('x-ms-tags', call.kwargs['headers'])
         self.assertIn('/captures/demo-kit/inputs/', result['url'])
         with self.assertRaises(ValueError):
             self.transport.create_input('a'*32, text='ticket', config_reference='https://untrusted/config')

@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock
 import zlib
-from investigator.demo_cloud_launcher import file_template, ManagedIdentityCommands
+from investigator.adapters.demo_cloud_launcher import file_template, ManagedIdentityCommands
 
 
 class LauncherTests(unittest.TestCase):

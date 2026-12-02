@@ -1,0 +1,57 @@
+{
+  "identity": {
+    "clientId": "782f9715-9fc5-42c3-973b-47c91ca572da",
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-dia-demo-web",
+    "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+    "tenantId": "aeb4d0a9-e637-4a7e-8efc-63cf0c3827df"
+  },
+  "custom_roles": [
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/4137b979-4bbe-4c32-9b06-d9ad9d3d1ff3",
+      "name": "DIA Demo Worker Launcher"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/2747b871-3dbb-4a5d-963e-c643a5b357d8",
+      "name": "DIA Demo Input Creator"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/1b7f3d14-919c-48e5-a2de-d09bf6c1bc9f",
+      "name": "DIA Demo Capture Reader"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker/providers/Microsoft.Authorization/roleAssignments/b3931470-7003-42bc-a184-3ae4a1624c6b",
+      "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/4137b979-4bbe-4c32-9b06-d9ad9d3d1ff3",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker",
+      "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65/blobServices/default/containers/captures/providers/Microsoft.Authorization/roleAssignments/fc3882fc-5cff-462d-ade4-5e4bbf193a56",
+      "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/2747b871-3dbb-4a5d-963e-c643a5b357d8",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65/blobServices/default/containers/captures",
+      "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "condition": "(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action'}\nAND SubOperationMatches{'Blob.Write.WithTagHeaders'}\nAND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/inputs/*')",
+      "conditionVersion": "2.0"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65/blobServices/default/containers/captures/providers/Microsoft.Authorization/roleAssignments/c9a5e8a5-ce15-4697-8ff6-a5c0e868c7e5",
+      "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/1b7f3d14-919c-48e5-a2de-d09bf6c1bc9f",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65/blobServices/default/containers/captures",
+      "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "condition": "(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'}\nAND ((SubOperationMatches{'Blob.List'}\nAND @Request[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:prefix] StringLike 'demo-kit/runner/*')\nOR (!(SubOperationMatches{'Blob.List'})\nAND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/runner/*')))",
+      "conditionVersion": "2.0"
+    }
+  ],
+  "application": {
+    "id": "03428b24-8839-4b26-b799-5684e694d874",
+    "appId": "222a5627-5b53-49d3-a28b-fdf7fbf0b87f",
+    "displayName": "dia-demo-web"
+  },
+  "budget": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Consumption/budgets/dia-demo-web-10",
+    "name": "dia-demo-web-10",
+    "amount": 10.0,
+    "email": "leelamounika14@gmail.com"
+  }
+}

@@ -1383,3 +1383,7 @@ Section8 demo restoration executed December1 UTC: after free allowance renewal, 
 ### Section 8: cloud demo owner approvals, 2026-12-02
 
 Implement demo-cloud-codex.md on demo-cloud, preserving local backup and frozen engine images. Initial allow-listed Microsoft account and $10 budget alert recipient are leelamounika14@gmail.com (owner confirmed). Additional input-storage approval: create new blobs only under demo-kit/inputs/ in the existing runner container, enforced by Azure ABAC; no overwrite/delete/other prefixes. If prefix isolation is unavailable, use only a new dia-inputs container. Inputs contain ticket text, optional screenshot and run-config reference, no secrets. Record exact scopes/conditions and removal in docs/demo-cloud.md and teardown. No broader grants approved.
+
+Section8 additional cloud reply approval, 2026-12-02: owner approves the restricted dia_web.send_worker_reply function for the new web managed identity. Fixed mailbox namespace demo_investigation_replies_v1 in public.state_documents; validated insert only, idempotent identical reply, changed duplicate refused. No general shared-state UPDATE/DELETE, budget writes or estate writes. Exact SQL and revoke in infra/demo-web/proposed-reply-mailbox.sql and docs/demo-cloud.md.
+
+2026-12-02 native mailbox readback correction: the unchanged worker uses `dia_state.state_documents`, not `public.state_documents` as the proposal originally said. The approved restricted function targets only its `demo_investigation_replies_v1` namespace. No direct table write grant.

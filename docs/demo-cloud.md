@@ -67,3 +67,39 @@ Its [ABAC attributes](https://learn.microsoft.com/en-us/azure/storage/blobs/stor
 also document that add/action alone includes append operations; do not claim
 create-only isolation from a role name or an SDK overwrite flag alone.
 Exact deployed role IDs, scopes, conditions and readbacks will be appended here.
+
+## Created resources, 2026-12-02 (deployment incomplete)
+
+Managed identity `id-dia-demo-web`: client ID `782f9715-9fc5-42c3-973b-47c91ca572da`, principal `494c1d97-04de-47f9-a24c-7fd54ee9e06f`. Entra application `dia-demo-web`: application ID `222a5627-5b53-49d3-a28b-fdf7fbf0b87f`; single tenant. No client secret created yet.
+
+Custom role `DIA Demo Worker Launcher` contains only `Microsoft.App/jobs/read`, `Microsoft.App/jobs/start/action`, `Microsoft.App/jobs/executions/read`. Assignment is scoped to `rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker`, never the group/subscription. Exact IDs are in [resource receipt](demo-cloud-resources.json). Storage, Key Vault and database grants have not been assigned. No Container App or live launch yet.
+
+Owner identity readback: object `c22c5e9b-5005-4a48-af98-51d614e6021a` in tenant `aeb4d0a9-e637-4a7e-8efc-63cf0c3827df`, display name Leela Mounika Garaga. Historical imports remain labelled Prasad as explicitly requested; new cloud tickets use verified identity claims.
+
+## Additional approval needed: existing worker reply mailbox
+
+The unchanged worker receives ask-back replies through `demo_investigation_replies_v1` in `public.state_documents` (`scripts/investigator/demo_pause.py:send/wait`). The cloud document approves database writes only inside `dia_web`, so granting ordinary shared-state writes would exceed it. No such grant has been made.
+
+Narrow proposal: grant the new web MI EXECUTE on one owner-defined function `dia_web.send_worker_reply`, which can INSERT only that fixed namespace, validates question key/text, is idempotent, refuses changed duplicate replies, and cannot UPDATE/DELETE or write budgets/estate data. The reviewed SQL proposal is `infra/demo-web/proposed-reply-mailbox.sql`; it is NOT applied. Revocation removes that function grant, leaving the existing engine/worker untouched. Cloud ask-back integration awaits this approval; all independent deployment work can continue.
+
+Owner approved the restricted reply function on 2026-12-02; execution pending. Resource-group monthly budget `dia-demo-web-10` created at USD10 with actual80% and forecast100% notifications to leelamounika14@gmail.com. It covers existing resource-group charges too, and is an alert rather than an enforcement limit.
+
+2026-12-02 native mailbox readback correction: the unchanged worker uses `dia_state.state_documents`, not `public.state_documents` as the proposal originally said. The approved restricted function targets only its `demo_investigation_replies_v1` namespace. No direct table write grant.
+
+### Reply permission applied and checked (2026-12-02)
+
+The new Entra-backed database role `id-dia-demo-web` maps to managed-identity object `494c1d97-04de-47f9-a24c-7fd54ee9e06f`. It is not an administrator, superuser, database creator or role creator. On the platform `investigator` database it has schema USAGE and SELECT/INSERT/UPDATE/DELETE on `dia_web.investigations`, plus EXECUTE on `dia_web.send_worker_reply(text,text)`. It has no direct INSERT/UPDATE/DELETE on the worker mailbox. No estate grant changed.
+
+The function has a fixed `pg_catalog` search path and fully qualified mailbox table. Its namespace is fixed; the key, payload shape and text length are validated. A duplicate identical reply succeeds; changing a saved reply fails. Role-scoped probes passed for new and identical replies, and refused changed, null and extra-field replies; the whole probe transaction was rolled back. These are database permission tests using owner `SET LOCAL ROLE`, not a claim of a completed managed-identity network login.
+
+Readbacks: `demo-cloud-postgres-grants.json`, `demo-cloud-reply-check.json`. Revoke EXECUTE on that function from the web role; revoke table grants and schema usage before dropping the web role. The teardown script performs these before removing the web identity, preserving the history schema unless `-DropHistory` is explicitly supplied.
+
+Qualification checkpoint: the earlier source passed all eight image shards, but the full suite had one platform-layer placement failure (6,332 passed, 61 skipped). The new provider transport modules were moved into the existing adapter package, preserving the literal-scan rule. Focused placement/transport/launcher/reply tests now pass; final full qualification remains pending.
+
+### Storage assignments installed (2026-12-02)
+
+`DIA Demo Input Creator` has only `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action`. Its assignment is scoped to the existing captures container and requires both `Blob.Write.WithTagHeaders` and the resource path `demo-kit/inputs/*`. This suboperation identifies create-capable Put Blob/Put Block List/Copy operations, excluding Append Block; the adapter uses Put Blob without tag-write permission. Overwrite (`write`) and delete are absent. Exact role IDs, scope and condition are in `demo-cloud-resources.json`. ARM accepted the condition; actual managed-identity allowed/denied data-plane probes are still pending, so create-only enforcement is not yet claimed proven.
+
+`DIA Demo Capture Reader` has only blobs/read at that same container scope. Its condition permits GET only on `demo-kit/runner/*`, and List only with a requested prefix under `demo-kit/runner/`. No other captures or input reads were granted to the web identity.
+
+The operation distinction follows [Microsoft?s storage ABAC actions and suboperations](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-auth-abac-attributes). No general blob write, tag-write or delete role was assigned.
