@@ -12,5 +12,12 @@
   "new_tickets": 0,
   "model_calls": 0,
   "execution_list_http": 502,
-  "deployment_patch_http": 202
+  "deployment_patch_http": 202,
+  "web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:5372d6e1c18d29b6edf7426ee2669dc0826fb2185193aefe024698de5b1c877a",
+  "source": "d12f9503eba9e20294cde9bd35af80bf30e68c45",
+  "workflow": 46965400076,
+  "workflow_status": "success",
+  "ready_revision": "dia-demo-web--0000015",
+  "health_http": 200,
+  "admission_claims_after": 0
 }

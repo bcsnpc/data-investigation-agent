@@ -3,12 +3,24 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock,patch
 import zlib
 from investigator.adapters.demo_cloud_launcher import file_template, ManagedIdentityCommands
 
 
 class LauncherTests(unittest.TestCase):
+    def test_start_timeout_is_marked_uncertain_before_dispatch(self):
+        import tempfile
+        transport=Mock();transport.job='/approved'
+        transport.start.side_effect=TimeoutError('uncertain')
+        commands=ManagedIdentityCommands(transport,'bootstrap')
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/'input.json';path.write_text('{}')
+            with patch('investigator.adapters.demo_cloud_launcher.file_template',return_value=({},{})):
+                with self.assertRaises(TimeoutError):
+                    commands(['az','rest','--method','post','--url','https://management.azure.com/approved/start','--body','@'+str(path)])
+        self.assertTrue(commands.start_attempted)
+
     def test_file_transport_roundtrip_keeps_image_and_config_identical(self):
         raw=json.dumps({'checks':{'demo':{}},'environment':{'large':'x'*200000}})
         template={'containers':[{'image':'pinned@sha256:'+'a'*64,'command':['original'],
