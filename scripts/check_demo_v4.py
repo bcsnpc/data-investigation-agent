@@ -47,7 +47,7 @@ def main():
     page.screenshot(path=str(folder/'finished.png'),full_page=True);page.locator('#developers').evaluate('(e)=>e.open=true');page.screenshot(path=str(folder/'developers.png'),full_page=True)
     dev_text=page.locator('body').inner_text();assert '{'not in dev_text;assert not re.search(r'\b(?=[0-9a-f]*[a-f])[0-9a-f]{9,}\b|native:|query:|case-evidence:',dev_text,re.I);assert not re.search(r'charged_microdollars|duration_seconds|evidence_ids|asset_ids|blocking_failures',dev_text)
     page.locator('.copy').click();copied=page.evaluate('window.__copied');assert '## Queries run' in copied;assert all(q['text']in copied for q in display['queries']if q.get('text'));
-    tags=page.locator('.tag');
+    page.locator('.activity-history').evaluate_all('(nodes)=>nodes.forEach(n=>n.open=true)');tags=page.locator('.tag:visible');
     if tags.count():
      tags.first.click();assert page.locator('#detail').is_visible();page.locator('#close-detail').click()
     # Verify the raw result is exactly the recording; display supplements are evidence-only.

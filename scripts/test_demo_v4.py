@@ -257,6 +257,26 @@ class BrowserNavigationTests(unittest.TestCase):
         self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click();self.page.locator('#developers').wait_for(timeout=10000)
         self.assertEqual(len(self.setup.runner.calls),1);self.assertEqual(self.errors,[])
 
+    def test_keyboard_choice_requires_send_and_free_text_reply_works(self):
+        self.submit();self.page.locator('.opt').first.wait_for()
+        self.page.locator('.opt').first.focus();self.page.keyboard.press('ArrowDown')
+        self.assertEqual(self.page.locator('.opt[aria-checked=true]').count(),1)
+        self.assertEqual(sum(url.endswith('/replies')for url in self.posts),0)
+        self.page.locator('#reply-text').fill('Please use the selected report.')
+        self.page.get_by_role('button',name='Send answer',exact=True).click()
+        self.page.locator('#developers').wait_for()
+        self.assertEqual(len(self.setup.runner.calls),1)
+        self.assertEqual(self.errors,[])
+
+    def test_portal_mobile_and_desktop_have_one_page_scroll(self):
+        self.setup.runner.clarify=lambda _:None
+        self.submit();self.page.locator('#developers').wait_for()
+        for width,height in [(1366,768),(390,844)]:
+            self.page.set_viewport_size({'width':width,'height':height})
+            self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth'))
+            self.assertEqual(self.page.locator('#thread').evaluate('(n)=>getComputedStyle(n).overflowY'),'visible')
+        self.assertEqual(self.errors,[])
+
     def test_interrupted_issue_stays_interrupted_after_navigation(self):
         self.setup.runner.clarify=lambda _:None
         self.setup.runner.run=lambda *a,**k:{'status':'INTERRUPTED','business':'Stopped at owner request.'}
