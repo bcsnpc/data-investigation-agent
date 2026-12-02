@@ -12,6 +12,7 @@ class API:
     async def call(self,method,path,user,body=None):
         # Values originate from validated Teams activities, never card action data.
         headers={'Authorization':'Bearer '+await self.token(),
+            'X-DIA-Demo':'1',
             'X-DIA-Teams-Tenant':user['tenant_id'],'X-DIA-Teams-User':user['object_id'],
             'X-DIA-Teams-Name':user['display_name'].encode('utf-8').hex()}
         r=await self.client.request(method,self.base+path,headers=headers,json=body)

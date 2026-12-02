@@ -7,8 +7,22 @@ import httpx
 from fastapi import FastAPI
 from microsoft_teams.apps import App, FastAPIAdapter
 from service import uploaded_attachments, image_attachment
+from api import API
 
 class SDKAuthentication(unittest.IsolatedAsyncioTestCase):
+    async def test_service_posts_include_existing_portal_header(self):
+        seen=[]
+        def transport(request):
+            seen.append(request)
+            return httpx.Response(200,json={'case_id':'a'*32})
+        async def token():return 'synthetic'
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+            api=API('https://example.test',token,client=client)
+            await api.submit({'mode':'replay'},dict(tenant_id='tenant',object_id='owner',display_name='Owner'))
+        self.assertEqual(seen[0].headers['x-dia-demo'],'1')
+        self.assertEqual(seen[0].headers['authorization'],'Bearer synthetic')
+        self.assertEqual(seen[0].headers['x-dia-teams-user'],'owner')
+
     async def test_inline_teams_body_is_not_an_upload(self):
         body={'contentType':'text/html','content':'<p>help</p>'}
         self.assertEqual(uploaded_attachments([body]),[])
