@@ -1,0 +1,20 @@
+{
+  "bootstrap_bytes": 139034,
+  "command_bytes": 292,
+  "max_environment_value_bytes": 60000,
+  "identical_bytes": true,
+  "bootstrap_sha256": "2e9536d69c0d53e292c4469db45db25f00fe749c6cd4d8bf60949cd454989a69",
+  "native_healthnet_blueprint": true,
+  "descriptor": "offline placeholder; no upload or start",
+  "model_calls": 0,
+  "case_id": "46fdbddfc9fc45f8bfea5e2f49b89a85",
+  "attempt_id": "1803089134d8426c8ed89f3fa006d2ab",
+  "failure": "BeforeStartError: FILE_BOOTSTRAP_ARGUMENT_BOUND",
+  "attempt_cost_microdollars": 0,
+  "worker_started": false,
+  "tests_passed": 132,
+  "workflow": 46966755740,
+  "source_commit": "cc275a8e4afb19687fe8a3e70f3940380f490dcc",
+  "web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:840903ddbae303120cd4e5384c9c2340fc8bffd4b7e91777650fff122f3e77ff",
+  "worker_image_unchanged": true
+}
