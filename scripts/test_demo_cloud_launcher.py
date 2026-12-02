@@ -9,6 +9,22 @@ from investigator.adapters.demo_cloud_launcher import file_template, ManagedIden
 
 
 class LauncherTests(unittest.TestCase):
+    def test_large_bootstrap_roundtrips_and_executes_identically(self):
+        import os
+        bootstrap='#'+('native metadata '*12000)+'\nbootstrap_result=42\n'
+        template={'containers':[{'image':'pinned','env':[{'name':'DIA_RUNNER_ESTATE_JSON','value':'{}'}]}]}
+        value,_=file_template(template,bootstrap)
+        container=value['containers'][0]
+        self.assertLess(len(container['command'][2]),120000)
+        self.assertTrue(all(len(e['value'])<120000 for e in container['env']))
+        env={e['name']:e['value'] for e in container['env']}
+        with patch.dict(os.environ,env,clear=True):
+            result={};exec(container['command'][2],result)
+            self.assertEqual(result['bootstrap_result'],42)
+        corrupt={**env,'DIA_WEB_BOOTSTRAP_0':base64.b64encode(zlib.compress(b'bootstrap_result=0')).decode()}
+        with patch.dict(os.environ,corrupt,clear=True),self.assertRaises(AssertionError):
+            exec(container['command'][2],{})
+
     def test_start_timeout_is_marked_uncertain_before_dispatch(self):
         import tempfile
         transport=Mock();transport.job='/approved'

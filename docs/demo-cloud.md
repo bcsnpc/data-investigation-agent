@@ -243,3 +243,10 @@ Cloud admission now checks observation freshness before preparation; a stale che
 
 The managed-identity launcher now marks a start as attempted immediately before dispatch. Proven pre-start errors release only their own admission; errors after dispatch retain it for reconciliation. This also prevents an Azure execution-list GET failure from leaving a phantom running investigation. Web revision 0000015 is healthy; workflow 46965400076 passed. Worker images, original captures and charges remain unchanged.
 Validation of the final repair: 131 demo tests passed; mocked Edge history/search/stop flow passed; no network/model calls from browser tests. Additional transport test verifies a start timeout is marked uncertain before dispatch.
+### HealthNet startup argument failure - 2 December 2026
+
+DIA-46fdbddf failed before Azure start: `BeforeStartError: FILE_BOOTSTRAP_ARGUMENT_BOUND`. Capture attempt `1803089134d8426c8ed89f3fa006d2ab` recorded SUBMIT BLOCK at 20:41:11 UTC. No execution reference exists; admission was already released by the pre-start fix. Ledger delta was zero (445,940,286 microdollars before and after); round spend remains 30,424,073 microdollars. No resubmission was made.
+
+The generated descriptor bootstrap exceeded the Linux per-argument bound. The web launcher now transports oversized bootstrap bytes compressed in 60,000-character environment chunks and verifies SHA-256 before executing exactly those bytes. The command and each environment value remain below 120,000 bytes. A 4 MB raw / 1 MB encoded bootstrap bound remains; no input, permissions, engine logic or worker image changes. Tests execute a large synthetic bootstrap, verify the same output, and refuse corrupted bytes. This is a transport fix, not a new investigation path.
+
+New startup failures are labelled Failed to start, other runtime failures Run failed; neither is an Unresolved business verdict. Original failed captures remain intact. Tests and deployment use no tickets or AI calls.

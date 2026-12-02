@@ -322,8 +322,10 @@ class DemoService(Service):
             self._write('recording-' + case['id'], recording)
         except Exception as error:
             # Never leak the provider exception, command environment or credential.
-            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Unresolved',
-                        'explanation': 'The run did not finish. Its private capture is retained; use a labelled replay.', 'evidence': []})
+            before_start=type(error).__name__=='BeforeStartError'
+            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Failed to start' if before_start else 'Run failed',
+                        'explanation': ('The investigation could not start. No worker was launched and no answer was produced. The launch error has been retained for diagnosis.' if before_start else
+                                        'The investigation did not finish. This is a run failure, not an answer to your question. Its capture has been retained for diagnosis.'), 'evidence': []})
         finally:
             done.set()
             case['elapsed_seconds'] = round(time.monotonic() - started, 2)

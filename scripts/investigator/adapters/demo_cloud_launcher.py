@@ -11,7 +11,8 @@ import zlib
 
 def file_template(template, bootstrap):
     """Same compressed, hash-checked file transport as the qualified local path."""
-    if len(bootstrap.encode('utf8')) >= 120000: raise ValueError('FILE_BOOTSTRAP_ARGUMENT_BOUND')
+    bootstrap_bytes=bootstrap.encode('utf8')
+    if len(bootstrap_bytes)>4000000:raise ValueError('FILE_BOOTSTRAP_ARGUMENT_BOUND')
     value = copy.deepcopy(template)
     if len(value.get('containers', [])) != 1: raise ValueError('SINGLE_WORKER_REQUIRED')
     container = value['containers'][0]
@@ -28,6 +29,21 @@ def file_template(template, bootstrap):
                          {'name':'DIA_HEALTHNET_CONFIG_SHA256','value':sha},
                          {'name':'DIA_HEALTHNET_STARTUP_ONLY','value':'0'}]
     container['env'] += [dict(name='DIA_HEALTHNET_FILE_CONFIG_'+str(i//60000),value=encoded[i:i+60000]) for i in range(0,len(encoded),60000)]
+    if len(bootstrap_bytes)>=120000:
+        # Transport the identical startup program in bounded chunks, just like
+        # the existing config. No engine code, input or permissions change.
+        packed=base64.b64encode(zlib.compress(bootstrap_bytes,9)).decode('ascii')
+        if len(packed)>1000000:raise ValueError('FILE_BOOTSTRAP_ARGUMENT_BOUND')
+        prefix='DIA_WEB_BOOTSTRAP_'
+        if any(v['name'].startswith(prefix) for v in container['env']):raise ValueError('BOOTSTRAP_ENV_COLLISION')
+        container['env'] += [dict(name=prefix+str(i//60000),value=packed[i:i+60000]) for i in range(0,len(packed),60000)]
+        count=(len(packed)+59999)//60000
+        digest=hashlib.sha256(bootstrap_bytes).hexdigest()
+        loader=("import os,base64,zlib,hashlib; "
+                "b=zlib.decompress(base64.b64decode(''.join(os.environ.pop('DIA_WEB_BOOTSTRAP_'+str(i)) for i in range("+str(count)+")))); "
+                "assert hashlib.sha256(b).hexdigest()=="+repr(digest)+"; "
+                "exec(compile(b,'<verified-bootstrap>','exec'))")
+        container['command']=['python','-c',loader]
     if max(len(v.get('value','')) for v in container['env']) >= 120000: raise ValueError('FILE_ENVIRONMENT_BOUND')
     return value, dict(config_sha256=sha, original_bytes=len(raw), compressed_characters=len(encoded),
                        roundtrip_identical=True, image=container['image'], image_unchanged=True, run_id=json.loads(raw).get('run_id'))
