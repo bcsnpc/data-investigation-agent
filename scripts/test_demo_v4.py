@@ -67,6 +67,7 @@ a.equal(d.values(rows).Gold.value,1659);a.equal(d.values(rows)['Source app'].val
 let nodes=d.nodeStates({nodes:[{id:'s',asset_id:'s',layer:'Source app'},{id:'g',asset_id:'g',layer:'Gold'},{id:'x',asset_id:'x'}]},rows,null);
 a.equal(nodes[0].state,'matches');a.equal(nodes[1].state,'changed');a.equal(nodes[2].state,'unchecked');
 a.equal(d.clean('native:abcdef123456 query:abcdef123456 Inventory Health e1b8e1'),'Inventory Health');
+a.deepEqual(d.answerContent({display:{conclusion:{direct_answer:'Measured 308. Unchecked 999.',undecided:['Cannot establish 2029. Policy is unknown.']},queries:[{layer:'Gold',rows:[{total:308}]}]}}).lead,['Measured 308.']);
 a.equal(d.technical('dbo.movement_values'),'dbo.movement_values');
 a.equal(d.routing('ENGINEER'),'Data Engineering');a.equal(d.plural(1,'row'),'1 row');
 a.equal(d.prose('Correct total. Catalog bookkeeping unavailable. More checks.'),'Correct total. More checks.');

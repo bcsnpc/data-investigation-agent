@@ -49,7 +49,17 @@ def main():
      assert not re.search(r'[{]|\[\{|":|\b(?=[0-9a-f]*[a-f])[0-9a-f]{9,}\b|native:|query:|case-evidence:|fabric://|sql://|Verdict class|Findings per layer|Catalog bookkeeping|attestation|provenance|collector|observational snapshots',text,re.I),(entry['id'],text)
      assert '1 rows'not in text
      assert not page.evaluate('document.documentElement.scrollWidth>innerWidth'),(entry['id'],page.viewport_size,page.evaluate('({scroll:document.documentElement.scrollWidth,inner:innerWidth,wide:[...document.querySelectorAll("*")].filter(n=>n.scrollWidth>n.clientWidth+10&&!n.closest(".lin")).slice(0,20).map(n=>[n.tagName,n.id,n.className,n.scrollWidth,n.clientWidth])})'),page.evaluate("[...document.querySelectorAll('body *')].filter(n=>n.getBoundingClientRect().right>innerWidth&&!n.closest('.lin')).slice(0,12).map(n=>[n.tagName,n.id,n.className,n.getBoundingClientRect().right])"))
-    content_check();page.screenshot(path=str(folder/'finished.png'),full_page=True)
+    # Every displayed answer number must be found in saved evidence or its explicit gap arithmetic.
+    numeric=lambda text:{x.replace(',','') for x in re.findall(r'\b\d[\d,]*(?:\.\d+)?\b',text)}
+    proof=json.dumps([recording['result'].get('evidence',[]),display.get('queries',[]),display.get('definitions',[])])
+    supported=numeric(proof)
+    values=page.locator('#answer .calc b').all_text_contents()
+    if len(values)==3:
+     a,b,c=[float(v.replace(',',''))for v in values];assert abs((a-b)-c)<.00011
+     supported.add(values[2].replace(',',''))
+    answer_numbers=numeric(page.locator('#answer').inner_text())
+    assert answer_numbers<=supported,(entry['id'],'unsupported answer numbers',answer_numbers-supported)
+    content_check();page.evaluate('scrollTo(0,0)');page.screenshot(path=str(folder/'finished.png'),full_page=True)
     for viewport in [{'width':1366,'height':768},{'width':1920,'height':1080},{'width':390,'height':844}]:
      page.set_viewport_size(viewport);content_check()
      for name,selector in [('activity','#tab-activity'),('evidence','#tab-evidence'),('developers','#tab-developers')]:
@@ -66,4 +76,3 @@ def main():
  (out/'checks.json').write_text(json.dumps({'status':'PASS','runs':reports,'model_calls':0,'live_admissions':0,'qualified_ui_source':__import__('subprocess').check_output(['git','rev-parse','HEAD'],text=True).strip()},indent=2),encoding='utf-8')
 
 if __name__=='__main__':main()
-
