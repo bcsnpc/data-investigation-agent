@@ -124,16 +124,22 @@ def estate_graph(value, estate):
     value=deepcopy(value)
     aliases={'source':'Source app','bronze':'Bronze','silver':'Silver','gold':'Gold','model':'Model','report':'Report'}
     configured={}
+    connectors={c['id']:c for c in estate.get('connectors',[])}
     for name,layer in estate.get('layers',{}).items():
-        for asset in layer.get('objects',[]):
+        addresses=list(layer.get('objects',[]))
+        for ref in layer.get('connectors',[]):
+            connector=connectors.get(ref,{})
+            if connector.get('kind') in ('azure-sql','fabric-sql'):
+                addresses.extend(connector.get('objects',[]))
+        for asset in addresses:
             root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
             configured.setdefault(root,set()).add(aliases.get(name,name))
     for node in value.get('nodes',[]):
         asset=node.get('asset_id','')
         root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
         roles=configured.get(root,set())
-        if len(roles)==1:
-            node['layer']=next(iter(roles))
+        if roles:
+            node['layer']=' / '.join(sorted(roles,key=lambda x:list(aliases.values()).index(x) if x in aliases.values() else 99))
             if node.get('layer_id'):value['layers'][node['layer_id']]=node['layer']
         elif node.get('kind')=='VISUAL':node['layer']='Report'
         elif node.get('kind')=='MEASURE':node['layer']='Model'
@@ -141,8 +147,8 @@ def estate_graph(value, estate):
     for obj in value.get('objects',{}).values():
         asset=obj['asset_id'];root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
         roles=configured.get(root,set())
-        if len(roles)==1:
-            obj['layer']=next(iter(roles))
+        if roles:
+            obj['layer']=' / '.join(sorted(roles,key=lambda x:list(aliases.values()).index(x) if x in aliases.values() else 99))
             if obj.get('layer_id'):value['layers'][obj['layer_id']]=obj['layer']
     return value
 

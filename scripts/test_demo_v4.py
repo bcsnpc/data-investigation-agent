@@ -6,12 +6,18 @@ import subprocess
 import shutil
 import unittest
 from unittest.mock import Mock
-from investigator.demo_projection import event, graph, definitions, presentation, query
+from investigator.demo_projection import event, graph, definitions, presentation, query,estate_graph
 from investigator.demo_runner import trace_events
 from investigator.demo_pause import wait,send,NAMESPACE
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_shared_sql_connector_is_one_combined_layer_from_config(self):
+        estate={'connectors':[{'id':'warehouse','kind':'fabric-sql','objects':['sql://host/db/object/12']}],
+                'layers':{'silver':{'connectors':['warehouse'],'objects':[]},'gold':{'connectors':['warehouse'],'objects':[]}}}
+        g=estate_graph({'nodes':[{'asset_id':'sql://host/db/object/12','layer_id':'native-route'}],'layers':{}},estate)
+        self.assertEqual(g['layers']['native-route'],'Silver / Gold')
+        self.assertEqual(len(g['nodes']),1)
     def test_graph_only_native_edges_and_queried_objects_no_name_guess(self):
         context={'layers':{'s':{'label':'source','objects':[{'id':'sql://db/table/a','name':'app.a'}]}},'system_of_record':{'layer':'s'},
                  'path':{'nodes':[{'id':'v','kind':'VISUAL','label':'Card','properties':{}},

@@ -44,7 +44,7 @@ function draw(){
  const pending=[...events].reverse().find(e=>e.phase==='Query started'&&!queries.some(q=>q.id===e.evidence_id));
  const ns=nodeStates(graph,queries,pending?.detail,reported),vs=values(queries,reported),source=vs['Source app']?.value;
  const groups=new Map();for(const n of ns){const key=n.layer||'Other recorded object';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(n);}
- const order=[...groups.keys()].sort((a,b)=>(ROLES.indexOf(a)<0?99:ROLES.indexOf(a))-(ROLES.indexOf(b)<0?99:ROLES.indexOf(b)));
+ const order=[...groups.keys()].sort((a,b)=>Math.min(...a.split('/').map(x=>ROLES.indexOf(x.trim())<0?99:ROLES.indexOf(x.trim())))-Math.min(...b.split('/').map(x=>ROLES.indexOf(x.trim())<0?99:ROLES.indexOf(x.trim()))));
  $('graph').replaceChildren();const boxes=new Map();
  for(const name of order){const members=groups.get(name),box=el('div','gnode');box.dataset.layer=name;
   const recreated=name==='Report'&&members.some(n=>n.kind==='VISUAL')&&vs.Model!=null;const value=recreated?vs.Model.value:vs[name]?.value,checking=members.some(n=>n.state==='checking');box.dataset.state=checking?'checking':value==null?'unchecked':source==null?'checked':value===source?'matches':'changed';
