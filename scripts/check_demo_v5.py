@@ -56,7 +56,7 @@ def main():
     values=page.locator('#answer .calc b').all_text_contents()
     if len(values)==3:
      a,b,c=[float(v.replace(',',''))for v in values];assert abs((a-b)-c)<.00011
-     supported.add(values[2].replace(',',''))
+     supported.add(values[2].replace(',','').lstrip('-'))
     answer_numbers=numeric(page.locator('#answer').inner_text())
     assert answer_numbers<=supported,(entry['id'],'unsupported answer numbers',answer_numbers-supported)
     content_check();page.evaluate('scrollTo(0,0)');page.screenshot(path=str(folder/'finished.png'),full_page=True)
