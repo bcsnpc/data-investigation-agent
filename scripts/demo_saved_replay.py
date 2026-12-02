@@ -3,6 +3,8 @@ import sys,json,copy,os
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
+from contextvars import ContextVar
+from threading import Lock
 sys.path.insert(0,os.environ.get('DIA_R27_REPLAY_CODE_ROOT','scripts'))
 from investigator.ai_investigation import Investigator
 from investigator.investigative_queries import Queries
@@ -12,6 +14,24 @@ from investigator.estate_graph_contract import canonical
 class Checkpoint:
  def load(self):return None
  def save(self,state):self.state=copy.deepcopy(state)
+
+class SavedNativeReads:
+ """Consume recorded attempts in order, never pick a response by its outcome."""
+ def __init__(self,queries):self.queries=queries;self.used=[];self.correspondence={};self.lock=Lock()
+ def take(self,layer,dispatch,bound):
+  with self.lock:
+   matches=[q for q in self.queries if q['id']not in self.used and q['layer']==layer and q.get('text')==dispatch.get('text') and q.get('asset_ids',[])==bound.get('asset_ids',[]) and q.get('parameters',[])==bound.get('parameters',[])]
+   if not matches:raise RuntimeError('SAVED_NATIVE_QUERY_NOT_AVAILABLE')
+   q=matches[0];self.used.append(q['id']);self.correspondence[q['id']]=dispatch.get('id')
+   return copy.deepcopy(q)
+
+def saved_error(record):
+ import builtins,re
+ name=record.get('error_type','RuntimeError')
+ kind=getattr(builtins,name,None)
+ if not isinstance(kind,type) or not issubclass(kind,Exception):
+  kind=type(name if re.fullmatch(r'[A-Za-z_]\w*',name)else'SavedNativeError',(RuntimeError,),{})
+ return kind(record.get('error','Saved native error'))
 def replay(indexfile, *, outcome_override=None, records_override=None, catalog_override=None, observe=None):
  root=Path('.local/round-twenty-seven');index=json.loads(indexfile.read_bytes()) if records_override is None else {};records=[]
  if records_override is None:
@@ -29,16 +49,15 @@ def replay(indexfile, *, outcome_override=None, records_override=None, catalog_o
   if any(b['id']in restored for b in calls):investigation_started=True
   if not investigation_started:continue
   responses.append(copy.deepcopy(restored.get(calls[0]['id'],body)if calls else body))
- used=[];queries=None;pending_query={};missing=[]
+ native_reads=SavedNativeReads(savedqueries);used=native_reads.used;queries=None;pending_query=ContextVar('saved-query-dispatch',default={});missing=[]
  def execute(layer,bound,**kwargs):
-  matches=[q for q in savedqueries if q['layer']==layer and q.get('text')==pending_query.get('text') and q.get('asset_ids',[])==bound.get('asset_ids',[]) and q.get('parameters',[])==bound.get('parameters',[])]
-  if not matches:
+  try:q=native_reads.take(layer,pending_query.get(),bound)
+  except RuntimeError:
    missing.append('SAVED_NATIVE_QUERY_NOT_AVAILABLE');raise RuntimeError('SAVED_NATIVE_QUERY_NOT_AVAILABLE')
-  q=matches[0];used.append(q['id'])
-  if q['status']!='SUCCEEDED':raise RuntimeError(q.get('error','Saved native error'))
+  if q['status']!='SUCCEEDED':raise saved_error(q)
   return copy.deepcopy(q['result'])
  def save_query(event):
-  if event.get('event')=='QUERY_DISPATCH':pending_query.update(event['query'])
+  if event.get('event')=='QUERY_DISPATCH':pending_query.set(copy.deepcopy(event['query']))
  queries=Queries(layers,execute=execute,reserve=lambda *a:None,save=save_query)
  toolsaved=[v for v in evidence if v.get('tool')]
  def savedtool(name,args):
@@ -119,12 +138,16 @@ def replay(indexfile, *, outcome_override=None, records_override=None, catalog_o
    if isinstance(item,str):
     prior=next((q for q in savedqueries if q['id']==item),None)
     if prior:
-     matched=next((q for q in queries.records if q['layer']==prior['layer'] and q['text']==prior['text']),None)
+     matched=next((q for q in queries.records if q['id']==native_reads.correspondence.get(prior['id'])),None)
      if matched:return matched['id']
    if isinstance(item,str) and item in case['evidence'] and item not in engine.state['evidence']:
     original=case['evidence'][item]
     for key,current in engine.state['evidence'].items():
-     if original.get('tool') and current.get('tool')==original['tool'] and current.get('arguments')==original.get('arguments'):return key
+     if original.get('tool') and current.get('tool')==original['tool'] and current.get('arguments')==original.get('arguments'):
+      if original['tool']in('run_sql','run_dax'):
+       original_id=original.get('result',{}).get('id')
+       if current.get('result',{}).get('id')==native_reads.correspondence.get(original_id):return key
+      else:return key
      if original.get('kind') and original.get('kind')==current.get('kind') and original==current:return key
      if original.get('tool')=='get_definition' and current.get('kind')=='RETAINED_DEFINITION_REFERENCE':
       from investigator.retained_definition_evidence import resolve

@@ -1,0 +1,490 @@
+{
+  "status": "PASS",
+  "source": "d2bcf833651a5ac1991115a0f3d2e0fb5636be82",
+  "cases": [
+    {
+      "case": "0473659fd52241879b4402364d541eca",
+      "replay": {
+        "case": "0473659fd52241879b4402364d541eca.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 8,
+        "saved_responses_total": 8,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "094d865e6aeb4efa821edc3096725ccc",
+      "replay": {
+        "case": "094d865e6aeb4efa821edc3096725ccc.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 9,
+        "stop": null,
+        "query_errors": [
+          "The read operation timed out"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "0a42e4e459d042b8a4cb813019cd7cb4",
+      "replay": {
+        "case": "0a42e4e459d042b8a4cb813019cd7cb4.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "344e73c0caf74e9fba146096e232bf09",
+      "replay": {
+        "case": "344e73c0caf74e9fba146096e232bf09.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "53207535926e45c4807126761eec530f",
+      "replay": {
+        "case": "53207535926e45c4807126761eec530f.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 8,
+        "saved_responses_total": 8,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
+        "stop": null,
+        "query_errors": [
+          "Source transport unavailable"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "5572de59f3044c06aa2e782a7091b66e",
+      "replay": {
+        "case": "5572de59f3044c06aa2e782a7091b66e.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 3,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "61349a920d75427790695f492fad9bb7",
+      "replay": {
+        "case": "61349a920d75427790695f492fad9bb7.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 7,
+        "saved_responses_total": 7,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "688355ae31054cc6874fad7bd8b61ac7",
+      "replay": {
+        "case": "688355ae31054cc6874fad7bd8b61ac7.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 3,
+        "saved_responses_total": 3,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 3,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "6a1497db404540938dc99f570d9d7cc7",
+      "replay": {
+        "case": "6a1497db404540938dc99f570d9d7cc7.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "74571afd66ef4415b0f1cf1c995b6601",
+      "replay": {
+        "case": "74571afd66ef4415b0f1cf1c995b6601.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "7d39a4d63b6142ef8ee2fdd8c1250ba0",
+      "replay": {
+        "case": "7d39a4d63b6142ef8ee2fdd8c1250ba0.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 4,
+        "stop": null,
+        "query_errors": [
+          "Unknown or ambiguous DAX member"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "855dce2f2af84646bdd7c16978980542",
+      "replay": {
+        "case": "855dce2f2af84646bdd7c16978980542.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 6,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "ac6e9d0839e14482a72ced177dcca26b",
+      "replay": {
+        "case": "ac6e9d0839e14482a72ced177dcca26b.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 5,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "aec5867db750412da53a6f0ce704e979",
+      "replay": {
+        "case": "aec5867db750412da53a6f0ce704e979.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 9,
+        "stop": null,
+        "query_errors": [
+          "Unknown or ambiguous DAX member"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "bb58e60c4d854292a95b6c53eb3c18dc",
+      "replay": {
+        "case": "bb58e60c4d854292a95b6c53eb3c18dc.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "bd214970ed6f4d1da6218eab79b14fad",
+      "replay": {
+        "case": "bd214970ed6f4d1da6218eab79b14fad.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 8,
+        "saved_responses_total": 8,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
+        "stop": null,
+        "query_errors": [
+          "SQL object unavailable or view dependencies not validated"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "bed7c2fcfabd4fcd879fc4dcfcac2188",
+      "replay": {
+        "case": "bed7c2fcfabd4fcd879fc4dcfcac2188.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 3,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "bf062b941f374bdd851763925dee264f",
+      "replay": {
+        "case": "bf062b941f374bdd851763925dee264f.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 3,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "bf903ffce11b4680ac95dc71da1a25b0",
+      "replay": {
+        "case": "bf903ffce11b4680ac95dc71da1a25b0.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "UNRESOLVED",
+        "after": "UNRESOLVED",
+        "saved_responses_used": 9,
+        "saved_responses_total": 9,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 13,
+        "stop": "DELIVERY_REJECTION_NO_NEW_READS_OR_TOOL_CALL",
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "c525cdcebec542bf93edf9ed4c71a01e",
+      "replay": {
+        "case": "c525cdcebec542bf93edf9ed4c71a01e.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "UNRESOLVED",
+        "after": "UNRESOLVED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
+        "stop": "TOOL_OR_TIME_LIMIT",
+        "query_errors": [
+          "Source transport unavailable",
+          "Source transport unavailable",
+          "Qualified approved schema/table required",
+          "Qualified approved schema/table required"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "cabfdf0da3c6416ca8b73a108348687c",
+      "replay": {
+        "case": "cabfdf0da3c6416ca8b73a108348687c.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 9,
+        "stop": null,
+        "query_errors": [
+          "The read operation timed out"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "d91903b16ac44785b77efb0b2c8621cb",
+      "replay": {
+        "case": "d91903b16ac44785b77efb0b2c8621cb.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 6,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "da673a83194f44ce8f154dba9d4b476a",
+      "replay": {
+        "case": "da673a83194f44ce8f154dba9d4b476a.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 9,
+        "saved_responses_total": 9,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
+        "stop": null,
+        "query_errors": [
+          "SQL object unavailable or view dependencies not validated"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "case": "e0b8a51e3c5a43babb6700e97dabc9e0",
+      "replay": {
+        "case": "e0b8a51e3c5a43babb6700e97dabc9e0.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "e43d3c5fe77e423bb3f63f00738e6549",
+      "replay": {
+        "case": "e43d3c5fe77e423bb3f63f00738e6549.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 3,
+        "saved_responses_total": 3,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 3,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "f87c05123d5544c88bc50e240e61ae6b",
+      "replay": {
+        "case": "f87c05123d5544c88bc50e240e61ae6b.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 9,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "fb7b88419b044d02b18a081cc30417df",
+      "replay": {
+        "case": "fb7b88419b044d02b18a081cc30417df.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "UNRESOLVED",
+        "after": "UNRESOLVED",
+        "saved_responses_used": 7,
+        "saved_responses_total": 7,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 10,
+        "stop": "DELIVERY_EVALUATOR_REJECTED: question: The ticket asks where the extra 239 units came from. The direct answer gives no cause. Its UNRESOLVED handoff names gaps that do not block the answer: the timed-out DAX query 1 was rerun successfully as query 9 (1659), and the failed gold lookup 10 was not needed because query 11 maps North to warehouse_id 1. The handoff therefore names no exact missing evidence that would prevent answering why.",
+        "query_errors": [
+          "The read operation timed out",
+          "SQL object unavailable or view dependencies not validated"
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "model_calls": 0,
+  "estate_reads": 0,
+  "replay_adapter_note": "Consumes saved native attempts in order and remaps citations to the corresponding attempt; saved data unchanged."
+}

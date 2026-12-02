@@ -39,7 +39,7 @@ def run(folder):
             configs.append(dict(estate=configuration['id'], exit_code=code, passed=code==0))
     return dict(status='PASS' if all(r['passed'] for r in rows+configs) else 'NOT_READY',
                 cases=rows, configurations=configs, estate_reads=0, live_model_calls=0,
-                replay_adapter='byte-identical existing saved-response harness; no new decisions')
+                replay_adapter='occurrence-exact saved-response harness; no new decisions')
 
 
 def main():
