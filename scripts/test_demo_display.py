@@ -48,7 +48,13 @@ const x=d.summary({explanation:'The number is unchanged. It is read directly.\nH
         self.assertNotIn('JSON.stringify(e.value)',js)
         self.assertIn("document.createElement('optgroup')",js)
         self.assertIn("g.label=clean(t.group)",js)
-        for label in ['Understand','Find the visual','Trace layers','Check proof','Answer','Show raw JSON']:
-            self.assertIn(label,(root/'index.html').read_text(encoding='utf8'))
+        # The active v5 entry point renders steps and the explicit raw button dynamically.
+        html=(root/'index.html').read_text(encoding='utf8')
+        active=(root/'v4.js').read_text(encoding='utf8')
+        self.assertIn('src="/v4.js"',html)
+        self.assertNotIn('innerHTML',active)
+        self.assertIn('new Blob([JSON.stringify(lastResult,null,2)]',active)
+        for label in ['Understand','Find the visual','Trace layers','Check proof','Answer','View raw result']:
+            self.assertIn(label,active)
 
 if __name__=='__main__':unittest.main()

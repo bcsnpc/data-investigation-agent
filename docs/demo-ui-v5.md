@@ -1,0 +1,41 @@
+# Demo UI v5
+
+Branch starts from demo-kit d40fbc12975e21e983cf15292a5e6f373a557bde, which includes the generic intake/comparison fixes and explicit-send ask-back. Display-only rebuild following the owner's dia-v5.html reference, inspected in Edge (example, submit, report choice, tabs and expanded query details).
+
+Uses the supplied Segoe/Fluent visual system, compact form and answer panel, horizontal native lineage, Activity/Evidence/For developers tabs, and Details sidebar. No engine, prompt, evaluator, runner-event or API contract changes. Summary is client display metadata; screenshots use the existing base64 PNG/JPEG request field. Ask-back keeps the same reply endpoint and pause behavior.
+
+Content derives from recorded result fields. Diagnostics prohibited by the owner are omitted from visible prose; full unmodified results remain behind View raw result. Technical object names preserve underscores; display names may omit internal short suffixes. Query previews show aggregate values or key rows rather than only a row count. Source text is split only at sentence boundaries. No recommendation about which value to use is invented when the result does not establish it.
+
+Lineage uses native graph links, including side inputs. Repeated identical metadata nodes share a rendered box with all original edges retained. Column/relationship metadata stays in evidence rather than becoming an extra data-layer node. Unknown links are not guessed. Browser-local history lists only runs opened in that browser, because the unchanged API has no list endpoint.
+
+Qualified saved replay set includes original 32 recordings plus seven current completed API case snapshots, including today's Coastal run; this count includes overlapping native executions retained under API case IDs. No replay or UI-build AI calls. Full suite and eight image shards passed before the two authorized live checks. Spend before admission was $25.571568 / $35; existing guard and $8 protection remained unchanged.
+
+Screenshots: .local/demo-kit/ui-screens-v5/. Worker remains dia-demo-2026-12d; original dia-demo-2026-12 and frozen R27/HealthNet images untouched. No worker-side runtime file changed, so no 12e rebuild is needed. No main merge/tag.
+
+
+Final content behavior: the compact answer shows up to four full sentences from direct_answer and up to two user-relevant undecided sentences. Numeric tokens must be supported by retained query/definition evidence or the displayed subtraction; unsupported sentences are omitted from the compact panel and remain in the full recorded result. For developers retains the full undecided list after filtering the explicitly prohibited diagnostics. Original SQL and answer bytes remain unchanged in saved results; copied query text is the original. Visible definition JSON is rendered without raw JSON delimiters under the owner's no-raw-content rule.
+
+Report choices preserve the actual candidate names, including short suffixes when present, so separate reports cannot become visually indistinguishable. This is a display exception to optional display-name suffix removal, not a change to intake, routing or ask-back behavior.
+
+Qualification source: 65520dc1 (runtime UI 317ee8c1). Workflow 46809933384 passed the full repository suite (6,316 passed, 61 skipped) and all eight image shards with live access disabled and publish=false. The earlier full run found one obsolete static-HTML assertion, with 6,315 other tests passing; that test now checks the active dynamic UI rather than the retired static labels. No engine assertion was changed.
+
+Offline results: 44 focused tests passed; 39/39 saved browser replay records passed, with original result JSON unchanged. Every Activity, Evidence and For developers view passed the visible-content rules and page-overflow checks at 1366x768, 1920x1080 and 390x844. Compact-answer numbers are checked against retained evidence and the explicit gap calculation. Copied queries preserve the exact recorded text. The mocked ask-back check verifies selection does not submit; Send does. Screenshots include form, running, finished and each tab, plus the separate waiting-for-answer fixture.
+
+The 39 records include overlapping API case snapshots; this is a UI replay count, not 39 independent investigation scores. No AI or estate call was used for these checks.
+
+Coastal completed through the UI on unchanged 12d (case e98bbd36063c470498dc7b4054306965): Deviation, 336.03 seconds end to end, $0.981291, matching the earlier verdict. One report question was answered with explicit Send. Nine query records (including a timeout), two definitions, 13 lineage nodes; no JavaScript errors or prohibited visible text. The original run was Deviation, 179.45 investigation seconds, $0.967883. Runtime result duration for the new run is 287.73 investigation seconds; API duration additionally includes admission/startup/publication. Neither run was independently regraded for this display task.
+
+## Live results
+
+Both tickets ran once through the new Edge UI on unchanged dia-demo-2026-12d. No additional live runs or model calls were made. Earlier and new investigation times use the same result field; total API time includes startup and publication. Verdict matching is comparison with the retained earlier outcome, not a new independent grading pass.
+
+| Ticket | Earlier verdict | New verdict | Earlier investigation | New investigation | New end-to-end | Earlier cost | New cost |
+|---|---|---|---|---|---|---|---|
+| coastal | Deviation | Deviation | 179.45s | 287.73s | 336.03s | $0.967883 | $0.981291 |
+| quantity | Deviation | Deviation | 279.09s | 152.48s | 197.32s | $0.677616 | $0.480460 |
+
+Both pages passed live visible-content and overflow checks with no JavaScript errors; lineage rendered (Coastal 13 nodes, quantity 11). Coastal asked one grounded report question and resumed only after Send; quantity asked none. Coastal retained one read timeout and continued. Captures and receipts remain saved. No SQL paid setting or estate/model permission changed.
+
+This task spent $1.461751; total demo spend is $27.033319 / $35. All local demo admission claims are settled. Screenshots are under .local/demo-kit/ui-screens-v5/ (live-coastal and live-quantity plus 39 replay folders).
+
+Use dia-demo-2026-12d. No runner-side file changed, so 12e was not built. Original fallback remains dia-demo-2026-12. The change merges into demo-kit only and updates draft PR #439; no main merge or tag.

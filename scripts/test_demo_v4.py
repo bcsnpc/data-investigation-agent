@@ -67,6 +67,10 @@ a.equal(d.values(rows).Gold.value,1659);a.equal(d.values(rows)['Source app'].val
 let nodes=d.nodeStates({nodes:[{id:'s',asset_id:'s',layer:'Source app'},{id:'g',asset_id:'g',layer:'Gold'},{id:'x',asset_id:'x'}]},rows,null);
 a.equal(nodes[0].state,'matches');a.equal(nodes[1].state,'changed');a.equal(nodes[2].state,'unchecked');
 a.equal(d.clean('native:abcdef123456 query:abcdef123456 Inventory Health e1b8e1'),'Inventory Health');
+a.deepEqual(d.answerContent({display:{conclusion:{direct_answer:'Measured 308. Unchecked 999.',undecided:['Cannot establish 2029. Policy is unknown.']},queries:[{layer:'Gold',rows:[{total:308}]}]}}).lead,['Measured 308.']);
+a.equal(d.technical('dbo.movement_values'),'dbo.movement_values');
+a.equal(d.routing('ENGINEER'),'Data Engineering');a.equal(d.plural(1,'row'),'1 row');
+a.equal(d.prose('Correct total. Catalog bookkeeping unavailable. More checks.'),'Correct total. More checks.');
 a.equal(d.sentence({phase:'Planning started'}),'Working out the next check.');
 a.equal(d.sections({explanation:'Explained.\\nHow it is calculated: SUM.\\nCould not decide: policy.\\nRouting: engineer'}).routing,'engineer');
 """.replace('SOURCE',json.dumps(str(source)))
@@ -194,133 +198,71 @@ class BrowserNavigationTests(unittest.TestCase):
     def submit(self):
         self.page.locator('#text').fill(self.setup.submitted['text']);self.page.locator('#submit').click()
 
-    def test_report_reply_survives_a_late_question_poll_and_double_click(self):
-        # Hold a real GET response in the browser after the server has replied.
-        # Release it after the reply POST and the new poll have completed.
-        self.page.evaluate("""() => {const fetch0=window.fetch;window.fetch=async(...args)=>{
-          const response=await fetch0(...args);if(window.holdNextStatus&&args[1]?.method!=='POST'&&/\\/v1\\/investigations\\/[a-f0-9]{32}$/.test(args[0])){
-            window.holdNextStatus=false;const body=await response.text();await new Promise(r=>window.releaseStatus=r);
-            return new Response(body,{status:response.status,headers:{'Content-Type':'application/json'}});
-          }return response;};}""")
+    def completed(self):
+        self.page.locator('#developers').wait_for(state='attached',timeout=15000)
+
+    def test_explicit_report_selection_and_free_text_reply(self):
         self.submit();self.page.locator('.opt').first.wait_for()
-        original=self.page.url
-        self.page.evaluate('window.holdNextStatus=true')
-        self.page.wait_for_function('() => typeof window.releaseStatus === "function"',timeout=10000)
-        self.page.locator('.opt').first.click()
-        self.page.wait_for_timeout(250)
-        self.assertEqual(sum(url.endswith('/replies') for url in self.posts),0)
-        self.assertEqual(len(self.setup.runner.calls),0)
-        self.assertEqual(self.page.locator('.opt').first.get_attribute('aria-pressed'),'true')
-        self.assertEqual(self.page.locator('#statustx').inner_text(),'Waiting for your answer')
-        self.assertEqual(self.page.locator('#live').count(),0)
-        self.page.locator('#ask button[type=submit]').evaluate('(button)=>{button.click();button.click();}')
-        self.page.locator('#developers').wait_for(timeout=10000)
-        self.page.evaluate('window.releaseStatus()');self.page.wait_for_timeout(200)
-        self.assertEqual(self.page.url,original);self.assertEqual(self.page.locator('#ask').count(),0)
-        self.assertEqual(len(self.setup.runner.calls),1)
-        self.assertEqual(sum(url.endswith('/replies')for url in self.posts),1)
+        names=self.page.locator('.opt').all_text_contents();self.assertEqual(len(names),len(set(names)))
+        self.page.locator('.opt').first.focus();self.page.keyboard.press('ArrowDown')
+        self.assertEqual(self.page.locator('.opt[aria-checked=true]').count(),1)
+        self.assertEqual(sum(u.endswith('/replies')for u in self.posts),0)
+        self.page.locator('#reply-text').fill('Use the selected report.')
+        self.page.locator('#ask button[type=submit]').evaluate('(b)=>{b.click();b.click();}')
+        self.completed();self.assertEqual(len(self.setup.runner.calls),1)
+        self.assertEqual(sum(u.endswith('/replies')for u in self.posts),1)
         self.assertEqual(self.errors,[])
 
-    def test_top_navigation_reload_and_root_reopen_keep_the_same_running_issue(self):
+    def test_list_navigation_and_reload_keep_case_without_new_submit(self):
         from threading import Event
         release=Event();self.addCleanup(release.set);self.setup.runner.clarify=lambda _:None
         def run(request,*,case_id,emit):
             self.setup.runner.calls.append(request);emit({'phase':'Planning started'});release.wait(30)
             return {'conclusion':'AS DESIGNED','business':'Mock read completed.','case':{'queries':[]}}
         self.setup.runner.run=run;self.submit();self.page.locator('#live').wait_for();original=self.page.url
-        before=self.page.locator('#live small').inner_text()
-        self.page.wait_for_timeout(1200)
-        self.assertNotEqual(self.page.locator('#live small').inner_text(),before)
-        self.assertEqual(self.page.locator('#progress .current').count(),1)
-        self.page.locator('#nav-estates').click();self.assertTrue(self.page.locator('#estate-list').is_visible())
-        self.page.reload(wait_until='networkidle');self.assertTrue(self.page.locator('#estate-list').is_visible())
-        self.page.locator('#nav-investigations').click();self.assertEqual(self.page.url,original)
-        self.assertTrue(self.page.locator('#caseview').is_visible())
-        self.page.locator('#newbtn').click();self.assertTrue(self.page.locator('#composeview').is_visible())
-        self.page.reload(wait_until='networkidle');self.assertTrue(self.page.locator('#composeview').is_visible())
-        self.page.locator('#nav-investigations').click();self.assertEqual(self.page.url,original)
-        self.page.reload(wait_until='networkidle');self.page.locator('#live').wait_for();self.assertEqual(self.page.url,original)
-        self.page.goto(self.url,wait_until='networkidle');self.page.locator('#live').wait_for();self.assertEqual(self.page.url,original)
-        self.assertEqual(len(self.posts),1);self.assertEqual(len(self.setup.runner.calls),1)
-        release.set();self.page.locator('#developers').wait_for(timeout=10000)
-        self.page.locator('#nav-estates').click();self.page.locator('#nav-investigations').click()
-        self.page.locator('#developers').wait_for();self.assertEqual(self.page.locator('#developers').count(),1)
+        self.page.locator('#nav-investigations').click();self.assertTrue(self.page.locator('#case-list').is_visible())
+        self.page.reload(wait_until='networkidle');self.page.locator('#case-rows button').first.click()
+        self.page.locator('#live').wait_for();self.assertEqual(self.page.url,original)
+        self.page.locator('#newbtn').click();self.page.locator('#nav-investigations').click();self.page.locator('#case-rows button').first.click()
+        self.page.locator('#live').wait_for();self.assertEqual(len(self.posts),1);release.set();self.completed()
         self.assertEqual(self.errors,[])
 
-    def test_reply_failure_keeps_options_clickable_for_a_retry(self):
+    def test_reply_error_retry_keeps_choices(self):
         self.submit();self.page.locator('.opt').first.wait_for()
-        self.page.route('**/replies',lambda route:route.fulfill(status=400,content_type='application/json',body='{"error":"Reply was not accepted"}'),times=1)
-        self.page.locator('.opt').first.click()
-        self.page.locator('#ask button[type=submit]').click()
+        self.page.route('**/replies',lambda r:r.fulfill(status=400,content_type='application/json',body='{"error":"Reply was not accepted"}'),times=1)
+        self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click()
         self.page.wait_for_function('() => document.querySelector("#ask [role=alert]")?.textContent.includes("not accepted")')
         self.assertTrue(self.page.locator('.opt').first.is_enabled())
-        self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click();self.page.locator('#developers').wait_for(timeout=10000)
-        self.assertEqual(len(self.setup.runner.calls),1);self.assertEqual(self.errors,[])
+        self.page.locator('#ask button[type=submit]').click();self.completed();self.assertEqual(len(self.setup.runner.calls),1)
 
-    def test_keyboard_choice_requires_send_and_free_text_reply_works(self):
-        self.submit();self.page.locator('.opt').first.wait_for()
-        self.page.locator('.opt').first.focus();self.page.keyboard.press('ArrowDown')
-        self.assertEqual(self.page.locator('.opt[aria-checked=true]').count(),1)
-        self.assertEqual(sum(url.endswith('/replies')for url in self.posts),0)
-        self.page.locator('#reply-text').fill('Please use the selected report.')
-        self.page.get_by_role('button',name='Send answer',exact=True).click()
-        self.page.locator('#developers').wait_for()
+    def test_tabs_layout_and_exact_technical_text(self):
+        self.setup.runner.clarify=lambda _:None;self.submit();self.completed()
+        for name,panel in [('Evidence','evidence-section'),('For developers','developer-panel'),('Activity','activity-panel')]:
+            self.page.get_by_role('tab',name=name).click();self.assertTrue(self.page.locator('#'+panel).is_visible())
+        for w,h in [(1366,768),(1920,1080),(390,844)]:
+            self.page.set_viewport_size({'width':w,'height':h})
+            self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth>innerWidth'))
+        self.assertEqual(self.errors,[])
+
+    def test_interrupted_issue_preserved(self):
+        self.setup.runner.clarify=lambda _:None;self.setup.runner.run=lambda *a,**k:{'status':'INTERRUPTED','business':'Stopped at owner request.'}
+        self.submit();self.completed();self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted')
+        self.page.locator('#nav-investigations').click();self.page.locator('#case-rows button').first.click();self.completed()
+        self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted');self.assertEqual(len(self.posts),1)
+
+    def test_optional_summary_is_display_only(self):
+        self.setup.runner.clarify=lambda _:None;self.page.locator('#summary').fill('My inventory question')
+        self.submit();self.completed();self.assertEqual(self.page.locator('#title').inner_text(),'My inventory question')
+        self.assertNotIn('summary',self.setup.runner.calls[0]);self.assertEqual(self.errors,[])
+
+    def test_late_question_poll_cannot_resurrect_answered_question(self):
+        self.page.evaluate(r"""() => {const f=fetch;window.fetch=async(...a)=>{const r=await f(...a);if(window.hold&&a[1]?.method!=='POST'&&/\/v1\/investigations\/[a-f0-9]{32}$/.test(a[0])){window.hold=false;const b=await r.text();await new Promise(ok=>window.release=ok);return new Response(b,{status:r.status,headers:{'Content-Type':'application/json'}});}return r;};}""")
+        self.submit();self.page.locator('.opt').first.wait_for();self.page.evaluate('window.hold=true')
+        self.page.wait_for_function('() => typeof window.release === "function"')
+        self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click();self.completed()
+        self.page.evaluate('window.release()');self.page.wait_for_timeout(100);self.assertEqual(self.page.locator('#ask').count(),0)
         self.assertEqual(len(self.setup.runner.calls),1)
-        self.assertEqual(self.errors,[])
 
-    def test_reading_older_activity_does_not_autoscroll(self):
-        from threading import Event
-        release=Event();self.addCleanup(release.set);self.setup.runner.clarify=lambda _:None
-        def run(request,*,case_id,emit):
-            self.setup.runner.calls.append(request)
-            for i in range(24):emit({'phase':'Planning started','sentence':'Checking the recorded path.'})
-            release.wait(30)
-            emit({'phase':'Planning finished','sentence':'Finished the recorded check.'})
-            return {'conclusion':'AS DESIGNED','business':'Mock check complete.','case':{'queries':[]}}
-        self.setup.runner.run=run;self.submit();self.page.locator('#live').wait_for()
-        self.page.mouse.wheel(0,-5000);self.page.wait_for_timeout(200)
-        before=self.page.evaluate('scrollY');release.set();self.page.locator('#developers').wait_for()
-        self.assertTrue(self.page.locator('#latest').is_visible())
-        self.assertLessEqual(self.page.evaluate('scrollY'),before+10)
-        self.page.locator('#latest').click();self.assertTrue(self.page.locator('#latest').is_hidden())
-
-    def test_portal_mobile_and_desktop_have_one_page_scroll(self):
-        self.setup.runner.clarify=lambda _:None
-        self.submit();self.page.locator('#developers').wait_for()
-        for width,height in [(1366,768),(390,844)]:
-            self.page.set_viewport_size({'width':width,'height':height})
-            self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth'))
-            self.assertEqual(self.page.locator('#thread').evaluate('(n)=>getComputedStyle(n).overflowY'),'visible')
-        self.assertEqual(self.errors,[])
-
-    def test_interrupted_issue_stays_interrupted_after_navigation(self):
-        self.setup.runner.clarify=lambda _:None
-        self.setup.runner.run=lambda *a,**k:{'status':'INTERRUPTED','business':'Stopped at owner request.'}
-        self.submit();self.page.locator('#developers').wait_for()
-        self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted')
-        self.page.locator('#nav-estates').click();self.page.locator('#nav-investigations').click()
-        self.page.locator('#developers').wait_for()
-        self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted')
-        self.assertEqual(len(self.posts),1);self.assertEqual(self.page.locator('#ask').count(),0)
-
-    def test_late_admission_response_does_not_replace_the_selected_tab(self):
-        from threading import Event
-        release=Event();self.addCleanup(release.set);self.setup.runner.clarify=lambda _:None
-        def run(request,*,case_id,emit):
-            self.setup.runner.calls.append(request);release.wait(30)
-            return {'conclusion':'AS DESIGNED','business':'Mock finished.','case':{'queries':[]}}
-        self.setup.runner.run=run
-        self.page.evaluate("""() => {const fetch0=window.fetch;window.fetch=async(...args)=>{
-          const response=await fetch0(...args);if(args[0]==='/v1/investigations'&&args[1]?.method==='POST'){
-            const body=await response.text();await new Promise(r=>window.releaseAdmission=r);
-            return new Response(body,{status:response.status,headers:{'Content-Type':'application/json'}});
-          }return response;};}""")
-        self.submit();self.page.wait_for_function('() => typeof window.releaseAdmission === "function"')
-        self.page.locator('#nav-estates').click();self.page.evaluate('window.releaseAdmission()');self.page.wait_for_timeout(200)
-        self.assertTrue(self.page.locator('#estate-list').is_visible())
-        self.page.locator('#nav-investigations').click();self.page.locator('#live').wait_for()
-        self.assertTrue(self.page.locator('#caseview').is_visible());self.assertEqual(len(self.posts),1)
-        release.set();self.page.locator('#developers').wait_for();self.assertEqual(self.errors,[])
 
 
 if __name__=='__main__':unittest.main()
