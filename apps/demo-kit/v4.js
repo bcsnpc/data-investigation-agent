@@ -58,13 +58,13 @@ function numberTrail(g,qs,reported,display={}){
  items.sort((a,b)=>ROLES.indexOf(a.layer)-ROLES.indexOf(b.layer));const before=first?items.filter(n=>n.value!=null&&ROLES.indexOf(n.layer)<ROLES.indexOf(first.layer)&&n.value===source).at(-1):null;
  return {items,summary:first?(before?'Matches up to '+before.layer+'; changes at '+first.layer+'.':'Changes at '+first.layer+'.'):source!=null&&items.length>1?'Checked totals match the source.':''};
 }
-function objectName(name){return clean(name).split(' / ').at(-1).replace(/^.*\./,'').replace(/[\[\]]/g,'');}
+function objectName(name){const last=clean(name).split(' / ').at(-1);return (/\.(?:py|sql|ipynb)$/i.test(last)?last:last.replace(/^.*\./,'')).replace(/[\[\]]/g,'');}
 function drawerNodes(g,qs,reported,display={}){
  const trail=numberTrail(g,qs,reported,display),order=['Report','Model','Gold','Build step','Silver','Bronze','Source app'];
  const ns=nodeStates(g,qs,null,reported).filter(n=>n.layer==='Model'?['MEASURE','TABLE'].includes(n.kind):!['COLUMN','RELATIONSHIP'].includes(n.kind));
- const seen=new Set();return ns.filter(n=>{const k=[n.layer,n.kind,n.asset_id||n.full_name||n.label].join('|');if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>order.indexOf(a.layer)-order.indexOf(b.layer)||(a.kind==='MEASURE'?-1:b.kind==='MEASURE'?1:0)).map(n=>{
+ const changed=trail.items.find(t=>t.state==='changed'&&t.query),changedIds=new Set(ns.filter(n=>changed?.query.asset_ids?.includes(n.asset_id)).map(n=>n.id)),causeIds=new Set((g.edges||[]).filter(e=>changedIds.has(e.source)).map(e=>e.target));const seen=new Set();return ns.filter(n=>{const k=[n.layer,n.kind,n.asset_id||n.full_name||n.label].join('|');if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>order.indexOf(a.layer)-order.indexOf(b.layer)||(a.kind==='MEASURE'?-1:b.kind==='MEASURE'?1:0)).map(n=>{
  const t=trail.items.find(t=>t.layer===n.layer&&(t.query?.asset_ids?.includes(n.asset_id)||n.kind==='VISUAL'||n.layer==='Build step'&&t.definition?.object===(n.full_name||n.label)));
- return {...n,state:t?.state||n.state,value:t?.value??n.value,reads:qs.filter(q=>q.asset_ids?.includes(n.asset_id)),title:n.layer==='Model'?'Model '+(n.kind==='MEASURE'?'measure':'table'):n.layer==='Report'?'Report visual':n.layer};});
+ return {...n,state:n.layer==='Build step'&&causeIds.has(n.id)&&trail.items.some(t=>t.layer==='Build step')?'changed':t?.state||n.state,value:t?.value??n.value,reads:qs.filter(q=>q.asset_ids?.includes(n.asset_id)),title:n.layer==='Model'?'Model '+(n.kind==='MEASURE'?'measure':'table'):n.layer==='Report'?'Report visual':n.layer};});
 }
 const Export={objectName,drawerNodes,numberTrail,answerContent,technical,prose,sentences,routing,plural,clean,fmt,metric,values,sentence,sections,nodeStates};globalThis.DiaV4=Export;if(typeof module!=='undefined')module.exports=Export;if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -104,17 +104,19 @@ let lineageFocus=null;
 function closeLineage(){$('lineage-drawer').hidden=true;lineageFocus?.focus();}
 function openLineage(layer){lineageFocus=document.activeElement;$('lineage-drawer').hidden=false;drawLineage();$('close-lineage').focus();if(layer){const box=[...$('graph').children].find(n=>n.dataset.layer===layer);box?.scrollIntoView({block:'start'});}else $('lineage-scroll').scrollTop=0;}
 function drawLineage(){
- const host=$('graph'),scroll=$('lineage-scroll').scrollTop;host.replaceChildren();host.hidden=false;
- const ns=drawerNodes(graph,queries,reported,view||{}),edges=graph.edges||[];
+ const host=$('graph'),scroll=$('lineage-scroll').scrollTop,opened=new Set([...host.querySelectorAll('details[open]')].map(d=>d.dataset.evidence));host.replaceChildren();host.hidden=false;
+ const ns=drawerNodes(graph,queries,reported,view||{}),edges=graph.edges||[],primaryIds=new Set(numberTrail(graph,queries,reported,view||{}).items.flatMap(t=>t.query?.asset_ids||[])),branches=new Map();for(const step of ns.filter(n=>n.layer==='Build step')){const inputs=edges.filter(e=>e.source===step.id).map(e=>ns.find(n=>n.id===e.target)).filter(n=>n&&n.layer!=='Build step');if(inputs.some(n=>primaryIds.has(n.asset_id)))branches.set(step.id,inputs.filter(n=>!primaryIds.has(n.asset_id)));}const sideIds=new Set([...branches.values()].flat().map(n=>n.id)),main=ns.filter(n=>!sideIds.has(n.id));
  $('lede').textContent=numberTrail(graph,queries,reported,view||{}).summary;
- for(const [i,n]of ns.entries()){
+ for(const [i,n]of main.entries()){
  const section=el('section','lineage-node');section.dataset.layer=n.layer;
- if(i){const previous=ns[i-1],known=edges.some(e=>e.source===previous.id&&e.target===n.id||e.target===previous.id&&e.source===n.id);section.append(el('div',known?'vertical-link':'vertical-link unknown',known?'\u2193':'not traced'));}
+ if(i){const previous=main[i-1],known=edges.some(e=>e.source===previous.id&&e.target===n.id||e.target===previous.id&&e.source===n.id);section.append(el('div',known?'vertical-link':'vertical-link unknown',known?'\u2193':'not traced'));}
  const box=el('div','trail-box');box.dataset.state=n.state;box.append(el('span','tile',n.kind==='MEASURE'?'\u0192':n.kind==='VISUAL'?'\u25a5':'\u25a6'),el('small','',n.title));const label=el('div','object',n.layer==='Model'||n.layer==='Report'?clean(n.label):objectName(n.label));label.title=technical(n.full_name||n.label);box.append(label);section.append(box);
  if(n.value!=null){const v=el('div','trail-value',fmt(n.value));v.dataset.state=n.state;section.append(v);}
- if(n.layer==='Build step'){const inputs=edges.filter(e=>e.source===n.id).map(e=>ns.find(x=>x.id===e.target)).filter(Boolean);if(inputs.length>1){const branch=el('div','side-inputs');branch.append(el('small','','Recorded inputs'));for(const input of inputs)branch.append(el('div','side-input',objectName(input.label)));section.append(branch);}}
- for(const q of n.reads)section.append(tag(q));
- for(const d of view?.definitions||[])if(d.object===(n.full_name||n.label))section.append(tag(d));
+ const evidence=(q,parent)=>{const detail=tag(q);detail.dataset.evidence=q.id||q.object+'|'+q.text;detail.open=opened.has(detail.dataset.evidence);parent.append(detail);};
+ const inputs=branches.get(n.id)||[];if(inputs.length){const branch=el('div','side-inputs');branch.append(el('small','','Side inputs'));for(const input of inputs){const side=el('div','side-input');const label=el('div','',objectName(input.label));label.title=technical(input.full_name||input.label);side.append(label);for(const q of input.reads)evidence(q,side);branch.append(side);}section.append(branch);}
+ for(const q of n.reads)evidence(q,section);
+ for(const d of view?.definitions||[])if(d.object===(n.full_name||n.label))evidence(d,section);
+
  host.append(section);
  }
  $('lineage-scroll').scrollTop=scroll;
