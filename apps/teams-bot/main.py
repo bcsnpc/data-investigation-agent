@@ -1,0 +1,50 @@
+"""Production endpoint: Teams SDK validates the Bot Framework JWT before handlers."""
+import asyncio
+import os
+import httpx
+from microsoft_teams.apps import App
+from microsoft_teams.api import MessageActivityInput
+from microsoft_teams.cards import AdaptiveCard
+from azure.identity.aio import ManagedIdentityCredential
+from service import Channel, Store, image_attachment
+from api import API
+
+class Messenger:
+    def __init__(self,app):self.app=app
+    async def send(self,ref,content,identity=None):
+        activity=MessageActivityInput(id=identity)
+        if isinstance(content,dict):activity=activity.add_card(AdaptiveCard.model_validate(content))
+        else:activity.text=content
+        sent=await self.app.send(ref['conversation']['id'],activity,service_url=ref['serviceUrl'])
+        return sent.id
+    async def update(self,ref,identity,content):return await self.send(ref,content,identity)
+
+def build():
+    # Explicit False overrides the SDK's dangerous environment escape hatch.
+    app=App(client_id=os.environ['BOT_APP_ID'],tenant_id=os.environ['BOT_HOME_TENANT'],
+            managed_identity_client_id=os.environ['BOT_IDENTITY_CLIENT_ID'],
+            dangerously_allow_unauthenticated_requests=False,fetch_user_token=False)
+    credential=ManagedIdentityCredential(client_id=os.environ['BOT_IDENTITY_CLIENT_ID'])
+    async def token():return (await credential.get_token(os.environ['DIA_API_SCOPE'])).token
+    api=API(os.environ['DIA_API_URL'],token)
+    channel=Channel(api,Messenger(app),Store(os.getenv('BOT_STATE_PATH','/tmp/teams-state.sqlite')),
+        tenant=os.environ['TEAMS_TENANT'],users=os.environ['TEAMS_ALLOWED_USERS'].split(','),
+        portal=os.environ['DIA_PORTAL_URL'],estate=os.environ['DIA_ESTATE'],mode=os.getenv('DIA_MODE','replay'))
+    @app.on_message
+    async def message(ctx):
+        activity=ctx.activity.model_dump(by_alias=True,exclude_none=True)
+        try:
+            channel.user(activity)  # Authorize before downloading any attachment.
+            screenshot=None
+            if activity.get('attachments'):
+                bot_token=await app._get_bot_token()
+                async with httpx.AsyncClient(timeout=20) as client:
+                    screenshot=await image_attachment(activity['attachments'],client,str(bot_token),set(os.getenv('TEAMS_ATTACHMENT_HOSTS','').split(',')))
+            await channel.receive(activity,screenshot)
+        except (ValueError,PermissionError) as error:await ctx.send(str(error))
+        except Exception:await ctx.send('DIA is temporarily unavailable. Check the portal before trying again; the request may have been received.')
+    return app,channel
+
+if __name__=='__main__':
+    app,channel=build()
+    asyncio.run(app.start(int(os.getenv('PORT','3978'))))
