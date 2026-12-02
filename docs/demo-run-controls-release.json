@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-02T21:07:48.273350+00:00",
+  "prior_web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:840903ddbae303120cd4e5384c9c2340fc8bffd4b7e91777650fff122f3e77ff",
+  "web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:b4225133f5d8116a6fdb57272fd9a42d26cfa895c4628acbbbf2c610ce15711f",
+  "manifest_reference_unchanged": "3febc0b71a689b63e9a3b768b472adab076f484a987dd6721122aa884150a0b3@demo-kit/runner/web-assets/manifest/3febc0b71a689b63e9a3b768b472adab076f484a987dd6721122aa884150a0b3.json",
+  "worker_unchanged": true,
+  "model_calls": 0,
+  "tickets_started": 0,
+  "tests": "136 demo tests; 64 cloud tests; 11 routing checks; Edge mocked Stop/Check status/Retry with zero automatic submissions",
+  "workflow": 46970777089,
+  "source": "b86ce26e2afef8a38649e9ad455a7630b514e8b0",
+  "recovered_case": "65c78cc360954d4d8e81cf445ffe790e",
+  "native_status": "Succeeded",
+  "saved_verdict": "As designed",
+  "saved_queries": 3,
+  "saved_cost_microdollars": 888030,
+  "automatic_retries": 0,
+  "ready_revision": "dia-demo-web--0000017",
+  "health_http": 200,
+  "admission_claims_after": 0
+}

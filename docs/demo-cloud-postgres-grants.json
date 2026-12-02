@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-02",
+  "role": [
+    [
+      "id-dia-demo-web",
+      false,
+      false,
+      false
+    ]
+  ],
+  "function_execute_and_direct_insert_update_delete": [
+    [
+      true,
+      false,
+      false,
+      false
+    ]
+  ],
+  "mailbox": "dia_state.state_documents",
+  "namespace": "demo_investigation_replies_v1",
+  "table_grants": [
+    [
+      "dia_state",
+      "state_accounts",
+      "SELECT"
+    ],
+    [
+      "dia_state",
+      "state_documents",
+      "SELECT"
+    ],
+    [
+      "dia_state",
+      "state_read_allocations",
+      "SELECT"
+    ],
+    [
+      "dia_state",
+      "state_reservations",
+      "SELECT"
+    ],
+    [
+      "dia_state",
+      "state_schema_versions",
+      "SELECT"
+    ],
+    [
+      "dia_state",
+      "state_usage",
+      "SELECT"
+    ],
+    [
+      "dia_web",
+      "investigations",
+      "DELETE"
+    ],
+    [
+      "dia_web",
+      "investigations",
+      "INSERT"
+    ],
+    [
+      "dia_web",
+      "investigations",
+      "SELECT"
+    ],
+    [
+      "dia_web",
+      "investigations",
+      "UPDATE"
+    ],
+    [
+      "dia_web",
+      "run_control",
+      "DELETE"
+    ],
+    [
+      "dia_web",
+      "run_control",
+      "INSERT"
+    ],
+    [
+      "dia_web",
+      "run_control",
+      "SELECT"
+    ],
+    [
+      "dia_web",
+      "run_control",
+      "UPDATE"
+    ]
+  ]
+}

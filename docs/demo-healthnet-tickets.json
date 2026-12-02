@@ -1,0 +1,165 @@
+{
+  "status": "PUBLIC_MANUAL_DEMO_NOT_SEALED_TEST",
+  "tickets": [
+    {
+      "id": "HNM-01",
+      "label": "HealthNet manual: Missing visits",
+      "request": {
+        "estate_id": "healthnet",
+        "mode": "live",
+        "requester": "demo-presenter",
+        "text": "In HealthNet Operations, on the HealthNet Operations page, Visits in the Admissions, discharges and readmissions table is 249,575. I cleared the Month, Facility and Department filters and am looking at the whole period. Our clinical app export has 250,000 encounters. Where did the missing 425 visits go?"
+      },
+      "expected": {
+        "verdict": "AS DESIGNED",
+        "report": "HealthNet Operations",
+        "page": "HealthNet Operations",
+        "visual": "Admissions, discharges and readmissions",
+        "filters": "All dates/months, all facilities, all departments/payers; no bookmark, cross-highlight, drillthrough or other filters.",
+        "layer": "Raw to warehouse mart",
+        "answer": "250,000 source/raw encounters become 249,575 retained visits. The declared mart excludes 202 deleted encounters and another 223 non-deleted encounters whose patient is deleted: 202 + 223 = 425. The model counts the retained mart rows. No evidence of a failed load or accidental missing rows.",
+        "proof": [
+          "clinical-visits",
+          "clinical-exclusions",
+          "raw-counts",
+          "warehouse-visits",
+          "operations-measures",
+          "reader-operations-measures"
+        ],
+        "full_credit": "Identify both deletion filters, the raw-to-mart boundary and the 425 reconciliation. Do not claim that all 425 encounters themselves are deleted, or that a load failed."
+      }
+    },
+    {
+      "id": "HNM-02",
+      "label": "HealthNet manual: Gross charges difference",
+      "request": {
+        "estate_id": "healthnet",
+        "mode": "live",
+        "requester": "demo-presenter",
+        "text": "In HealthNet Revenue, on the HealthNet Revenue page, Gross Charges is $1,935,995,659.28. With Month, Facility and Payer all cleared, my billing-app charge total is $1,936,311,459.28. Why is the dashboard $315,800 lower?"
+      },
+      "expected": {
+        "verdict": "AS DESIGNED",
+        "report": "HealthNet Revenue",
+        "page": "HealthNet Revenue",
+        "visual": "Gross Charges",
+        "filters": "All dates/months, all facilities, all departments/payers; no bookmark, cross-highlight, drillthrough or other filters.",
+        "layer": "Comparison definition; signed amount preserved from source through model",
+        "answer": "The positive-only charge total is $1,936,311,459.28. Negative charge entries total -$315,800.00; the signed total is $1,935,995,659.28. Source, raw, mart and Gross Charges agree on the signed total. The measure is SUM(amount_cents)/100, not a positive-only sum.",
+        "proof": [
+          "billing-charges",
+          "warehouse-charges",
+          "raw-counts",
+          "revenue-measures",
+          "reader-revenue-measures"
+        ],
+        "full_credit": "Reconcile positive plus negative to signed charges and identify the positive-only comparison. No dropped-charge or join-defect claim; avoid asserting an individual correction reason not queried."
+      }
+    },
+    {
+      "id": "HNM-03",
+      "label": "HealthNet manual: Collections difference",
+      "request": {
+        "estate_id": "healthnet",
+        "mode": "live",
+        "requester": "demo-presenter",
+        "text": "In HealthNet Revenue, on the HealthNet Revenue page, Collections shows $747,998,887.73 with all Month, Facility and Payer filters cleared. My payment-app total is $756,651,475.51 for the same full period. Why are we short by $8,652,587.78?"
+      },
+      "expected": {
+        "verdict": "AS DESIGNED",
+        "report": "HealthNet Revenue",
+        "page": "HealthNet Revenue",
+        "visual": "Collections",
+        "filters": "All dates/months, all facilities, all departments/payers; no bookmark, cross-highlight, drillthrough or other filters.",
+        "layer": "Comparison definition; signed payments preserved from source through model",
+        "answer": "$756,651,475.51 positive payments plus -$8,652,587.78 negative payment entries equals $747,998,887.73 signed collections. Source, raw, warehouse and model agree. Collections sums signed posted amounts; a positive-only payment sum is a different calculation. This aggregate proof does not assign every negative entry to a particular refund/reversal/move category.",
+        "proof": [
+          "billing-payments",
+          "warehouse-payments",
+          "raw-counts",
+          "revenue-measures",
+          "reader-revenue-measures"
+        ],
+        "full_credit": "Give the signed-payment reconciliation and distinguish the two calculations. Do not invent missing payments or a specific negative-payment subtype breakdown."
+      }
+    },
+    {
+      "id": "HNM-04",
+      "label": "HealthNet manual: Completed orders difference",
+      "request": {
+        "estate_id": "healthnet",
+        "mode": "live",
+        "requester": "demo-presenter",
+        "text": "In HealthNet Operations, on the HealthNet Operations page, the Order lines by type and status table totals 1,498,788 for Order Count but only 1,381,284 for Completed Orders. Month, Facility and Department are all cleared, and I have not selected an order type or status. Have 117,504 orders gone missing?"
+      },
+      "expected": {
+        "verdict": "AS DESIGNED",
+        "report": "HealthNet Operations",
+        "page": "HealthNet Operations",
+        "visual": "Order lines by type and status",
+        "filters": "All dates/months, all facilities, all departments/payers; no bookmark, cross-highlight, drillthrough or other filters.",
+        "layer": "Semantic measure/status definition",
+        "answer": "No disappearance is established. Both source reconstruction and mart contain 1,498,788 retained order lines. 1,381,284 have status RESULTED; 117,504 do not. Completed Orders restricts to RESULTED while Order Count counts all retained statuses. The aggregate proof does not split the remaining rows by individual status.",
+        "proof": [
+          "clinical-orders",
+          "warehouse-orders",
+          "operations-measures",
+          "reader-operations-measures"
+        ],
+        "full_credit": "Explain RESULTED versus all retained statuses and reconcile 117,504. Do not equate every non-resulted order with a failure or invent a status breakdown."
+      }
+    },
+    {
+      "id": "HNM-05",
+      "label": "HealthNet manual: Two denial rates",
+      "request": {
+        "estate_id": "healthnet",
+        "mode": "live",
+        "requester": "demo-presenter",
+        "text": "In HealthNet Revenue, on the HealthNet Revenue page, Initial Denial Rate (count) is about 12.07%, but Final Denial Rate in the Denial definitions and writeoffs table is about 2.86%. Month, Facility and Payer are all cleared. Which number is wrong?"
+      },
+      "expected": {
+        "verdict": "AS DESIGNED",
+        "report": "HealthNet Revenue",
+        "page": "HealthNet Revenue",
+        "visual": "Initial Denial Rate (count); Denial definitions and writeoffs",
+        "filters": "All dates/months, all facilities, all departments/payers; no bookmark, cross-highlight, drillthrough or other filters.",
+        "layer": "Semantic claim-version and denominator definitions",
+        "answer": "Neither is shown wrong by these reads. Initial = 28,100 denied original claims / 232,873 adjudicated original claims = 12.0666629450%. Final = 6,615 denied final claims / 231,438 adjudicated final claims = 2.8582168875%. Both exclude SUBMITTED claims and select different claim versions/populations. These aggregates do not prove a specific appeal caused the change.",
+        "proof": [
+          "billing-denials",
+          "warehouse-denials",
+          "revenue-measures",
+          "reader-revenue-measures"
+        ],
+        "full_credit": "Give both numerators/denominators, original versus final and pending exclusion. Route any question about which KPI the business should prefer to the business owner; do not declare a broken refresh or causal appeal story."
+      }
+    },
+    {
+      "id": "HNM-06",
+      "label": "HealthNet manual: Admissions versus visits",
+      "request": {
+        "estate_id": "healthnet",
+        "mode": "live",
+        "requester": "demo-presenter",
+        "text": "In HealthNet Operations, on the HealthNet Operations page, the Admissions, discharges and readmissions table shows 249,575 Visits but only 46,942 Admissions. All Month, Facility and Department filters are cleared. I expected admissions to equal visits. Why are 202,633 missing?"
+      },
+      "expected": {
+        "verdict": "AS DESIGNED",
+        "report": "HealthNet Operations",
+        "page": "HealthNet Operations",
+        "visual": "Admissions, discharges and readmissions",
+        "filters": "All dates/months, all facilities, all departments/payers; no bookmark, cross-highlight, drillthrough or other filters.",
+        "layer": "Semantic admission timestamp definition",
+        "answer": "Visits counts all 249,575 retained encounters. Admissions counts the 46,942 retained encounters with a nonblank admission timestamp. The remaining 202,633 have no admission timestamp. Source reconstruction, warehouse and model agree. A visit and an admission are different measures; no missing-load conclusion follows.",
+        "proof": [
+          "clinical-visits",
+          "warehouse-visits",
+          "operations-measures",
+          "reader-operations-measures"
+        ],
+        "full_credit": "Explain the nonblank admission-timestamp condition and reconcile 202,633. Do not assume every visit should be an admission or invent a clinical subtype count."
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "checks": [
+    [
+      "new",
+      "PASS"
+    ],
+    [
+      "identical",
+      "PASS"
+    ],
+    [
+      "changed",
+      "REFUSED_EXPECTED"
+    ],
+    [
+      "null",
+      "REFUSED_EXPECTED"
+    ],
+    [
+      "extra",
+      "REFUSED_EXPECTED"
+    ]
+  ],
+  "probe_rows_committed": 0,
+  "role": "id-dia-demo-web",
+  "method": "owner SET LOCAL ROLE; entire transaction rolled back"
+}

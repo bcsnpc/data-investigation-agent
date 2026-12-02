@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-02T20:13:00.941930+00:00",
+  "prior_web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:298f32ef7652fd1c99b3d4b5b5317c01e018164d75a819ec68b8118c7f96033e",
+  "web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:3057dc5e3729a02b67f30cb75968420cc847c8c83e8d10f76eab2c9e56e34f63",
+  "manifest_reference_unchanged": "0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce@demo-kit/runner/web-assets/manifest/0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce.json",
+  "worker_unchanged": true,
+  "model_calls": 0,
+  "tickets_started": 0,
+  "tests": "116 demo tests,11 routing assertions,headless Edge mocked submissions",
+  "workflow": "https://github.com/bcsnpc/data-investigation-agent/actions/runs/46960501987",
+  "commit": "b429be23fc26d3792a656c01a5810f8cef0816b3",
+  "status": "READY",
+  "revision": "dia-demo-web--0000012",
+  "health": {
+    "status": 200,
+    "ready": true
+  }
+}

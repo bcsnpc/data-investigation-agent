@@ -1,0 +1,19 @@
+{
+  "checked_at_utc": "2026-12-02T15:55:00.761863+00:00",
+  "web_image": "sha256:96c2304345bd7c8e477064fb13555e26d7a4f44d84073de5b05195fff8c56433",
+  "worker_image_unchanged": true,
+  "actual_checks": [
+    "managed identity job definition GET",
+    "worker execution list",
+    "graph-scan execution list",
+    "unchanged runner input policy and resource checks",
+    "hash-checked file execution template"
+  ],
+  "mocked_operations": [
+    "ticket input PUT",
+    "ARM job start POST"
+  ],
+  "result": "DRY_FULL_SUBMIT_PASS",
+  "engine_or_ai_started": false,
+  "scope": "startup validation only, not a live investigation result"
+}
