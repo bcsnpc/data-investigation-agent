@@ -18,3 +18,5 @@ Changes:
 Testing uses the isolated replay server (no live runner installed) and mock-runner browser tests. 41 focused tests passed; an additional browser regression passed for preserving scroll position when reading older activity, including keyboard selection, explicit submission, free-text replies, duplicate prevention, late-response races, navigation/reload, interrupted results and desktop/mobile single-scroll layout. Replay screenshots/checks are in .local/demo-kit/ui-screens-v4. A mobile overflow found during replay testing was fixed by wrapping long evidence values.
 
 Worker, API contracts, evaluator, prompts and answer evidence unchanged. Existing fallback and frozen images retained. Draft PR #439 only; no merge/tag.
+
+Final saved-replay validation: 32/32 PASS, raw answers/evidence unchanged, desktop and mobile overflow checks pass, no JavaScript errors. Screenshots refreshed in .local/demo-kit/ui-screens-v4/. Test runs used no live runner and made zero provider calls.
