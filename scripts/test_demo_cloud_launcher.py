@@ -9,6 +9,15 @@ from investigator.adapters.demo_cloud_launcher import file_template, ManagedIden
 
 
 class LauncherTests(unittest.TestCase):
+    def test_unknown_native_state_does_not_fetch_outcome(self):
+        from investigator.adapters.demo_cloud_launcher import user
+        for native,expected in [('Unknown','Running'),(None,'Running'),('Pending','Running'),('Running','Running'),('Succeeded','Succeeded'),('Failed','Failed')]:
+            with self.subTest(native=native),patch('investigator.adapters.investigator_harness_user.AzureCLIUser') as factory:
+                factory.return_value.poll.return_value={'status':native}
+                instance=user('unused',Mock(),'bootstrap')
+                self.assertEqual(instance.poll({})['status'],expected)
+                instance.outcome.assert_not_called()
+
     def test_large_bootstrap_roundtrips_and_executes_identically(self):
         import os
         bootstrap='#'+('native metadata '*12000)+'\nbootstrap_result=42\n'

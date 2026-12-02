@@ -29,6 +29,19 @@ class StopTests(unittest.TestCase):
         self.s.stop_transport.stop.assert_called_once_with('job-demo-123')
         self.s.controls.release.assert_not_called()
 
+    def test_tracking_failed_but_native_running_can_be_stopped(self):
+        self.s.history.get.return_value['status']='FAILED'
+        stop(self.s,self.identity,'owner',{'estate'})
+        self.s.stop_transport.stop.assert_called_once_with('job-demo-123')
+        self.s.controls.release.assert_not_called()
+
+    def test_native_terminal_releases_only_exact_admission_without_stop(self):
+        self.s.history.get.return_value['status']='FAILED'
+        self.s.stop_transport.status.return_value={'properties':{'status':'Succeeded'}}
+        stop(self.s,self.identity,'owner',{'estate'})
+        self.s.stop_transport.stop.assert_not_called()
+        self.s.controls.release.assert_called_once_with(self.attempt)
+
     def test_uncertain_stop_is_not_automatically_retried(self):
         self.s.stop_transport.stop.side_effect=RuntimeError('network')
         with self.assertRaises(RequestError):stop(self.s,self.identity,'owner',{'estate'})

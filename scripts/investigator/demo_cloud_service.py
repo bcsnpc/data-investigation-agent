@@ -65,7 +65,8 @@ class CloudService(DemoService):
             if intent:return poll(self,identity,intent)
         path = self.root / (identity + '.json')
         with self.lock:
-            if not path.exists() or row['status'] in ('RUNNING','CLARIFYING','RESUMING') and identity not in getattr(self,'_active',{}):
+            recoverable=row['status'] in ('RUNNING','CLARIFYING','RESUMING') or (row['status']=='FAILED' and str(row.get('result_reference') or '').startswith('native:'))
+            if not path.exists() or recoverable and identity not in getattr(self,'_active',{}):
                 saved = self.read_saved_case(row)
                 if saved.get('id') != identity or saved.get('estate_id') != row['estate']:
                     raise ValueError('HISTORY_CAPTURE_BINDING_DIFFERS')

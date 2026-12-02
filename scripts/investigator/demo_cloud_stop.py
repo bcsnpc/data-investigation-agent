@@ -28,7 +28,7 @@ def stop(service, identity, principal, allowed):
         if intent:return identity
         case=service.controls.get('ui:'+identity)
         if case.get('mode')!='LIVE':raise RequestError('ONLY_LIVE_RUNS_CAN_BE_STOPPED')
-        if row['status'] not in ('RUNNING','RESUMING','CLARIFYING','STOPPING'):
+        if row['status'] not in ('RUNNING','RESUMING','CLARIFYING','STOPPING','FAILED'):
             return identity
         attempts=case.get('attempts',[])
         if not attempts:
@@ -41,7 +41,9 @@ def stop(service, identity, principal, allowed):
         except KeyError:raise RequestError('EXECUTION_START_UNCERTAIN_REQUIRES_RECONCILIATION') from None
         name=run['execution_name']
         status=service.stop_transport.status(name)['properties']['status']
-        if status in TERMINAL:return identity
+        if status in TERMINAL:
+            service.controls.release(attempt)
+            return identity
         intent={'confirmed':False,'requester':principal,'attempt':attempt,'execution_name':name}
         # Persist before POST. Uncertain responses are polled, not resubmitted.
         if service.controls.stop_intent(identity,intent):

@@ -56,7 +56,7 @@ The figures are historical, not freshly verified. These are manual retests, not 
 Do not count these as reasoning failures:
 
 - HealthNet admissions versus visits had failed launches, but **DIA-79be5a61** subsequently completed **As designed** on 2 December at 20:49:40 UTC, with 2 queries and $0.509761 recorded AI cost.
-- HealthNet initial versus final denial rate, **DIA-65c78cc3**, is **FAILED / Run failed**, opened 2 December at 20:56:14 UTC. The history index contains 0 queries but no confirmed cost or root cause. Diagnose before retrying; zero queries does not establish zero AI spend.
+- HealthNet initial versus final denial rate, **DIA-65c78cc3**, is **FAILED / Run failed**, opened 2 December at 20:56:14 UTC. Subsequent diagnosis recovered the saved native result: **COMPLETED / As designed**, 3 queries, $0.888030. The worker had continued after a web tracking error on Azure Unknown status. No retry is needed; the original failed tracking record remains retained.
 - Coastal 308 versus 262 subsequently returned **Deviation** in DIA-f502e457; Receipt Share returned **As designed** in DIA-2866a815. Neither is included as currently unresolved.
 
 ## Record your manual results

@@ -142,4 +142,13 @@ def user(runner, transport, bootstrap, *, control=lambda value:None):
                 raise BeforeStartError(str(error)) from error
             raise
     result.submit = submit
+    original_poll = result.poll
+    def poll(run):
+        state=original_poll(run)
+        # Azure can briefly report Unknown immediately after accepting a start.
+        # Only explicit terminal states permit the harness to fetch an outcome.
+        if state.get('status') not in ('Succeeded','Completed','Failed','Stopped','Cancelled','Canceled'):
+            state={**state,'native_status':state.get('status'),'status':'Running'}
+        return state
+    result.poll = poll
     return result

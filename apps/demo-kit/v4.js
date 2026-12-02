@@ -114,7 +114,7 @@ const Export={targetMeasure,sentenceParts,recreatedMetric,comparisonSummary,chec
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 let tickets=[],health={},selected=null,activeCase=null,lastResult=null,view=null,events=[],timer=null,actionAt=Date.now(),current='Working…',seen=0,reported=null,graph={nodes:[],edges:[]},queries=[],targetFound=false,pollGeneration=0,lastCasePath=null,submitGeneration=0;
 const RUN_KEY='dia.demo.last-investigation';
-function stopPolling(){$('stop-run').hidden=true;pollGeneration++;clearInterval(timer);timer=null;}
+function stopPolling(){$('run-actions').hidden=true;pollGeneration++;clearInterval(timer);timer=null;}
 function remember(path){lastCasePath=path;try{localStorage.setItem(RUN_KEY,path);}catch(_){}}
 function retainedPath(){try{return lastCasePath||localStorage.getItem(RUN_KEY);}catch(_){return lastCasePath;}}
 function showCase(){ $('case-list').hidden=true;$('composeview').hidden=true;$('estate-list').hidden=true;$('caseview').hidden=false; }
@@ -235,18 +235,41 @@ async function follow(path){
 function reset(){actionAt=Date.now();current='Working?';tab('activity-panel');$('answer').parentElement.append($('number-trail'));$('number-trail').replaceChildren();$('number-trail').hidden=true;$('lineage-drawer').hidden=true;$('answer').replaceChildren();$('developer-content').replaceChildren();$('answer-proof').textContent='';$('answer-current').hidden=false;$('progress').hidden=false;$('status').querySelector('i').hidden=false;following=true;$('latest').hidden=true;$('progress').replaceChildren();stopPolling();activeCase=null;lastResult=null;view=null;events=[];seen=0;queries=[];targetFound=false;graph={nodes:[],edges:[]};reported=null;$('posts').replaceChildren();$('graph').hidden=true;$('evidence-section').hidden=true;$('lede').textContent='The path appears once DIA finds the report visual behind your number.';}
 let exampleIndex=0,attachment=null;const caseTitles=JSON.parse(localStorage.getItem('dia.case-titles')||'{}');
 function saveCase(s){if(!s.case_id)return;let saved=JSON.parse(localStorage.getItem('dia.case-list')||'{}');saved[s.case_id]={id:s.case_id,title:caseTitles[s.case_id]||sentences(s.ticket?.text,1),status:s.status,verdict:lastResult?.verdict,requester:s.ticket?.requester,opened:s.started_at,duration:s.elapsed_seconds};localStorage.setItem('dia.case-list',JSON.stringify(Object.fromEntries(Object.entries(saved).slice(-100))));}
-function updateStop(s){const button=$('stop-run');button.hidden=!health.history_shared||!['RUNNING','RESUMING','CLARIFYING','STOPPING'].includes(s?.status);button.disabled=s?.status==='STOPPING';button.textContent=s?.status==='STOPPING'?'Stopping - awaiting confirmation':'Stop investigation';}
-$('stop-run').onclick=async()=>{if(!activeCase?.case_id||!confirm('Stop this investigation? Saved evidence and incurred costs will be kept.'))return;const button=$('stop-run');button.disabled=true;try{await api('/v1/investigations/'+activeCase.case_id+'/stop',{confirm:true});await openCase('/v1/investigations/'+activeCase.case_id);}catch(error){alert(error.message);button.disabled=false;}void refreshRunStatus();};
+let blockingRun=null,runStatusKnown=false;
+function updateStop(s){
+ const bar=$('run-actions');bar.hidden=!s?.case_id||$('caseview').hidden;if(bar.hidden)return;
+ const live=s.mode==='LIVE',active=['RUNNING','RESUMING','CLARIFYING'].includes(s.status),pending=s.status==='STOPPING',held=blockingRun?.case_id===s.case_id;
+ $('stop-run').hidden=false;$('stop-run').disabled=!live||pending||(!active&&!held);$('stop-run').textContent=pending?'Stopping...':'Stop investigation';
+ $('retry-run').disabled=active||pending||!runStatusKnown||!!blockingRun;
+ $('run-action-help').textContent=pending?'Stop requested. Waiting for Azure to confirm; do not retry yet.':active?'This investigation is active. Stop ends its worker; Check status refreshes this page.':held?'Tracking needs attention. Check status to reconnect, or Stop investigation to stop its recorded worker. Retry stays disabled until it ends.':!runStatusKnown?'Checking whether another worker is active...':'Retry opens this question for review. Submit starts a new run and can incur AI cost; this result stays saved.';
+}
+async function stopCase(id){
+ if(!id||!confirm('Stop this investigation? Saved evidence and incurred costs will be kept.'))return;
+ $('stop-run').disabled=true;
+ try{await api('/v1/investigations/'+id+'/stop',{confirm:true});await openCase('/v1/investigations/'+id);}
+ catch(error){$('run-action-help').textContent='Stop is not confirmed. Click Check status before trying anything else.';}
+ await refreshRunStatus();
+}
+$('stop-run').onclick=()=>stopCase(activeCase?.case_id);
+$('check-run').onclick=async()=>{const id=activeCase?.case_id;if(!id)return;$('check-run').disabled=true;try{await openCase('/v1/investigations/'+id);await refreshRunStatus();}finally{$('check-run').disabled=false;}};
+$('retry-run').onclick=async()=>{
+ const previous=activeCase;if(!previous?.ticket)return;await refreshRunStatus();
+ if(!runStatusKnown||blockingRun||['RUNNING','RESUMING','CLARIFYING','STOPPING'].includes(previous.status)){updateStop(previous);return;}
+ const ticket=previous.ticket;$('newbtn').click();$('text').value=ticket.text;$('ticket-estate').value=ticket.estate_id;
+ const example=tickets.find(t=>t.request.text===ticket.text&&t.request.estate_id===ticket.estate_id);
+ attachment=example?.request.screenshot||null;$('attachment-name').textContent=attachment?'Saved example screenshot':'';
+ $('error').textContent='Review this retry, reattach any screenshot if needed, then Submit. Nothing has started yet.';$('text').focus();
+};
 let historyLoad=0,searchDelay=null;
 const historyStatus=s=>({STOPPING:'Stopping - awaiting confirmation',RUNNING:'Running',RESUMING:'Resuming',CLARIFYING:'Waiting for your answer',COMPLETED:'Completed',FAILED:'Failed',INTERRUPTED:'Stopped',CANCELLED:'Cancelled'})[s]||s||'Unknown';
 async function refreshRunStatus(){
  if(!health.history_shared)return;
- try{const state=await api('/v1/run-status'),b=state.blocking,banner=$('run-status-banner');banner.replaceChildren();banner.hidden=!b;if(!b)return;
+ try{const state=await api('/v1/run-status'),b=state.blocking,banner=$('run-status-banner');blockingRun=b;runStatusKnown=true;updateStop(activeCase);banner.replaceChildren();banner.hidden=!b;if(!b)return;
  const label=b.state==='STOPPING'?'Stopping investigation - awaiting Azure confirmation':b.state==='RUNNING'?'Investigation running':b.state==='WAITING'?'Investigation waiting for your answer':'A previous run needs attention before another can start';
  banner.append(el('strong','',label));
- if(b.case_id&&/^[0-9a-f]{32}$/.test(b.case_id)){const link=el('button','btn sub','Open DIA-'+b.case_id.slice(0,8));link.onclick=()=>openCase('/v1/investigations/'+b.case_id);banner.append(link);}
+ if(b.case_id&&/^[0-9a-f]{32}$/.test(b.case_id)){const link=el('button','btn sub','Open DIA-'+b.case_id.slice(0,8));link.onclick=()=>openCase('/v1/investigations/'+b.case_id);banner.append(link);const check=el('button','btn sub','Check status');check.onclick=async()=>{await openCase('/v1/investigations/'+b.case_id);await refreshRunStatus();};banner.append(check);if(b.state!=='STOPPING'){const stop=el('button','btn danger','Stop investigation');stop.onclick=()=>stopCase(b.case_id);banner.append(stop);}}
  if(b.state==='RECONCILIATION_REQUIRED')banner.append(el('span','','Its admission is still held; this does not mean the worker is running.'));
- }catch{const banner=$('run-status-banner');banner.hidden=false;banner.textContent='Run status is temporarily unavailable. Refresh before submitting another investigation.';}
+ }catch{runStatusKnown=false;updateStop(activeCase);const banner=$('run-status-banner');banner.hidden=false;banner.textContent='Run status is temporarily unavailable. Refresh before submitting another investigation.';}
 }
 async function listCases(){const load=++historyLoad;stopPolling();$('composeview').hidden=true;$('caseview').hidden=true;$('estate-list').hidden=true;$('case-list').hidden=false;history.replaceState(null,'','#list');$('history-count').textContent='Loading investigations?';
  let rows=Object.values(JSON.parse(localStorage.getItem('dia.case-list')||'{}'));
