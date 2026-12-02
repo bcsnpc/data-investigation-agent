@@ -29,7 +29,7 @@ class PlanTests(unittest.TestCase):
         blueprint={'spec':{},'archive':{'url':archive,'sha256':'b'*64,'compressed_limit':1000,'expanded_limit':2000}}
         capture={'account_url':account,'prefix':'prior-captures','channel':'worker'}
         policy={'identities':{'worker':{'runner_captures':[{'account_url':account,'prefix':'prior-captures','run_id':'old','max_bytes':1024}], 'http':[{'method':'GET','url':archive,'purpose':'platform_blob'}]}}}
-        cfg={'run_id':'old','capture':capture,'environment':{'DIA_PLATFORM_GATEWAY_POLICY':json.dumps(policy)},'input':{'url':archive},'checks':{}}
+        cfg={'run_id':'old','capture':capture,'environment':{'DIA_PLATFORM_GATEWAY_POLICY':json.dumps(policy)},'input':{'url':archive},'checks':{},'deployment':{'cli':[r'C:\tools\python.exe','-m','azure.cli']}}
         transport=Mock();transport.create_input.return_value={'url':account+'/captures/demo-kit/inputs/'+'a'*32+'.json','sha256':'c'*64,'size':100}
         with tempfile.TemporaryDirectory() as folder, patch('investigator.adapters.demo_cloud_plan.user',return_value='same-runner') as user:
             native,ticket=prepare({'text':'Why is this blank?'},'a'*32,blueprint=blueprint,runner_config=cfg,transport=transport,root=folder,
@@ -44,6 +44,8 @@ class PlanTests(unittest.TestCase):
             self.assertEqual([g['url'] for g in grants],[archive,transport.create_input.return_value['url']])
             self.assertEqual(cfg['run_id'],'old')
             self.assertEqual(saved['image'],'registry/image@sha256:'+'d'*64)
+            self.assertEqual(saved['deployment']['cli'],['az'])
+            self.assertEqual(cfg['deployment']['cli'],[r'C:\tools\python.exe','-m','azure.cli'])
 
     def test_portal_metadata_projection_preserves_layers_without_connectors(self):
         from pathlib import Path

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-02",
+  "account": "leelamounika14@gmail.com",
+  "display_name": "Leela Mounika Garaga",
+  "mode": "REPLAY",
+  "model_calls": 0,
+  "replays": [
+    {
+      "id": "25e0bce531dd416cb676de72d7b3f0f5",
+      "ticket": "form-v2-fixture-quantity-v1",
+      "verdict": "Deviation",
+      "numbers": [
+        7661,
+        8765,
+        1104
+      ],
+      "drawer_opened": true
+    },
+    {
+      "id": "8e02f743f4724f7e8808d59ac5f79d85",
+      "ticket": "form-v2-record-absent-everywhere-v1",
+      "verdict": "As designed",
+      "numbers": [
+        0
+      ]
+    },
+    {
+      "id": "f88fc5f90c8544b4b3ce4b581ff32371",
+      "ticket": "form-v2-screenshot-record-01-v1",
+      "verdict": "As designed",
+      "numbers": [
+        17
+      ]
+    },
+    {
+      "ticket": "HN-011",
+      "verdict": "As designed",
+      "numbers": [
+        1939.26
+      ],
+      "display_reference": "DIA-c63a7969",
+      "id": "c63a7969350b470688580b320c4d9211"
+    }
+  ]
+}

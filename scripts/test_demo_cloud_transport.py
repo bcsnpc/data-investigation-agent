@@ -22,6 +22,16 @@ class TransportTests(unittest.TestCase):
         self.assertIn('/jobs/job-test/executions/job-test-123?', self.session.request.call_args.args[1])
         with self.assertRaises(ValueError): self.transport.status('../another-job')
 
+    def test_execution_lists_read_only_and_exact_job_scope(self):
+        self.session.request.return_value.json.return_value={'value':[]}
+        self.assertEqual(self.transport.executions('job-dia-graph-scan'),[])
+        args=self.session.request.call_args.args
+        self.assertEqual(args[0],'GET')
+        self.assertIn('/jobs/job-dia-graph-scan/executions?',args[1])
+        with self.assertRaises(ValueError):self.transport.executions('other')
+        self.session.request.return_value.json.return_value={'value':[],'nextLink':'more'}
+        with self.assertRaisesRegex(ValueError,'INCOMPLETE'):self.transport.executions('job-test')
+
     def test_input_has_only_approved_fields_and_atomic_create_headers(self):
         result = self.transport.create_input('a'*32, text='Why is the card blank?', config_reference='sha256:'+'b'*64)
         call = self.session.request.call_args

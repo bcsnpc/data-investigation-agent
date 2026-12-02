@@ -1,7 +1,7 @@
 # Cloud demo deployment
 
-Status: deployed, live disabled pending signed-in acceptance. Branch `demo-cloud` starts at
-`162e81b53d425106c9094e263fbc551ac6b6e2f1`. No live run admitted by this task yet.
+Status: signed-in replay acceptance passed; live disabled after a startup-only packaging failure. Branch `demo-cloud` starts at
+`162e81b53d425106c9094e263fbc551ac6b6e2f1`. The one live UI attempt never submitted a worker. See the latest acceptance section below; earlier checkpoints are historical.
 
 ## Owner approval, 2026-12-02
 
@@ -131,3 +131,20 @@ Latest web image is pinned to `sha256:89083ab2464406d407d220b2f16f8c19966b71f7cf
 Additional bounded checks found zero credential-pattern matches in the69-file curated web build context and the latest100 web console log records. Receipts: `demo-cloud-web-context-check.json` and `demo-cloud-log-check.json`. These checks do not establish an exhaustive scan of downloaded image layers or older logs.
 
 Local backup acceptance: all four qualified replays preserve their exact saved result, with no JavaScript errors; the separate ticket-6 check preserves BLANK in the selected scope instead of substituting the record-level4. These checks used no AI calls or estate reads. Receipt and screenshots: `.local/demo-kit/cloud-deploy/local-backup/`. Latest source passed all eight image shards and the full suite: **6,360 passed, 61 skipped**, workflow46837927306 (source8dc166b5). Signed-in cloud acceptance remains pending: Edge is still on Microsoft sign-in. Live admission remains disabled.
+
+## Signed-in acceptance and startup repair, 2026-12-02
+
+Microsoft sign-in succeeded as Leela Mounika Garaga. The four cloud UI replays returned the expected saved verdicts: original quantity Deviation (7,661 / 8,765 / 1,104); absent record As designed (0); screenshot record As designed (17); HealthNet Collections As designed (1,939.26). All showed Replay. The first lineage drawer opened with captured values and DAX links. Shared-history search worked, and the HealthNet replay reopened by its deep link after a web deployment restart without a new investigation. Receipt: `demo-cloud-replay-checks.json`; drawer screenshot: `.local/demo-kit/cloud-deploy/ui-screens/replay-8765-drawer.png`.
+
+The one Coastal live UI attempt is `37e5e4ec49a14968bd97ec8fd88dd8ef`. It asked which Inventory Health report; the documented e1b8e1 choice was selected, and it waited for Send answer. Preparation then failed because the curated web image omitted a lazy dependency, `investigator.adapters.blob_artifacts`. The exact failing step was `prepare -> rebind_capture -> runner_blobs.declaration`. A dry reproduction inside the deployed container confirmed it fails before input upload, runner configuration creation or job submission. No native execution reference exists. This is an environmental startup failure, not an investigation answer or a successful live rehearsal. The UI presented Unresolved without a finding; that must not be mistaken for DIA's conclusion.
+
+The package includes the missing adapter in source `ae4bc7c5`, with an isolated staged-context regression and a network-disabled image self-test that invokes the lazy validation. The repaired web digest is `sha256:9b9daaeb2f24af1ecccd1bb19f20991a0491bf9c06df2d4306ff2ca70786f6cb`; it is deployed healthy with live disabled. The same recorded request passes dry preparation inside Azure with input upload and job start mocked. Engine decisions, engine image, prompts and estate data are unchanged. All eight shards passed; final full-suite workflow46914210665 is pending.
+
+The failed attempt's durable admission claim was released after checking the pre-submission failure. It made zero AI calls and zero estate queries, cost $0, and leaves demo spend $28.905269 ($6.094731 below the35 stop; $8 protection retained). No retry was submitted. Azure's job-execution listing independently returned502 on repeated read-only checks; that does not establish a worker failure. Full live acceptance, progress streaming during an investigation, and live verdict/time/cost remain unproved. Receipt: `demo-cloud-live-rehearsal.json`.
+
+### Follow-up launch check, 2026-12-02
+The repaired image passed full CI 46914210665 and all eight image shards. The owner-approved startup replacement (case 5cd1cf52) then stopped before any ARM job start: `RUNNER_FIXED_AZURE_CLI_REQUIRED`. The inherited Windows Python CLI path fails the existing Linux path validation. The cloud adapter now uses the fixed `az` command marker, intercepted in-process by managed identity; it never invokes a CLI or changes the worker. A regression test preserves the original laptop config.
+
+The unchanged demo admission also reads executions of `job-dia-graph-scan`. Its current web grant is scoped to `job-dia-worker` only. A proposal for `Microsoft.App/jobs/executions/read` on that graph job alone awaits owner approval; no role was added. The adapter supports only those two exact job names in the same subscription/resource group, refuses incomplete lists and never bypasses competing-run checks. 44 mocked cloud tests pass; new full qualification pending.
+
+Live admission is disabled pending this gate. Both startup failures are environmental, not findings; no Azure worker or AI call ran. Latest attempt cost $0, shared demo spend remains $28.905269, protected funds unchanged. Its hash-chained log and zero-cost receipt were saved locally; its prelaunch admission claim was released after confirming no execution reference. Report selection correctly required Send answer. No additional ticket submitted.

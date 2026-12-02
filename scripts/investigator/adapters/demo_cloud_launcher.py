@@ -75,6 +75,10 @@ class ManagedIdentityCommands:
                 result = self.transport.job_definition()
             elif tail[:4] == ['containerapp','job','execution','show'] and option('-n') == self.transport.job.rsplit('/',1)[-1]:
                 result = self.transport.status(option('--job-execution-name'))
+            elif (tail[:4] == ['containerapp','job','execution','list']
+                  and option('--resource-group') == self.transport.job.split('/')[4]
+                  and option('--subscription') == self.transport.job.split('/')[2]):
+                result = self.transport.executions(option('--name'))
             else: raise ValueError('CLOUD_CONTROL_OPERATION_NOT_APPROVED')
         elif 'rest' in args and option('--method').lower() == 'post':
             target = urlsplit(option('--url'))

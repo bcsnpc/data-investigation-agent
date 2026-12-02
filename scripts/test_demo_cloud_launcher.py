@@ -21,6 +21,16 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(value['containers'][0]['image'],template['containers'][0]['image'])
         self.assertEqual(template['containers'][0]['command'],['original'])
 
+    def test_preflight_lists_only_same_group_and_subscription(self):
+        transport=Mock();transport.job='/subscriptions/sub/resourceGroups/rg/providers/Microsoft.App/jobs/job-dia-worker'
+        transport.executions.return_value=[]
+        commands=ManagedIdentityCommands(transport,'bootstrap')
+        args=['az','containerapp','job','execution','list','--name','job-dia-graph-scan','--resource-group','rg','--subscription','sub']
+        self.assertEqual(json.loads(commands(args).stdout),[])
+        transport.executions.assert_called_once_with('job-dia-graph-scan')
+        with self.assertRaises(ValueError):commands(args[:-1]+['another'])
+        transport.start.assert_not_called()
+
     def test_no_arbitrary_command_or_other_job(self):
         transport=Mock();transport.job='/approved';transport.account='account'
         commands=ManagedIdentityCommands(transport,'bootstrap')

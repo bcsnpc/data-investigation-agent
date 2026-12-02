@@ -48,6 +48,16 @@ class CloudTransport:
         """Accept the existing runner's already validated execution template."""
         return self._arm('POST', '/start', json=execution_template)
 
+    def executions(self, job_name):
+        allowed=(self.job.rsplit('/',1)[-1], 'job-dia-graph-scan')
+        if job_name not in allowed:raise ValueError('CLOUD_EXECUTION_LIST_SCOPE_REFUSED')
+        resource=self.job.rsplit('/',1)[0]+'/'+job_name
+        response=self._request('GET','https://management.azure.com'+resource+'/executions?api-version=2024-03-01',
+            'https://management.azure.com/.default')
+        value=response.json()
+        if value.get('nextLink'):raise ValueError('CLOUD_EXECUTION_LIST_INCOMPLETE')
+        return value['value']
+
     def status(self, execution_name):
         if not re.fullmatch('[a-zA-Z0-9-]{1,100}', execution_name):
             raise ValueError('EXECUTION_NAME_INVALID')

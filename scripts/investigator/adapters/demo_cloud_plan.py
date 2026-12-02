@@ -28,6 +28,9 @@ def prepare(request, identity, *, blueprint, runner_config, transport, root,
     if request.get('screenshot'):descriptor['screenshot']=request['screenshot']
     files=ticket_files(descriptor, blueprint)
     cfg=deepcopy(runner_config);old=cfg['run_id'];cfg['run_id']=identity;cfg['image']=image
+    # ManagedIdentityCommands consumes this fixed command marker in-process.
+    # Do not carry the laptop's Windows Python executable into Linux validation.
+    cfg.setdefault('deployment',{})['cli']=['az']
     old_prefix=cfg['capture']['prefix'];cfg['capture']['prefix']='demo-kit/runner'
     archive_url=cfg['input']['url'];channel=cfg['capture']['channel']
     source_policy=json.loads(cfg['environment']['DIA_PLATFORM_GATEWAY_POLICY'])
