@@ -33,12 +33,14 @@ def main():
     ticket={'id':entry['id'],'label':'Saved example','request':recording['request']}
     holder['app']=browser_app(service,auth,port=8796,assets=Path('apps/demo-kit'),tickets=[ticket])
     ctx=browser.new_context(viewport={'width':1366,'height':768},reduced_motion='reduce');page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text)=>{window.__copied=text}}});");page.clock.install();page.goto('http://127.0.0.1:8796/#replay',wait_until='networkidle')
+    trail_folder=out/'trail';trail_folder.mkdir(exist_ok=True)
     folder=out/entry['id'];folder.mkdir(exist_ok=True);page.screenshot(path=str(folder/'form.png'),full_page=True)
     page.locator('#examples').click();page.locator('#submit').click();page.wait_for_timeout(80)
     for step in range(100):
      page.clock.run_for(200);page.wait_for_timeout(5)
      if page.locator('#caseview').is_visible():break
     page.screenshot(path=str(folder/'running.png'),full_page=True)
+    page.screenshot(path=str(trail_folder/(entry['id']+'-running.png')),full_page=True)
     for step in range(350):
      page.clock.run_for(250);page.wait_for_timeout(2)
      if page.locator('#developers').count():break
@@ -62,6 +64,11 @@ def main():
      supported.add(values[2].replace(',','').lstrip('-'))
     answer_numbers=numeric(page.locator('#answer').inner_text())
     assert answer_numbers<=supported,(entry['id'],'unsupported answer numbers',answer_numbers-supported)
+    assert page.locator('.trail-item').count()<=7
+    trail_text=page.locator('#number-trail').inner_text();assert 'Not checked'not in trail_text and 'not traced'not in trail_text
+    for value in page.locator('.trail-value').all_text_contents():assert numeric(value)<=numeric(proof),(entry['id'],'trail value without evidence',value)
+    assert not page.locator('#full-lineage').evaluate('(n)=>n.open')
+    page.locator('#number-trail').screenshot(path=str(trail_folder/(entry['id']+'-finished.png')))if page.locator('#number-trail').is_visible()else None
     content_check();page.evaluate('scrollTo(0,0)');page.screenshot(path=str(folder/'finished.png'),full_page=True)
     for viewport in [{'width':1366,'height':768},{'width':1920,'height':1080},{'width':390,'height':844}]:
      page.set_viewport_size(viewport);content_check()

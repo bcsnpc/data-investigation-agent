@@ -26,6 +26,19 @@ const x=d.summary({explanation:'The number is unchanged. It is read directly.\nH
         result=subprocess.run(['node','-e',script],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
 
+    def test_number_trail_excludes_fields_and_side_inputs(self):
+        source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        script=r"""
+const assert=require('node:assert/strict'),d=require(SOURCE);
+const q=(layer,object,value,ids,purpose='compare')=>({layer,object,purpose,text:'SELECT SUM(amount)',asset_ids:ids,result:{rows:[{total:value}]}});
+const graph={nodes:[{layer:'Model',kind:'MEASURE',asset_id:'measure',label:'Net total'},{layer:'Model',kind:'COLUMN',asset_id:'field',label:'category'},{layer:'Report',kind:'VISUAL',label:'Net card'},{layer:'Build step',kind:'QUERY_STEP',label:'Build'}]};
+const qs=[q('Source app','source.transactions',10,['source']),q('Silver','silver.transactions',10,['silver']),q('Gold','gold.transactions',12,['gold']),q('Model','Model / category / Net total',12,['measure','field'],'recreate'),q('Silver','silver.lookup',99,['lookup'],'lookup')];
+const view={conclusion:{direct_answer:'The join duplicates transactions.'},definitions:[{object:'build.sql',text:'SELECT * FROM transactions JOIN rates ON transactions.key=rates.key'}]};
+const t=d.numberTrail(graph,qs,12,view);assert.equal(t.items.length,6);assert.equal(t.items.find(x=>x.layer==='Model').name,'Net total');assert.equal(t.items.find(x=>x.layer==='Report').name,'Net card');assert.equal(t.items.find(x=>x.layer==='Silver').value,10);assert.equal(t.items.find(x=>x.layer==='Gold').state,'changed');assert.equal(t.items.find(x=>x.layer==='Model').state,'carry');assert.equal(t.items.find(x=>x.layer==='Build step').state,'changed');assert.equal(t.items.find(x=>x.layer==='Source app').state,'matches');assert(!t.items.some(x=>x.name==='category'||x.name==='silver.lookup'));assert.equal(d.numberTrail(graph,[],12,{}).items.length,0);
+""".replace('SOURCE',json.dumps(str(source)))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_kept_new_questions_are_persisted_without_answer_or_saved_intake(self):
         root=Path(__file__).resolve().parents[1]
         entries=json.loads((root/'demo/new-questions.json').read_bytes())
