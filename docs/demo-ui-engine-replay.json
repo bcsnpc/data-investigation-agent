@@ -1,6 +1,7 @@
 {
   "status": "PASS",
-  "source": "d2bcf833651a5ac1991115a0f3d2e0fb5636be82",
+  "source": "973bbf53ac06ad4bb96965ed67414c6da27045d0",
+  "adapter_sha256": "a318015adaf3017da43a2f35e86b0e0450a90c104051d2149f76d0b359f17334",
   "cases": [
     {
       "case": "0473659fd52241879b4402364d541eca",
@@ -14,6 +15,23 @@
         "saved_responses_total": 8,
         "bounded_same_saved_format_reply_reuses": 0,
         "saved_native_reads": 8,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "0756597c2bdd47e6bde89f36f0c8d740",
+      "replay": {
+        "case": "0756597c2bdd47e6bde89f36f0c8d740.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 3,
+        "saved_responses_total": 3,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 3,
         "stop": null,
         "query_errors": []
       },
@@ -56,6 +74,25 @@
       "passed": true
     },
     {
+      "case": "257aa0571cb34c2684ae147c07f274aa",
+      "replay": {
+        "case": "257aa0571cb34c2684ae147c07f274aa.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 4,
+        "saved_responses_total": 4,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 9,
+        "stop": null,
+        "query_errors": [
+          "Unknown or ambiguous DAX member"
+        ]
+      },
+      "passed": true
+    },
+    {
       "case": "344e73c0caf74e9fba146096e232bf09",
       "replay": {
         "case": "344e73c0caf74e9fba146096e232bf09.json",
@@ -67,6 +104,23 @@
         "saved_responses_total": 5,
         "bounded_same_saved_format_reply_reuses": 0,
         "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "3715b041fe65461983f3a3c579ce2aa9",
+      "replay": {
+        "case": "3715b041fe65461983f3a3c579ce2aa9.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 8,
         "stop": null,
         "query_errors": []
       },
@@ -207,6 +261,23 @@
         "saved_responses_total": 5,
         "bounded_same_saved_format_reply_reuses": 0,
         "saved_native_reads": 6,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
+      "case": "89c1984c72c5498dbbe4d17fb3957b98",
+      "replay": {
+        "case": "89c1984c72c5498dbbe4d17fb3957b98.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 5,
+        "saved_responses_total": 5,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
         "stop": null,
         "query_errors": []
       },
@@ -377,6 +448,23 @@
       "passed": true
     },
     {
+      "case": "d14010eae41641179bcdc9ace57e09ce",
+      "replay": {
+        "case": "d14010eae41641179bcdc9ace57e09ce.json",
+        "status": "REPLAY_FINISHED",
+        "missing_saved_boundaries": [],
+        "before": "ANSWERED",
+        "after": "ANSWERED",
+        "saved_responses_used": 6,
+        "saved_responses_total": 6,
+        "bounded_same_saved_format_reply_reuses": 0,
+        "saved_native_reads": 7,
+        "stop": null,
+        "query_errors": []
+      },
+      "passed": true
+    },
+    {
       "case": "d91903b16ac44785b77efb0b2c8621cb",
       "replay": {
         "case": "d91903b16ac44785b77efb0b2c8621cb.json",
@@ -484,7 +572,6 @@
       "passed": true
     }
   ],
-  "model_calls": 0,
   "estate_reads": 0,
-  "replay_adapter_note": "Consumes saved native attempts in order and remaps citations to the corresponding attempt; saved data unchanged."
+  "model_calls": 0
 }
