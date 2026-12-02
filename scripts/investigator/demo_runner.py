@@ -22,7 +22,8 @@ def trace_events(value):
         events.append(dict(phase='Path', graph=graph(value['context'])))
     if event == 'DEMO_EVIDENCE_READ':
         from .demo_projection import definitions
-        for definition in definitions({'evidence': {value['evidence_id']: value['evidence']}}):
+        for definition in definitions({'evidence': {value['evidence_id']: value['evidence']},
+                                       'context':{'path':{'nodes':value.get('definition_spans',[])}}}):
             events.append(dict(phase='Definition', evidence_id=definition['id'], definition=definition))
         evidence = value['evidence']
         if evidence.get('tool') == 'submit_finding':

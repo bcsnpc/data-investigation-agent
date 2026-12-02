@@ -253,7 +253,10 @@ that detailed timeline undecided rather than inventing a source-history cause.
         identity='case-evidence:'+digest(value)
         self.state['evidence'][identity]=deepcopy(value)
         if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
-            self.queries.save({'event':'DEMO_EVIDENCE_READ','evidence_id':identity,'evidence':deepcopy(value)})
+            source=value.get('result',{}).get('asset_id') if isinstance(value.get('result'),dict) else None
+            spans=[{'provenance':deepcopy(n['provenance'])} for n in self.context.get('path',{}).get('nodes',[])
+                   if source and n.get('provenance',{}).get('source_id')==source]
+            self.queries.save({'event':'DEMO_EVIDENCE_READ','evidence_id':identity,'evidence':deepcopy(value),'definition_spans':spans})
         return identity
 
     def dispatch(self,name,args):
