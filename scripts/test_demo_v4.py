@@ -162,4 +162,98 @@ class InflightPauseTests(unittest.TestCase):
         self.assertTrue(any(m['text']=='North, September only.' for m in state['conversation']))
 
 
+class BrowserNavigationTests(unittest.TestCase):
+    """Exercise the real portal with a mock runner; never use the live API."""
+    def setUp(self):
+        import importlib.util
+        import sys
+        if sys.platform != 'win32' or importlib.util.find_spec('playwright') is None:
+            self.skipTest('Edge browser checks run locally with the installed demo browser environment')
+        from threading import Thread
+        from wsgiref.simple_server import make_server, WSGIRequestHandler
+        from test_demo_conversation import PortalTests
+        from investigator.demo_service import browser_app
+        from playwright.sync_api import sync_playwright
+        self.setup=PortalTests();self.setup.setUp();self.addCleanup(self.setup.doCleanups)
+        class Quiet(WSGIRequestHandler):
+            def log_message(self,*args):pass
+        self.server=make_server('127.0.0.1',0,browser_app(self.setup.service,self.setup.auth,
+            port=0,assets=Path('apps/demo-kit'),tickets=[]),handler_class=Quiet)
+        # The same-origin guard must use the actual randomly allocated port.
+        self.server.set_app(browser_app(self.setup.service,self.setup.auth,port=self.server.server_port,
+            assets=Path('apps/demo-kit'),tickets=[]))
+        Thread(target=self.server.serve_forever,daemon=True).start();self.addCleanup(self.server.shutdown)
+        self.pw=sync_playwright().start();self.addCleanup(self.pw.stop)
+        self.browser=self.pw.chromium.launch(channel='msedge',headless=True);self.addCleanup(self.browser.close)
+        self.page=self.browser.new_page();self.errors=[];self.posts=[]
+        self.page.on('pageerror',lambda e:self.errors.append(str(e)))
+        self.page.on('request',lambda r:self.posts.append(r.url)if r.method=='POST'else None)
+        self.url='http://127.0.0.1:'+str(self.server.server_port)+'/'
+        self.page.goto(self.url,wait_until='networkidle')
+
+    def submit(self):
+        self.page.locator('#text').fill(self.setup.submitted['text']);self.page.locator('#submit').click()
+
+    def test_report_reply_survives_a_late_question_poll_and_double_click(self):
+        # Hold a real GET response in the browser after the server has replied.
+        # Release it after the reply POST and the new poll have completed.
+        self.page.evaluate("""() => {const fetch0=window.fetch;window.fetch=async(...args)=>{
+          const response=await fetch0(...args);if(window.holdNextStatus&&args[1]?.method!=='POST'&&/\\/v1\\/investigations\\/[a-f0-9]{32}$/.test(args[0])){
+            window.holdNextStatus=false;const body=await response.text();await new Promise(r=>window.releaseStatus=r);
+            return new Response(body,{status:response.status,headers:{'Content-Type':'application/json'}});
+          }return response;};}""")
+        self.submit();self.page.locator('.opt').first.wait_for()
+        original=self.page.url
+        self.page.evaluate('window.holdNextStatus=true')
+        self.page.wait_for_function('() => typeof window.releaseStatus === "function"',timeout=10000)
+        self.page.locator('.opt').first.evaluate('(button)=>{button.click();button.click();}')
+        self.page.locator('#developers').wait_for(timeout=10000)
+        self.page.evaluate('window.releaseStatus()');self.page.wait_for_timeout(200)
+        self.assertEqual(self.page.url,original);self.assertEqual(self.page.locator('#ask').count(),0)
+        self.assertEqual(len(self.setup.runner.calls),1)
+        self.assertEqual(sum(url.endswith('/replies')for url in self.posts),1)
+        self.assertEqual(self.errors,[])
+
+    def test_top_navigation_reload_and_root_reopen_keep_the_same_running_issue(self):
+        from threading import Event
+        release=Event();self.addCleanup(release.set);self.setup.runner.clarify=lambda _:None
+        def run(request,*,case_id,emit):
+            self.setup.runner.calls.append(request);emit({'phase':'Planning started'});release.wait(30)
+            return {'conclusion':'AS DESIGNED','business':'Mock read completed.','case':{'queries':[]}}
+        self.setup.runner.run=run;self.submit();self.page.locator('#live').wait_for();original=self.page.url
+        self.page.locator('#nav-estates').click();self.assertTrue(self.page.locator('#estate-list').is_visible())
+        self.page.reload(wait_until='networkidle');self.assertTrue(self.page.locator('#estate-list').is_visible())
+        self.page.locator('#nav-investigations').click();self.assertEqual(self.page.url,original)
+        self.assertTrue(self.page.locator('#caseview').is_visible())
+        self.page.locator('#newbtn').click();self.assertTrue(self.page.locator('#composeview').is_visible())
+        self.page.reload(wait_until='networkidle');self.assertTrue(self.page.locator('#composeview').is_visible())
+        self.page.locator('#nav-investigations').click();self.assertEqual(self.page.url,original)
+        self.page.reload(wait_until='networkidle');self.page.locator('#live').wait_for();self.assertEqual(self.page.url,original)
+        self.page.goto(self.url,wait_until='networkidle');self.page.locator('#live').wait_for();self.assertEqual(self.page.url,original)
+        self.assertEqual(len(self.posts),1);self.assertEqual(len(self.setup.runner.calls),1)
+        release.set();self.page.locator('#developers').wait_for(timeout=10000)
+        self.page.locator('#nav-estates').click();self.page.locator('#nav-investigations').click()
+        self.page.locator('#developers').wait_for();self.assertEqual(self.page.locator('#developers').count(),1)
+        self.assertEqual(self.errors,[])
+
+    def test_reply_failure_keeps_options_clickable_for_a_retry(self):
+        self.submit();self.page.locator('.opt').first.wait_for()
+        self.page.route('**/replies',lambda route:route.fulfill(status=400,content_type='application/json',body='{"error":"Reply was not accepted"}'),times=1)
+        self.page.locator('.opt').first.click()
+        self.page.wait_for_function('() => document.querySelector("#ask [role=alert]")?.textContent.includes("not accepted")')
+        self.assertTrue(self.page.locator('.opt').first.is_enabled())
+        self.page.locator('.opt').first.click();self.page.locator('#developers').wait_for(timeout=10000)
+        self.assertEqual(len(self.setup.runner.calls),1);self.assertEqual(self.errors,[])
+
+    def test_interrupted_issue_stays_interrupted_after_navigation(self):
+        self.setup.runner.clarify=lambda _:None
+        self.setup.runner.run=lambda *a,**k:{'status':'INTERRUPTED','business':'Stopped at owner request.'}
+        self.submit();self.page.locator('#developers').wait_for()
+        self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted')
+        self.page.locator('#nav-estates').click();self.page.locator('#nav-investigations').click()
+        self.page.locator('#developers').wait_for()
+        self.assertEqual(self.page.locator('#statustx').inner_text(),'Interrupted')
+        self.assertEqual(len(self.posts),1);self.assertEqual(self.page.locator('#ask').count(),0)
+
+
 if __name__=='__main__':unittest.main()
