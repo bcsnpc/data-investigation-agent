@@ -71,9 +71,15 @@ def main():
     if page.locator('.trail-item').count():
      page.locator('.lineage-link').click();assert page.locator('#lineage-drawer').is_visible()
      assert page.locator('#lineage-drawer').bounding_box()['width']==480
+     assert not page.locator('#developer-panel #graph').count()
+     assert page.locator('#lineage-drawer').evaluate('(n)=>getComputedStyle(n).position')=='fixed'
+     if page.locator('#graph details').count():
+      page.locator('#graph details').first.evaluate('(n)=>n.open=true')
+      assert page.locator('#graph details').first.locator('pre').count() or page.locator('#graph details').first.locator('table').count()
+     assert not page.locator('#graph .object').filter(has_text=re.compile(r'^(movement_id|movement_type|product_name|event_day|warehouse_name)$')).count()
      drawer_folder=out/'drawer';drawer_folder.mkdir(exist_ok=True)
      if entry['id'] in ['2100e291cb8f4aa3a49643f73067ec7f','99a6af314754409db36e060e04d45227']:
-      page.screenshot(path=str(drawer_folder/(entry['id']+'.png')),full_page=True)
+      page.screenshot(path=str(drawer_folder/(entry['id']+'.png')),full_page=False)
      page.keyboard.press('Escape');assert not page.locator('#lineage-drawer').is_visible()
      page.locator('.trail-box').first.click();assert page.locator('#lineage-drawer').is_visible()
      page.locator('#close-lineage').click()
