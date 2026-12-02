@@ -202,6 +202,7 @@ class BrowserNavigationTests(unittest.TestCase):
 
     def test_explicit_report_selection_and_free_text_reply(self):
         self.submit();self.page.locator('.opt').first.wait_for()
+        names=self.page.locator('.opt').all_text_contents();self.assertEqual(len(names),len(set(names)))
         self.page.locator('.opt').first.focus();self.page.keyboard.press('ArrowDown')
         self.assertEqual(self.page.locator('.opt[aria-checked=true]').count(),1)
         self.assertEqual(sum(u.endswith('/replies')for u in self.posts),0)

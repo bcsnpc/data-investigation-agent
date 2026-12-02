@@ -192,3 +192,5 @@ a:hover{text-decoration:underline}
 
 .q pre,.q td,.q th,.devb pre,.devb p{overflow-wrap:anywhere;word-break:break-word}.lin{max-width:100%;overflow:auto;contain:inline-size}.panel{min-width:0;overflow-wrap:anywhere}
 .et td.n{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+
+#assignee:empty{display:none}
