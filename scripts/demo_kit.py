@@ -41,6 +41,8 @@ def main():
     auth = TokenAuth(secrets.token_urlsafe(48), principal='demo-presenter', estates=estates)
     service = DemoService(root=manifest['cases'], estates=estates, recordings=recordings, live_runner=live,
                           authorized_demo_estates=manifest.get('authorized_demo_estates', []))
+    service.default_estate=manifest.get('default_estate',next(iter(estates)))
+    if service.default_estate not in estates:raise ValueError('DEMO_DEFAULT_ESTATE_NOT_INSTALLED')
     app = browser_app(service, auth, port=args.port, assets=Path(__file__).resolve().parents[1]/'apps/demo-kit', tickets=manifest['tickets'])
     print('DIA demo: http://127.0.0.1:' + str(args.port), flush=True)
     print('Mode: live + labelled replay' if live else 'Mode: labelled replay only', flush=True)

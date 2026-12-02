@@ -152,7 +152,7 @@ def create_app(service, auth, *, port):
             if method == 'GET' and path == '/v1/health':
                 status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
                 body.update(principal=principal, initials=''.join(w[0].upper() for w in principal.split('-')[:2]),
-                            default_estate=next(iter(service.estates),None), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
+                            default_estate=getattr(service,'default_estate',next(iter(service.estates),None)), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
             elif method == 'POST' and (path == '/v1/investigations' or match and match[2] == '/replies'):
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
