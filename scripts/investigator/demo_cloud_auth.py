@@ -29,7 +29,7 @@ def display_people(value, *, legacy_name='Unknown user'):
 from .adapters.demo_cloud_identity import EntraIdentity
 
 
-def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: False):
+def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: False, teams_identity=None, additional_hosts=()):
     from .demo_service import browser_app
     from .investigation_api import TokenAuth, MAX_BODY
 
@@ -41,11 +41,21 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
 
     def app(env, start):
         path = env.get('PATH_INFO', '/')
-        if env.get('HTTP_HOST') != hostname:
+        request_host=env.get('HTTP_HOST')
+        if request_host not in (hostname,*additional_hosts):
             return reply(start, '403 Forbidden', {'error': 'HOST_NOT_ALLOWED'})
         if path == '/v1/health':
             return reply(start, '200 OK', {'ready': bool(ready())})
-        try: user = identity.resolve(env)
+        is_teams=teams_identity is not None and bool(env.get('HTTP_AUTHORIZATION'))
+        try:
+            user = teams_identity.resolve(env) if is_teams else identity.resolve(env)
+            if is_teams:
+                from .demo_teams_identity import permitted
+                if not permitted(env):raise PermissionError('ACCOUNT_NOT_ALLOWED')
+                import re
+                match=re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(?:/result|/replies)?',path)
+                if match and service.history.get(match[1]).get('requester_object_id')!=user['object_id']:
+                    raise PermissionError('ACCOUNT_NOT_ALLOWED')
         except PermissionError as error:
             if str(error) == 'ACCOUNT_NOT_ALLOWED':
                 return reply(start, '403 Forbidden', {'error': 'ACCOUNT_NOT_ALLOWED'})
@@ -56,8 +66,21 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
             query=env.get('QUERY_STRING','')
             if re.fullmatch('investigation=[0-9a-f]{32}',query):target+='?'+query
             return reply(start, '302 Found', {}, [('Location', '/.auth/login/aad?' + urlencode({'post_login_redirect_uri': target}))])
-        if env.get('HTTP_ORIGIN', '') not in ('', 'https://' + hostname):
+        if env.get('HTTP_ORIGIN', '') not in ('', 'https://' + request_host):
             return reply(start, '403 Forbidden', {'error': 'SAME_ORIGIN_REQUIRED'})
+        if is_teams and path.startswith('/v1/teams/state/'):
+            # Only this user's channel references; never arbitrary run-control keys.
+            import hashlib
+            key='teams:'+hashlib.sha256((user['teams_tenant']+':'+user['object_id']+':'+path.rsplit('/',1)[1]).encode()).hexdigest()
+            if env['REQUEST_METHOD']=='GET':return reply(start,'200 OK',{'value':service.controls.get(key)})
+            try:
+                size=int(env.get('CONTENT_LENGTH','0'))
+                if not 0<size<=16384:raise ValueError()
+                value=json.loads(env['wsgi.input'].read(size))
+                if not isinstance(value,dict) or set(value)-{'status','case_id','user','ref','updated','message_id','accepted'}:raise ValueError()
+                service.controls._operation('INSERT INTO dia_web.run_control(identity,body) VALUES (%s,%s::jsonb) ON CONFLICT(identity) DO UPDATE SET body=excluded.body',(key,json.dumps(value)))
+                return reply(start,'200 OK',{'saved':True})
+            except (ValueError,TypeError):return reply(start,'400 Bad Request',{'error':'CHANNEL_STATE_INVALID'})
         if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/session':
             return reply(start,'200 OK',{'principal':user['name'],'initials':''.join(w[0].upper() for w in user['name'].split()[:2]),
                 'mode':service.mode,'live_enabled':service.live_enabled,'history_shared':True,
@@ -71,6 +94,7 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
                     raise ValueError('HISTORY_FILTER_INVALID')
                 rows = service.list_history(**{k:v[0] for k,v in query.items()})
                 rows = [r for r in rows if r['estate'] in service.estates]
+                if is_teams:rows=[r for r in rows if r.get('requester_object_id')==user['object_id']]
                 return reply(start, '200 OK', {'investigations':rows})
             except ValueError:
                 return reply(start, '400 Bad Request', {'error':'HISTORY_FILTER_INVALID'})
@@ -81,6 +105,11 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
                 if not 0 < size <= MAX_BODY: raise ValueError()
                 value = json.loads(env['wsgi.input'].read(size))
                 value['requester'] = user['name']
+                if is_teams and value.get('mode')=='live':
+                    rows=[r for r in service.list_history(requester=user['name']) if r.get('requester_object_id')==user['object_id']]
+                    spent=sum(max(int(r.get('ai_microdollars') or 0),3000000 if r.get('status') in ('RUNNING','RESUMING','FAILED','STOPPING') else 0) for r in rows)
+                    if spent>=8000000 or spent+3000000>10000000:
+                        return reply(start,'409 Conflict',{'error':'TEAMS_TEST_SPEND_STOP'})
                 raw = json.dumps(value).encode('utf8')
             except (ValueError, TypeError):
                 return reply(start, '400 Bad Request', {'error': 'INVALID_REQUEST'})

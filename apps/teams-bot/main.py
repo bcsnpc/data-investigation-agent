@@ -1,13 +1,14 @@
 """Production endpoint: Teams SDK validates the Bot Framework JWT before handlers."""
 import asyncio
 import os
+import json
 import httpx
 from microsoft_teams.apps import App
 from microsoft_teams.api import MessageActivityInput
 from microsoft_teams.cards import AdaptiveCard
 from azure.identity.aio import ManagedIdentityCredential
 from service import Channel, Store, image_attachment
-from api import API
+from api import API, RemoteStore
 
 class Messenger:
     def __init__(self,app):self.app=app
@@ -27,8 +28,9 @@ def build():
     credential=ManagedIdentityCredential(client_id=os.environ['BOT_IDENTITY_CLIENT_ID'])
     async def token():return (await credential.get_token(os.environ['DIA_API_SCOPE'])).token
     api=API(os.environ['DIA_API_URL'],token)
-    channel=Channel(api,Messenger(app),Store(os.getenv('BOT_STATE_PATH','/tmp/teams-state.sqlite')),
-        tenant=os.environ['TEAMS_TENANT'],users=os.environ['TEAMS_ALLOWED_USERS'].split(','),
+    owner=json.loads(os.environ['TEAMS_OWNER'])
+    channel=Channel(api,Messenger(app),RemoteStore(api,owner),
+        tenant=owner['tenant_id'],users=[owner['object_id']],
         portal=os.environ['DIA_PORTAL_URL'],estate=os.environ['DIA_ESTATE'],mode=os.getenv('DIA_MODE','replay'))
     @app.on_message
     async def message(ctx):
@@ -47,4 +49,8 @@ def build():
 
 if __name__=='__main__':
     app,channel=build()
-    asyncio.run(app.start(int(os.getenv('PORT','3978'))))
+    async def start():
+        await app.initialize()
+        await channel.restore()
+        await app.start(int(os.getenv('PORT','3978')))
+    asyncio.run(start())

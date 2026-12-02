@@ -12,8 +12,8 @@ function card(state, result, link){
   const lead=ui.sentences(answer.lead.join(' '),2);if(lead)body.push(text(lead));
   const qs=d.queries||result.evidence||[], trail=ui.numberTrail(d.graph||{},qs,undefined,d);
   // Only the shared portal projection selects values; no new calculation rules.
-  const vs=ui.values(qs), a=vs['Source app']?.value,b=vs.Model?.value;
-  if(a!=null&&b!=null)body.push(text(`Reported ${ui.fmt(b)} · Compared ${ui.fmt(a)} · Gap ${ui.fmt(b-a)}`));
+  const comparison=ui.comparisonSummary(d.graph||{},qs),a=comparison.source?.value,b=comparison.model?.value;
+  if(comparison.comparable)body.push(text(`Reported ${ui.fmt(b)} · Compared ${ui.fmt(a)} · Gap ${ui.fmt(b-a)}`));
   for(const item of trail.items){
    const mark=item.state==='matches'?'✓ match':item.state==='changed'?'changed here':'';
    body.push(text([item.layer,item.value==null?'':ui.fmt(item.value),mark].filter(Boolean).join(' · ')));

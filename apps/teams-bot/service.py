@@ -16,17 +16,17 @@ class Store:
     def __init__(self, path):
         self.db = sqlite3.connect(path)
         self.db.execute('CREATE TABLE IF NOT EXISTS turns (k TEXT PRIMARY KEY, body TEXT NOT NULL)')
-    def get(self, key):
+    async def get(self, key):
         row = self.db.execute('SELECT body FROM turns WHERE k=?', (key,)).fetchone()
         return json.loads(row[0]) if row else None
-    def put(self, key, body):
+    async def put(self, key, body):
         self.db.execute('INSERT INTO turns VALUES (?,?) ON CONFLICT(k) DO UPDATE SET body=excluded.body', (key,json.dumps(body)))
         self.db.commit()
 
 def render(state, result, portal):
     identity = state.get('case_id', '')
     if not re.fullmatch('[a-zA-Z0-9_-]{1,80}', identity): raise ValueError('Invalid investigation reference')
-    link = portal.rstrip('/')+'/#case/'+identity
+    link = portal.rstrip('/')+'/?investigation='+identity
     p = subprocess.run(['node',str(Path(__file__).with_name('cards.cjs'))],
         input=json.dumps(dict(state=state,result=result,link=link)),text=True,capture_output=True,timeout=10)
     if p.returncode: raise ValueError('Card rendering unavailable')
@@ -52,7 +52,7 @@ async def image_attachment(attachments, client, token, hosts):
     return encoded
 
 class Channel:
-    def __init__(self, api, messenger, store, *, tenant, users, portal, estate, mode='replay', clock=time.monotonic, sleep=asyncio.sleep):
+    def __init__(self, api, messenger, store, *, tenant, users, portal, estate, mode='replay', clock=time.time, sleep=asyncio.sleep):
         self.api,self.messenger,self.store=api,messenger,store
         self.tenant,self.users,self.portal,self.estate,self.mode=tenant,set(users),portal,estate,mode
         self.clock,self.sleep=clock,sleep
@@ -69,33 +69,38 @@ class Channel:
         user=self.user(activity); ref={k:activity[k] for k in ('serviceUrl','conversation')}
         key='message:'+self.tenant+':'+activity['conversation']['id']+':'+activity['id']
         async with self.lock:
-            if self.store.get(key):return
+            if await self.store.get(key):return
             value=activity.get('value') or {}
             if value.get('action')=='reply':
-                record=self.store.get('run:'+str(value.get('case_id')))
+                record=await self.store.get('run:'+str(value.get('case_id')))
                 if not record or record['user']!=user or record['ref']['conversation']['id']!=ref['conversation']['id']:raise PermissionError('Only the original requester can answer.')
                 state=await self.api.get(record['case_id'],user)
                 if state.get('status')!='CLARIFYING' or state['question']['id']!=value.get('question_id'):raise ValueError('This question is no longer waiting for an answer.')
                 await self.api.reply(record['case_id'],dict(question_id=value['question_id'],answers=value.get('answers',{}),text=value.get('reply_text','')),user)
-                self.store.put(key,{'accepted':True});self.watch(record);return
+                await self.store.put(key,{'accepted':True});self.watch(record);return
             text=activity.get('text','').strip()
             if text.lower()=='help':
                 await self.messenger.send(ref,'DIA investigates disputed report numbers with read-only checks. Include the report, filters, what you see and what you expected. You can attach one PNG or JPEG. Commands: help, history, status.');return
             if text.lower()=='history':
                 rows=await self.api.history(user)
-                await self.messenger.send(ref,'\n\n'.join('[Open investigation]('+self.portal+'/#case/'+r['id']+')' for r in rows[:5]) or 'No investigations yet.');return
+                await self.messenger.send(ref,'\n\n'.join('[Open investigation]('+self.portal+'/?investigation='+r['id']+')' for r in rows[:5]) or 'No investigations yet.');return
             if text.lower()=='status':
                 state=await self.api.health(user)
-                await self.messenger.send(ref,'DIA is ready.' if state.get('status')=='ok' else 'DIA is not ready. Open the portal for details.');return
+                await self.messenger.send(ref,'DIA is ready.' if state.get('status')=='ok' or state.get('ready') is True else 'DIA is not ready. Open the portal for details.');return
             if not text:raise ValueError('Please describe the number you want checked.')
             # Persist before POST: an uncertain submission must never be automatically duplicated.
-            self.store.put(key,{'status':'submitting'})
+            await self.store.put(key,{'status':'submitting'})
             payload=dict(text=text,estate_id=self.estate,requester=user['display_name'],mode=self.mode)
             if screenshot:payload['screenshot']=screenshot
             submitted=await self.api.submit(payload,user)
             record=dict(case_id=submitted['case_id'],user=user,ref=ref,updated=self.clock())
             record['message_id']=await self.messenger.send(ref,render(dict(case_id=record['case_id'],mode=self.mode.upper(),status='RUNNING'),None,self.portal))
-            self.store.put('run:'+record['case_id'],record);self.store.put(key,{'case_id':record['case_id']});self.watch(record)
+            await self.store.put('run:'+record['case_id'],record);await self.store.put('active',record)
+            await self.store.put(key,{'case_id':record['case_id']});self.watch(record)
+
+    async def restore(self):
+        record=await self.store.get('active')
+        if record and record.get('case_id'):self.watch(record)
 
     def watch(self,record):
         if any(getattr(t,'case_id',None)==record['case_id'] for t in self.tasks):return
@@ -111,8 +116,10 @@ class Channel:
                 card=render(state,result,self.portal)
                 if card!=last:
                     await self.messenger.update(record['ref'],record['message_id'],card);last=card
-                record['updated']=self.clock();self.store.put('run:'+record['case_id'],record)
-                if state['status'] in TERMINAL or state['status']=='CLARIFYING':return
+                record['updated']=self.clock();await self.store.put('run:'+record['case_id'],record)
+                if state['status'] in TERMINAL:
+                    await self.store.put('active',{'status':'closed'});return
+                if state['status']=='CLARIFYING':return
             except Exception:
                 await self.messenger.update(record['ref'],record['message_id'],'DIA is temporarily unavailable. Open the portal to check this investigation; do not submit it again.')
                 return

@@ -1,6 +1,7 @@
 """HTTP-only port to DIA; never starts an Azure worker directly."""
 from urllib.parse import urlsplit
 import httpx
+import hashlib
 
 class API:
     def __init__(self,base,token,*,client=None,local=False):
@@ -23,3 +24,10 @@ class API:
         value=await self.call('GET','/v1/investigations',user)
         return value.get('investigations',[])[:5]
     async def health(self,user):return await self.call('GET','/v1/health',user)
+
+class RemoteStore:
+    """Conversation references through the API; no database or storage credentials."""
+    def __init__(self,api,user):self.api,self.user=api,user
+    def path(self,key):return '/v1/teams/state/'+hashlib.sha256(key.encode()).hexdigest()
+    async def get(self,key):return (await self.api.call('GET',self.path(key),self.user)).get('value')
+    async def put(self,key,value):await self.api.call('PUT',self.path(key),self.user,value)

@@ -4,7 +4,7 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY apps/teams-bot/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --create-home dia
-COPY apps/teams-bot /app/apps/teams-bot
+COPY apps/teams-bot/main.py apps/teams-bot/service.py apps/teams-bot/api.py apps/teams-bot/cards.cjs /app/apps/teams-bot/
 COPY apps/demo-kit/v4.js /app/apps/demo-kit/v4.js
 USER 10001
 EXPOSE 3978

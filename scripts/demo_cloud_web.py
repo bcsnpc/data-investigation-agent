@@ -39,7 +39,10 @@ def build(settings, *, transport=None):
     service.default_estate=manifest['default_estate']
     service.stop_transport=transport
     identity=EntraIdentity(tenant_id=settings['tenant_id'],client_id=settings['application_client_id'],allowed_object_ids=settings['allowed_object_ids'],platform_auth=True)
-    return cloud_facade(service,identity,hostname=settings['hostname'],assets=base/'apps/demo-kit',tickets=manifest['tickets'],ready=lambda:True)
+    from investigator.demo_teams_identity import TeamsIdentity
+    teams=TeamsIdentity(settings['teams_service']) if settings.get('teams_service') else None
+    return cloud_facade(service,identity,hostname=settings['hostname'],assets=base/'apps/demo-kit',tickets=manifest['tickets'],ready=lambda:True,
+                        teams_identity=teams,additional_hosts=settings.get('additional_hosts',[]))
 
 
 def main():
