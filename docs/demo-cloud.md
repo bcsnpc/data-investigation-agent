@@ -148,3 +148,13 @@ The repaired image passed full CI 46914210665 and all eight image shards. The ow
 The unchanged demo admission also reads executions of `job-dia-graph-scan`. Its current web grant is scoped to `job-dia-worker` only. A proposal for `Microsoft.App/jobs/executions/read` on that graph job alone awaits owner approval; no role was added. The adapter supports only those two exact job names in the same subscription/resource group, refuses incomplete lists and never bypasses competing-run checks. 44 mocked cloud tests pass; new full qualification pending.
 
 Live admission is disabled pending this gate. Both startup failures are environmental, not findings; no Azure worker or AI call ran. Latest attempt cost $0, shared demo spend remains $28.905269, protected funds unchanged. Its hash-chained log and zero-cost receipt were saved locally; its prelaunch admission claim was released after confirming no execution reference. Report selection correctly required Send answer. No additional ticket submitted.
+
+
+Owner approval section 8, 2026-12-02: web identity id-dia-demo-web may list/read executions of job-dia-graph-scan only, without start/stop/update or other job access. Applied custom DIA Demo Graph Execution Reader (69aa22cf-95de-548a-9153-7410d8c7cef3), only Microsoft.App/jobs/executions/read, assignment dd8cdc42-155f-58a9-ad62-5c311cb5acf7 at the exact graph job. Before: no graph-job assignment; after: exact scope/actions read back. See docs/demo-cloud-resources.json. Teardown consumes that receipt and removes this assignment/role; no worker or estate permission changed.
+
+The previous pending proposal is superseded by this explicit approval. Revoke: delete receipt assignment dd8cdc42-155f-58a9-ad62-5c311cb5acf7, then custom role69aa22cf-95de-548a-9153-7410d8c7cef3. The existing receipt-driven teardown includes both; it has not run.
+
+Complete dry launch on web96c23043 passed: real managed-identity job definition and both execution lists, unchanged runner validation, file template construction, mocked input PUT and start POST. No worker/AI call. See demo-cloud-launch-preflight.json.
+
+### Current status, 2026-12-02
+The pending startup-gate paragraphs above are historical. Live mode is enabled. The unchanged worker completed Coastal case f502e457: persisted status COMPLETED, verdict Deviation, 315.019 seconds, 9 queries, AI $0.990320; owner confirmed the result was good. No second investigation was submitted. The later owner-submitted ticket8 completed As designed, 140.068 seconds, 2 queries, AI $0.528484. Its saved capture proves the full ratio explanation was correct; the web display correction is documented in demo-ratio-display-fix.md. Both earlier startup failures remain separately recorded.

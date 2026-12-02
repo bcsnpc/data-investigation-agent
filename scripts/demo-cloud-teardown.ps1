@@ -17,6 +17,7 @@ if ($receipt.container_app) {
     if ($receipt.container_app.name -ne 'dia-demo-web') { throw 'Unexpected application in receipt' }
     Invoke-AzChecked @('containerapp','delete','--name','dia-demo-web','--resource-group',$group,'--subscription',$subscription,'--yes')
 }
+# Includes the owner-approved graph-scan execution-read assignment; never deletes the job.
 foreach ($assignment in $receipt.assignments) {
     if ($assignment.principalId -ne $receipt.identity.principalId -or
         -not $assignment.id.StartsWith("/subscriptions/$subscription/", [StringComparison]::OrdinalIgnoreCase)) {

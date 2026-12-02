@@ -17,6 +17,10 @@
     {
       "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/1b7f3d14-919c-48e5-a2de-d09bf6c1bc9f",
       "name": "DIA Demo Capture Reader"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/69aa22cf-95de-548a-9153-7410d8c7cef3",
+      "name": "DIA Demo Graph Execution Reader"
     }
   ],
   "assignments": [
@@ -47,6 +51,12 @@
       "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6",
       "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/demo-web-entra-client-secret",
       "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-graph-scan/providers/Microsoft.Authorization/roleAssignments/dd8cdc42-155f-58a9-ad62-5c311cb5acf7",
+      "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/69aa22cf-95de-548a-9153-7410d8c7cef3",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-graph-scan",
+      "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
     }
   ],
   "application": {
@@ -71,8 +81,9 @@
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerApps/dia-demo-web",
     "name": "dia-demo-web",
     "host": "dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
-    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:9b9daaeb2f24af1ecccd1bb19f20991a0491bf9c06df2d4306ff2ca70786f6cb",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:298f32ef7652fd1c99b3d4b5b5317c01e018164d75a819ec68b8118c7f96033e",
     "ingress_external": true,
-    "live_enabled": false
+    "live_enabled": true,
+    "revision": "dia-demo-web--0000010"
   }
 }
