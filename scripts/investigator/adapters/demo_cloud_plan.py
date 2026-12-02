@@ -16,18 +16,27 @@ def prepare(request, identity, *, blueprint, runner_config, transport, root,
     descriptor={'text':worker_text(request), 'config_reference':'sha256:'+hashlib.sha256(canonical(blueprint)).hexdigest()}
     if request.get('screenshot'):descriptor['screenshot']=request['screenshot']
     files=ticket_files(descriptor, blueprint)
-    uploaded=transport.create_input(identity, **descriptor)
     cfg=deepcopy(runner_config);old=cfg['run_id'];cfg['run_id']=identity;cfg['image']=image
     old_prefix=cfg['capture']['prefix'];cfg['capture']['prefix']='demo-kit/runner'
+    archive_url=cfg['input']['url'];channel=cfg['capture']['channel']
+    source_policy=json.loads(cfg['environment']['DIA_PLATFORM_GATEWAY_POLICY'])
+    archive_slots=[i for i,g in enumerate(source_policy['identities'][channel].get('http',[]))
+                   if g.get('method')=='GET' and g.get('url')==archive_url]
+    if len(archive_slots)!=1:raise ValueError('IMMUTABLE_ARCHIVE_EXACT_READ_REQUIRED')
+    if blueprint['archive']['url']!=archive_url:raise ValueError('ARCHIVE_BINDING_DIFFERS')
     env=json.loads(json.dumps(cfg['environment']).replace(old, identity))
-    policy=rebind_capture(json.loads(env['DIA_PLATFORM_GATEWAY_POLICY']),
+    rebound_policy=json.loads(env['DIA_PLATFORM_GATEWAY_POLICY'])
+    # The archive can contain the previous execution ID in its immutable URL.
+    # Rebind capture destinations, but retain this exact existing input grant.
+    rebound_policy['identities'][channel]['http'][archive_slots[0]]['url']=archive_url
+    policy=rebind_capture(rebound_policy,
         account_url=cfg['capture']['account_url'], old_prefix=old_prefix,
         new_prefix=cfg['capture']['prefix'], run_id=identity)
-    channel=cfg['capture']['channel'];grants=policy['identities'][channel].get('http',[])
+    grants=policy['identities'][channel].get('http',[])
     original=[g for g in grants if g.get('method')=='GET' and g.get('url')==cfg['input']['url']]
     if len(original)!=1:raise ValueError('IMMUTABLE_ARCHIVE_EXACT_READ_REQUIRED')
     # Retain the original archive grant and add only the exact new descriptor URL.
-    if blueprint['archive']['url']!=cfg['input']['url']:raise ValueError('ARCHIVE_BINDING_DIFFERS')
+    uploaded=transport.create_input(identity, **descriptor)
     grants.append({**deepcopy(original[0]),'url':uploaded['url']})
     env['DIA_PLATFORM_GATEWAY_POLICY']=json.dumps(policy,sort_keys=True)
     env['DIA_DEMO_PROGRESS']='1';cfg['environment']=env

@@ -1,6 +1,6 @@
 # Cloud demo deployment
 
-Status: implementation in progress; not deployed. Branch `demo-cloud` starts at
+Status: deployed, live disabled pending signed-in acceptance. Branch `demo-cloud` starts at
 `162e81b53d425106c9094e263fbc551ac6b6e2f1`. No live run admitted by this task yet.
 
 ## Owner approval, 2026-12-02
@@ -68,7 +68,9 @@ also document that add/action alone includes append operations; do not claim
 create-only isolation from a role name or an SDK overwrite flag alone.
 Exact deployed role IDs, scopes, conditions and readbacks will be appended here.
 
-## Created resources, 2026-12-02 (deployment incomplete)
+## Resource creation history, 2026-12-02
+
+The following checkpoint entries preserve the sequence of approvals. Current deployed status and runtime checks are at the end.
 
 Managed identity `id-dia-demo-web`: client ID `782f9715-9fc5-42c3-973b-47c91ca572da`, principal `494c1d97-04de-47f9-a24c-7fd54ee9e06f`. Entra application `dia-demo-web`: application ID `222a5627-5b53-49d3-a28b-fdf7fbf0b87f`; single tenant. No client secret created yet.
 
@@ -76,7 +78,7 @@ Custom role `DIA Demo Worker Launcher` contains only `Microsoft.App/jobs/read`, 
 
 Owner identity readback: object `c22c5e9b-5005-4a48-af98-51d614e6021a` in tenant `aeb4d0a9-e637-4a7e-8efc-63cf0c3827df`, display name Leela Mounika Garaga. Historical imports remain labelled Prasad as explicitly requested; new cloud tickets use verified identity claims.
 
-## Additional approval needed: existing worker reply mailbox
+## Reply mailbox approval history (now approved and applied)
 
 The unchanged worker receives ask-back replies through `demo_investigation_replies_v1` in `public.state_documents` (`scripts/investigator/demo_pause.py:send/wait`). The cloud document approves database writes only inside `dia_web`, so granting ordinary shared-state writes would exceed it. No such grant has been made.
 
@@ -113,3 +115,13 @@ Qualification at `07395ca9`: **6,350 passed, 61 skipped**, all **8/8** image sha
 Authentication deployment note: Container Apps Easy Auth validates the single-tenant session and strips externally supplied identity headers. The web facade then checks tenant and owner object ID from that platform-authenticated principal. No token store, delegated user tokens or additional storage grants are used. Local/default identity parsing still refuses unsigned headers. Reference: https://learn.microsoft.com/en-us/azure/container-apps/authentication#access-user-claims-in-application-code . Regression tests cover wrong tenant, unlisted account, wrong provider and missing claims.
 
 Runtime proof from the deployed non-root web container: managed identity job GET and private manifest read passed; PostgreSQL authenticated as id-dia-demo-web, all three direct shared-mailbox write privileges false, restricted function execute true. New and identical reply calls passed inside a rolled-back transaction. A new ticket-only input blob succeeded and a duplicate PUT was refused HTTP403. See demo-cloud-runtime-permissions.json. No model calls or estate reads. History import:138 terminal cases (45 live,93 replay),138 unique IDs;146 private JSON objects uploaded with Content-MD5 readback.
+
+## Current deployment and acceptance
+
+URL: https://dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/
+
+The Container App is deployed in the existing Consumption environment: 0.25 vCPU, 0.5 GiB, minimum zero and maximum one replica, non-root, HTTPS only. Live submissions remain disabled while signed-in acceptance is pending. The new sign-in app has a client secret stored only in Key Vault, with the managed identity's Secrets User grant scoped to that secret alone. Its expiry is 2027-01-01T07:43:28Z. Exact secret URI (not value), scope and current web image digest are in demo-cloud-resources.json.
+
+Anonymous page requests redirect (302), anonymous API requests return401, health returns only readiness, and an externally supplied fake owner principal header was refused401. Local browser navigation/reply tests passed20/20. Full suite and all eight shards are being rerun; signed-in cloud four replays and one Coastal live run remain pending owner sign-in. No live ticket or model call has been admitted by this task.
+
+The restricted function approval is applied, including a real managed-identity network check, as recorded above. Earlier pending entries are historical. The owner-run teardown script also removes the new sign-in secret by soft deletion only and has not been executed.

@@ -71,7 +71,7 @@
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerApps/dia-demo-web",
     "name": "dia-demo-web",
     "host": "dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
-    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:c592e4f0a88bcb042f7e832e333ae2540a7b13d8c282d5a5f1ec3184894abd3c",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:06445094e2dc25d65e07966650f27b49d59debe9dc83329f15ee8f3a53ef1b97",
     "ingress_external": true,
     "live_enabled": false
   }

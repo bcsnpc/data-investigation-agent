@@ -17,5 +17,6 @@
     "duplicate_put_status": 403
   },
   "model_calls": 0,
-  "estate_reads": 0
+  "estate_reads": 0,
+  "external_identity_header_spoof_status": 401
 }

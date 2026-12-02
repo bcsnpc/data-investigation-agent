@@ -9,7 +9,7 @@ from investigator.demo_cloud_inputs import canonical
 class PlanTests(unittest.TestCase):
     def test_only_ticket_descriptor_uploaded_and_exact_archive_read_retained(self):
         account='https://testaccount.blob.core.windows.net'
-        archive=account+'/captures/config/immutable.zip'
+        archive=account+'/captures/config/old/immutable.zip'
         blueprint={'spec':{},'archive':{'url':archive,'sha256':'b'*64,'compressed_limit':1000,'expanded_limit':2000}}
         capture={'account_url':account,'prefix':'prior-captures','channel':'worker'}
         policy={'identities':{'worker':{'runner_captures':[{'account_url':account,'prefix':'prior-captures','run_id':'old','max_bytes':1024}], 'http':[{'method':'GET','url':archive,'purpose':'platform_blob'}]}}}
