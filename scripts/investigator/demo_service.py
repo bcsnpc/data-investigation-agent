@@ -374,7 +374,7 @@ def browser_app(service, auth, *, port, assets, tickets):
             status,headers=response[0]
             start(status,[(k,v) for k,v in headers if k.lower()!='content-length']+[('Content-Length',str(len(raw)))])
             return [raw]
-        allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
+        allowed = {'/estate-routing.js': ('estate-routing.js', 'text/javascript'), '/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
         font = re.fullmatch(r'/fonts/([a-z-]+-\d+\.(?:ttf|woff2))', path)
         if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json') and not font:
             start('404 Not Found', [('Content-Type', 'text/plain')]); return [b'Not found']

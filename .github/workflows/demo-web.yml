@@ -23,6 +23,8 @@ jobs:
         run: pip install -r infra/demo-web/requirements.txt
       - name: Test mocked cloud boundaries without live access
         run: python -m unittest discover -s scripts -p 'test_demo_cloud_*.py'
+      - name: Test portal estate routing without live access
+        run: node scripts/test_demo_estate_routing.cjs
       - name: Stage web and existing launcher readers only
         run: python scripts/build_demo_web_context.py --output "$RUNNER_TEMP/web-context"
       - name: Build and test non-root web image with network disabled

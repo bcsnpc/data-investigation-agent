@@ -52,7 +52,8 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(person_name('Leela Mounika Garaga'),'Leela Mounika Garaga')
 
     def test_session_uses_verified_identity_and_shared_history(self):
-        service=SimpleNamespace(mode='REPLAY',live_enabled=False,default_estate='practice',live_runner=None)
+        service=SimpleNamespace(mode='REPLAY',live_enabled=False,default_estate='practice',live_runner=None,
+                                estates={'healthnet':{'name':'HealthNet Analytics','secrets':['must-not-leak']}})
         app=cloud_facade(service,self.identity,hostname='demo.example',assets='.',tickets=[])
         statuses=[]
         body=b''.join(app({'HTTP_HOST':'demo.example','PATH_INFO':'/v1/session','REQUEST_METHOD':'GET',
@@ -62,6 +63,8 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(value['initials'],'AO')
         self.assertTrue(value['history_shared'])
         self.assertFalse(value['live_enabled'])
+        self.assertEqual(value['estates'],[{'id':'healthnet','name':'HealthNet Analytics'}])
+        self.assertNotIn('must-not-leak',body.decode())
 
     def test_login_preserves_only_valid_investigation_link(self):
         app=cloud_facade(None,self.identity,hostname='demo.example',assets='.',tickets=[])

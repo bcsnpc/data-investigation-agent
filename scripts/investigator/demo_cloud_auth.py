@@ -61,7 +61,7 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
         if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/session':
             return reply(start,'200 OK',{'principal':user['name'],'initials':''.join(w[0].upper() for w in user['name'].split()[:2]),
                 'mode':service.mode,'live_enabled':service.live_enabled,'history_shared':True,
-                'default_estate':service.default_estate,'image_tag':getattr(service.live_runner,'image_tag',None)})
+                'estates':[{'id':k,'name':v.get('name',k)} for k,v in getattr(service,'estates',{}).items()], 'default_estate':service.default_estate,'image_tag':getattr(service.live_runner,'image_tag',None)})
         if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/investigations' and hasattr(service, 'list_history'):
             try:
                 query = parse_qs(env.get('QUERY_STRING', ''), strict_parsing=True)
