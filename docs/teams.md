@@ -57,8 +57,9 @@ record that choice here and include the URI in the teardown receipt.
 
 ## Installation and user changes
 
-Phase 2 package/install and service authentication are not yet verified. Do not
-upload a placeholder manifest. Adding a user requires both Teams tenant/object-ID
+The real version 1.0.0 package is installed personally for admin@skynwhy.com;
+the DIA chat is open in Teams desktop. It is not published tenant-wide.
+Adding a user requires both Teams tenant/object-ID
 allow-list configuration and the corresponding web service-user allow-list;
 changing only the bot cannot grant API access. No workspace or estate access is
 granted through this channel.
@@ -74,3 +75,24 @@ Microsoft Agents Playground completed a local API replay with one card created
 and then updated in place. Screenshots: `.local/teams/screens/`.
 Final-source qualification, staging deployment and live checks remain pending.
 Live investigation spend for this task: $0.
+
+## Staging checkpoint, 2 December 2026
+
+Source 9a12d52e passed 6,402 tests (63 skipped), all eight shards and 179 saved card projections. Exact resource scopes are in teams-resources.json. Main portal remains on dia-demo-web--0000017 at 100%; staging is 0%. Staging sign-in resolved Leela Mounika Garaga; saved case 65c78cc3 rendered its original result, three queries and two definitions.
+
+The package is uploaded in Developer Portal. Teams initially refused installation because custom uploads were off. With the owner's additional approval, the separate DIA owner evaluation setup policy enables uploads and retains user pinning/default pins. Assigned only to admin@skynwhy.com; UI confirmed one assigned user. Global uploads remain off. Revoke by restoring that user's prior Global setup-policy assignment, then removing only DIA owner evaluation.
+
+Cloud tests found two first-use issues before any investigation: missing aiohttp transport (fixed d8c8afb1 with an identity construction test), and absent conversation state raising KeyError (fixed 78d1e3d5 with a regression test). Bot managed-identity authentication reached the staged API. Replacement staging checks pending. No live investigation or model call for this task.
+
+At 23:48 UTC the bot started successfully and rejected unauthenticated HTTP
+requests with 401. An actual owner `help` message reached the authenticated
+handler and received a reply. It exposed Teams' inline HTML body being mistaken
+for an image upload. Commit 0b6d787d ignores only inline text/html without a
+content URL; actual attachments retain the image and host guards. Three SDK
+tests and eleven channel tests pass. Published image qualification 46998190358
+passed. Correct help/status/replay responses are still being verified; the
+initial attachment-error response is not counted as a passing help check.
+
+The staging callback remains registered because the staging label is still in
+use for acceptance checks. Main-host traffic remains on the rollback revision.
+No permission changes were needed to handle the inline message body.

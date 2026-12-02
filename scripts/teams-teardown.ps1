@@ -15,9 +15,9 @@ Write-Output 'Plan: rollback portal; deactivate only recorded Teams web revision
 if (-not $Execute) { Write-Output 'Dry run only. Supply -Execute after reviewing the receipt.'; return }
 function Run-Az { param([string[]]$Arguments); & az @Arguments; if ($LASTEXITCODE -ne 0) { throw 'Azure operation failed; stopped' } }
 Run-Az @('containerapp','ingress','traffic','set','-g','rg-dia-platform','-n','dia-demo-web','--revision-weight',"$($r.rollback_revision)=100",'--output','none')
-if ($r.staged_revision) {
-  if ($r.staged_revision -notmatch '^dia-demo-web--teams-[a-z0-9-]+$') { throw 'Unexpected Teams revision' }
-  Run-Az @('containerapp','revision','deactivate','-g','rg-dia-platform','-n','dia-demo-web','--revision',$r.staged_revision,'--output','none')
+foreach ($revision in @(@($r.previous_staged_revisions) + @($r.staged_revision) | Where-Object { $_ } | Select-Object -Unique)) {
+  if ($revision -notmatch '^dia-demo-web--teams-[a-z0-9-]+$') { throw 'Unexpected Teams revision' }
+  Run-Az @('containerapp','revision','deactivate','-g','rg-dia-platform','-n','dia-demo-web','--revision',$revision,'--output','none')
 }
 if ($r.staging_callback_added) {
   if ($r.staging_callback -ne 'https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/.auth/login/aad/callback') { throw 'Unexpected callback' }
@@ -42,3 +42,5 @@ if ($r.teams_catalog_id) {
   Write-Output "Remove only Teams app catalog ID $($r.teams_catalog_id) from the skynwhy tenant, using its owner session. Do not remove any other Teams app."
 }
 Write-Output 'Portal uses its original revision/config. Retain captures, history, and the receipt.'
+Write-Output 'Owner Teams cleanup: uninstall the personal DIA app (manifest efe6078c-a4c0-4084-a937-6e558887cf8e) from admin@skynwhy.com. Remove only its Developer Portal draft 8320d9c5-0bd5-4729-8a45-81d8530325bb.'
+Write-Output 'Restore admin@skynwhy.com to the prior Global setup policy, verify no other users have DIA owner evaluation, then remove that policy only. Do not change Global settings. These steps require the owner Teams session and are not silently treated as completed.'
