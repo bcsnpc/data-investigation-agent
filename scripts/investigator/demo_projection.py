@@ -30,8 +30,9 @@ def query(row, context):
     label = role(row.get('layer'), context)
     objects = {o['id']: o for x in context.get('layers', {}).values() for o in x.get('objects', []) if o.get('id')}
     names = [objects[a].get('name', '') for a in row.get('asset_ids', []) if a in objects]
+    container=context.get('layers',{}).get(row.get('layer'),{}).get('label','')
     return dict(id=row.get('id'), kind='DAX' if re.match(r'\s*(EVALUATE|DEFINE)', row.get('text', ''), re.I) else 'SQL',
-                layer=label, native_layer=row.get('layer'), object=plain(' / '.join(dict.fromkeys(names))) or label,
+                layer=label, native_layer=row.get('layer'), object=plain(' / '.join(dict.fromkeys([container,*names]))) or label,
                 text=row.get('executed_text') or row.get('text'), duration_seconds=row.get('duration_seconds'),
                 rows=deepcopy(rows[:5]) if isinstance(rows, list) else [],
                 row_count=row.get('row_count', len(rows) if isinstance(rows, list) else None),
@@ -85,7 +86,8 @@ def graph(context, queries=()):
         lid = assets.get(asset, (owners.get(n.get('owner')), {}))[0]
         layer = 'Report' if n['kind'] == 'VISUAL' else 'Model' if n['kind'] == 'MEASURE' else role(lid, context) if lid else ('Build step' if n['kind'] == 'QUERY_STEP' else '')
         if n.get('owner') in {x.get('owner') for x in nodes if x.get('kind')=='MODEL'}: layer='Model' if n['kind']!='VISUAL' else 'Report'
-        result.append(dict(id=n['id'], label=plain(n['label']), layer=layer, layer_id=lid, asset_id=asset, kind=n['kind'],
+        full_name=' / '.join(x for x in (context.get('layers',{}).get(lid,{}).get('label'),n['label']) if x)
+        result.append(dict(id=n['id'], label=plain(n['label']), full_name=plain(full_name), layer=layer, layer_id=lid, asset_id=asset, kind=n['kind'],
                            provenance=deepcopy(n.get('provenance', {})), state='unchecked'))
     visible = {n['id'] for n in result}
     edges = []
