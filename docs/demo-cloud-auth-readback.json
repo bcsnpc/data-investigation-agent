@@ -1,0 +1,35 @@
+{
+  "platform": {
+    "enabled": true
+  },
+  "globalValidation": {
+    "unauthenticatedClientAction": "AllowAnonymous",
+    "redirectToProvider": "azureActiveDirectory"
+  },
+  "identityProviders": {
+    "azureActiveDirectory": {
+      "enabled": true,
+      "registration": {
+        "openIdIssuer": "https://login.microsoftonline.com/aeb4d0a9-e637-4a7e-8efc-63cf0c3827df/v2.0",
+        "clientId": "222a5627-5b53-49d3-a28b-fdf7fbf0b87f",
+        "clientSecretSettingName": "entra-client-secret"
+      },
+      "validation": {
+        "allowedAudiences": [
+          "222a5627-5b53-49d3-a28b-fdf7fbf0b87f"
+        ]
+      },
+      "isAutoProvisioned": false
+    }
+  },
+  "login": {
+    "tokenStore": {
+      "enabled": false
+    },
+    "preserveUrlFragmentsForLogins": false
+  },
+  "httpSettings": {
+    "requireHttps": true
+  },
+  "encryptionSettings": {}
+}

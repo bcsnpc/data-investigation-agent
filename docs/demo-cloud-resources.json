@@ -41,17 +41,38 @@
       "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
       "condition": "(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'}\nAND ((SubOperationMatches{'Blob.List'}\nAND @Request[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:prefix] StringLike 'demo-kit/runner/*')\nOR (!(SubOperationMatches{'Blob.List'})\nAND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/runner/*')))",
       "conditionVersion": "2.0"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/demo-web-entra-client-secret/providers/Microsoft.Authorization/roleAssignments/ed4c8279-8ea7-4a81-9bee-5791f14e6a37",
+      "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/demo-web-entra-client-secret",
+      "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
     }
   ],
   "application": {
     "id": "03428b24-8839-4b26-b799-5684e694d874",
     "appId": "222a5627-5b53-49d3-a28b-fdf7fbf0b87f",
-    "displayName": "dia-demo-web"
+    "displayName": "dia-demo-web",
+    "servicePrincipalId": "49e564f2-bf57-42d7-a22b-d2f607e903bd"
   },
   "budget": {
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Consumption/budgets/dia-demo-web-10",
     "name": "dia-demo-web-10",
     "amount": 10.0,
     "email": "leelamounika14@gmail.com"
+  },
+  "auth_secret": {
+    "name": "demo-web-entra-client-secret",
+    "uri": "https://kv-dia-d5dd7d65.vault.azure.net/secrets/demo-web-entra-client-secret/d3feca0e506a44b0b28db1d322c53d0d",
+    "credential_key_id": "89b8acb4-0557-422d-8a4a-5a1c31b79f6a",
+    "expires": "2027-01-01T07:43:28Z"
+  },
+  "container_app": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerApps/dia-demo-web",
+    "name": "dia-demo-web",
+    "host": "dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:c592e4f0a88bcb042f7e832e333ae2540a7b13d8c282d5a5f1ec3184894abd3c",
+    "ingress_external": true,
+    "live_enabled": false
   }
 }

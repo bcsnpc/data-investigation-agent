@@ -36,6 +36,11 @@ if ($receipt.application) {
     if ($receipt.application.displayName -ne 'dia-demo-web') { throw 'Unexpected Entra application in receipt' }
     Invoke-AzChecked @('ad','app','delete','--id',$receipt.application.id)
 }
+if ($receipt.auth_secret) {
+    if ($receipt.auth_secret.name -ne 'demo-web-entra-client-secret') { throw 'Unexpected secret in receipt' }
+    # Soft delete only; never purge the existing vault or unrelated credentials.
+    Invoke-AzChecked @('keyvault','secret','delete','--vault-name','kv-dia-d5dd7d65','--name',$receipt.auth_secret.name,'--output','none')
+}
 if ($receipt.identity) {
     if (-not $receipt.identity.id.EndsWith('/userAssignedIdentities/id-dia-demo-web',[StringComparison]::OrdinalIgnoreCase)) {
         throw 'Unexpected managed identity in receipt'
