@@ -41,11 +41,18 @@ function openCase(path){if(!/^\/v1\/investigations\/[0-9a-f]{32}$/.test(path||''
 const stamp=at=>at?new Date(at).toLocaleTimeString('en-US',{hour12:false}):'';
 const post=(name,text,cls='')=>{const p=el('div','post '+cls),av=el('div','av '+(name==='DIA'?'d':'u'),name==='DIA'?'DIA':health.initials||'');const content=el('div');content.append(el('div','who',name),el('p','',clean(text)));p.append(av,content);$('posts').append(p);return content;};
 function scroll(){const t=$('thread');t.scrollTop=t.scrollHeight;}
-function live(){let node=$('live');if(!node){node=el('div','live');node.id='live';node.append(el('span','spin'));const text=el('div');text.append(el('span','',''),el('small'));node.append(text);$('posts').append(node);}const age=Math.floor((Date.now()-actionAt)/1000);node.children[1].children[0].textContent=age>=60?'Still working: waiting for '+current:current;node.querySelector('small').textContent='for '+age+'s · still working';}
+function live(){if(activeCase?.status==='CLARIFYING'||lastResult)return;let node=$('live');if(!node){node=el('div','live');node.id='live';node.append(el('span','spin'));const text=el('div');text.append(el('span','',''),el('small'));node.append(text);$('posts').append(node);}const age=Math.floor((Date.now()-actionAt)/1000);node.children[1].children[0].textContent=age>=60?'Still working: waiting for '+current:current;node.querySelector('small').textContent='for '+age+'s · still working';}
 function details(d){const out=el('div');if(d.object)out.append(el('h3','',clean(d.object)));const meta=[d.kind,d.duration_seconds!=null?fmt(d.duration_seconds)+' s':null,d.read_only?'read-only':null].filter(Boolean).join(' · ');out.append(el('p','',meta));if(d.text){const pre=el('pre');pre.textContent=d.text;out.append(pre);}if(d.error_class)out.append(el('p','error',clean(d.error_class)+(d.error?' — '+clean(d.error):'')));if(d.next)out.append(el('p','',clean(d.next)));if(Array.isArray(d.rows)&&d.rows.length){const table=el('table'),keys=Object.keys(d.rows[0]||{}),tr=el('tr');keys.forEach(k=>tr.append(el('th','',clean(k))));table.append(tr);for(const row of d.rows.slice(0,5)){const tr=el('tr');keys.forEach(k=>tr.append(el('td','',typeof row[k]==='number'?fmt(row[k]):clean(row[k]))));table.append(tr);}out.append(table);}if(d.row_count!=null)out.append(el('p','',fmt(d.row_count)+' result rows (up to 5 shown)'));return out;}
 function openDetail(d){$('detail-body').replaceChildren(...(d.parts||[d]).map(details));$('detail').showModal();}
 function tag(d){const b=el('button','tag',d.kind||'definition');b.type='button';b.onclick=()=>openDetail(d);return b;}
-function draw(){
+function progress(){
+ const labels=['Understand','Find the visual','Trace layers','Check proof','Answer'];
+ const phase=events.at(-1)?.phase;
+ let index=lastResult?4:events.some(e=>e.phase==='Checks')?3:queries.length||events.some(e=>e.phase==='Query started')?2:targetFound?1:0;
+ const host=$('progress');host.replaceChildren();labels.forEach((label,i)=>{const item=el('span','phase '+(i<index?'complete':i===index?'current':''),label);if(i===index)item.setAttribute('aria-current','step');host.append(item);});
+ host.setAttribute('aria-label',activeCase?.status==='CLARIFYING'?'Waiting for your answer':'Investigation progress');
+}
+function draw(){progress();
  if(!targetFound)return;$('graph').hidden=false;
  const pending=[...events].reverse().find(e=>e.phase==='Query started'&&!queries.some(q=>q.id===e.evidence_id));
  const ns=nodeStates(graph,queries,pending?.detail,reported),vs=values(queries,reported),source=vs['Source app']?.value;
@@ -54,8 +61,8 @@ function draw(){
  $('graph').replaceChildren();const boxes=new Map();
  for(const name of order){const members=groups.get(name),box=el('div','gnode');box.dataset.layer=name;
   const recreated=name==='Report'&&members.some(n=>n.kind==='VISUAL')&&vs.Model!=null;const read=members.some(n=>['checked','matches','changed'].includes(n.state));const value=recreated?vs.Model.value:vs[name]?.value,checking=members.some(n=>n.state==='checking');box.dataset.state=checking?'checking':value==null?(read?'checked':'unchecked'):source==null?'checked':value===source?'matches':'changed';
-  box.append(el('small','',clean(name)),el('div','val',value==null?'\u2014':fmt(value)));
-  for(const n of members){const label=el('div','object',clean(n.label));if(!box.innerText.includes(label.textContent))box.append(label);}
+  box.append(el('small','layer-name',clean(name)),el('div','val',value==null?'\u2014':fmt(value)));
+  const objects=el('details','node-objects');objects.append(el('summary','',members.length+' recorded object'+(members.length===1?'':'s')));for(const n of members){objects.append(el('div','object',clean(n.label)));}box.append(objects);
   box.append(el('small','',checking?'being checked':recreated?'recreated via model':value==null?(read?'read completed; no comparable total':'not checked yet'):source==null?'value read':value===source?'matches the source':'differs from source'));
   boxes.set(name,box);$('graph').append(box);
  }
@@ -65,10 +72,10 @@ function draw(){
  }
  for(const name of order){if(!links.some(e=>e.from===name||e.to===name))$('links').append(el('div','unknown',clean(name)+' \u2014 not traced'));}
  if(boxes.has('Source app')&&boxes.has('Bronze')&&!links.some(e=>e.from==='Source app'&&e.to==='Bronze'))links.push({from:'Source app',to:'Bronze',traced:false});
- requestAnimationFrame(()=>{const host=$('graph'),r=host.getBoundingClientRect();if(!r.width)return;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('edges');svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);svg.setAttribute('aria-label','Native dependency links; dashed links are not traced');
-  for(const link of links){const a=boxes.get(link.from)?.getBoundingClientRect(),b=boxes.get(link.to)?.getBoundingClientRect();if(!a||!b)continue;const path=document.createElementNS(svg.namespaceURI,'path'),x=a.x-r.x+a.width/2,y=a.y-r.y+a.height/2,u=b.x-r.x+b.width/2,v=b.y-r.y+b.height/2;path.setAttribute('d','M '+x+' '+y+' L '+u+' '+v);path.setAttribute('class',(!link.traced?'unknown':boxes.get(link.to).dataset.state==='changed'?'changed':'')+(boxes.get(link.to).dataset.state==='checking'?' flow':''));svg.append(path);
-  }host.prepend(svg);
- });
+ const dependencies=el('details','dependencies');dependencies.append(el('summary','','Recorded connections'));
+ for(const link of links){dependencies.append(el('div',link.traced?'connection':'connection unknown',clean(link.from)+' ? '+clean(link.to)+(link.traced?'':' ? not traced')));}
+ $('links').append(dependencies);
+
 }
 function showEvents(all,display){events=all;view=display||view;if(view?.graph)graph=view.graph;
  for(let ix=seen;ix<all.length;ix++){const e=all[ix];if(e.phase==='Heartbeat')continue;if(['Query started','Query'].includes(e.phase)){for(const id of e.detail?.asset_ids||[]){if(!graph.nodes.some(n=>n.asset_id===id)&&graph.objects?.[id])graph.nodes.push({...graph.objects[id]});}}if(e.phase==='Path'&&e.graph)graph=e.graph;if(e.phase==='Pick target')targetFound=true;if(e.phase==='Understand'&&e.value?.reported_figure?.value!=null)reported=Number(e.value.reported_figure.value);if(e.phase==='Query'){
@@ -97,10 +104,10 @@ function ask(state){
  };
  for(const field of q.fields||[]){const options=el('div');for(const c of field.choices){
   const btn=el('button','opt',choiceName(c.name)+(c.detail?' — '+clean(c.detail):''));btn.type='button';btn.setAttribute('aria-pressed','false');
-  btn.onclick=()=>{if(busy)return;answers[field.field]=c.id;options.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n===btn)));if((q.fields||[]).every(f=>answers[f.field]))void send('');};options.append(btn);
+  btn.onclick=()=>{if(busy)return;answers[field.field]=c.id;options.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n===btn)));sending.textContent='Selected. Click Send answer to continue.';};options.append(btn);
  }form.append(options);}
  const input=el('input');input.placeholder='Something else? Type your answer';input.setAttribute('aria-label','Your answer');form.append(input);
- const submit=el('button','','Send answer');submit.type='submit';form.append(submit);form.onsubmit=e=>{e.preventDefault();void send(input.value);};ask.append(form,sending,error);box.append(ask);scroll();
+ const submit=el('button','','Send answer');submit.type='submit';form.append(submit);form.onsubmit=e=>{e.preventDefault();if(!input.value.trim()&&!(q.fields||[]).every(f=>answers[f.field])){error.textContent='Choose an option or type your answer first.';return;}void send(input.value);};ask.append(form,sending,error);box.append(ask);scroll();
 }
 async function reply(source,answers,text){
  // Bind the POST to the question the user actually saw, never to mutable polling state.

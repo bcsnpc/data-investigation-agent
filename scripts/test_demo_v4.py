@@ -206,7 +206,14 @@ class BrowserNavigationTests(unittest.TestCase):
         original=self.page.url
         self.page.evaluate('window.holdNextStatus=true')
         self.page.wait_for_function('() => typeof window.releaseStatus === "function"',timeout=10000)
-        self.page.locator('.opt').first.evaluate('(button)=>{button.click();button.click();}')
+        self.page.locator('.opt').first.click()
+        self.page.wait_for_timeout(250)
+        self.assertEqual(sum(url.endswith('/replies') for url in self.posts),0)
+        self.assertEqual(len(self.setup.runner.calls),0)
+        self.assertEqual(self.page.locator('.opt').first.get_attribute('aria-pressed'),'true')
+        self.assertEqual(self.page.locator('#statustx').inner_text(),'Waiting for your answer')
+        self.assertEqual(self.page.locator('#live').count(),0)
+        self.page.locator('#ask button[type=submit]').evaluate('(button)=>{button.click();button.click();}')
         self.page.locator('#developers').wait_for(timeout=10000)
         self.page.evaluate('window.releaseStatus()');self.page.wait_for_timeout(200)
         self.assertEqual(self.page.url,original);self.assertEqual(self.page.locator('#ask').count(),0)
@@ -221,6 +228,10 @@ class BrowserNavigationTests(unittest.TestCase):
             self.setup.runner.calls.append(request);emit({'phase':'Planning started'});release.wait(30)
             return {'conclusion':'AS DESIGNED','business':'Mock read completed.','case':{'queries':[]}}
         self.setup.runner.run=run;self.submit();self.page.locator('#live').wait_for();original=self.page.url
+        before=self.page.locator('#live small').inner_text()
+        self.page.wait_for_timeout(1200)
+        self.assertNotEqual(self.page.locator('#live small').inner_text(),before)
+        self.assertEqual(self.page.locator('#progress .current').count(),1)
         self.page.locator('#nav-estates').click();self.assertTrue(self.page.locator('#estate-list').is_visible())
         self.page.reload(wait_until='networkidle');self.assertTrue(self.page.locator('#estate-list').is_visible())
         self.page.locator('#nav-investigations').click();self.assertEqual(self.page.url,original)
@@ -240,9 +251,10 @@ class BrowserNavigationTests(unittest.TestCase):
         self.submit();self.page.locator('.opt').first.wait_for()
         self.page.route('**/replies',lambda route:route.fulfill(status=400,content_type='application/json',body='{"error":"Reply was not accepted"}'),times=1)
         self.page.locator('.opt').first.click()
+        self.page.locator('#ask button[type=submit]').click()
         self.page.wait_for_function('() => document.querySelector("#ask [role=alert]")?.textContent.includes("not accepted")')
         self.assertTrue(self.page.locator('.opt').first.is_enabled())
-        self.page.locator('.opt').first.click();self.page.locator('#developers').wait_for(timeout=10000)
+        self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click();self.page.locator('#developers').wait_for(timeout=10000)
         self.assertEqual(len(self.setup.runner.calls),1);self.assertEqual(self.errors,[])
 
     def test_interrupted_issue_stays_interrupted_after_navigation(self):
