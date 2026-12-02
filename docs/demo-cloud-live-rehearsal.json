@@ -1,0 +1,39 @@
+{
+  "case_id": "37e5e4ec49a14968bd97ec8fd88dd8ef",
+  "attempt_id": "0ed8599c096b459e9229aa50e46590ec",
+  "classification": "ENVIRONMENTAL_WEB_PACKAGING_FAILURE",
+  "cause": "ModuleNotFoundError: investigator.adapters.blob_artifacts",
+  "stage": "prepare: rebind_capture, before create_input or RunHarness submission",
+  "native_execution_record": false,
+  "admission_released": true,
+  "retry": false,
+  "queries": 0,
+  "ai_calls": 0,
+  "engine_image_unchanged": true,
+  "cost_microdollars": 0,
+  "demo_spend_microdollars": 28905269,
+  "replacement_startup": {
+    "case_id": "5cd1cf52a68a454fb813fe65a21cf84b",
+    "attempt_id": "9efc98678dfd4adf9a2840ba95b58f9d",
+    "status": "ENVIRONMENTAL_PRE_SUBMISSION_FAILURE",
+    "reason": "RUNNER_FIXED_AZURE_CLI_REQUIRED",
+    "azure_execution_started": false,
+    "ai_cost_microdollars": 0,
+    "estate_queries": 0,
+    "round_spend_microdollars": 28905269,
+    "claim_released": true,
+    "askback_waited_for_send": true
+  },
+  "next_gate": "Owner approval for read-only graph-scan execution status; full qualification of CLI marker repair",
+  "completed_cloud_run": {
+    "case_id": "f502e457b09448d5bbc05a5213e6251e",
+    "execution": "job-dia-worker-mmlsil3",
+    "status": "COMPLETED",
+    "verdict": "Deviation",
+    "duration_seconds": 315.0190472460017,
+    "ai_microdollars": 990320,
+    "query_count": 9,
+    "owner_report": "Completed and result good",
+    "verification": "Read back from persisted investigation history; no repeat submission"
+  }
+}

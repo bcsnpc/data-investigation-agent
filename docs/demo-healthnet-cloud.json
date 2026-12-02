@@ -1,0 +1,27 @@
+{
+  "at_utc": "2026-12-02T19:51:37.856532+00:00",
+  "status": "READY",
+  "prior_manifest_reference": "d326dbba853ce40962675b252fce813ad88526f73776e6784ecb3a70b5dacb3b@demo-kit/runner/web-assets/manifest/d326dbba853ce40962675b252fce813ad88526f73776e6784ecb3a70b5dacb3b.json",
+  "manifest_reference": "0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce@demo-kit/runner/web-assets/manifest/0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce.json",
+  "web_image_unchanged": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:298f32ef7652fd1c99b3d4b5b5317c01e018164d75a819ec68b8118c7f96033e",
+  "worker_image_unchanged": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc",
+  "new_ticket_ids": [
+    "HNM-01",
+    "HNM-02",
+    "HNM-03",
+    "HNM-04",
+    "HNM-05",
+    "HNM-06"
+  ],
+  "no_dia_runs": true,
+  "no_model_calls": true,
+  "no_permission_changes": true,
+  "expected_answers_in_cloud": false,
+  "note": "Historical already_graded_texts key is used as the exact-text admission list; the six new entries are explicitly marked manual-demo/unrun in companion manifest metadata.",
+  "revision": "dia-demo-web--0000011",
+  "ready_revision": "dia-demo-web--0000011",
+  "health_status": 200,
+  "health": {
+    "ready": true
+  }
+}

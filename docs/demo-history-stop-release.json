@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-02T20:26:13.176327+00:00",
+  "prior_web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:3057dc5e3729a02b67f30cb75968420cc847c8c83e8d10f76eab2c9e56e34f63",
+  "web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:c0efa58452d7516803bd1797c993745165a811c86b61c1f709e01fb78a734e3b",
+  "manifest_reference_unchanged": "0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce@demo-kit/runner/web-assets/manifest/0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce.json",
+  "worker_unchanged": true,
+  "model_calls": 0,
+  "tickets_started": 0,
+  "tests": "126 demo tests,56 focused cloud tests,headless Edge mocked history and stop",
+  "revision": "dia-demo-web--0000013",
+  "status": "READY",
+  "workflow": "https://github.com/bcsnpc/data-investigation-agent/actions/runs/46963058484",
+  "live_stop_test": "NOT_RUN; mocked only; no live ticket admitted",
+  "running_at_deploy": 0
+}

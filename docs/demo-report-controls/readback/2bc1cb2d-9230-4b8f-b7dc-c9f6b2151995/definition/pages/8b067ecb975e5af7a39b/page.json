@@ -1,0 +1,154 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "8b067ecb975e5af7a39b",
+  "displayName": "Saved predicate selections",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 820,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F6FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "page_receipts",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Activity"
+              }
+            },
+            "Property": "movement_type"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "s",
+              "Entity": "Activity",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "s"
+                          }
+                        },
+                        "Property": "movement_type"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'RECEIPT'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "f330a73cbbdf5467ae5c",
+      "target": "7b8db703ca845710aca9",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f330a73cbbdf5467ae5c",
+      "target": "a32b6a48db655ac8a4f2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d93c45218e8d5014b475",
+      "target": "7b8db703ca845710aca9",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d93c45218e8d5014b475",
+      "target": "a32b6a48db655ac8a4f2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "385c1b82868a9069df03",
+      "target": "7b8db703ca845710aca9",
+      "type": "DataFilter"
+    },
+    {
+      "source": "385c1b82868a9069df03",
+      "target": "a32b6a48db655ac8a4f2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "385c1b82868a9069df03",
+      "target": "d93c45218e8d5014b475",
+      "type": "NoFilter"
+    },
+    {
+      "source": "385c1b82868a9069df03",
+      "target": "f330a73cbbdf5467ae5c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d93c45218e8d5014b475",
+      "target": "385c1b82868a9069df03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d93c45218e8d5014b475",
+      "target": "f330a73cbbdf5467ae5c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f330a73cbbdf5467ae5c",
+      "target": "385c1b82868a9069df03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f330a73cbbdf5467ae5c",
+      "target": "d93c45218e8d5014b475",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -322,8 +322,10 @@ class DemoService(Service):
             self._write('recording-' + case['id'], recording)
         except Exception as error:
             # Never leak the provider exception, command environment or credential.
-            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Unresolved',
-                        'explanation': 'The run did not finish. Its private capture is retained; use a labelled replay.', 'evidence': []})
+            before_start=type(error).__name__=='BeforeStartError'
+            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Failed to start' if before_start else 'Run failed',
+                        'explanation': ('The investigation could not start. No worker was launched and no answer was produced. The launch error has been retained for diagnosis.' if before_start else
+                                        'The investigation did not finish. This is a run failure, not an answer to your question. Its capture has been retained for diagnosis.'), 'evidence': []})
         finally:
             done.set()
             case['elapsed_seconds'] = round(time.monotonic() - started, 2)
@@ -344,12 +346,37 @@ def browser_app(service, auth, *, port, assets, tickets):
             start('403 Forbidden', [('Content-Type', 'text/plain'), ('Content-Length', str(len(raw)))])
             return [raw]
         path = env.get('PATH_INFO', '')
+        if path == '/v1/session':
+            path='/v1/health';env=dict(env,PATH_INFO=path)
         if path.startswith('/v1/'):
             if env.get('REQUEST_METHOD') == 'POST' and env.get('HTTP_X_DIA_DEMO') != '1':
                 start('403 Forbidden', [('Content-Type', 'application/json')]); return [b'{"error":"SAME_ORIGIN_HEADER_REQUIRED"}']
             env = dict(env, HTTP_AUTHORIZATION='Bearer ' + auth._token)
-            return api(env, start)
-        allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
+            display_name = getattr(auth, 'display_name', None)
+            if not display_name: return api(env, start)
+            if env.get('REQUEST_METHOD') == 'POST' and path == '/v1/investigations':
+                from .investigation_api import MAX_BODY
+                try:
+                    length=int(env.get('CONTENT_LENGTH','0'))
+                    if not 0 < length <= MAX_BODY: raise ValueError()
+                    submitted=json.loads(env['wsgi.input'].read(length))
+                    submitted['requester']=auth.principal
+                    payload=json.dumps(submitted).encode('utf8')
+                except (ValueError,TypeError):
+                    start('400 Bad Request',[('Content-Type','application/json')]);return [b'{"error":"INVALID_REQUEST"}']
+                env.update({'wsgi.input':io.BytesIO(payload),'CONTENT_LENGTH':str(len(payload))})
+            response=[]
+            raw=b''.join(api(env,lambda status,headers:response.append((status,headers))))
+            from .demo_cloud_auth import display_people
+            body=display_people(json.loads(raw),legacy_name=display_name)
+            if path=='/v1/health':
+                body['principal']=display_name
+                body['initials']=''.join(word[0].upper() for word in display_name.split()[:2])
+            raw=json.dumps(body,ensure_ascii=False).encode('utf8')
+            status,headers=response[0]
+            start(status,[(k,v) for k,v in headers if k.lower()!='content-length']+[('Content-Length',str(len(raw)))])
+            return [raw]
+        allowed = {'/estate-routing.js': ('estate-routing.js', 'text/javascript'), '/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
         font = re.fullmatch(r'/fonts/([a-z-]+-\d+\.(?:ttf|woff2))', path)
         if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json') and not font:
             start('404 Not Found', [('Content-Type', 'text/plain')]); return [b'Not found']
