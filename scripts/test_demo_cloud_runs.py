@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from unittest.mock import Mock,MagicMock
+from unittest.mock import Mock,MagicMock,patch
 from investigator.demo_cloud_runs import RunControl,CloudHarnessRunner
 
 class RunControlTests(unittest.TestCase):
@@ -29,6 +29,34 @@ class RunControlTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'35USD'):runner.admit({},case_id='a'*32)
             controls.release.assert_called_once_with('a'*32)
             runner.prepare.assert_not_called()
+
+    def test_stale_cost_refuses_and_releases_before_prepare(self):
+        from investigator.demo_cloud_budget import Budget
+        budget=Budget(Mock(),round_start=0,cash_at_start=20000000,
+                      estates={'practice':{'runner':{'platform_cost_observation':{'observed_at':0}}}})
+        with tempfile.TemporaryDirectory() as root:
+            controls=Mock()
+            runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:0,
+                                      round_start=0,admit=budget.admit,progress=Mock())
+            with self.assertRaisesRegex(ValueError,'OBSERVATION_STALE'):
+                runner.admit({'estate_id':'practice'},case_id='b'*32)
+            controls.release.assert_called_once_with('b'*32)
+            runner.prepare.assert_not_called()
+            self.assertEqual(runner.claims,{})
+
+    def test_only_proven_prestart_failure_releases_claim(self):
+        from investigator.demo_runner import HarnessRunner
+        from investigator.adapters.demo_cloud_launcher import BeforeStartError
+        for error,released in [(BeforeStartError('502 before start'),True),(TimeoutError('start uncertain'),False)]:
+            with self.subTest(error=type(error).__name__),tempfile.TemporaryDirectory() as root:
+                controls=Mock()
+                runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:0,
+                                          round_start=0,admit=lambda _: {},progress=Mock())
+                runner.admit({},case_id='c'*32)
+                with patch.object(HarnessRunner,'run',side_effect=error),self.assertRaises(type(error)):
+                    runner.run({},case_id='c'*32,emit=Mock())
+                self.assertEqual(controls.release.called,released)
+                self.assertEqual('c'*32 in runner.claims,not released)
 
     def test_restart_never_clears_server_claim(self):
         with tempfile.TemporaryDirectory() as root:

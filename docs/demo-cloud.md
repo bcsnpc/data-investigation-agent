@@ -234,3 +234,9 @@ Screenshots from mocked Edge: .local/demo-kit/history-stop/history.png and
 stopping.png. No AI calls or live test tickets.
 
 Release evidence:126 demo tests passed,then56 focused cloud tests passed after two additional coverage tests. Mocked Edge passed history ordering/search/clear and named Stop with pending confirmation. Web image CI46963058484 passed (network-disabled self-test). Azure revision dia-demo-web--0000013 is ready. Engine/worker image unchanged. No live stop was exercised; the named-execution transport is mock-tested and its scoped role is read back. See demo-history-stop-release.json.
+
+
+### Failed-launch lock repair — 2 December 2026
+The failed HealthNet launch retained admission although its stale platform-cost observation refused submission before any Azure start. Reconciled only that exact admission after checking FAILED status and absence of an execution reference; original history and charges remain. Fresh native December platform cost was $0.0026398384 (rounded up to 2,640 microdollars). Published a hash-verified manifest changing only the platform cost observations; images, limits and permissions unchanged. Execution-list GET returned 502, recorded separately; this is not proof that all Azure jobs are idle. Existing launch concurrency checks remain mandatory.
+
+Cloud admission now checks observation freshness before preparation; a stale check releases its pre-submission claim. Regression tests prove no prepare/start and no retained claim, while uncertain/restart claims remain protected. The UI explains failed launch reconciliation separately from the Stop run action available on a running investigation. No ticket, query or model call was made.

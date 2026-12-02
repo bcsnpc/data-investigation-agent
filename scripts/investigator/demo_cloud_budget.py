@@ -13,6 +13,11 @@ class Budget:
             return sum(int(self.state._totals(db,r[0])['charged'])+pending_exposure(self.state,db,r[0]) for r in names)
 
     def admit(self, request):
+        # Refuse stale deployment observations before reserving a durable run.
+        estate_config=self.estates.get(request["estate_id"], {})
+        observation=estate_config.get("runner", {}).get("platform_cost_observation")
+        if observation is not None and time.time()-float(observation["observed_at"])>86400:
+            raise ValueError("RUNNER_PLATFORM_COST_OBSERVATION_STALE")
         from .provider_budget import report
         from .build_phase import shared_physical_rows,physical_status
         if self.cash_at_start-(self.total()-self.round_start)<12000000:

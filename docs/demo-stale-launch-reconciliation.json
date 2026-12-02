@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-02T20:35:28.528319+00:00",
+  "case_id": "b9caaf0cec794295ac71d8e867ace4e4",
+  "attempt_id": "8eeec60c53cb4a62b2a43da66086bf34",
+  "claim_released": true,
+  "reason": "Recorded SUBMIT ValueError RUNNER_PLATFORM_COST_OBSERVATION_STALE occurs before launch POST; no execution reference; failed UI record retained",
+  "manifest_reference": "3febc0b71a689b63e9a3b768b472adab076f484a987dd6721122aa884150a0b3@demo-kit/runner/web-assets/manifest/3febc0b71a689b63e9a3b768b472adab076f484a987dd6721122aa884150a0b3.json",
+  "previous_manifest_reference": "0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce@demo-kit/runner/web-assets/manifest/0690743222e1f178a94a7c9134e3d24292087b1d2e9fc19f6d8eb97f30f42dce.json",
+  "platform_charged_microdollars": 2640,
+  "observed_at": 1796243516.4698257,
+  "images_unchanged": true,
+  "new_tickets": 0,
+  "model_calls": 0,
+  "execution_list_http": 502,
+  "deployment_patch_http": 202
+}
