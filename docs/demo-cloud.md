@@ -232,3 +232,5 @@ The transport uses Microsoft's named-execution endpoint:
 https://learn.microsoft.com/en-us/rest/api/resource-manager/containerapps/jobs/stop-execution?view=rest-resource-manager-containerapps-2025-07-01
 Screenshots from mocked Edge: .local/demo-kit/history-stop/history.png and
 stopping.png. No AI calls or live test tickets.
+
+Release evidence:126 demo tests passed,then56 focused cloud tests passed after two additional coverage tests. Mocked Edge passed history ordering/search/clear and named Stop with pending confirmation. Web image CI46963058484 passed (network-disabled self-test). Azure revision dia-demo-web--0000013 is ready. Engine/worker image unchanged. No live stop was exercised; the named-execution transport is mock-tested and its scoped role is read back. See demo-history-stop-release.json.
