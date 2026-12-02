@@ -26,6 +26,19 @@ const x=d.summary({explanation:'The number is unchanged. It is read directly.\nH
         result=subprocess.run(['node','-e',script],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
 
+    def test_lineage_drawer_and_compact_limitations(self):
+        source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        script=r"""
+const assert=require('node:assert/strict'),d=require(SOURCE);
+assert.equal(d.objectName('warehouse gold / dbo.movement_values'),'movement_values');
+const nodes=[{id:'v',layer:'Report',kind:'VISUAL',label:'Movement Units'},{id:'m',layer:'Model',kind:'MEASURE',label:'Handled Quantity'},{id:'t',layer:'Model',kind:'TABLE',label:'Activity'},{id:'c',layer:'Model',kind:'COLUMN',label:'movement_id'},{id:'u',layer:'Model',label:'product_name'},{id:'g',layer:'Gold',kind:'TABLE',label:'dbo.movement_values'}];
+assert.deepEqual(d.drawerNodes({nodes,edges:[]},[],null).map(n=>n.id),['v','m','t','g']);
+const result={display:{conclusion:{undecided:['established=false.','coverage_complete=true.','The date could not be confirmed.','The earlier version was unavailable.','Another limitation.']}}};
+const text=d.answerContent(result);assert.equal(text.limits.length,2);assert.doesNotMatch(text.limits.join(' '),/=true|=false|[a-z]+_[a-z]+/);assert.match(text.allLimits.join(' '),/established=false/);
+""".replace('SOURCE',json.dumps(str(source)))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_number_trail_excludes_fields_and_side_inputs(self):
         source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
         script=r"""

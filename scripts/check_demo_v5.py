@@ -49,7 +49,7 @@ def main():
     def content_check():
      page.wait_for_timeout(60)
      text=page.locator('body').inner_text()
-     assert page.locator('.lin').evaluate('(n)=>n.scrollWidth<=n.clientWidth+1'),(entry['id'],'lineage overflow')
+     assert not re.search(r'=\s*(?:true|false)|\b[a-z]+_[a-z_]+\s*[:=]\s*(?:true|false)',page.locator('#answer').inner_text(),re.I),(entry['id'],'answer flag')
      assert page.locator('.step>div').evaluate_all('(nodes)=>nodes.filter(n=>n.getClientRects().length).every(n=>n.getBoundingClientRect().width>150)'),(entry['id'],'squeezed activity')
      assert not re.search(r'[{]|\[\{|":|\b(?=[0-9a-f]*[a-f])[0-9a-f]{9,}\b|native:|query:|case-evidence:|fabric://|sql://|Verdict class|Findings per layer|Catalog bookkeeping|attestation|provenance|collector|observational snapshots',text,re.I),(entry['id'],text)
      assert '1 rows'not in text
@@ -67,7 +67,16 @@ def main():
     assert page.locator('.trail-item').count()<=7
     trail_text=page.locator('#number-trail').inner_text();assert 'Not checked'not in trail_text and 'not traced'not in trail_text
     for value in page.locator('.trail-value').all_text_contents():assert numeric(value)<=numeric(proof),(entry['id'],'trail value without evidence',value)
-    assert not page.locator('#full-lineage').evaluate('(n)=>n.open')
+    assert not page.locator('#lineage-drawer').is_visible()
+    if page.locator('.trail-item').count():
+     page.locator('.lineage-link').click();assert page.locator('#lineage-drawer').is_visible()
+     assert page.locator('#lineage-drawer').bounding_box()['width']==480
+     drawer_folder=out/'drawer';drawer_folder.mkdir(exist_ok=True)
+     if entry['id'] in ['2100e291cb8f4aa3a49643f73067ec7f','99a6af314754409db36e060e04d45227']:
+      page.screenshot(path=str(drawer_folder/(entry['id']+'.png')),full_page=True)
+     page.keyboard.press('Escape');assert not page.locator('#lineage-drawer').is_visible()
+     page.locator('.trail-box').first.click();assert page.locator('#lineage-drawer').is_visible()
+     page.locator('#close-lineage').click()
     page.locator('#number-trail').screenshot(path=str(trail_folder/(entry['id']+'-finished.png')))if page.locator('#number-trail').is_visible()else None
     content_check();page.evaluate('scrollTo(0,0)');page.screenshot(path=str(folder/'finished.png'),full_page=True)
     for viewport in [{'width':1366,'height':768},{'width':1920,'height':1080},{'width':390,'height':844}]:
