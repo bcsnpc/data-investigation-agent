@@ -95,6 +95,28 @@ class PauseTests(unittest.TestCase):
 
 
 class InflightPauseTests(unittest.TestCase):
+    def test_heartbeat_is_emitted_while_the_existing_runner_is_alive(self):
+        from test_demo_kit import DemoTests
+        from threading import Event
+        import time
+        setup=DemoTests();setup.setUp();self.addCleanup(setup.doCleanups)
+        release=Event();self.addCleanup(release.set)
+        setup.runner.run=lambda *a,**k:(release.wait(15) or {'status':'ANSWERED'})
+        def run(*args,**kwargs):
+            release.wait(15)
+            return {'conclusion':'AS DESIGNED','business':'Read finished.','case':{'queries':[]}}
+        setup.runner.run=run
+        _,raw=setup.call('/v1/investigations',setup.submitted);path=json.loads(raw)['status_url'];deadline=time.monotonic()+8
+        while time.monotonic()<deadline:
+            state=json.loads(setup.call(path)[1])
+            if any(e['phase']=='Heartbeat' for e in state['progress']):break
+            time.sleep(.05)
+        self.assertTrue(any(e['phase']=='Heartbeat' for e in state['progress']))
+        release.set()
+        for _ in range(100):
+            if json.loads(setup.call(path)[1])['status']=='COMPLETED':break
+            time.sleep(.01)
+
     def test_worker_question_reply_never_admits_or_launches_again(self):
         from test_demo_kit import DemoTests
         from threading import Event

@@ -272,6 +272,11 @@ class DemoService(Service):
             from .demo_projection import event as project_event
             clean = project_event({k: deepcopy(event[k]) for k in ('phase', 'label', 'evidence_id', 'layer', 'value', 'query', 'at', 'layer_name', 'object', 'duration_seconds', 'error_class', 'retry_planned', 'evidence_ids', 'definition', 'graph', 'detail') if k in event})
             with self.lock:
+                if clean.get('graph'):
+                    from .demo_projection import estate_graph
+                    clean['graph']=estate_graph(clean['graph'],self.estates[case['estate_id']])
+                    case['display_layer_map']=clean['graph'].get('layers',{})
+                if clean.get('layer') in case.get('display_layer_map',{}):clean['layer_name']=case['display_layer_map'][clean['layer']]
                 if clean.get('phase')=='Question': self._ask(case,clean['value'])
                 if clean.get('phase')=='Assumption':
                     case['status']='RUNNING';case.pop('question',None)
@@ -294,6 +299,11 @@ class DemoService(Service):
                     with self.lock: self._ask(case, question)
                     return
             result = present(raw)
+            from .demo_projection import estate_graph
+            result['display']['graph']=estate_graph(result['display']['graph'],self.estates[case['estate_id']])
+            mapping=result['display']['graph'].get('layers',{})
+            for q in result['display']['queries']:
+                if q.get('native_layer') in mapping:q['layer']=mapping[q['native_layer']]
             status = 'INTERRUPTED' if result.get('status') in ('INTERRUPTED', 'FAILED', 'HELD') else 'COMPLETED'
             case.update(status=status, result=result)
             case['attempts'][-1].update(status=status, result=deepcopy(result))

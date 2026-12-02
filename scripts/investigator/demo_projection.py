@@ -31,7 +31,7 @@ def query(row, context):
     objects = {o['id']: o for x in context.get('layers', {}).values() for o in x.get('objects', []) if o.get('id')}
     names = [objects[a].get('name', '') for a in row.get('asset_ids', []) if a in objects]
     return dict(id=row.get('id'), kind='DAX' if re.match(r'\s*(EVALUATE|DEFINE)', row.get('text', ''), re.I) else 'SQL',
-                layer=label, object=plain(' / '.join(dict.fromkeys(names))) or label,
+                layer=label, native_layer=row.get('layer'), object=plain(' / '.join(dict.fromkeys(names))) or label,
                 text=row.get('executed_text') or row.get('text'), duration_seconds=row.get('duration_seconds'),
                 rows=deepcopy(rows[:5]) if isinstance(rows, list) else [],
                 row_count=row.get('row_count', len(rows) if isinstance(rows, list) else None),
@@ -85,7 +85,7 @@ def graph(context, queries=()):
         lid = assets.get(asset, (owners.get(n.get('owner')), {}))[0]
         layer = 'Report' if n['kind'] == 'VISUAL' else 'Model' if n['kind'] == 'MEASURE' else role(lid, context) if lid else ('Build step' if n['kind'] == 'QUERY_STEP' else '')
         if n.get('owner') in {x.get('owner') for x in nodes if x.get('kind')=='MODEL'}: layer='Model' if n['kind']!='VISUAL' else 'Report'
-        result.append(dict(id=n['id'], label=plain(n['label']), layer=layer, asset_id=asset,
+        result.append(dict(id=n['id'], label=plain(n['label']), layer=layer, layer_id=lid, asset_id=asset, kind=n['kind'],
                            provenance=deepcopy(n.get('provenance', {})), state='unchecked'))
     visible = {n['id'] for n in result}
     edges = []
@@ -109,10 +109,32 @@ def graph(context, queries=()):
             if any(n.get('asset_id') == asset for n in result): continue
             item = assets.get(asset, (row.get('layer'), {}))[1]
             if not item: continue
-            result.append(dict(id=asset, asset_id=asset, label=plain(item.get('name')), layer=role(row.get('layer'), context), state='unchecked'))
+            result.append(dict(id=asset, asset_id=asset, label=plain(item.get('name')), layer_id=row.get('layer'), layer=role(row.get('layer'), context), state='unchecked'))
     return dict(nodes=result, edges=edges, gaps=deepcopy(path.get('stops', [])),
                 layers={lid:role(lid,context) for lid in context.get('layers',{})},
                 qualification='Native definition dependencies; execution and freshness require separate evidence.')
+
+
+def estate_graph(value, estate):
+    """Display roles from exact configured native addresses, never fuzzy object names."""
+    value=deepcopy(value)
+    aliases={'source':'Source app','bronze':'Bronze','silver':'Silver','gold':'Gold','model':'Model','report':'Report'}
+    configured={}
+    for name,layer in estate.get('layers',{}).items():
+        for asset in layer.get('objects',[]):
+            root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
+            configured.setdefault(root,set()).add(aliases.get(name,name))
+    for node in value.get('nodes',[]):
+        asset=node.get('asset_id','')
+        root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
+        roles=configured.get(root,set())
+        if len(roles)==1:
+            node['layer']=next(iter(roles))
+            if node.get('layer_id'):value['layers'][node['layer_id']]=node['layer']
+        elif node.get('kind')=='VISUAL':node['layer']='Report'
+        elif node.get('kind')=='MEASURE':node['layer']='Model'
+        elif node.get('kind')=='QUERY_STEP':node['layer']='Build step'
+    return value
 
 
 def presentation(body):
