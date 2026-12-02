@@ -65,7 +65,7 @@ function draw(){
  });
 }
 function showEvents(all,display){events=all;view=display||view;if(view?.graph)graph=view.graph;
- for(let ix=seen;ix<all.length;ix++){const e=all[ix];if(e.phase==='Heartbeat')continue;if(e.phase==='Path'&&e.graph)graph=e.graph;if(e.phase==='Pick target')targetFound=true;if(e.phase==='Understand'&&e.value?.reported_figure?.value!=null)reported=Number(e.value.reported_figure.value);if(e.phase==='Query'){
+ for(let ix=seen;ix<all.length;ix++){const e=all[ix];if(e.phase==='Heartbeat')continue;if(['Query started','Query'].includes(e.phase)){for(const id of e.detail?.asset_ids||[]){if(!graph.nodes.some(n=>n.asset_id===id)&&graph.objects?.[id])graph.nodes.push({...graph.objects[id]});}}if(e.phase==='Path'&&e.graph)graph=e.graph;if(e.phase==='Pick target')targetFound=true;if(e.phase==='Understand'&&e.value?.reported_figure?.value!=null)reported=Number(e.value.reported_figure.value);if(e.phase==='Query'){
  const d=view?.queries?.find(q=>q.id===e.evidence_id)||{id:e.evidence_id,layer:e.layer_name||graph.layers?.[e.layer]||e.layer,object:e.object,text:e.query,rows:e.value,duration_seconds:e.duration_seconds,error_class:e.error_class,asset_ids:e.detail?.asset_ids||[],status:e.detail?.status,read_only:true,kind:/EVALUATE|DEFINE/i.test(e.query||'')?'DAX':'SQL'};
  if(!queries.some(q=>q.id===d.id))queries.push(d);
  }

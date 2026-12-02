@@ -114,6 +114,8 @@ def graph(context, queries=()):
             result.append(dict(id=asset, asset_id=asset, label=plain(item.get('name')), layer_id=row.get('layer'), layer=role(row.get('layer'), context), state='unchecked'))
     return dict(nodes=result, edges=edges, gaps=deepcopy(path.get('stops', [])),
                 layers={lid:role(lid,context) for lid in context.get('layers',{})},
+                objects={identity:{'id':identity,'asset_id':identity,'label':plain(item.get('name')),
+                         'layer':role(lid,context),'layer_id':lid} for identity,(lid,item) in assets.items()},
                 qualification='Native definition dependencies; execution and freshness require separate evidence.')
 
 
@@ -136,6 +138,12 @@ def estate_graph(value, estate):
         elif node.get('kind')=='VISUAL':node['layer']='Report'
         elif node.get('kind')=='MEASURE':node['layer']='Model'
         elif node.get('kind')=='QUERY_STEP':node['layer']='Build step'
+    for obj in value.get('objects',{}).values():
+        asset=obj['asset_id'];root=asset.split('/table/')[0] if '/table/' in asset else asset.split('/object/')[0]
+        roles=configured.get(root,set())
+        if len(roles)==1:
+            obj['layer']=next(iter(roles))
+            if obj.get('layer_id'):value['layers'][obj['layer_id']]=obj['layer']
     return value
 
 
