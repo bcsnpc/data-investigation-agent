@@ -25,11 +25,18 @@ def role(layer, context):
     return plain(label)
 
 
+def native_name(item):
+    if item.get('name'):return item['name']
+    metadata=item.get('metadata',{})
+    name=metadata.get('name')
+    return '.'.join(x for x in (metadata.get('schema_name'),name) if x) if name else ''
+
+
 def query(row, context):
     rows = (row.get('result') or {}).get('rows')
     label = role(row.get('layer'), context)
     objects = {o['id']: o for x in context.get('layers', {}).values() for o in x.get('objects', []) if o.get('id')}
-    names = [objects[a].get('name', '') for a in row.get('asset_ids', []) if a in objects]
+    names = [native_name(objects[a]) for a in row.get('asset_ids', []) if a in objects]
     container=context.get('layers',{}).get(row.get('layer'),{}).get('label','')
     return dict(id=row.get('id'), kind='DAX' if re.match(r'\s*(EVALUATE|DEFINE)', row.get('text', ''), re.I) else 'SQL',
                 layer=label, native_layer=row.get('layer'), object=plain(' / '.join(dict.fromkeys([container,*names]))) or label,
@@ -111,10 +118,10 @@ def graph(context, queries=()):
             if any(n.get('asset_id') == asset for n in result): continue
             item = assets.get(asset, (row.get('layer'), {}))[1]
             if not item: continue
-            result.append(dict(id=asset, asset_id=asset, label=plain(item.get('name')), layer_id=row.get('layer'), layer=role(row.get('layer'), context), state='unchecked'))
+            result.append(dict(id=asset, asset_id=asset, label=plain(native_name(item)), layer_id=row.get('layer'), layer=role(row.get('layer'), context), state='unchecked'))
     return dict(nodes=result, edges=edges, gaps=deepcopy(path.get('stops', [])),
                 layers={lid:role(lid,context) for lid in context.get('layers',{})},
-                objects={identity:{'id':identity,'asset_id':identity,'label':plain(item.get('name')),
+                objects={identity:{'id':identity,'asset_id':identity,'label':plain(native_name(item)),
                          'layer':role(lid,context),'layer_id':lid} for identity,(lid,item) in assets.items()},
                 qualification='Native definition dependencies; execution and freshness require separate evidence.')
 

@@ -33,6 +33,8 @@ class ProjectionTests(unittest.TestCase):
         p=query(row,{});self.assertEqual(p['text'],row['executed_text']);self.assertEqual(len(p['rows']),5)
         self.assertEqual(p['row_count'],8);self.assertEqual(p['duration_seconds'],1.2)
         self.assertIsNone(query({},{} )['text'])
+        context={'layers':{'s':{'label':'Application','objects':[{'id':'native-table','metadata':{'schema_name':'app','name':'entries'}}]}}}
+        self.assertEqual(query({'layer':'s','asset_ids':['native-table']},context)['object'],'Application / app.entries')
 
     def test_missing_fields_not_invented_and_no_reference_is_called_definition_read(self):
         self.assertEqual(definitions({'evidence':{'id':{'kind':'RETAINED_DEFINITION_REFERENCE'}}}),[])
