@@ -5,6 +5,28 @@ import unittest
 from pathlib import Path
 
 class DisplayTests(unittest.TestCase):
+    def test_saved_ratio_display_uses_visual_binding_and_preserves_decimals(self):
+        root=Path(__file__).resolve().parents[1]
+        script=r"""
+const a=require('node:assert/strict'),d=require(SOURCE),p=require(FIXTURE);
+const trail=d.numberTrail(p.graph,p.queries,null,p);
+a.deepEqual(trail.items.map(x=>[x.layer,x.name,x.value]),[['Model','Inbound Fraction',0.6174496644295302],['Report','Receipt Share',0.6174496644295302]]);
+const drawer=d.drawerNodes(p.graph,p.queries,null,p);a.equal(drawer.find(x=>x.label==='Handled Quantity').value,149);a.equal(drawer.find(x=>x.label==='Inbound Quantity').value,92);a.equal(drawer.find(x=>x.label==='Inbound Fraction').value,0.6174496644295302);
+const answer=d.answerContent({display:p}).lead.join(' ');
+a.match(answer,/92 of the 149/);a.match(answer,/0.6174/);a.match(answer,/0.62/);a.match(answer,/0.67.*6 of 9/);
+a.equal(d.sentences('The share is 0.62 for this selection. Next sentence.',1),'The share is 0.62 for this selection.');
+p.queries[1].rows[0]['[Inbound Fraction]']=null;
+a.equal(d.recreatedMetric(p.graph,p.queries).value,null);
+delete p.queries[1].rows[0]['[Inbound Fraction]'];
+a.equal(d.recreatedMetric(p.graph,p.queries),null);
+a.equal(d.numberTrail(p.graph,p.queries).items.length,0);
+a.equal(d.comparisonSummary(p.graph,p.queries).model,null);
+p.graph.edges=[];a.equal(d.numberTrail(p.graph,p.queries).items.length,0);
+a.deepEqual(d.answerContent({display:{conclusion:{direct_answer:'Unproven 0.99.'},queries:[]}}).lead,[]);
+""".replace('SOURCE',json.dumps(str(root/'apps/demo-kit/v4.js'))).replace('FIXTURE',json.dumps(str(root/'tests/fixtures/demo-receipt-share-display.json')))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_selected_blank_does_not_become_record_value_or_zero_gap(self):
         source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
         script=r"""

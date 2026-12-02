@@ -227,6 +227,26 @@ class BrowserNavigationTests(unittest.TestCase):
         self.page.locator('#live').wait_for();self.assertEqual(len(self.posts),1);release.set();self.completed()
         self.assertEqual(self.errors,[])
 
+    def test_new_case_and_reply_reset_activity_clock(self):
+        from threading import Event
+        release=Event();self.addCleanup(release.set)
+        def run(request,*,case_id,emit):
+            release.wait(20)
+            return {'conclusion':'AS DESIGNED','business':'Mock read completed.','case':{'queries':[]}}
+        self.setup.runner.run=run
+        self.page.evaluate('window.realNow=Date.now;Date.now=()=>window.realNow()+900000')
+        self.submit();self.page.locator('.opt').first.wait_for()
+        self.page.evaluate('Date.now=()=>window.realNow()+1800000')
+        self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click()
+        self.page.locator('#live').wait_for()
+        age=self.page.locator('#live small').inner_text()
+        self.assertLess(int(age.split('for ')[1].split('s')[0]),10)
+        self.assertNotIn('Still working: waiting',self.page.locator('#current-action').inner_text())
+        release.set();self.completed()
+        self.page.locator('#newbtn').click();self.setup.runner.clarify=lambda _:None
+        self.page.evaluate('Date.now=()=>window.realNow()+2700000')
+        self.submit();self.completed();self.assertEqual(self.errors,[])
+
     def test_reply_error_retry_keeps_choices(self):
         self.submit();self.page.locator('.opt').first.wait_for()
         self.page.route('**/replies',lambda r:r.fulfill(status=400,content_type='application/json',body='{"error":"Reply was not accepted"}'),times=1)
