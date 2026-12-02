@@ -99,6 +99,17 @@ class CloudHarnessRunner(HarnessRunner):
             # it has not invoked prepare or submitted a job at this point.
             self.controls.release(case_id);self.owned_case=None;raise
 
+    def run(self, request, *, case_id, emit):
+        from .adapters.demo_cloud_launcher import BeforeStartError
+        try:return super().run(request,case_id=case_id,emit=emit)
+        except BeforeStartError:
+            # The cloud transport proves no start POST was attempted.
+            # A dispatch timeout never has this type and keeps its claim.
+            with self.lock:
+                self.claims.pop(case_id,None)
+                self._claims()
+            raise
+
     def _claims(self):
         super()._claims()
         if self.owned_case and self.owned_case not in self.claims:

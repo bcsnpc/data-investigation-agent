@@ -58,10 +58,15 @@ def descriptor_bootstrap(base, blueprint, descriptor, materializer_source):
     return base.replace(original, prelude+original)
 
 
+class BeforeStartError(RuntimeError):
+    """The transport has not attempted the Azure start POST."""
+
+
 class ManagedIdentityCommands:
     """No subprocess or az login: exact allowed control commands become ARM calls."""
     def __init__(self, transport, bootstrap, *, record=lambda value:None):
         self.transport, self.bootstrap, self.record = transport, bootstrap, record
+        self.start_attempted = False
 
     def __call__(self, args, **kwargs):
         def option(name): return args[args.index(name)+1]
@@ -87,6 +92,7 @@ class ManagedIdentityCommands:
             template = json.loads(Path(option('--body').removeprefix('@')).read_bytes())
             template, proof = file_template(template,self.bootstrap)
             self.record(proof)
+            self.start_attempted = True  # Set BEFORE dispatch: a timeout remains uncertain.
             result = self.transport.start(template)
             self.record({'kind':'CLOUD_JOB_STARTED','execution_name':result.get('name'),
                          'run_id':proof['run_id'],'image':proof['image']})
@@ -111,4 +117,13 @@ class ManagedIdentityCommands:
 def user(runner, transport, bootstrap, *, control=lambda value:None):
     from .investigator_harness_user import AzureCLIUser
     commands = ManagedIdentityCommands(transport,bootstrap,record=control)
-    return AzureCLIUser(runner,execute=commands,fetch=commands.fetch,control=control)
+    result = AzureCLIUser(runner,execute=commands,fetch=commands.fetch,control=control)
+    original_submit = result.submit
+    def submit(ticket):
+        try:return original_submit(ticket)
+        except Exception as error:
+            if not commands.start_attempted:
+                raise BeforeStartError(str(error)) from error
+            raise
+    result.submit = submit
+    return result
