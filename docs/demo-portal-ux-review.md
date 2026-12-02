@@ -1,4 +1,4 @@
-﻿# Ticket portal UX review — 2026-12-01
+# Ticket portal UX review — 2026-12-01
 
 Scope: presentation and client interactions only. No live investigations, SQL/DAX reads, provider calls, engine changes or image deployments.
 
@@ -15,6 +15,6 @@ Changes:
 - New events follow only while the reader is following the thread; scrolling back exposes a jump-to-latest control. No artificial percentage or synthetic investigation progress.
 - Better focus, skip link, touch targets, read-only evidence drawers and long-value wrapping.
 
-Testing uses the isolated replay server (no live runner installed) and mock-runner browser tests. 41 focused tests passed, including keyboard selection, explicit submission, free-text replies, duplicate prevention, late-response races, navigation/reload, interrupted results and desktop/mobile single-scroll layout. Replay screenshots/checks are in .local/demo-kit/ui-screens-v4. A mobile overflow found during replay testing was fixed by wrapping long evidence values.
+Testing uses the isolated replay server (no live runner installed) and mock-runner browser tests. 41 focused tests passed; an additional browser regression passed for preserving scroll position when reading older activity, including keyboard selection, explicit submission, free-text replies, duplicate prevention, late-response races, navigation/reload, interrupted results and desktop/mobile single-scroll layout. Replay screenshots/checks are in .local/demo-kit/ui-screens-v4. A mobile overflow found during replay testing was fixed by wrapping long evidence values.
 
 Worker, API contracts, evaluator, prompts and answer evidence unchanged. Existing fallback and frozen images retained. Draft PR #439 only; no merge/tag.

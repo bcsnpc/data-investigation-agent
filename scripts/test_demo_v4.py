@@ -268,6 +268,22 @@ class BrowserNavigationTests(unittest.TestCase):
         self.assertEqual(len(self.setup.runner.calls),1)
         self.assertEqual(self.errors,[])
 
+    def test_reading_older_activity_does_not_autoscroll(self):
+        from threading import Event
+        release=Event();self.addCleanup(release.set);self.setup.runner.clarify=lambda _:None
+        def run(request,*,case_id,emit):
+            self.setup.runner.calls.append(request)
+            for i in range(24):emit({'phase':'Planning started','sentence':'Checking the recorded path.'})
+            release.wait(30)
+            emit({'phase':'Planning finished','sentence':'Finished the recorded check.'})
+            return {'conclusion':'AS DESIGNED','business':'Mock check complete.','case':{'queries':[]}}
+        self.setup.runner.run=run;self.submit();self.page.locator('#live').wait_for()
+        self.page.mouse.wheel(0,-5000);self.page.wait_for_timeout(200)
+        before=self.page.evaluate('scrollY');release.set();self.page.locator('#developers').wait_for()
+        self.assertTrue(self.page.locator('#latest').is_visible())
+        self.assertLessEqual(self.page.evaluate('scrollY'),before+10)
+        self.page.locator('#latest').click();self.assertTrue(self.page.locator('#latest').is_hidden())
+
     def test_portal_mobile_and_desktop_have_one_page_scroll(self):
         self.setup.runner.clarify=lambda _:None
         self.submit();self.page.locator('#developers').wait_for()
