@@ -38,18 +38,20 @@ class History:
             raise
         finally: connection.close()
 
-    def list(self, *, search='', verdict=None, estate=None, requester=None, limit=100):
+    def list(self, *, search='', verdict=None, estate=None, requester=None, status=None, limit=100):
         if not isinstance(limit,int) or not 1 <= limit <= 100: raise ValueError('HISTORY_PAGE_BOUND')
         clauses, parameters = [], []
         if search:
+            search = re.sub(r'^DIA-', '', search.strip(), flags=re.I)
             escaped = search.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')
-            clauses.append("lower(ticket_text) LIKE "+self.placeholder+" ESCAPE '\\'")
-            parameters.append('%'+escaped.lower()+'%')
-        for name, value in [('verdict',verdict),('estate',estate),('requester_name',requester)]:
+            fields=('id','title','ticket_text','estate','requester_name')
+            clauses.append('('+' OR '.join("lower("+f+") LIKE "+self.placeholder+" ESCAPE '\\'" for f in fields)+')')
+            parameters.extend(['%'+escaped.lower()+'%']*len(fields))
+        for name, value in [('verdict',verdict),('estate',estate),('requester_name',requester),('status',status)]:
             if value is not None: clauses.append(name+'='+self.placeholder); parameters.append(value)
         sql = 'SELECT '+','.join(COLUMNS)+' FROM dia_web.investigations'
         if clauses: sql += ' WHERE '+' AND '.join(clauses)
-        sql += ' ORDER BY started_at DESC, id DESC LIMIT '+self.placeholder
+        sql += " ORDER BY NULLIF(started_at,'')::timestamptz DESC NULLS LAST, id DESC LIMIT "+self.placeholder
         parameters.append(limit)
         connection = self.connect()
         try:

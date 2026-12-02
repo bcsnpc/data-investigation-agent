@@ -5,6 +5,13 @@ from investigator.adapters.demo_cloud_transport import CloudTransport, input_rol
 
 
 class TransportTests(unittest.TestCase):
+    def test_stop_is_execution_specific_and_accepts_empty_202(self):
+        self.session.request.return_value.status_code=202
+        self.assertTrue(self.transport.stop('job-test-123')['accepted'])
+        method,url=self.session.request.call_args.args
+        self.assertEqual(method,'POST')
+        self.assertIn('/jobs/job-test/executions/job-test-123/stop?',url)
+        with self.assertRaises(ValueError):self.transport.stop('../job-dia-graph-scan')
     def setUp(self):
         self.credential = Mock()
         self.credential.get_token.return_value.token = 'never-log-token'

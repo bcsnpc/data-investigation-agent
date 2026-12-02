@@ -142,7 +142,7 @@ def create_app(service, auth, *, port):
     def app(env, start):
         status, body, principal, identity = 500, {'error': 'INTERNAL_ERROR'}, None, None
         method, path = env.get('REQUEST_METHOD', ''), env.get('PATH_INFO', '')
-        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/(?:result|replies))?', path)
+        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/(?:result|replies|stop))?', path)
         route = '/v1/investigations/{id}' + (match[2] or '') if match else path if path in ('/v1/health', '/v1/investigations') else 'UNKNOWN'
         try:
             if env.get('HTTP_HOST') not in hosts or env.get('HTTP_ORIGIN') not in (None, '', *('http://' + host for host in hosts)):
@@ -153,7 +153,7 @@ def create_app(service, auth, *, port):
                 status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
                 body.update(principal=principal, initials=''.join(w[0].upper() for w in principal.split('-')[:2]),
                             estates=[{'id':k,'name':v.get('name',k)} for k,v in service.estates.items()], default_estate=getattr(service,'default_estate',next(iter(service.estates),None)), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
-            elif method == 'POST' and (path == '/v1/investigations' or match and match[2] == '/replies'):
+            elif method == 'POST' and (path == '/v1/investigations' or match and match[2] in ('/replies','/stop')):
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
                 except ValueError: raise RequestError('Content-Length required') from None
@@ -163,11 +163,12 @@ def create_app(service, auth, *, port):
                 except (ValueError, UnicodeError): raise RequestError('Invalid JSON') from None
                 if match:
                     identity = match[1]
-                    if not hasattr(service, 'reply'): raise RequestError('REPLIES_NOT_INSTALLED')
-                    identity = service.reply(identity, value, principal, auth.estates)
+                    operation='stop' if match[2]=='/stop' else 'reply'
+                    if not hasattr(service, operation): raise RequestError('OPERATION_NOT_INSTALLED')
+                    identity = getattr(service,operation)(identity, value, principal, auth.estates)
                 else: identity = service.submit(value, principal, auth.estates)
                 status, body = 202, {'case_id': identity, 'status_url': '/v1/investigations/' + identity}
-            elif method == 'GET' and match and match[2] != '/replies':
+            elif method == 'GET' and match and match[2] not in ('/replies','/stop'):
                 identity = match[1]
                 case = service.get(identity, principal, auth.estates)
                 body = case.get('result', {'status': case['status']}) if match[2] else {

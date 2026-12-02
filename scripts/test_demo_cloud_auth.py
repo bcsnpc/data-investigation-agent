@@ -51,6 +51,17 @@ class AuthTests(unittest.TestCase):
             self.assertEqual(person_name(value),'Unknown user')
         self.assertEqual(person_name('Leela Mounika Garaga'),'Leela Mounika Garaga')
 
+    def test_run_status_requires_auth_and_reads_only(self):
+        from unittest.mock import Mock
+        service=Mock();service.run_status.return_value={'blocking':{'state':'RECONCILIATION_REQUIRED','case_id':'a'*32}}
+        app=cloud_facade(service,self.identity,hostname='demo.example',assets='.',tickets=[])
+        env={'HTTP_HOST':'demo.example','PATH_INFO':'/v1/run-status','REQUEST_METHOD':'GET'}
+        list(app(env,lambda s,h:None));service.run_status.assert_not_called()
+        env['HTTP_X_MS_TOKEN_AAD_ID_TOKEN']='signed'
+        result=json.loads(b''.join(app(env,lambda s,h:None)))
+        self.assertEqual(result['blocking']['case_id'],'a'*32)
+        service.run_status.assert_called_once()
+
     def test_session_uses_verified_identity_and_shared_history(self):
         service=SimpleNamespace(mode='REPLAY',live_enabled=False,default_estate='practice',live_runner=None,
                                 estates={'healthnet':{'name':'HealthNet Analytics','secrets':['must-not-leak']}})

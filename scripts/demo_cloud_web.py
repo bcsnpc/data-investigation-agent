@@ -37,6 +37,7 @@ def build(settings, *, transport=None):
         live_runner=runner if settings.get('live_enabled') else None,
         authorized_demo_estates=manifest['authorized_demo_estates'])
     service.default_estate=manifest['default_estate']
+    service.stop_transport=transport
     identity=EntraIdentity(tenant_id=settings['tenant_id'],client_id=settings['application_client_id'],allowed_object_ids=settings['allowed_object_ids'],platform_auth=True)
     return cloud_facade(service,identity,hostname=settings['hostname'],assets=base/'apps/demo-kit',tickets=manifest['tickets'],ready=lambda:True)
 

@@ -4,6 +4,12 @@ from unittest.mock import Mock,MagicMock
 from investigator.demo_cloud_runs import RunControl,CloudHarnessRunner
 
 class RunControlTests(unittest.TestCase):
+    def test_failed_admission_owner_is_attention_not_running(self):
+        control=RunControl(Mock());control._operation=Mock(return_value=('a'*32,'healthnet','FAILED'))
+        self.assertEqual(control.blocking()['state'],'RECONCILIATION_REQUIRED')
+        self.assertEqual(control.blocking()['case_id'],'a'*32)
+        control._operation=Mock(return_value=None)
+        self.assertIsNone(control.blocking())
     def test_claim_conflict_refuses_and_closes(self):
         connection=MagicMock();connection.cursor.return_value.__enter__.return_value.fetchone.return_value=None
         control=RunControl(lambda:connection)

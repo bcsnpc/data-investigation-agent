@@ -21,6 +21,10 @@
     {
       "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/69aa22cf-95de-548a-9153-7410d8c7cef3",
       "name": "DIA Demo Graph Execution Reader"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/8b914a1a-794e-5fa6-8bd4-874a955b0264",
+      "name": "DIA Demo Specific Execution Stopper"
     }
   ],
   "assignments": [
@@ -56,6 +60,12 @@
       "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-graph-scan/providers/Microsoft.Authorization/roleAssignments/dd8cdc42-155f-58a9-ad62-5c311cb5acf7",
       "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/69aa22cf-95de-548a-9153-7410d8c7cef3",
       "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-graph-scan",
+      "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker/providers/Microsoft.Authorization/roleAssignments/6be6b3f1-6601-5caf-bd21-62f72df00751",
+      "roleDefinitionId": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/providers/Microsoft.Authorization/roleDefinitions/8b914a1a-794e-5fa6-8bd4-874a955b0264",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker",
       "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
     }
   ],

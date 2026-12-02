@@ -50,6 +50,27 @@ class RunControl:
         if row is None:raise KeyError(case_id)
         return row[0] if isinstance(row[0],dict) else json.loads(row[0])
 
+    def blocking(self):
+        """Read the admission owner without retrying or releasing its claim."""
+        row=self._operation("""SELECT u.body->>'id',u.body->>'estate_id',u.body->>'status'
+          FROM dia_web.run_control a LEFT JOIN dia_web.run_control u
+          ON left(u.identity,3)='ui:' AND u.body->'attempts' @>
+             jsonb_build_array(jsonb_build_object('execution_id',a.body->>'case_id'))
+          WHERE a.identity='admission' LIMIT 1""",(),fetch=True)
+        if row is None:return None
+        return {'case_id':row[0],'estate':row[1],'status':row[2],
+                'state':'STOPPING' if row[2]=='STOPPING' else 'RUNNING' if row[2] in ('RUNNING','RESUMING') else
+                        'WAITING' if row[2]=='CLARIFYING' else 'RECONCILIATION_REQUIRED'}
+
+    def stop_intent(self, identity, value):
+        row=self._operation('INSERT INTO dia_web.run_control(identity,body) VALUES (%s,%s::jsonb) ON CONFLICT(identity) DO NOTHING RETURNING identity',
+                            ('stop:'+identity,json.dumps(value)),fetch=True)
+        return bool(row)
+
+    def stop_confirmed(self, identity, native_status):
+        self._operation("UPDATE dia_web.run_control SET body=body || %s::jsonb WHERE identity=%s",
+                        (json.dumps({'confirmed':True,'native_status':native_status}),'stop:'+identity))
+
     def save_ui(self, case):
         if not re.fullmatch('[0-9a-f]{32}',case['id']):raise ValueError('CASE_ID_INVALID')
         fields=('id','estate_id','requester','requester_object_id','mode','status','started_at',

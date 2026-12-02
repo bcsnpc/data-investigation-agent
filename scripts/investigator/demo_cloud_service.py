@@ -28,6 +28,10 @@ class CloudService(DemoService):
         finally:_request_identity.reset(token)
 
     def _write(self, name, value):
+        if re.fullmatch('[0-9a-f]{32}',name) and getattr(self,'controls',None):
+            from .demo_cloud_stop import marker,project
+            intent=marker(self,name)
+            if isinstance(intent,dict):value=project(value,intent)
         caller=_request_identity.get()
         if caller and re.fullmatch('[0-9a-f]{32}', name) and not (self.root / (name + '.json')).exists() and not value.get('requester_object_id'):
             value['requester_object_id']=caller['object_id']
@@ -55,6 +59,10 @@ class CloudService(DemoService):
         # cloud_facade verified tenant and allow-list before calling this port.
         row = self.history.get(identity)
         if row['estate'] not in allowed: raise KeyError(identity)
+        if getattr(self,'controls',None):
+            from .demo_cloud_stop import marker,poll
+            intent=marker(self,identity)
+            if intent:return poll(self,identity,intent)
         path = self.root / (identity + '.json')
         with self.lock:
             if not path.exists() or row['status'] in ('RUNNING','CLARIFYING','RESUMING') and identity not in getattr(self,'_active',{}):
@@ -72,3 +80,15 @@ class CloudService(DemoService):
 
     def list_history(self, **filters):
         return self.history.list(**filters)
+
+    def stop(self, identity, submitted, principal, allowed):
+        from .demo_cloud_stop import stop
+        from .investigation_api import RequestError
+        if submitted!={'confirm':True}:raise RequestError('STOP_CONFIRMATION_REQUIRED')
+        return stop(self,identity,principal,allowed)
+
+    def run_status(self):
+        blocking=self.controls.blocking() if self.controls else None
+        if blocking and blocking.get('estate') not in (None,*self.estates):
+            blocking={'state':'RECONCILIATION_REQUIRED','case_id':None}
+        return {'blocking':blocking}

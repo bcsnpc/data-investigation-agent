@@ -62,10 +62,12 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
             return reply(start,'200 OK',{'principal':user['name'],'initials':''.join(w[0].upper() for w in user['name'].split()[:2]),
                 'mode':service.mode,'live_enabled':service.live_enabled,'history_shared':True,
                 'estates':[{'id':k,'name':v.get('name',k)} for k,v in getattr(service,'estates',{}).items()], 'default_estate':service.default_estate,'image_tag':getattr(service.live_runner,'image_tag',None)})
+        if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/run-status' and hasattr(service,'run_status'):
+            return reply(start,'200 OK',service.run_status())
         if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/investigations' and hasattr(service, 'list_history'):
             try:
                 query = parse_qs(env.get('QUERY_STRING', ''), strict_parsing=True)
-                if set(query) - {'search','verdict','estate','requester'} or any(len(v)!=1 for v in query.values()):
+                if set(query) - {'search','verdict','estate','requester','status'} or any(len(v)!=1 for v in query.values()):
                     raise ValueError('HISTORY_FILTER_INVALID')
                 rows = service.list_history(**{k:v[0] for k,v in query.items()})
                 rows = [r for r in rows if r['estate'] in service.estates]

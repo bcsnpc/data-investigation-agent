@@ -189,3 +189,46 @@ selection. Browser submissions were intercepted; zero DIA/model/estate calls.
 Screenshot: `.local/demo-kit/estate-routing/estate-selection.png`.
 
 Routing release: all 116 demo tests passed; web-only CI 46960501987 passed, including image self-test with network disabled. Azure revision `dia-demo-web--0000012` is ready and health returned 200. See `docs/demo-estate-routing.json`. Existing misrouted cases are preserved, not migrated or resubmitted. The previously diagnosed stale platform-cost observation is a separate launch prerequisite and was not bypassed by this change.
+
+## 2026-12-02: investigation history and owner Stop action
+
+History sorts by parsed start timestamp descending, with missing dates last and
+ID as a deterministic tie-breaker. This is the recorded investigation start
+(timestamp shown in full local time), not a fabricated worker-start timestamp.
+Search matches title, ticket text, DIA ID (including DIA- prefix), estate and
+requester; LIKE wildcards remain escaped and inputs parameterized. Status has its
+own column/filter; a failed launch is not hidden behind an Unresolved verdict.
+Search updates after typing, filters apply immediately, Clear resets them, and
+an empty result has explicit wording. The visible list refreshes every15seconds
+when the filters are not being edited.
+
+A read-only run-status banner maps the durable admission attempt to its UI case.
+It distinguishes Running, Waiting and Needs attention and links directly to the
+case. Readback found the held claim belongs to failed HealthNet case b9caaf0c;
+this is reconciliation required, not evidence of a running worker. No claim was
+silently released by these display changes.
+
+Owner's request to stop runs is implemented as authenticated POST /stop with a
+confirmation body. It targets only the recorded execution of job-dia-worker.
+The durable stop intent precedes the ARM POST; duplicate requests do not resend
+it. An uncertain response remains Stopping, with no automatic POST retry or
+claim release. Only a terminal Azure readback releases that exact admission.
+A run that finishes naturally after the request is labelled Ended, not claimed
+as killed. A pre-worker clarification can be stopped without Azure. Missing
+execution references require reconciliation rather than guessing. Captures,
+incurred costs and uncertain reservations remain retained/charged; this code
+never modifies the budget ledger. A server restart retains the stop intent.
+
+Permission: custom role DIA Demo Specific Execution Stopper, role ID
+8b914a1a-794e-5fa6-8bd4-874a955b0264, contains only
+Microsoft.App/jobs/stop/execution/action. Assignment
+6be6b3f1-6601-5caf-bd21-62f72df00751 binds id-dia-demo-web at the exact
+job-dia-worker resource. No job-wide stop or graph-job permission was added.
+Role and assignment were read back. Existing receipt-driven teardown removes
+this assignment then role; see demo-cloud-resources.json. No actual execution
+was stopped during verification.
+
+The transport uses Microsoft's named-execution endpoint:
+https://learn.microsoft.com/en-us/rest/api/resource-manager/containerapps/jobs/stop-execution?view=rest-resource-manager-containerapps-2025-07-01
+Screenshots from mocked Edge: .local/demo-kit/history-stop/history.png and
+stopping.png. No AI calls or live test tickets.

@@ -63,6 +63,15 @@ class CloudTransport:
             raise ValueError('EXECUTION_NAME_INVALID')
         return self._arm('GET', '/executions/' + execution_name)
 
+    def stop(self, execution_name):
+        if not re.fullmatch('[a-zA-Z0-9-]{1,100}', execution_name):
+            raise ValueError('EXECUTION_NAME_INVALID')
+        # Named execution only. Never use the job-wide stop endpoint.
+        response=self._request('POST','https://management.azure.com'+self.job+
+            '/executions/'+execution_name+'/stop?api-version=2025-07-01',
+            'https://management.azure.com/.default')
+        return {'accepted':response.status_code in (200,202)}
+
     def _arm(self, method, suffix, **kwargs):
         response = self._request(method, 'https://management.azure.com' + self.job + suffix + '?api-version=2024-03-01',
                                  'https://management.azure.com/.default', **kwargs)

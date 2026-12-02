@@ -35,8 +35,22 @@ class HistoryTests(unittest.TestCase):
         history=History(lambda:connection)
         self.assertEqual(history.list(search="'; DROP TABLE x;--",estate='practice'),[])
         self.assertNotIn('DROP TABLE',cursor.execute.call_args.args[0])
+        sql=cursor.execute.call_args.args[0]
+        self.assertIn('::timestamptz DESC NULLS LAST',sql)
+        for field in ('id','title','ticket_text','estate','requester_name'):
+            self.assertIn('lower('+field+') LIKE',sql)
         connection.close.assert_called_once()
         with self.assertRaises(ValueError):history.list(limit=1000)
+
+    def test_search_accepts_display_id_and_status_without_sql_interpolation(self):
+        connection=Mock();cursor=Mock();cursor.fetchall.return_value=[]
+        connection.cursor.return_value.__enter__=Mock(return_value=cursor)
+        connection.cursor.return_value.__exit__=Mock(return_value=False)
+        History(lambda:connection).list(search=' DIA-ABC12345 ',status='RUNNING')
+        sql,args=cursor.execute.call_args.args
+        self.assertEqual(args[:5],('%abc12345%',)*5)
+        self.assertIn('status=%s',sql)
+        self.assertEqual(args[-2: ],('RUNNING',100))
 
     def test_get_is_bound_and_missing_row_fails_without_a_run(self):
         connection = Mock(); cursor = Mock();cursor.fetchone.return_value=None
