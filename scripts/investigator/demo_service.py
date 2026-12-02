@@ -92,6 +92,9 @@ def present(outcome):
 class DemoService(Service):
     def get(self, identity, principal, allowed):
         case=super().get(identity,principal,allowed)
+        if not case.get('display'):
+            retained=getattr(self,'presentations',{}).get(identity)
+            if retained is not None:case['display']=deepcopy(retained)
         if (case.get('askback_v4') and case.get('status')=='CLARIFYING' and not case.get('worker_resume_key')
                 and not case.get('answering_timeout') and time.time()-case.get('question_at',time.time())>=1800):
             fields=case['question']['fields']
@@ -223,6 +226,7 @@ class DemoService(Service):
         super().__init__(root=root, estates=estates, engine=ReplayEngine(recordings))
         self.live_runner = live_runner
         self._active = {}
+        self.presentations = {}
         self.live_enabled = live_runner is not None
         self.mode = 'LIVE_AND_REPLAY' if self.live_enabled else 'REPLAY'
         for key in authorized_demo_estates:
@@ -301,6 +305,7 @@ class DemoService(Service):
             result = present(raw)
             from .demo_projection import estate_graph
             result['display']['graph']=estate_graph(result['display']['graph'],self.estates[case['estate_id']])
+            if getattr(self.live_runner,'image_tag',None):result['display']['image_tag']=self.live_runner.image_tag
             mapping=result['display']['graph'].get('layers',{})
             for q in result['display']['queries']:
                 if q.get('native_layer') in mapping:q['layer']=mapping[q['native_layer']]
