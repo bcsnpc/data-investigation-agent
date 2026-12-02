@@ -24,6 +24,12 @@ def main():
     manifest = json.loads(args.manifest.read_bytes())
     estates = {k: load(v) for k, v in manifest['estates'].items()}
     recordings = []
+    presentations={}
+    if manifest.get('presentation_file'):
+        import hashlib
+        ref=manifest['presentation_file'];raw=Path(ref['path']).read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=ref['sha256']:raise ValueError('DEMO_PRESENTATION_HASH_DIFFERS')
+        presentations=json.loads(raw)
     for path in manifest.get('recordings', []):
         row = json.loads(Path(path).read_bytes())
         if row.get('sha256'):
@@ -32,6 +38,7 @@ def main():
             if hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest() != row['sha256']:
                 raise ValueError('DEMO_RECORDING_HASH_DIFFERS')
         recordings.append(row)
+        if row.get('sha256') in presentations.get('recordings',{}):row['display']=presentations['recordings'][row['sha256']]
     live = None
     if manifest.get('live_installation'):
         # Operator-installed code only; HTTP cannot select an image, command or port.
@@ -41,6 +48,9 @@ def main():
     auth = TokenAuth(secrets.token_urlsafe(48), principal='demo-presenter', estates=estates)
     service = DemoService(root=manifest['cases'], estates=estates, recordings=recordings, live_runner=live,
                           authorized_demo_estates=manifest.get('authorized_demo_estates', []))
+    service.default_estate=manifest.get('default_estate',next(iter(estates)))
+    service.presentations=presentations.get('cases',{})
+    if service.default_estate not in estates:raise ValueError('DEMO_DEFAULT_ESTATE_NOT_INSTALLED')
     app = browser_app(service, auth, port=args.port, assets=Path(__file__).resolve().parents[1]/'apps/demo-kit', tickets=manifest['tickets'])
     print('DIA demo: http://127.0.0.1:' + str(args.port), flush=True)
     print('Mode: live + labelled replay' if live else 'Mode: labelled replay only', flush=True)

@@ -266,6 +266,11 @@ that detailed timeline undecided rather than inventing a source-history cause.
         _safe(canonical(value).encode())
         identity='case-evidence:'+digest(value)
         self.state['evidence'][identity]=deepcopy(value)
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            source=value.get('result',{}).get('asset_id') if isinstance(value.get('result'),dict) else None
+            spans=[{'provenance':deepcopy(n['provenance'])} for n in self.context.get('path',{}).get('nodes',[])
+                   if source and n.get('provenance',{}).get('source_id')==source]
+            self.queries.save({'event':'DEMO_EVIDENCE_READ','evidence_id':identity,'evidence':deepcopy(value),'definition_spans':spans})
         return identity
 
     def dispatch(self,name,args):
@@ -344,6 +349,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 return answer
             if not self.state['candidate_checks'] or not any(q['purpose'] in ('recreate','record','lookup') for q in self.queries.records):
                 raise ValueError('ASK_LAST_RESORT_REQUIRES_CANDIDATES_AND_RECREATION')
+            if self.state.get('demo_answer_received'):raise ValueError('DEMO_ONE_QUESTION_ALREADY_ANSWERED_USE_EVIDENCE_OR_HANDOFF')
             question=self.validate_question(deepcopy(args),self.case_view())
             if not isinstance(question,dict) or not question.get('question') or not question.get('choices'):
                 raise ValueError('VALIDATOR_MUST_RETURN_GROUNDED_NAMED_CHOICES')
@@ -732,6 +738,22 @@ that detailed timeline undecided rather than inventing a source-history cause.
                     and any(q['status']=='SUCCEEDED' for q in self.queries.records))
         return (self.tool_limit==15 and self.state['tools_used']==14
                 and any(q['status']=='SUCCEEDED' for q in self.queries.records))
+
+    def resume_answer(self, answer):
+        """Demo continuation of a completed grounded ask; preserve evidence and all caps."""
+        if not isinstance(answer,str) or not 0 < len(answer) <= 4000:
+            raise ValueError('ANSWER_TEXT_BOUND')
+        if self.state.get('outcome',{}).get('status')!='NEEDS_INPUT' or self.state.get('pending'):
+            raise ValueError('CASE_NOT_AT_QUESTION_PAUSE')
+        self.state['messages'].append({'role':'user','content':answer})
+        self.state['outcome']=None
+        self.state['turn']=None
+        self.state['demo_answer_received']=True
+        if hasattr(self,'_started'):
+            self._elapsed_before=self.state.get('elapsed_seconds',0)
+            self._started=self.clock()  # user waiting time is not investigation work
+        self.save()
+        return self.run()
 
     def finish(self):
         outcome=deepcopy(self.state['outcome'])

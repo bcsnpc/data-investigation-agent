@@ -137,6 +137,8 @@ def _run(plan,context):
     files,_=recording_stores(storage)
     graph.definition_reader=DefinitionSink(files,storage['account_url']+'/snapshots',recording_class='EXACT',scratch=root).read
     submitted=json.loads(reference(spec['ticket'],maximum=250000).read_bytes())
+    if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+        context.progress({'demo_event':{'phase':'Ticket'}})
     # Transport-only attachment envelope: resolution still uses the existing
     # intake route, then its existing screenshot reader receives the pinned hash.
     submitted, screenshot_attachment = split_ticket_attachment(submitted)
@@ -354,6 +356,13 @@ def _run(plan,context):
             investigated=time.monotonic();result=cases.run(queued['id'])
             phases.append({'phase':'triage-and-investigation','seconds':time.monotonic()-investigated})
         outcome=result['outcome']
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1' and outcome.get('status') == 'NEEDS_INPUT':
+            from investigator.demo_pause import wait,resume
+            engine=getattr(factory,'last_engine',None)
+            if engine is not None and outcome.get('question'):
+                answer=wait(state,queued['id'],outcome['question'],lambda event:context.progress({'demo_event':event}))
+                if answer is not None:
+                    outcome=resume(state,cases,queued['id'],engine,answer)
         if 'investigation_report'not in outcome:
             from investigator.terminal_findings import attach
             saved=outcome.get('case',{})

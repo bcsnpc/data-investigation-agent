@@ -123,7 +123,7 @@ jobs:
           docker tag "dia-offline:$GITHUB_SHA" "$IMAGE"
           docker push "$IMAGE"
           if [ "$GITHUB_REF" = "refs/heads/demo-kit" ]; then
-            DEMO_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/offline-worker:dia-demo-2026-12"
+            DEMO_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/offline-worker:dia-demo-2026-12d"
             docker tag "$IMAGE" "$DEMO_IMAGE"
             docker push "$DEMO_IMAGE"
           fi

@@ -12,6 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_MODULES = (
+    'test_demo_v4.py',
     'test_demo_kit.py',
     'test_demo_image_preflight.py',
     'test_demo_engine_fixes.py',
