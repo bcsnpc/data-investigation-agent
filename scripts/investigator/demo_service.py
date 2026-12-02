@@ -10,7 +10,7 @@ import io
 import json
 from pathlib import Path
 import re
-from threading import Thread, Event
+from threading import Thread, Event, Timer
 import time
 from .investigation_api import Service, ReplayEngine, request, RequestError, create_app
 from .process_tape import uuid4
@@ -124,6 +124,14 @@ class DemoService(Service):
         case.setdefault('conversation', []).append({'role': 'assistant', 'text': question['text']})
         case.pop('result', None)
         self._write(case['id'], case)
+        if not case.get('worker_resume_key'):
+            def expire():
+                try:
+                    with self.lock:self.get(case['id'],case['requester'],list(self.estates))
+                except Exception:
+                    # Do not bypass failed budget or safety admission on a timer.
+                    pass
+            timer=Timer(1800,expire);timer.daemon=True;timer.start()
 
     def _continue(self, case):
         checker = getattr(self.live_runner, 'clarify', None)

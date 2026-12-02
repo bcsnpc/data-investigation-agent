@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import unittest
 from unittest.mock import Mock
 from investigator.demo_projection import event, graph, definitions, presentation, query
@@ -44,6 +45,7 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual(event({'phase':'unknown'})['sentence'],'Working…')
         self.assertEqual(event({'phase':'Query'})['sentence'],'Finished a read-only check.')
 
+    @unittest.skipUnless(shutil.which('node'),'JavaScript assertions run in the full repository/browser gate; worker has no Node runtime')
     def test_browser_templates_metric_and_node_states(self):
         source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
         js="""

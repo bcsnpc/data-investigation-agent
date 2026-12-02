@@ -731,6 +731,9 @@ that detailed timeline undecided rather than inventing a source-history cause.
         self.state['outcome']=None
         self.state['turn']=None
         self.state['demo_answer_received']=True
+        if hasattr(self,'_started'):
+            self._elapsed_before=self.state.get('elapsed_seconds',0)
+            self._started=self.clock()  # user waiting time is not investigation work
         self.save()
         return self.run()
 
