@@ -28,6 +28,8 @@ Mock tests cover same-worker pause/resume and free text, retained evidence/count
 
 ## Qualification and live results
 
-Pending the final UI source full-suite/eight-shard gate, merge into demo-kit, combined replay and qualified 12d image. No live calls have been admitted for this UI task yet. Screenshots are local under .local/demo-kit/ui-screens-v4/ (waiting, mid-run, finished, developers open and mobile per replay; interactive mock screenshots are explicitly separate).
+UI source 0dce2d37 passed full suite and all eight shards in workflow 46786158004. The qualified demo-fixes branch and demo-ui have now merged into demo-kit. Combined-source integration makes numeric rendering use all bounded captured rows while drawers display at most five; queried objects without a comparable total are labelled read completed rather than not checked. Error drawers name the next actual captured read, never an invented retry. Combined full suite, replay and 12d publication are pending. No live calls have been admitted for this UI task yet. Screenshots are local under .local/demo-kit/ui-screens-v4/ (waiting, mid-run, finished, developers open and mobile per replay; interactive mock screenshots are explicitly separate).
 
 No main merge or release tag is authorized. Fallback dia-demo-2026-12 and frozen R27/HealthNet images remain untouched.
+
+HealthNet layer roles inherit exact SQL connector objects from the estate config. Since Silver and Gold share one connector/warehouse there, it is displayed as one Silver / Gold box. The provider-literal ratchet stayed unchanged; connector handling is generic.

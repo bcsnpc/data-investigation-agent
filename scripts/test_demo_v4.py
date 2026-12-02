@@ -60,6 +60,7 @@ class ProjectionTests(unittest.TestCase):
 const a=require('node:assert/strict'),d=require(SOURCE);
 const q=(layer,text,rows,asset)=>({layer,text,rows,asset_ids:[asset]});
 let rows=[q('Source app','SELECT SUM(units) FROM a WHERE day=1',[{total:1420}],'s'),q('Gold','SELECT SUM(units),COUNT(*) FROM b WHERE day=1',[{total:1659,rows:80}],'g')];
+a.equal(d.metric({rows:[{units:2}],result:{rows:[{units:2},{units:17}]}},17).value,17);
 a.equal(d.values(rows).Gold.value,1659);a.equal(d.values(rows)['Source app'].value,1420);
 let nodes=d.nodeStates({nodes:[{id:'s',asset_id:'s',layer:'Source app'},{id:'g',asset_id:'g',layer:'Gold'},{id:'x',asset_id:'x'}]},rows,null);
 a.equal(nodes[0].state,'matches');a.equal(nodes[1].state,'changed');a.equal(nodes[2].state,'unchecked');

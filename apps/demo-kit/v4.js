@@ -6,7 +6,7 @@ const clean=s=>String(s??'').replace(/\b(?:native|query|case-evidence):[^\s,;()]
 const choiceName=s=>String(s??'').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b|\b(?=[0-9a-f]*[a-f])[0-9a-f]{9,}\b/gi,'').replace(/[{}]/g,'').trim();
 const norm=row=>Object.fromEntries(Object.entries(row||{}).map(([k,v])=>[k.replace(/.*\[([^\]]+)\]$/,'$1').replace(/[\[\]]/g,''),v]));
 function metric(q,reported){
- const rows=(q.rows??q.result?.rows??q.value);if(!Array.isArray(rows)||q.error_class||q.status==='ERROR')return null;
+ const rows=(q.result?.rows??q.value??q.rows);if(!Array.isArray(rows)||q.error_class||q.status==='ERROR')return null;
  const data=rows.map(norm),r=data[0]||{},keys=Object.keys(r),sql=q.text??q.query??'';
  if(/sys\.|INFORMATION_SCHEMA|TMSCHEMA|INFO\.|FOR SYSTEM_TIME|MIN\(/i.test(sql))return null;
  if(!data.length)return {value:0,rank:1};
@@ -47,10 +47,10 @@ function draw(){
  const order=[...groups.keys()].sort((a,b)=>Math.min(...a.split('/').map(x=>ROLES.indexOf(x.trim())<0?99:ROLES.indexOf(x.trim())))-Math.min(...b.split('/').map(x=>ROLES.indexOf(x.trim())<0?99:ROLES.indexOf(x.trim()))));
  $('graph').replaceChildren();const boxes=new Map();
  for(const name of order){const members=groups.get(name),box=el('div','gnode');box.dataset.layer=name;
-  const recreated=name==='Report'&&members.some(n=>n.kind==='VISUAL')&&vs.Model!=null;const value=recreated?vs.Model.value:vs[name]?.value,checking=members.some(n=>n.state==='checking');box.dataset.state=checking?'checking':value==null?'unchecked':source==null?'checked':value===source?'matches':'changed';
+  const recreated=name==='Report'&&members.some(n=>n.kind==='VISUAL')&&vs.Model!=null;const read=members.some(n=>['checked','matches','changed'].includes(n.state));const value=recreated?vs.Model.value:vs[name]?.value,checking=members.some(n=>n.state==='checking');box.dataset.state=checking?'checking':value==null?(read?'checked':'unchecked'):source==null?'checked':value===source?'matches':'changed';
   box.append(el('small','',clean(name)),el('div','val',value==null?'\u2014':fmt(value)));
   for(const n of members){const label=el('div','object',clean(n.label));if(!box.innerText.includes(label.textContent))box.append(label);}
-  box.append(el('small','',checking?'being checked':recreated?'recreated via model':value==null?'not checked yet':source==null?'value read':value===source?'matches the source':'differs from source'));
+  box.append(el('small','',checking?'being checked':recreated?'recreated via model':value==null?(read?'read completed; no comparable total':'not checked yet'):source==null?'value read':value===source?'matches the source':'differs from source'));
   boxes.set(name,box);$('graph').append(box);
  }
  $('links').replaceChildren();const links=[];const seenLinks=new Set();
@@ -67,12 +67,12 @@ function draw(){
 function showEvents(all,display){events=all;view=display||view;if(view?.graph)graph=view.graph;
  for(let ix=seen;ix<all.length;ix++){const e=all[ix];if(e.phase==='Heartbeat')continue;if(['Query started','Query'].includes(e.phase)){for(const id of e.detail?.asset_ids||[]){if(!graph.nodes.some(n=>n.asset_id===id)&&graph.objects?.[id])graph.nodes.push({...graph.objects[id]});}}if(e.phase==='Path'&&e.graph)graph=e.graph;if(e.phase==='Pick target')targetFound=true;if(e.phase==='Understand'&&e.value?.reported_figure?.value!=null)reported=Number(e.value.reported_figure.value);if(e.phase==='Query'){
  const d=view?.queries?.find(q=>q.id===e.evidence_id)||{id:e.evidence_id,layer:e.layer_name||graph.layers?.[e.layer]||e.layer,object:e.object,text:e.query,rows:e.value,duration_seconds:e.duration_seconds,error_class:e.error_class,asset_ids:e.detail?.asset_ids||[],status:e.detail?.status,read_only:true,kind:/EVALUATE|DEFINE/i.test(e.query||'')?'DAX':'SQL'};
- if(!queries.some(q=>q.id===d.id))queries.push(d);
+ if(!queries.some(q=>q.id===d.id))queries.push(Array.isArray(e.value)?{...d,result:{rows:e.value}}:d);
  }
  const text=sentence(e),line=el('div','step '+(/Planning|retry/i.test(e.phase)?'think':e.phase==='Finding'?'hit':''));line.append(el('span','dot'));const content=el('div');content.append(el('span','tm',stamp(e.at)),document.createTextNode(text));const d=e.definition||(e.phase==='Query started'?{kind:/EVALUATE|DEFINE/i.test(e.query||'')?'DAX':'SQL',text:e.query,object:(e.detail?.asset_ids||[]).map(id=>graph.objects?.[id]?.label).filter(Boolean).join(' / ')||e.object,read_only:true}:view?.queries?.find(q=>q.id===e.evidence_id)||(e.phase==='Query'?queries.at(-1):null));if(d)content.append(tag(d));if(e.phase==='Pick target'&&view?.target_definitions?.length)content.append(tag({kind:'definition',parts:view.target_definitions}));line.append(content);$('live')?.remove();$('posts').append(line);current=['Query','Planning finished','Definition','Finding','Checks'].includes(e.phase)?'the next recorded action':text;actionAt=Date.now();
  }seen=all.length;draw();if(activeCase?.status==='RUNNING'||activeCase?.mode==='REPLAY'&&!lastResult){live();scroll();}}
 function raw(){const b=new Blob([JSON.stringify(lastResult,null,2)],{type:'application/json'}),u=URL.createObjectURL(b);window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),60000);}
-function finish(result,state){lastResult=result;view=result.display||view;queries=view?.queries||result.evidence||queries;if(view?.graph)graph=view.graph;draw();$('live')?.remove();clearInterval(timer);const s=sections(result),verdict=clean(result.verdict||'Unresolved');$('statustx').textContent=verdict==='Deviation'?'Deviation found':verdict;$('status').className='status done';if(s.routing)$('assignee').textContent='Assigned to '+clean(s.routing);
+function finish(result,state){lastResult=result;view=result.display||view;queries=(view?.queries||result.evidence||queries).map(q=>{const full=(result.evidence||[]).find(x=>x.id===q.id);return full?.result?{...q,result:full.result}:q;});if(view?.graph)graph=view.graph;draw();$('live')?.remove();clearInterval(timer);const s=sections(result),verdict=clean(result.verdict||'Unresolved');$('statustx').textContent=verdict==='Deviation'?'Deviation found':verdict;$('status').className='status done';if(s.routing)$('assignee').textContent='Assigned to '+clean(s.routing);
  const content=post('DIA',''),answer=el('div','answer');answer.append(el('div','v',verdict));const sentences=clean(s.lead).split(/(?<=[.!?])\s+/);if(sentences.length)answer.append(el('h2','',sentences.slice(0,2).join(' ')));if(sentences.length>2)answer.append(el('p','',sentences.slice(2).join(' ')));
  const vs=values(queries,reported),a=vs['Source app']?.value,b=vs.Model?.value;if(a!=null&&b!=null){const math=fmt(b)+' − '+fmt(a)+' = '+fmt(b-a)+' gap';answer.append(el('p','sum',math));const same=ROLES.filter(r=>vs[r]?.value===a),different=ROLES.find(r=>vs[r]&&vs[r].value!==a);$('lede').textContent=(same.length?same.join(', ')+' show '+fmt(a)+'. ':'')+(different?different+' shows '+fmt(vs[different].value)+', a difference of '+fmt(vs[different].value-a)+'.':math);}
  if(s.calculation){answer.append(el('h3','','How the number is calculated'),el('p','',clean(s.calculation)));}if(s.routing)answer.append(el('p','','Send to: '+clean(s.routing)));if(s.limits){answer.append(el('h3','','What DIA could not confirm'),el('p','',clean(s.limits)));}

@@ -186,7 +186,10 @@ def presentation(body):
         if isinstance(source,dict):
             binding_rows=[{'Property':k,'Value':v} for k,v in source.items() if isinstance(v,str) and k.lower() in ('entityname','schemaname','type')]
             if binding_rows:target.append(dict(kind='definition',object='Model table binding',rows=binding_rows,read_only=True))
-    return dict(graph=graph(context, rows), queries=[query(q, context) for q in rows], definitions=definitions(case),
+    projected=[query(q,context) for q in rows]
+    for index,item in enumerate(projected[:-1]):
+        if item.get('error_class'):item['next']='Next captured read: '+projected[index+1]['object']+'.'
+    return dict(graph=graph(context, rows), queries=projected, definitions=definitions(case),
                 target_definitions=target, conclusion=deepcopy(body.get('conclusion')),
                 proof_checks=deepcopy((body.get('delivery_evaluation') or {}).get('checks',{})),
                 business=body.get('business') or body.get('outputs', {}).get('business'),
