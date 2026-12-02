@@ -127,4 +127,9 @@ jobs:
             docker tag "$IMAGE" "$DEMO_IMAGE"
             docker push "$DEMO_IMAGE"
           fi
+          if [ "$GITHUB_REF" = "refs/heads/demo-fixes" ]; then
+            DEMO_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/offline-worker:dia-demo-2026-12b"
+            docker tag "$IMAGE" "$DEMO_IMAGE"
+            docker push "$DEMO_IMAGE"
+          fi
           docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"

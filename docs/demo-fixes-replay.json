@@ -1,0 +1,170 @@
+{
+  "status": "PASS",
+  "estate_reads": 0,
+  "model_calls": 0,
+  "saved_outcomes_replayed": 22,
+  "classification_regressions": 0,
+  "saved_files_unchanged": true,
+  "results": [
+    {
+      "attempt": "094d865e6aeb4efa821edc3096725ccc",
+      "before": "Deviation",
+      "after": "Deviation",
+      "saved_conclusion_contract": "PASS",
+      "queries": 9
+    },
+    {
+      "attempt": "344e73c0caf74e9fba146096e232bf09",
+      "before": "Deviation",
+      "after": "Deviation",
+      "saved_conclusion_contract": "PASS",
+      "queries": 7
+    },
+    {
+      "attempt": "53207535926e45c4807126761eec530f",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 8
+    },
+    {
+      "attempt": "5572de59f3044c06aa2e782a7091b66e",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 3
+    },
+    {
+      "attempt": "61349a920d75427790695f492fad9bb7",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 7
+    },
+    {
+      "attempt": "6a1497db404540938dc99f570d9d7cc7",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 7
+    },
+    {
+      "attempt": "74571afd66ef4415b0f1cf1c995b6601",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 7
+    },
+    {
+      "attempt": "7d39a4d63b6142ef8ee2fdd8c1250ba0",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 5
+    },
+    {
+      "attempt": "855dce2f2af84646bdd7c16978980542",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 6
+    },
+    {
+      "attempt": "ac6e9d0839e14482a72ced177dcca26b",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 5
+    },
+    {
+      "attempt": "aec5867db750412da53a6f0ce704e979",
+      "before": "Deviation",
+      "after": "Deviation",
+      "saved_conclusion_contract": "PASS",
+      "queries": 10
+    },
+    {
+      "attempt": "bb58e60c4d854292a95b6c53eb3c18dc",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 7
+    },
+    {
+      "attempt": "bd214970ed6f4d1da6218eab79b14fad",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 9
+    },
+    {
+      "attempt": "bed7c2fcfabd4fcd879fc4dcfcac2188",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 3
+    },
+    {
+      "attempt": "bf062b941f374bdd851763925dee264f",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 3
+    },
+    {
+      "attempt": "bf903ffce11b4680ac95dc71da1a25b0",
+      "before": "Unresolved",
+      "after": "Unresolved",
+      "saved_conclusion_contract": "EXISTING_REJECTION:UNRESOLVED_REQUIRES_NOT_FOUND_DETAIL",
+      "queries": 13
+    },
+    {
+      "attempt": "c525cdcebec542bf93edf9ed4c71a01e",
+      "before": "Unresolved",
+      "after": "Unresolved",
+      "saved_conclusion_contract": "EXISTING_REJECTION:UNRESOLVED_REQUIRES_NOT_FOUND_DETAIL",
+      "queries": 10
+    },
+    {
+      "attempt": "d91903b16ac44785b77efb0b2c8621cb",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 6
+    },
+    {
+      "attempt": "da673a83194f44ce8f154dba9d4b476a",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 9
+    },
+    {
+      "attempt": "e43d3c5fe77e423bb3f63f00738e6549",
+      "before": "As designed",
+      "after": "As designed",
+      "saved_conclusion_contract": "EXISTING_REJECTION:AS_DESIGNED_REQUIRES_IMPLEMENTED_RULE_VERDICT",
+      "queries": 3
+    },
+    {
+      "attempt": "f87c05123d5544c88bc50e240e61ae6b",
+      "before": "Deviation",
+      "after": "Deviation",
+      "saved_conclusion_contract": "PASS",
+      "queries": 9
+    },
+    {
+      "attempt": "fb7b88419b044d02b18a081cc30417df",
+      "before": "Unresolved",
+      "after": "Unresolved",
+      "saved_conclusion_contract": "EXISTING_REJECTION:UNRESOLVED_REQUIRES_NOT_FOUND_DETAIL",
+      "queries": 11
+    }
+  ],
+  "counterfactual_saved_first_draft": {
+    "original_final": "UNRESOLVED",
+    "saved_first_draft": "DEVIATION",
+    "fixed_contract": "ACCEPTED",
+    "note": "Revalidates the recorded draft, not a new live answer or quality score."
+  }
+}

@@ -158,6 +158,18 @@ def toolbox(layers,read_tools,intake=None,*,conclusion_contract=False):
     return tools
 
 
+def read_attempt_status(queries):
+    result=[]
+    for i,q in enumerate(queries):
+        if q.get('status')!='ERROR':continue
+        later=[r for r in queries[i+1:] if r.get('status')=='SUCCEEDED' and r.get('layer')==q.get('layer') and r.get('purpose')==q.get('purpose')]
+        exact=[r['id'] for r in later if q.get('signature') and r.get('signature')==q['signature']]
+        result.append({'failed_query_id':q['id'],'status':'RECOVERED_SAME_QUERY' if exact else 'HISTORICAL_FAILED_ATTEMPT',
+                       'replacement_query_ids':exact,'later_successful_query_ids':[r['id'] for r in later],
+                       'instruction':'Keep the failure in history. Exact retries resolved it; other later reads resolve the task only when their target and requested scope are proved equivalent. Never infer a missing layer from an old timeout.'})
+    return result
+
+
 class Investigator:
     def __init__(self,*,queries,model,read_tools,validate_finding=None,validate_question=None,
                  checkpoint,case_id,context,triage,clock=monotonic,tool_limit=15,deadline_seconds=900,initial_tools_used=0,evaluator_model=None):
@@ -201,6 +213,8 @@ Submit all required conclusion fields, including routing and a single record-onl
 context_gap. No fix suggestions, no glossary request and no business context file.
 '''
         guidance+='\nContext-gap tagging is optional record-only metadata. Record a genuine gap when known; incomplete tagging must not suppress a supported answer or invent a missing business fact.'
+        guidance+='\nRead errors are historical attempts, not permanent layer unavailability. Before\nsubmitting, reconcile each claimed missing fact against later successful reads.\nIf a later read proves the same target, measure and requested scope, cite that\nreplacement and do not keep the earlier timeout as an undecided blocker. A read\nwith different filters or of another measure does not resolve the original gap.\nUse all rows of bounded breakdown results, not just the preview. Compare keyed\nbreakdowns between layers and include every contribution needed to account for\nthe stated gap, with query IDs and arithmetic. Fetch full evidence if needed.\n'
+
         guidance+='''
 Keep the primary comparison separate from incidental path observations. When no
 comparison was supplied and the cited native selected-measure recreation matches
@@ -366,7 +380,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
         from .delivery_evaluator import payload
         case=self.case_view()
         packet=payload(self.context['intake'],args,case)
-        packet.update(reason=reason,explicit_target=deepcopy(self.context.get('explicit_target',{})))
+        packet.update(reason=reason,explicit_target=deepcopy(self.context.get('explicit_target',{})),read_attempt_status=read_attempt_status(self.queries.records))
         self.state['pending']={'kind':'DELIVERY_REPAIR','repair_kind':kind};self.save()
         started=self.clock()
         try:
@@ -595,6 +609,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 recitation={'case_id':self.case_id,'tools_used':self.state['tools_used'],
                             'evidence_ids':list(self.state['evidence']),
                             'query_ids':[q['id'] for q in self.queries.records],
+                            'read_attempt_status':read_attempt_status(self.queries.records),
                             'instruction':'Choose the next useful check, or submit a supported finding.'}
                 if self.state.get('physical_reads_closed'):
                     recitation['instruction']='The physical read allowance is exhausted. No more estate calls are allowed. Submit only a finding supported by saved evidence, with unchecked parts stated, or ask a validated question. You may inspect saved evidence locally.'
