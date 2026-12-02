@@ -187,3 +187,5 @@ Validation: 11 offline routing assertions, 44 mocked cloud tests, and headless
 Edge checks for HealthNet inference, ambiguity before submission, and explicit
 selection. Browser submissions were intercepted; zero DIA/model/estate calls.
 Screenshot: `.local/demo-kit/estate-routing/estate-selection.png`.
+
+Routing release: all 116 demo tests passed; web-only CI 46960501987 passed, including image self-test with network disabled. Azure revision `dia-demo-web--0000012` is ready and health returned 200. See `docs/demo-estate-routing.json`. Existing misrouted cases are preserved, not migrated or resubmitted. The previously diagnosed stale platform-cost observation is a separate launch prerequisite and was not bypassed by this change.
