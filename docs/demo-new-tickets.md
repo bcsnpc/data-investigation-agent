@@ -22,9 +22,30 @@ In the workspace list, choose the item of type **Report**, not the semantic mode
 
 Workspace display name is recorded in [execution-surface-inventory.md](execution-surface-inventory.md); exact report names and IDs are recorded in the saved demo metadata. These names were not freshly read from Fabric for this documentation correction. Use the direct links if an item has since been renamed.
 
+## Report controls added December 2, 2026
+
+The **existing pages** now expose the ticket scopes. No new page, measure or data change was made.
+
+- **Inventory Health e1b8e1 / Inventory Health:** Warehouse, Product, Movement type, Movement date, Movement ID. All selectors filter the cards/table; they do not remove options from one another.
+- **Declared predicate fixture 20261001 / Saved predicate selections:** existing Location and Product, plus Movement date. The RECEIPT page filter and the extra card's September 15 visual filter remain unchanged. The Unfiltered control page is unchanged.
+- **Movement date is a multi-select list**, because the existing model column is text, not a date type. Select every day in the inclusive range (ticket 1: September 10, 11, 12, 13, 14; ticket 2: September 15, 16, 17, 18). For all dates, clear the selector. No model conversion was made.
+- Before switching tickets, clear Product, Movement type, Movement date and Movement ID unless the next ticket requires them; select the next Warehouse/Location explicitly. On the predicate page, keep the existing receipts-only page rule.
+- Refresh the report browser tab to load the new controls. These are published controls; your personal selections can persist between visits. Do not save new report-level defaults during a demo.
+
+| Ticket | Warehouse / Location | Product | Movement type | Movement date | Movement ID |
+|---|---|---|---|---|---|
+| 1 | North | All | RECEIPT | Select 10, 11, 12, 13, 14 September | All |
+| 2 | Coastal | All | ISSUE | Select 15, 16, 17, 18 September | All |
+| 3 | Central | Component 7 | RECEIPT page rule | All | No ID restriction |
+| 4 | North | Component 7 | RECEIPT | 18 September | 6 |
+| 5 | North | Component 1 | RECEIPT page rule | All; extra card retains September 15 | No ID restriction |
+| 6 | North | Component 1 | RECEIPT | 14 September, then 15 September | 10 |
+| 7 | North | Component 1 | All | All (available dates are September 10-18) | All |
+| 8 | North | Component 1 | All | All (available dates are September 10-18) | All |
+
 ## Presenter walkthrough: what to open (updated December 2, 2026)
 
-All eight tickets below use **Practice**, not HealthNet. This update is a presentation guide based on the saved proof and configured connections; no fresh estate read, DIA run or AI call was made. The original "zero ticket runs" statement describes authoring on December 1; the owner has since run tickets in the portal. Expected values below are the authoring observations, not a guarantee that the live estate has not changed.
+All eight tickets below use **Practice**, not HealthNet. The initial walkthrough used saved SQL/DAX proof. The subsequent December 2 report-control update was verified in the live report UI for all eight scopes; see [report verification](demo-report-controls/README.md). No DIA run or AI call was made for that update. The original "zero ticket runs" statement describes authoring on December 1; the owner has since run tickets in the portal. Expected values below are the authoring observations, not a guarantee that the live estate has not changed.
 
 ### Open these tabs before presenting
 
