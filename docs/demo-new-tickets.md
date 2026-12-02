@@ -6,6 +6,22 @@ The values are fresh SQL/DAX observations. Current report definitions, model mea
 
 The portal's exact report name is **Inventory Health e1b8e1**; tickets use its plain label **Inventory Health**. [Open Inventory Health](https://app.powerbi.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60/reports/692f3ead-d1d1-4f7f-984b-51e54f3e7497). [Open Declared predicate fixture 20261001](https://app.powerbi.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60/reports/2bc1cb2d-9230-4b8f-b7dc-c9f6b2151995).
 
+## Exact names to find in Fabric / Power BI
+
+Open **Workspaces** and select **investigator-fixture-83139e71cbdf6a50**. This is the workspace called "Practice" in the DIA portal; **Practice is not the Fabric workspace display name**. [Open this workspace](https://app.fabric.microsoft.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60?experience=fabric-developer).
+
+| Tickets | Exact report name in the workspace | Page inside the report | Visual to select |
+|---|---|---|---|
+| 1, 2, 4, 6 | **Inventory Health e1b8e1** | **Inventory Health** | **Movement Units** |
+| 3 | **Declared predicate fixture 20261001** | **Saved predicate selections** | **Handled Quantity - page and slicers** |
+| 5 | **Declared predicate fixture 20261001** | **Saved predicate selections** | **Handled Quantity - extra visual predicate**, compared with **Handled Quantity - page and slicers** |
+| 7 | **Inventory Health e1b8e1** | **Inventory Health** | **Net Movement Units** |
+| 8 | **Inventory Health e1b8e1** | **Inventory Health** | **Receipt Share** |
+
+In the workspace list, choose the item of type **Report**, not the semantic model. The semantic model used for the DAX checks is **Warehouse Operations e1b8e1**. The three Fabric SQL items are **warehouse_bronze_e1b8e1**, **warehouse_silver_e1b8e1** and **warehouse_gold_e1b8e1**; open their SQL analytics endpoint/query editor. Their names contain "warehouse", but the saved estate inventory identifies the backing items as lakehouses.
+
+Workspace display name is recorded in [execution-surface-inventory.md](execution-surface-inventory.md); exact report names and IDs are recorded in the saved demo metadata. These names were not freshly read from Fabric for this documentation correction. Use the direct links if an item has since been renamed.
+
 ## Presenter walkthrough: what to open (updated December 2, 2026)
 
 All eight tickets below use **Practice**, not HealthNet. This update is a presentation guide based on the saved proof and configured connections; no fresh estate read, DIA run or AI call was made. The original "zero ticket runs" statement describes authoring on December 1; the owner has since run tickets in the portal. Expected values below are the authoring observations, not a guarantee that the live estate has not changed.
@@ -17,7 +33,7 @@ All eight tickets below use **Practice**, not HealthNet. This update is a presen
 | Report A | [Inventory Health e1b8e1](https://app.powerbi.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60/reports/692f3ead-d1d1-4f7f-984b-51e54f3e7497) | Page **Inventory Health**; Movement Units, Net Movement Units or Receipt Share as specified in the ticket. |
 | Report B | [Declared predicate fixture 20261001](https://app.powerbi.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60/reports/2bc1cb2d-9230-4b8f-b7dc-c9f6b2151995) | Page **Saved predicate selections**; the two named Handled Quantity cards for tickets 3 and 5. |
 | Azure SQL source | Server **sql-orderops-9696025.database.windows.net**, database **ordersops** | In SSMS or Azure portal SQL database Query editor, run the ticket's source SQL against **app.stock_movements_round_two_20261003**. This represents the stock application's persisted records; it is not a separate stock-app UI. |
-| Fabric Bronze | [Practice workspace](https://app.fabric.microsoft.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60?experience=fabric-developer) -> **warehouse_bronze_e1b8e1** -> SQL query editor | Run the Bronze query below the chosen ticket. |
+| Fabric Bronze | [investigator-fixture-83139e71cbdf6a50](https://app.fabric.microsoft.com/groups/149f8d99-1c66-4a0a-9624-759be002bb60?experience=fabric-developer) -> **warehouse_bronze_e1b8e1** -> SQL query editor | Run the Bronze query below the chosen ticket. |
 | Fabric Silver | Same workspace -> **warehouse_silver_e1b8e1** -> SQL query editor | Run the Silver query; for duplication, inspect the product-rate rows as well. |
 | Fabric Gold | Same workspace -> **warehouse_gold_e1b8e1** -> SQL query editor | Run the Gold query; this is where tickets 1-4 first differ. |
 | Semantic model | Same workspace -> **Warehouse Operations e1b8e1**, ID **3484a2bc-98c5-4cef-be5c-a6215484075e** | Use a DAX query window connected to this existing model (for example DAX Studio connected to the workspace XMLA endpoint copied from workspace settings). Run the ticket's `EVALUATE` query, not SQL. Existing Read + Build access is required; do not change permissions for the presentation. |
@@ -99,7 +115,7 @@ The short SQL snippets below are readable narrowed equivalents for reproducing t
 
 > In Inventory Health, on the Inventory Health page, Movement Units shows 1,659. I selected North, receipts only, and 10 to 14 September 2026, with all products included. The stock app totals 1,420 for the same selection. Where did the extra 239 units come from?
 
-**Report / page / visual:** Inventory Health / Inventory Health / Movement Units.
+**Report / page / visual:** Inventory Health e1b8e1 / Inventory Health / Movement Units.
 
 **Filters:** Date 10-14 September 2026 inclusive; Warehouse North; movement type RECEIPT; all products; no movement ID filter; every other filter cleared.
 
@@ -169,7 +185,7 @@ WHERE event_day >= '2026-09-10' AND event_day <= '2026-09-14' AND warehouse_id=1
 
 > On Inventory Health, the Movement Units card on the Inventory Health page shows 308 when I select Coastal, issues only, and 15 to 18 September 2026. The stock app shows 262 units for those same movements. Why is the report 46 higher?
 
-**Report / page / visual:** Inventory Health / Inventory Health / Movement Units.
+**Report / page / visual:** Inventory Health e1b8e1 / Inventory Health / Movement Units.
 
 **Filters:** Date 15-18 September 2026 inclusive; Warehouse Coastal; movement type ISSUE; all products; no movement ID filter; every other filter cleared.
 
@@ -309,7 +325,7 @@ WHERE event_day >= '2026-09-10' AND event_day <= '2026-09-18' AND warehouse_id=2
 
 > In Inventory Health, on the Inventory Health page, I have narrowed Movement Units to movement 6: North, Component 7, receipts, 18 September 2026. The card gives 72 units, but that movement is only 36 units in the stock app. Has this one movement been counted twice?
 
-**Report / page / visual:** Inventory Health / Inventory Health / Movement Units.
+**Report / page / visual:** Inventory Health e1b8e1 / Inventory Health / Movement Units.
 
 **Filters:** Date 18 September 2026; Warehouse North; Product Component 7; type RECEIPT; movement 6; every other filter cleared. Movement 6 is an identifier, not a quantity.
 
@@ -500,7 +516,7 @@ WHERE event_day >= '2026-09-10' AND event_day <= '2026-09-18' AND warehouse_id=1
 
 > On Inventory Health, the Movement Units card on the Inventory Health page is blank when I look for movement 10 under North, Component 1, receipts, on 14 September 2026. I can find the movement in the stock app for 4 units. I expected those 4 units here. Did it fail to reach the report?
 
-**Report / page / visual:** Inventory Health / Inventory Health / Movement Units.
+**Report / page / visual:** Inventory Health e1b8e1 / Inventory Health / Movement Units.
 
 **Filters:** Report: date 14 September 2026; Warehouse North; Product Component 1; type RECEIPT; movement 10. Stock-app comparison: look up movement 10 with the date restriction removed; it belongs to 15 September. All other filters cleared.
 
@@ -623,7 +639,7 @@ WHERE event_day >= '2026-09-15' AND event_day <= '2026-09-15' AND warehouse_id=1
 
 > In Inventory Health, on the Inventory Health page, Net Movement Units shows 35 for North and Component 1 over 10 to 18 September 2026. Both receipts and issues are included. The stock app adds those movement units up to 149, which is what I expected. Why is the net card so much smaller?
 
-**Report / page / visual:** Inventory Health / Inventory Health / Net Movement Units.
+**Report / page / visual:** Inventory Health e1b8e1 / Inventory Health / Net Movement Units.
 
 **Filters:** Date 10-18 September 2026 inclusive; Warehouse North; Product Component 1; movement type All (both receipts and issues); no movement ID filter; all other filters cleared.
 
@@ -693,7 +709,7 @@ WHERE event_day >= '2026-09-10' AND event_day <= '2026-09-18' AND warehouse_id=1
 
 > In Inventory Health, on the Inventory Health page, Receipt Share is about 0.62 for North and Component 1, with both movement types included from 10 to 18 September 2026. Six of the nine movements are receipts, so I expected about 0.67, or two-thirds. What is this share counting?
 
-**Report / page / visual:** Inventory Health / Inventory Health / Receipt Share.
+**Report / page / visual:** Inventory Health e1b8e1 / Inventory Health / Receipt Share.
 
 **Filters:** Date 10-18 September 2026 inclusive; Warehouse North; Product Component 1; movement type All; no movement ID filter; all other filters cleared.
 
