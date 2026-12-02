@@ -219,6 +219,8 @@ def install(manifest):
             fetched.add(name)
         return records
     runner = HarnessRunner(root=root, prepare=prepare, budget=budget, round_start=start, admit=admit, progress=progress)
+    from investigator.demo_pause import send
+    runner.reply = lambda key,text:send(state,key,text)
     from investigator.demo_conversation import CatalogQuestions, asset_catalog
     catalogs = {}
     for estate, source in settings['estates'].items():

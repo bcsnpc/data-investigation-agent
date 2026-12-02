@@ -13,6 +13,27 @@ def trace_events(value):
     if 'demo_event' in value: return [value['demo_event']]
     events = []
     event = value.get('event', '')
+    if event in ('REASONING_REQUEST', 'REASONING_RESPONSE'):
+        from .estate_graph_contract import digest
+        events.append(dict(phase='Planning started' if event == 'REASONING_REQUEST' else 'Planning finished',
+                           event_key=digest(value.get('reservation'))))
+    if event == 'DEMO_PATH':
+        from .demo_projection import graph
+        events.append(dict(phase='Path', graph=graph(value['context'])))
+    if event == 'DEMO_EVIDENCE_READ':
+        from .demo_projection import definitions
+        for definition in definitions({'evidence': {value['evidence_id']: value['evidence']}}):
+            events.append(dict(phase='Definition', evidence_id=definition['id'], definition=definition))
+        evidence = value['evidence']
+        if evidence.get('tool') == 'submit_finding':
+            answer = evidence.get('result', {})
+            cited = answer.get('technical', {}).get('evidence_ids', [])
+            if cited and answer.get('business'):
+                events.append(dict(phase='Finding', value=answer['business'].split('\n')[0], evidence_ids=cited))
+    if event == 'QUERY_DISPATCH':
+        row = value['query']
+        events.append(dict(phase='Query started', layer=row.get('layer'), query=row.get('executed_text') or row.get('text'),
+                           evidence_id=row.get('id'), detail=row, at=row.get('time')))
     if event == 'DEMO_INTAKE':
         intake = value.get('intake') or {}
         events.append(dict(phase='Understand', label='Extracted ticket fields',
@@ -22,9 +43,10 @@ def trace_events(value):
     if event == 'QUERY_RESULT':
         row = value['query']
         events.append(dict(phase='Query', label=row.get('purpose', 'Read-only check'), evidence_id=row.get('id'),
-                           layer=row.get('layer'), value=row.get('result', {}).get('rows'), query=row.get('text'), at=row.get('time')))
+                           layer=row.get('layer'), value=row.get('result', {}).get('rows'), query=row.get('executed_text') or row.get('text'),
+                           duration_seconds=row.get('duration_seconds'), error_class=row.get('error_type'), detail=row, at=row.get('time')))
     if event == 'DELIVERY_EVALUATION_CLASSIFIED':
-        events.append(dict(phase='Checks', label='Delivery checks recorded', value={k: value[k] for k in ('hard', 'soft', 'status') if k in value}))
+        events.append(dict(phase='Checks', label='Delivery checks recorded', value={k: value[k] for k in ('approved', 'blocking_failures', 'advisory_failures','checks') if k in value}))
     if event in ('GUIDED_INTAKE_RESULT', 'INTAKE_RESULT', 'GUIDED_INTAKE_ADMITTED', 'GUIDED_INTAKE_ADMISSION'):
         events.append(dict(phase='Understand', label='Intake result', value=value.get('result', value.get('intake'))))
     case = value.get('case', value.get('case_file', {}))
@@ -86,7 +108,7 @@ class HarnessRunner:
         def publish(records):
             for record in records:
                 for event in trace_events(record):
-                    key = json.dumps(event, sort_keys=True, default=str)
+                    key = json.dumps([event.get('phase'),event['evidence_id']] if event.get('evidence_id') else event, sort_keys=True, default=str)
                     if key not in seen: emit(event); seen.add(key)
         def poll(run):
             state = original_poll(run)
@@ -98,7 +120,7 @@ class HarnessRunner:
         user.poll = poll
         before = self.budget()
         try:
-            result = RunHarness(user, log, admit=lambda _: {'demo_api_case': case_id}).run(ticket, poll_seconds=10)
+            result = RunHarness(user, log, admit=lambda _: {'demo_api_case': case_id}).run(ticket, poll_seconds=2)
             publish([result.get('result', result)])
             return result
         finally:

@@ -354,6 +354,13 @@ def _run(plan,context):
             investigated=time.monotonic();result=cases.run(queued['id'])
             phases.append({'phase':'triage-and-investigation','seconds':time.monotonic()-investigated})
         outcome=result['outcome']
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1' and outcome.get('status') == 'NEEDS_INPUT':
+            from investigator.demo_pause import wait
+            engine=getattr(factory,'last_engine',None)
+            if engine is not None and outcome.get('question'):
+                answer=wait(state,queued['id'],outcome['question'],lambda event:context.progress({'demo_event':event}))
+                if answer is not None:
+                    outcome=engine.resume_answer(answer)
         if 'investigation_report'not in outcome:
             from investigator.terminal_findings import attach
             saved=outcome.get('case',{})

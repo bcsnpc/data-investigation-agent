@@ -151,6 +151,8 @@ def create_app(service, auth, *, port):
             if env.get('QUERY_STRING'): raise RequestError('Query parameters are not supported')
             if method == 'GET' and path == '/v1/health':
                 status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
+                body.update(principal=principal, initials=''.join(w[0].upper() for w in principal.split('-')[:2]),
+                            default_estate=next(iter(service.estates),None), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
             elif method == 'POST' and (path == '/v1/investigations' or match and match[2] == '/replies'):
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
@@ -174,6 +176,8 @@ def create_app(service, auth, *, port):
                 if not match[2]:
                     body.update(progress=case.get('progress', []), started_at=case.get('started_at'),
                                 elapsed_seconds=case.get('elapsed_seconds'), error=case.get('error'))
+                    if case.get('display') is not None: body['display'] = case['display']
+                    if case.get('request'): body['ticket'] = {k: case['request'][k] for k in ('text','estate_id','requester') if k in case['request']}
                     if 'conversation' in case: body['conversation'] = case['conversation']
                     if case.get('status') == 'CLARIFYING':
                         body.update(question=case['question'], reply_url='/v1/investigations/' + identity + '/replies')

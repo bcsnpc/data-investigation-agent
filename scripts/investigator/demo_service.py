@@ -10,7 +10,7 @@ import io
 import json
 from pathlib import Path
 import re
-from threading import Thread
+from threading import Thread, Event
 import time
 from .investigation_api import Service, ReplayEngine, request, RequestError, create_app
 from .process_tape import uuid4
@@ -81,7 +81,8 @@ def present(outcome):
     for point in layer_trace:
         key = keys[point['evidence_id']]
         point['changed'] = badge == 'Deviation' and key in reference and Decimal(str(point['value'])) != reference[key]
-    return dict(verdict=badge, raw_verdict=conclusion, layer_trace=layer_trace,
+    from .demo_projection import presentation
+    return dict(verdict=badge, raw_verdict=conclusion, layer_trace=layer_trace, display=presentation(body),
                 explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
                 evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),
                 wall_seconds=body.get('timing', {}).get('wall_seconds'), cost=body.get('cost'), model_calls=body.get('model_calls'),
@@ -89,17 +90,36 @@ def present(outcome):
 
 
 class DemoService(Service):
+    def get(self, identity, principal, allowed):
+        case=super().get(identity,principal,allowed)
+        if (case.get('askback_v4') and case.get('status')=='CLARIFYING' and not case.get('worker_resume_key')
+                and not case.get('answering_timeout') and time.time()-case.get('question_at',time.time())>=1800):
+            fields=case['question']['fields']
+            if fields and all(f['choices'] for f in fields):
+                case['answering_timeout']=True;self._write(identity,case)
+                answers={f['field']:f['choices'][0]['id'] for f in fields}
+                assumed='No answer arrived within 30 minutes. Continuing with the first ranked recorded candidate: '+ '; '.join(f['choices'][0]['name'] for f in fields)+'. This is an assumption.'
+                from .demo_projection import event
+                case.setdefault('progress',[]).append(event({'phase':'Assumption','value':assumed}))
+                self._write(identity,case)
+                self.reply(identity,{'question_id':case['question']['id'],'answers':answers,'text':assumed},principal,allowed)
+                case=super().get(identity,principal,allowed)
+        return case
+
     def _ask(self, case, question):
         """Names/choices are catalog or engine evidence, not browser assertions."""
         if not isinstance(question, dict) or not question.get('text'):
             raise RequestError('CLARIFICATION_QUESTION_REQUIRED')
         fields = []
         for field in question.get('fields', []):
-            if field.get('field') not in ('report', 'page', 'visual'): continue
-            choices = [{'id': str(c['id']), 'name': str(c['name'])} for c in field.get('choices', [])
+            if field.get('field') not in ('report', 'page', 'visual', 'choice'): continue
+            choices = [{'id': str(c['id']), 'name': str(c['name']), **({'detail':str(c['detail'])} if c.get('detail') else {})} for c in field.get('choices', [])[:4]
                        if isinstance(c, dict) and c.get('id') and c.get('name')]
             if choices: fields.append({'field': field['field'], 'choices': choices})
         case['question'] = {'id': uuid4().hex, 'text': question['text'], 'fields': fields}
+        case['question_at'] = time.time()
+        case['askback_v4'] = True
+        if question.get('resume_key'): case['worker_resume_key'] = question['resume_key']
         case['status'] = 'CLARIFYING'
         case.setdefault('conversation', []).append({'role': 'assistant', 'text': question['text']})
         case.pop('result', None)
@@ -107,7 +127,7 @@ class DemoService(Service):
 
     def _continue(self, case):
         checker = getattr(self.live_runner, 'clarify', None)
-        try: question = checker(case['request']) if checker else None
+        try: question = checker(case['request']) if checker and not case.get('answered_once') else None
         except ValueError as error: raise RequestError(str(error)) from None
         if question:
             with self.lock: self._ask(case, question)
@@ -137,22 +157,32 @@ class DemoService(Service):
                 raise RequestError('QUESTION_ID_AND_ANSWERS_REQUIRED')
             if submitted['question_id'] != question['id']: raise RequestError('STALE_QUESTION')
             answers = submitted['answers']
-            if not isinstance(answers, dict) or set(answers) != {f['field'] for f in question['fields']}:
+            if not isinstance(answers, dict) or not set(answers) <= {f['field'] for f in question['fields']}:
                 raise RequestError('ANSWER_EACH_REQUESTED_FIELD')
             reply_text = submitted.get('text', '')
             if not isinstance(reply_text, str) or len(reply_text) > 2000:
                 raise RequestError('REPLY_TEXT_BOUND')
+            if not reply_text.strip() and set(answers) != {f['field'] for f in question['fields']}: raise RequestError('ANSWER_EACH_REQUESTED_FIELD')
             if not question['fields'] and not reply_text.strip(): raise RequestError('REPLY_REQUIRED')
             selected = {}
             for field in question['fields']:
+                if field['field'] not in answers: continue
                 choices = [c for c in field['choices'] if c['id'] == answers[field['field']]]
                 if len(choices) != 1: raise RequestError('ANSWER_OUTSIDE_OFFERED_CHOICES')
                 selected[field['field']] = choices[0]['name']
-            case['request'].update(selected)
+            case['request'].update({k:v for k,v in selected.items() if k in ('report','page','visual')})
             if reply_text.strip():
                 case['request']['text'] += '\n\nUser reply: ' + reply_text.strip()
                 if len(case['request']['text']) > 100000: raise RequestError('TICKET_TEXT_BOUND')
             case['conversation'].append({'role': 'user', 'text': '; '.join(k + ': ' + v for k, v in selected.items()) or reply_text.strip()})
+            case['answered_once'] = True
+            if case.get('worker_resume_key'):
+                responder = getattr(self.live_runner,'reply',None)
+                if not callable(responder): raise RequestError('WORKER_RESUME_NOT_INSTALLED')
+                responder(case['worker_resume_key'], reply_text.strip() or '; '.join(selected.values()))
+                case['status']='RESUMING'; case.pop('question',None)
+                self._write(identity,case)
+                return identity
             # Serialize retries/replies: a duplicate POST must never launch twice.
             case['status'] = 'RESUMING'
             self._write(identity, case)
@@ -180,6 +210,7 @@ class DemoService(Service):
             self.estates[key]['enabled'] = True
         from .investigation_api import signature
         self.recorded_progress = {signature(row['request']): row.get('progress', []) for row in recordings}
+        self.recorded_display = {signature(row['request']): row.get('display') for row in recordings}
 
     def submit(self, submitted, principal, allowed):
         value = request(submitted)
@@ -189,6 +220,7 @@ class DemoService(Service):
             with self.lock:
                 case = self.get(identity, principal, allowed)
                 case['progress'] = deepcopy(self.recorded_progress.get(signature(value), []))
+                case['display'] = deepcopy(self.recorded_display.get(signature(value)))
                 self._write(identity, case)
             return identity
         if principal != value['requester']: raise PermissionError('REQUESTER_MISMATCH')
@@ -212,13 +244,22 @@ class DemoService(Service):
 
     def _run(self, case, execution_id=None):
         started = time.monotonic()
+        done = Event()
         def emit(event):
             # The runner projects trace events; raw auth/config/prompts never enter here.
-            clean = {k: deepcopy(event[k]) for k in ('phase', 'label', 'evidence_id', 'layer', 'value', 'query', 'at') if k in event}
+            from .demo_projection import event as project_event
+            clean = project_event({k: deepcopy(event[k]) for k in ('phase', 'label', 'evidence_id', 'layer', 'value', 'query', 'at', 'layer_name', 'object', 'duration_seconds', 'error_class', 'retry_planned', 'evidence_ids', 'definition', 'graph', 'detail') if k in event})
             with self.lock:
+                if clean.get('phase')=='Question': self._ask(case,clean['value'])
+                if clean.get('phase')=='Assumption':
+                    case['status']='RUNNING';case.pop('question',None)
+                    case['conversation'].append({'role':'assistant','text':clean.get('value','')})
                 case['progress'].append(clean)
                 case['elapsed_seconds'] = round(time.monotonic() - started, 2)
                 self._write(case['id'], case)
+        def heartbeat():
+            while not done.wait(5): emit({'phase':'Heartbeat'})
+        Thread(target=heartbeat, daemon=True).start()
         try:
             run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', 3000000)}
             raw = self.live_runner.run(run_request, case_id=execution_id or case['id'], emit=emit)
@@ -246,6 +287,7 @@ class DemoService(Service):
             case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Unresolved',
                         'explanation': 'The run did not finish. Its private capture is retained; use a labelled replay.', 'evidence': []})
         finally:
+            done.set()
             case['elapsed_seconds'] = round(time.monotonic() - started, 2)
             with self.lock: self._write(case['id'], case)
 
@@ -267,10 +309,16 @@ def browser_app(service, auth, *, port, assets, tickets):
                 start('403 Forbidden', [('Content-Type', 'application/json')]); return [b'{"error":"SAME_ORIGIN_HEADER_REQUIRED"}']
             env = dict(env, HTTP_AUTHORIZATION='Bearer ' + auth._token)
             return api(env, start)
-        allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css')}
-        if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json'):
+        allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
+        font = re.fullmatch(r'/fonts/([a-z-]+-\d+\.(?:ttf|woff2))', path)
+        if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json') and not font:
             start('404 Not Found', [('Content-Type', 'text/plain')]); return [b'Not found']
-        if path == '/tickets.json': raw, kind = json.dumps(tickets).encode(), 'application/json'
+        if font:
+            target = assets / 'fonts' / font[1]
+            if not target.is_file():
+                start('404 Not Found', [('Content-Type','text/plain')]); return [b'Not found']
+            raw, kind = target.read_bytes(), 'font/woff2' if font[1].endswith('.woff2') else 'font/ttf'
+        elif path == '/tickets.json': raw, kind = json.dumps(tickets).encode(), 'application/json'
         else:
             name, kind = allowed[path]; raw = (assets / name).read_bytes()
         start('200 OK', [('Content-Type', kind + '; charset=utf-8'), ('Content-Length', str(len(raw))),
