@@ -344,6 +344,8 @@ def browser_app(service, auth, *, port, assets, tickets):
             start('403 Forbidden', [('Content-Type', 'text/plain'), ('Content-Length', str(len(raw)))])
             return [raw]
         path = env.get('PATH_INFO', '')
+        if path == '/v1/session':
+            path='/v1/health';env=dict(env,PATH_INFO=path)
         if path.startswith('/v1/'):
             if env.get('REQUEST_METHOD') == 'POST' and env.get('HTTP_X_DIA_DEMO') != '1':
                 start('403 Forbidden', [('Content-Type', 'application/json')]); return [b'{"error":"SAME_ORIGIN_HEADER_REQUIRED"}']

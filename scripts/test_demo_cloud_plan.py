@@ -29,4 +29,17 @@ class PlanTests(unittest.TestCase):
             self.assertEqual(cfg['run_id'],'old')
             self.assertEqual(saved['image'],'registry/image@sha256:'+'d'*64)
 
+    def test_portal_metadata_projection_preserves_layers_without_connectors(self):
+        from pathlib import Path
+        from build_demo_web_context import presentation_estate
+        path=Path(__file__).resolve().parents[1]/'config/estates/practice-fixture.json'
+        original=json.loads(path.read_bytes());before=canonical(original)
+        projected=presentation_estate(original)
+        self.assertEqual(projected['layers'],original['layers'])
+        self.assertEqual(projected['source_of_truth'],original['source_of_truth'])
+        self.assertIsNone(projected['installation'])
+        self.assertFalse(projected['enabled'])
+        self.assertTrue(all(not c['enabled'] for c in projected['connectors']))
+        self.assertEqual(canonical(original),before)
+
 if __name__=='__main__':unittest.main()

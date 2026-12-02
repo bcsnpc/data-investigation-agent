@@ -1,4 +1,6 @@
 import unittest
+import json
+from types import SimpleNamespace
 from investigator.demo_cloud_auth import EntraIdentity, cloud_facade, person_name
 
 
@@ -28,10 +30,38 @@ class AuthTests(unittest.TestCase):
             self.assertTrue(statuses[0].startswith(expected))
             if path.endswith('health'): self.assertEqual(body,b'{"ready": false}')
 
+    def test_signed_health_remains_minimal(self):
+        app=cloud_facade(None,self.identity,hostname='demo.example',assets='.',tickets=[],ready=lambda:True)
+        statuses=[]
+        body=b''.join(app({'HTTP_HOST':'demo.example','PATH_INFO':'/v1/health','HTTP_X_MS_TOKEN_AAD_ID_TOKEN':'signed'},lambda s,h:statuses.append(s)))
+        self.assertEqual(body,b'{"ready": true}')
+
     def test_placeholder_person_is_not_shown(self):
         for value in ('demo-presenter','presenter','demo',None,''):
             self.assertEqual(person_name(value),'Unknown user')
         self.assertEqual(person_name('Leela Mounika Garaga'),'Leela Mounika Garaga')
+
+    def test_session_uses_verified_identity_and_shared_history(self):
+        service=SimpleNamespace(mode='REPLAY',live_enabled=False,default_estate='practice',live_runner=None)
+        app=cloud_facade(service,self.identity,hostname='demo.example',assets='.',tickets=[])
+        statuses=[]
+        body=b''.join(app({'HTTP_HOST':'demo.example','PATH_INFO':'/v1/session','REQUEST_METHOD':'GET',
+                          'HTTP_X_MS_TOKEN_AAD_ID_TOKEN':'signed'},lambda s,h:statuses.append(s)))
+        value=json.loads(body)
+        self.assertEqual(value['principal'],'Actual Owner')
+        self.assertEqual(value['initials'],'AO')
+        self.assertTrue(value['history_shared'])
+        self.assertFalse(value['live_enabled'])
+
+    def test_login_preserves_only_valid_investigation_link(self):
+        app=cloud_facade(None,self.identity,hostname='demo.example',assets='.',tickets=[])
+        for query, expected in [('investigation='+'a'*32, '%3Finvestigation%3D'),
+                                ('investigation=https://evil.example', 'post_login_redirect_uri=%2F')]:
+            headers=[]
+            list(app({'HTTP_HOST':'demo.example','PATH_INFO':'/','QUERY_STRING':query},lambda s,h:headers.extend(h)))
+            location=dict(headers)['Location']
+            self.assertIn(expected,location)
+            self.assertNotIn('evil',location)
 
 
 if __name__ == '__main__': unittest.main()

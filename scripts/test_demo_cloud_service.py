@@ -12,7 +12,7 @@ class SharedHistoryTests(unittest.TestCase):
             service=CloudService.__new__(CloudService)
             service.root=Path(folder);service.lock=RLock();service.history=Mock()
             identity='a'*32
-            service.history.get.return_value={'id':identity,'estate':'practice'}
+            service.history.get.return_value={'id':identity,'estate':'practice','status':'COMPLETED'}
             saved={'id':identity,'estate_id':'practice','requester':'First user','status':'COMPLETED','result':{'verdict':'AS_DESIGNED'},'events':[]}
             service.read_saved_case=Mock(return_value=saved)
             service.live_runner=Mock()
@@ -26,7 +26,7 @@ class SharedHistoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             service=CloudService.__new__(CloudService)
             service.root=Path(folder);service.lock=RLock();service.history=Mock()
-            service.history.get.return_value={'id':'a'*32,'estate':'practice'}
+            service.history.get.return_value={'id':'a'*32,'estate':'practice','status':'COMPLETED'}
             service.read_saved_case=Mock(return_value={'id':'b'*32,'estate_id':'practice'})
             with self.assertRaises(KeyError):service.get('a'*32,'Owner',{'other'})
             service.read_saved_case.assert_not_called()

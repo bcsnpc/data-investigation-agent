@@ -11,6 +11,7 @@ import zlib
 
 def file_template(template, bootstrap):
     """Same compressed, hash-checked file transport as the qualified local path."""
+    if len(bootstrap.encode('utf8')) >= 120000: raise ValueError('FILE_BOOTSTRAP_ARGUMENT_BOUND')
     value = copy.deepcopy(template)
     if len(value.get('containers', [])) != 1: raise ValueError('SINGLE_WORKER_REQUIRED')
     container = value['containers'][0]
@@ -29,7 +30,7 @@ def file_template(template, bootstrap):
     container['env'] += [dict(name='DIA_HEALTHNET_FILE_CONFIG_'+str(i//60000),value=encoded[i:i+60000]) for i in range(0,len(encoded),60000)]
     if max(len(v.get('value','')) for v in container['env']) >= 120000: raise ValueError('FILE_ENVIRONMENT_BOUND')
     return value, dict(config_sha256=sha, original_bytes=len(raw), compressed_characters=len(encoded),
-                       roundtrip_identical=True, image=container['image'], image_unchanged=True)
+                       roundtrip_identical=True, image=container['image'], image_unchanged=True, run_id=json.loads(raw).get('run_id'))
 
 
 def descriptor_bootstrap(base, blueprint, descriptor, materializer_source):
@@ -42,7 +43,6 @@ def descriptor_bootstrap(base, blueprint, descriptor, materializer_source):
     encoded = base64.b64encode(zlib.compress(canonical(blueprint), 9)).decode('ascii')
     sha = hashlib.sha256(canonical(blueprint)).hexdigest()
     if descriptor.get('size', 0) > 13000000: raise ValueError('TICKET_DESCRIPTOR_BOUND')
-    marker = 'try:result=run(config,next(iter(config["checks"])))'
     original = "try:result=run(config,next(iter(config['checks'])))"
     if base.count(original) != 1: raise ValueError('BOOTSTRAP_ENTRY_NOT_UNIQUE')
     prelude = (
@@ -84,6 +84,8 @@ class ManagedIdentityCommands:
             template, proof = file_template(template,self.bootstrap)
             self.record(proof)
             result = self.transport.start(template)
+            self.record({'kind':'CLOUD_JOB_STARTED','execution_name':result.get('name'),
+                         'run_id':proof['run_id'],'image':proof['image']})
         else: raise ValueError('CLOUD_CONTROL_OPERATION_NOT_APPROVED')
         return subprocess.CompletedProcess(args,0,json.dumps(result),'')
 

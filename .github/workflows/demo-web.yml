@@ -1,0 +1,40 @@
+name: Demo web image
+on:
+  push:
+    branches: [demo-cloud]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DIA_LIVE_ACCESS_DISABLED: '1'
+      PYTHONPATH: scripts
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install web dependencies
+        run: pip install -r infra/demo-web/requirements.txt
+      - name: Test mocked cloud boundaries without live access
+        run: python -m unittest discover -s scripts -p 'test_demo_cloud_*.py'
+      - name: Stage web and existing launcher readers only
+        run: python scripts/build_demo_web_context.py --output "$RUNNER_TEMP/web-context"
+      - name: Build and test non-root web image with network disabled
+        run: |
+          docker build -f "$RUNNER_TEMP/web-context/infra/demo-web/Dockerfile" -t dia-demo-web:${GITHUB_SHA} "$RUNNER_TEMP/web-context"
+          docker run --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges dia-demo-web:${GITHUB_SHA} --self-test
+      - name: Publish only the web image under its commit tag
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/dia-demo-web:${GITHUB_SHA}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "dia-demo-web:${GITHUB_SHA}" "$IMAGE"
+          docker push "$IMAGE"
+          docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"

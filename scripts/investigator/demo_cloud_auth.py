@@ -68,7 +68,7 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
         path = env.get('PATH_INFO', '/')
         if env.get('HTTP_HOST') != hostname:
             return reply(start, '403 Forbidden', {'error': 'HOST_NOT_ALLOWED'})
-        if path == '/v1/health' and not env.get('HTTP_X_MS_TOKEN_AAD_ID_TOKEN'):
+        if path == '/v1/health':
             return reply(start, '200 OK', {'ready': bool(ready())})
         try: user = identity.resolve(env)
         except PermissionError as error:
@@ -76,9 +76,17 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
                 return reply(start, '403 Forbidden', {'error': 'ACCOUNT_NOT_ALLOWED'})
             if path.startswith('/v1/'):
                 return reply(start, '401 Unauthorized', {'error': 'AUTHENTICATION_REQUIRED'})
-            return reply(start, '302 Found', {}, [('Location', '/.auth/login/aad?' + urlencode({'post_login_redirect_uri': '/'}))])
+            target='/'
+            import re
+            query=env.get('QUERY_STRING','')
+            if re.fullmatch('investigation=[0-9a-f]{32}',query):target+='?'+query
+            return reply(start, '302 Found', {}, [('Location', '/.auth/login/aad?' + urlencode({'post_login_redirect_uri': target}))])
         if env.get('HTTP_ORIGIN', '') not in ('', 'https://' + hostname):
             return reply(start, '403 Forbidden', {'error': 'SAME_ORIGIN_REQUIRED'})
+        if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/session':
+            return reply(start,'200 OK',{'principal':user['name'],'initials':''.join(w[0].upper() for w in user['name'].split()[:2]),
+                'mode':service.mode,'live_enabled':service.live_enabled,'history_shared':True,
+                'default_estate':service.default_estate,'image_tag':getattr(service.live_runner,'image_tag',None)})
         if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/investigations' and hasattr(service, 'list_history'):
             try:
                 query = parse_qs(env.get('QUERY_STRING', ''), strict_parsing=True)
@@ -101,6 +109,7 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
                 return reply(start, '400 Bad Request', {'error': 'INVALID_REQUEST'})
             proxy.update({'wsgi.input': io.BytesIO(raw), 'CONTENT_LENGTH': str(len(raw))})
         auth = TokenAuth(secrets.token_hex(32), principal=user['name'], estates=service.estates)
+        auth.display_name=user['name']
         # Trusted principal crosses the same API boundary as local mode. No
         # provider, query, or investigation path is introduced here.
         from contextlib import nullcontext

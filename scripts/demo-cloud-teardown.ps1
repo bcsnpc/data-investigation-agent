@@ -26,7 +26,7 @@ foreach ($assignment in $receipt.assignments) {
 }
 foreach ($role in $receipt.custom_roles) {
     if (-not $role.name.StartsWith('DIA Demo ')) { throw 'Unexpected custom role in receipt' }
-    Invoke-AzChecked @('role','definition','delete','--name',$role.id)
+    Invoke-AzChecked @('role','definition','delete','--name',($role.id.Split('/')[-1]))
 }
 if ($receipt.budget) {
     if ($receipt.budget.name -ne 'dia-demo-web-10') { throw 'Unexpected budget in receipt' }

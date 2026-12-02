@@ -8,7 +8,7 @@ import re
 from .demo_runner import HarnessRunner
 
 DDL = """CREATE TABLE IF NOT EXISTS dia_web.run_control (
- identity text PRIMARY KEY, body jsonb NOT NULL CHECK (octet_length(body::text)<=65536)
+ identity text PRIMARY KEY, body jsonb NOT NULL CHECK (octet_length(body::text)<=1048576)
 );"""
 
 
@@ -49,6 +49,19 @@ class RunControl:
         row=self._operation('SELECT body FROM dia_web.run_control WHERE identity=%s',(case_id,),fetch=True)
         if row is None:raise KeyError(case_id)
         return row[0] if isinstance(row[0],dict) else json.loads(row[0])
+
+    def save_ui(self, case):
+        if not re.fullmatch('[0-9a-f]{32}',case['id']):raise ValueError('CASE_ID_INVALID')
+        fields=('id','estate_id','requester','requester_object_id','mode','status','started_at',
+                'conversation','question','question_at','worker_resume_key','askback_v4',
+                'answered_once','remaining_microdollars','result_reference','events_reference','image_digest')
+        value={key:case[key] for key in fields if key in case}
+        value['request']={k:v for k,v in case.get('request',{}).items() if k!='screenshot'}
+        value['attempts']=[{k:v for k,v in attempt.items() if k in ('execution_id','status')} for attempt in case.get('attempts',[])]
+        body=json.dumps(value,ensure_ascii=False)
+        if len(body.encode('utf8'))>1000000:raise ValueError('WEB_CONTEXT_BOUND')
+        self._operation('INSERT INTO dia_web.run_control(identity,body) VALUES (%s,%s::jsonb) ON CONFLICT(identity) DO UPDATE SET body=excluded.body',
+            ('ui:'+case['id'],body))
 
 
 class CloudHarnessRunner(HarnessRunner):
