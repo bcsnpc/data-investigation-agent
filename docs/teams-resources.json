@@ -39,7 +39,7 @@
   "staged_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:a8e90fad730c293af555578902aa4972890535b0f8dc5196f04913cdc0e6fddf",
   "container_app": {
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerapps/dia-teams-bot",
-    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:1e46ce83c0a50cb0a26a573ac2312be612ec9af84856f152b31d9a02760ed320",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:16186a2b978c394702d8ea95a8f520ba3603ddfa5f64c984ebba95ce1cf27de8",
     "mode": "replay"
   },
   "staging_url": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io"

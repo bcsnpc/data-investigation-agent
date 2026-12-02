@@ -55,6 +55,13 @@ class IdentityTests(unittest.TestCase):
         self.assertTrue(self.request('/v1/teams/state/active','PUT',{'budget':100})[0].startswith('400'))
         self.service.controls._operation.assert_not_called()
 
+    def test_first_channel_read_has_no_prior_state(self):
+        self.service=Mock();self.service.controls.get.side_effect=KeyError('absent')
+        status,body=self.request('/v1/teams/state/active')
+        self.assertEqual(status,'200 OK')
+        self.assertEqual(body,{'value':None})
+        self.service.controls._operation.assert_not_called()
+
     def test_live_spend_stop_does_not_submit(self):
         self.service=Mock();self.service.history.teams_test_spend.return_value=8000000
         status,body=self.request('/v1/investigations','POST',{'mode':'live','text':'question'})

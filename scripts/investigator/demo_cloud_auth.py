@@ -74,7 +74,10 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
             # Only this user's channel references; never arbitrary run-control keys.
             import hashlib
             key='teams:'+hashlib.sha256((user['teams_tenant']+':'+user['object_id']+':'+path.rsplit('/',1)[1]).encode()).hexdigest()
-            if env['REQUEST_METHOD']=='GET':return reply(start,'200 OK',{'value':service.controls.get(key)})
+            if env['REQUEST_METHOD']=='GET':
+                try:value=service.controls.get(key)
+                except KeyError:value=None
+                return reply(start,'200 OK',{'value':value})
             try:
                 size=int(env.get('CONTENT_LENGTH','0'))
                 if not 0<size<=16384:raise ValueError()
