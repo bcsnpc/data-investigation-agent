@@ -158,3 +158,10 @@ Complete dry launch on web96c23043 passed: real managed-identity job definition 
 
 ### Current status, 2026-12-02
 The pending startup-gate paragraphs above are historical. Live mode is enabled. The unchanged worker completed Coastal case f502e457: persisted status COMPLETED, verdict Deviation, 315.019 seconds, 9 queries, AI $0.990320; owner confirmed the result was good. No second investigation was submitted. The later owner-submitted ticket8 completed As designed, 140.068 seconds, 2 queries, AI $0.528484. Its saved capture proves the full ratio explanation was correct; the web display correction is documented in demo-ratio-display-fix.md. Both earlier startup failures remain separately recorded.
+
+
+## HealthNet manual questions ? 2 December 2026
+
+Owner-approved manifest-only enablement adds six HealthNet manual templates (HNM-01?06). The cloud already installed HealthNet but accepted only three historic graded texts. Its legacy `already_graded_texts` key is an exact-text admission list; the six additions are **unrun owner-authorized manual questions**, explicitly distinguished by `manual_demo_authorization`, not historical scores. No sealed answer is published. Only ticket text goes to the portal; independent expectations and aggregate proofs stay in the documentation.
+
+Use **Use an example ? HealthNet manual:** or paste the exact text from [the ticket guide](demo-healthnet-tickets.md). The existing UI routes exact template text to HealthNet; arbitrary edited text still falls back to Practice. No new report/estate auto-detection is claimed. Web and worker images, catalog, runner blueprint, grants, account allow-list and all caps are unchanged. Two focused admission-budget tests passed. Manifest upload was immutable and SHA-256 verified; deployed reference/image readback and readiness are in [the deployment receipt](demo-healthnet-cloud.json). No DIA or model call was made. Rollback: restore the prior manifest reference recorded in that receipt in `DIA_WEB_SETTINGS`; do not change any image or permission.
