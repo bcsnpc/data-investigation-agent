@@ -1,5 +1,6 @@
 FROM node:22-bookworm-slim AS renderer
 FROM python:3.13-slim-bookworm
+LABEL org.opencontainers.image.source="https://github.com/bcsnpc/data-investigation-agent"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
 WORKDIR /app
 COPY --from=renderer /usr/local/bin/node /usr/local/bin/node
