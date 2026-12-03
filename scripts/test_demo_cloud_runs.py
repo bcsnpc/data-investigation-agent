@@ -25,8 +25,8 @@ class RunControlTests(unittest.TestCase):
     def test_budget_refusal_releases_only_pre_submission_claim(self):
         with tempfile.TemporaryDirectory() as root:
             controls=Mock()
-            runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:35000000,round_start=0,admit=Mock(),progress=Mock())
-            with self.assertRaisesRegex(ValueError,'35USD'):runner.admit({},case_id='a'*32)
+            runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:70000000,round_start=0,admit=Mock(),progress=Mock())
+            with self.assertRaisesRegex(ValueError,'70USD'):runner.admit({},case_id='a'*32)
             controls.release.assert_called_once_with('a'*32)
             runner.prepare.assert_not_called()
 
