@@ -146,8 +146,8 @@ class DemoTests(unittest.TestCase):
             rebind_capture({'identities':{'capture':{'runner_captures':[scope,scope]}}},account_url=scope['account_url'],old_prefix='prior/run',new_prefix='demo-kit/runner',run_id='demo-one')
 
     def test_round_stop_and_persistent_claims(self):
-        runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:35000000,round_start=0,admit=lambda _: {},progress=None)
-        with self.assertRaisesRegex(ValueError,'35USD'): runner.admit({},case_id='one')
+        runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:70000000,round_start=0,admit=lambda _: {},progress=None)
+        with self.assertRaisesRegex(ValueError,'70USD'): runner.admit({},case_id='one')
         runner.budget=lambda:0; runner.admit({},case_id='one')
         other=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:0,round_start=0,admit=lambda _: {},progress=None)
         with self.assertRaisesRegex(ValueError,'UNCERTAIN'):other.admit({},case_id='two')
