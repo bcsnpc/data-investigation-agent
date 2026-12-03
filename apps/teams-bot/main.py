@@ -1,5 +1,6 @@
 """Production endpoint: Teams SDK validates the Bot Framework JWT before handlers."""
 import asyncio
+import logging
 import os
 import json
 import httpx
@@ -46,7 +47,9 @@ def build():
                     screenshot=await image_attachment(attachments,client,str(bot_token),set(os.getenv('TEAMS_ATTACHMENT_HOSTS','').split(',')))
             await channel.receive(activity,screenshot)
         except (ValueError,PermissionError) as error:await channel.messenger.send({k:activity[k] for k in ('serviceUrl','conversation')},ux.card('Please check',[ux.text(str(error))]))
-        except Exception:await channel.messenger.send({k:activity[k] for k in ('serviceUrl','conversation')},ux.card('DIA is temporarily unavailable',[ux.text('Check history before trying again; the request may have been received.')],[ux.button('My investigations','history')]))
+        except Exception as error:
+            logging.warning('Teams message failed type=%s status=%s',type(error).__name__,getattr(getattr(error,'response',None),'status_code',None))
+            await channel.messenger.send({k:activity[k] for k in ('serviceUrl','conversation')},ux.card('DIA is temporarily unavailable',[ux.text('Check history before trying again; the request may have been received.')],[ux.button('My investigations','history')]))
     @app.on_install_add
     async def installed(ctx):
         activity=ctx.activity.model_dump(by_alias=True,exclude_none=True)

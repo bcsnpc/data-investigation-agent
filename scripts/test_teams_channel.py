@@ -60,6 +60,13 @@ class ChannelTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):await self.c.receive(a)
         a['from']['aadObjectId']='other';self.c.users.add('other')
         with self.assertRaises(PermissionError):await self.c.receive(a)
+    async def test_transient_poll_failure_recovers_without_resubmit(self):
+        self.api.get.side_effect=[TimeoutError(),{'case_id':'case1','status':'COMPLETED'}]
+        await self.start();await asyncio.gather(*self.c.tasks)
+        self.assertEqual(self.api.get.await_count,2)
+        self.api.submit.assert_awaited_once()
+        self.assertEqual((await self.store.get('active'))['status'],'closed')
+
     async def test_unavailable_and_failure_not_reported_as_verdict(self):
         self.api.get.side_effect=TimeoutError()
         await self.start();await asyncio.gather(*self.c.tasks)
@@ -118,8 +125,21 @@ class IntentAndCards(unittest.TestCase):
     def test_askback_excludes_unmatched_and_duplicate_choices(self):
         state={'case_id':'case','ticket':{'text':'Inventory Health is wrong'},'question':{'id':'q','text':'Which report?', 'fields':[{'field':'report','choices':[{'id':str(i),'name':n} for i,n in enumerate(['Inventory Health','Inventory Health','Unrelated Billing','Other health'])]}]}}
         c=s.render(state,None,'https://portal.example');v=json.dumps(c)
-        self.assertNotIn('Unrelated Billing',v);self.assertEqual(v.count('Inventory Health'),1)
+        self.assertNotIn('Unrelated Billing',v);self.assertEqual(v.count('Inventory Health'),2)
         self.assertIn('Something else',v)
+
+class RegressionCards(unittest.TestCase):
+    def test_report_suffixes_preserve_choices_and_payload(self):
+        choices=[{'id':'first','name':'Inventory Health 0fd86f'},{'id':'second','name':'Inventory Health e1b8e1'}]
+        state={'case_id':'case','ticket':{'text':'In Inventory Health'},'question':{'id':'q','text':'Which report?', 'fields':[{'field':'report','choices':choices}]}}
+        c=s.render(state,None,'https://portal.example')
+        actions=[a for b in c['body'] for a in b.get('actions',[]) if a.get('data',{}).get('answers')]
+        self.assertEqual(len(actions),2)
+        for a,choice in zip(actions,choices):
+            self.assertIn(choice['name'],a['title']);self.assertEqual(a['data']['answers']['report'],choice['id'])
+    def test_heartbeat_keeps_current_action(self):
+        c=s.render({'case_id':'case','status':'RUNNING','progress':[{'phase':'Query started','sentence':'Checking Gold now.'},{'phase':'Heartbeat','sentence':'The runner is still working.'}]},None,'https://portal.example')
+        v=json.dumps(c);self.assertIn('Checking Gold now.',v);self.assertNotIn('The runner is still working.',v);self.assertIn('Refresh status',v)
 
 class ConfirmationTests(ChannelTests):
     async def test_greetings_help_and_missing_never_submit(self):

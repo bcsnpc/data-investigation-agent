@@ -157,3 +157,13 @@ Package 1.1.0 adds the `new` command alongside help/history/status. Existing ins
 Deployed bot-only revision `dia-teams-bot--cards-v2`, image `sha256:9c4d1321e7e5466b2f0ff83176fa04c2fd43a86e9bf32890ddbf46274269ad03`, qualified workflow47026466052. Azure readback Healthy/latest-ready. Native Teams `help` and `hi` returned structured help/welcome cards; neither submitted a ticket. Existing live clarification remains untouched. Portal ingress traffic compared equal before/after deployment. Native screenshots teams-native-help.png and teams-native-welcome.png supplement the twelve card-designer screenshots. Personal package1.1.0 upload submitted; installation readback pending.
 
 Package update completed in Teams desktop: Added successfully, then opened DIA. View prompts readback shows Help, History, Status, New. Screenshot `teams-command-menu.png`. No permission changes or new app identity. Bot and package are ready for owner retest; existing clarification was not answered or cancelled by this task.
+
+## Teams interaction repair (2026-12-02)
+
+The report chooser was incorrectly applying answer-prose cleanup to catalog labels, stripping native suffixes and then deduplicating different reports. It now preserves each exact report name and maps each visible option directly to its original ID. Options are numbered to distinguish identical native labels; only repeated IDs are removed. Clicking a choice explicitly sends the reply, and the card acknowledges receipt.
+
+Progress keeps the last meaningful action visible instead of replacing it with heartbeats, shows the latest three checks, and offers Refresh status. Transient polling or delivery failures retry at the existing ten-second cadence, with a maximum of four consecutive failures. Status can restart observation without resubmitting a ticket. Logs retain exception class, HTTP status and case reference only, not tokens, ticket contents or response bodies.
+
+Research: Microsoft recommends dynamic message updates for asynchronous state and modifying cards after button presses: https://learn.microsoft.com/en-us/microsoftteams/platform/bots/build-conversational-capability . Supported action patterns: https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/executing-actions . Existing Action.Submit transport is retained to avoid a simultaneous invoke-handler migration. No decorative fake progress or invented percent-complete.
+
+Verification uses saved projections and mocked failures only ($0 AI). No engine or portal change. Existing captures and outcomes are unchanged; this does not repair a previously selected wrong target.

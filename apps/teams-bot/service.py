@@ -1,5 +1,6 @@
 """Teams channel only: authenticated identities, API forwarding, one updating card."""
 import asyncio
+import logging
 import base64
 import json
 import re
@@ -97,7 +98,9 @@ class Channel:
                 state=await self.api.get(record['case_id'],user)
                 if state.get('status')!='CLARIFYING' or state['question']['id']!=value.get('question_id'):raise ValueError('This question is no longer waiting for an answer.')
                 await self.api.reply(record['case_id'],dict(question_id=value['question_id'],answers=value.get('answers',{}),text=value.get('reply_text','')),user)
-                await self.store.put(key,{'accepted':True});self.watch(record);return
+                await self.store.put(key,{'accepted':True})
+                await self.messenger.update(ref,record['message_id'],ux.card('Answer received',[ux.text('Continuing with your selection. Updates will appear here.')]))
+                self.watch(record);return
             if action in ('start','saved','edit'):
                 draft=self.drafts.get(value.get('draft_id'))
                 if not draft or draft['user']!=user or draft['ref']!=ref or self.clock()-draft['at']>1800:
@@ -151,7 +154,9 @@ class Channel:
                 if active and active.get('case_id'):
                     state=await self.api.get(active['case_id'],user);state['case_id']=active['case_id']
                     result=await self.api.result(active['case_id'],user) if state['status']=='COMPLETED' else None
-                    await self.messenger.send(ref,render(state,result,self.portal));return
+                    await self.messenger.send(ref,render(state,result,self.portal));
+                    if state.get('status') not in TERMINAL and state.get('status')!='CLARIFYING':self.watch(active)
+                    return
                 state=await self.api.health(user)
                 await self.messenger.send(ref,ux.card('DIA status',[ux.text('Ready to review your question. Start still checks budgets.' if state.get('ready') or state.get('status')=='ok' else 'A run or service condition needs attention. Open the portal.')],
                   [ux.button('New investigation','new'),dict(type='Action.OpenUrl',title='Open portal',url=self.portal)]));return
@@ -186,7 +191,7 @@ class Channel:
         task=asyncio.create_task(self.poll(record));task.case_id=record['case_id'];self.tasks.add(task);task.add_done_callback(self.tasks.discard)
 
     async def poll(self, record):
-        start=self.clock();last=None
+        start=self.clock();last=None;failures=0
         while self.clock()-start<7200:
             await self.sleep(max(0,10-(self.clock()-record['updated'])))
             try:
@@ -199,10 +204,16 @@ class Channel:
                 if card!=last:
                     await self.messenger.update(record['ref'],record['message_id'],card);last=card
                 record['updated']=self.clock();await self.store.put('run:'+record['case_id'],record)
+                failures=0
                 if state['status'] in TERMINAL:
                     await self.store.put('active',{'status':'closed'});return
                 if state['status']=='CLARIFYING':return
-            except Exception:
-                await self.messenger.update(record['ref'],record['message_id'],ux.card('Updates interrupted',[ux.text('The investigation may still be running. Check status; do not submit it again.')],[ux.button('Status','status'),dict(type='Action.OpenUrl',title='Open full investigation',url=self.portal+'/?investigation='+record['case_id'])]))
-                return
+            except Exception as error:
+                failures+=1;record['updated']=self.clock()
+                logging.warning('Teams poll failed case=%s type=%s status=%s attempt=%s',record['case_id'],type(error).__name__,getattr(getattr(error,'response',None),'status_code',None),failures)
+                try:
+                    await self.messenger.update(record['ref'],record['message_id'],ux.card('Reconnecting to investigation' if failures<4 else 'Updates interrupted',[ux.text('The investigation may still be running. '+('Retrying updates automatically; no need to submit again.' if failures<4 else 'Use Refresh status to reconnect; do not submit it again.'))],[ux.button('Refresh status','status'),dict(type='Action.OpenUrl',title='Open full investigation',url=self.portal+'/?investigation='+record['case_id'])]))
+                except Exception as delivery_error:
+                    logging.warning('Teams reconnect card failed type=%s',type(delivery_error).__name__)
+                if failures>=4:return
         await self.messenger.update(record['ref'],record['message_id'],ux.card('Updates timed out',[ux.text('The investigation may still be running. Open the portal to check its status.')]))

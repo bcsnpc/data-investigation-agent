@@ -36,12 +36,14 @@ function card(state,result,link){
   if(handoff)actions.push({type:'Action.ShowCard',title:'Copy handoff',card:{type:'AdaptiveCard',version:'1.5',body:[text('Select the handoff below and copy. Teams does not offer a portable clipboard action.',{isSubtle:true}),text(handoff.slice(0,6000))]}});
  }else if(failed){body.push(text(state.status==='STOPPED'?'Investigation stopped.':'The investigation did not finish.',{size:'Large',weight:'Bolder'}),text('This is not an answer to your question. The capture is retained.'));actions.push(open);}
  else if(state.question){
-  body.push(text('Waiting for your answer',{isSubtle:true}),text(state.question.text,{weight:'Bolder',size:'Medium'}));
+  body.push(text('Waiting for your answer',{isSubtle:true}),text(state.question.text,{weight:'Bolder',size:'Medium'}),text('Choose the exact report below. Selecting a button sends your answer immediately.',{isSubtle:true}));
   const seen=new Set();let count=0; const words=String(state.ticket?.text||'').toLowerCase(); const common=new Set(['report','page','visual','the','and','of','for','model','table']);
   for(const field of state.question.fields||[])for(const choice of field.choices||[]){
    if(choice.matched===false||choice.matches_user_words===false)continue; const tokens=safe(choice.name).toLowerCase().match(/[a-z]{3,}/g)||[]; if(!words||!tokens.some(t=>!common.has(t)&&words.includes(t)))continue;
    const detail=[choice.detail,choice.workspace,choice.page,choice.last_refreshed&&'refreshed '+choice.last_refreshed].filter(Boolean).join(' \u00b7 ');
-   const label=safe(choice.name)+(detail?' \u00b7 '+safe(detail):'');if(seen.has(label.toLowerCase()))continue;seen.add(label.toLowerCase());if(count++>=4)continue;
+   const key=field.field+':'+choice.id;if(seen.has(key))continue;seen.add(key);if(count++>=4)continue;
+   const name=String(choice.name).replace(/[\r\n]/g,' ').trim();
+   const label=name+(detail?' \u00b7 '+String(detail):'')+' \u00b7 Option '+count;
    body.push({type:'ActionSet',actions:[submit(label.slice(0,180),{action:'reply',case_id:state.case_id,question_id:state.question.id,answers:{[field.field]:choice.id}})]});
   }
   body.push({type:'ActionSet',actions:[{type:'Action.ToggleVisibility',title:'Something else',targetElements:['other']}]},
@@ -51,9 +53,11 @@ function card(state,result,link){
   const phases={'Ticket':0,'Understand':0,'Pick target':1,'Path':2,'Query':2,'Query started':2,'Definition':2,'Finding':3,'Checks':3,'Verdict':4};
   const events=state.progress||[],phase=events.filter(e=>phases[e.phase]!=null).at(-1)?.phase,step=phases[phase]??0;
   body.push(text('Investigating',{size:'Large',weight:'Bolder'}),{type:'ColumnSet',columns:['Understand','Find visual','Trace layers','Check proof','Answer'].map((s,i)=>({type:'Column',width:'stretch',items:[text(s,{weight:i===step?'Bolder':'Default',color:i===step?'Accent':'Default'})]}))},
-    text(events.length?ui.sentence(events.at(-1)):'Checking admission and preparing the investigation.'));
+    text(events.filter(e=>e.phase!=='Heartbeat').length?ui.sentence(events.filter(e=>e.phase!=='Heartbeat').at(-1)):'Checking admission and preparing the investigation.',{weight:'Bolder'}),text('Updates automatically while this investigation runs. No need to submit again.',{isSubtle:true}));
   if(state.elapsed_seconds!=null)body.push(text(ui.fmt(state.elapsed_seconds)+' seconds elapsed',{isSubtle:true}));
-  if(trail.items.length)body.push(table(trail.items));actions.push(open);
+  const recent=events.filter(e=>!['Heartbeat','Planning started','Planning finished'].includes(e.phase)).slice(-3);
+  if(recent.length)body.push({type:'Container',separator:true,items:[text('Latest checks',{weight:'Bolder'}),...recent.map(e=>text(ui.sentence(e)))]});
+  if(trail.items.length)body.push(table(trail.items));actions.push(submit('Refresh status',{action:'status'}),open);
  }
  let value={type:'AdaptiveCard',version:'1.5',body,actions};
  if(Buffer.byteLength(JSON.stringify(value))>24000){value.actions=actions.filter(a=>a.type!=='Action.ShowCard');value.body=body.filter(x=>!['evidence','steps'].includes(x.id)&&!(x.type==='ActionSet'&&x.actions?.some(a=>a.type==='Action.ToggleVisibility')));}
