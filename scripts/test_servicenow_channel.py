@@ -25,6 +25,32 @@ snow_transport = module('snow')
 durable_store = module('store')
 durable_worker = module('worker')
 api_transport = module('api')
+service_identity = module('service_identity')
+
+
+class ServiceIdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.settings={'tenant':'home','principal_id':'machine','client_id':'client','audience':'aud',
+                       'users':[{'tenant_id':'caller-tenant','object_id':'caller','name':'Native name'}]}
+        self.claims={'tid':'home','oid':'machine','azp':'client','roles':['DIA.Invoke']}
+        self.env={'HTTP_AUTHORIZATION':'Bearer synthetic','HTTP_X_DIA_SERVICE':'servicenow',
+                  'HTTP_X_DIA_SERVICE_TENANT':'caller-tenant','HTTP_X_DIA_SERVICE_USER':'caller',
+                  'PATH_INFO':'/v1/investigations','REQUEST_METHOD':'GET'}
+    def resolve(self):
+        return service_identity.ServiceIdentity(self.settings,verify=lambda t:self.claims).resolve(self.env)
+    def test_exact_machine_and_configured_caller(self):
+        self.assertEqual(self.resolve()['name'],'Native name')
+        for field in ('tid','oid','azp','roles'):
+            old=self.claims[field];self.claims[field]='other'
+            with self.assertRaises(PermissionError): self.resolve()
+            self.claims[field]=old
+    def test_no_teams_state_stop_or_other_caller(self):
+        for path in ('/v1/teams/state/abc','/v1/investigations/'+('a'*32)+'/stop','/admin'):
+            self.env['PATH_INFO']=path
+            with self.assertRaises(PermissionError): self.resolve()
+        self.env['PATH_INFO']='/v1/investigations'
+        self.env['HTTP_X_DIA_SERVICE_USER']='someone-else'
+        with self.assertRaises(PermissionError): self.resolve()
 
 
 class APIPortTests(unittest.IsolatedAsyncioTestCase):
@@ -384,7 +410,7 @@ class RendererTests(unittest.TestCase):
 
 
 class ReceiverTests(unittest.IsolatedAsyncioTestCase):
-    async def request(self, *, ready=True, signed=True, body=None, tick=False):
+    async def request(self, *, ready=True, signed=True, body=None, tick=False, enabled=True):
         with patch.dict('sys.modules', {'security': security}): receiver = module('receiver')
         accepted=[]
         class Port:
@@ -393,7 +419,7 @@ class ReceiverTests(unittest.IsolatedAsyncioTestCase):
             accepted.append(tick_id)
             return 'processed'
         app=receiver.create_app(Port(),lambda:b'x'*32,durable_ready=lambda:ready,
-                                tick=worker_tick if tick else None)
+                                tick=worker_tick if tick else None, enabled=lambda: enabled)
         data=body if body is not None else json.dumps(event()).encode()
         timestamp=str(int(time.time()))
         digest=hmac.new(b'x'*32,timestamp.encode()+b'\n'+data,hashlib.sha256).hexdigest() if signed else '0'*64
@@ -410,6 +436,8 @@ class ReceiverTests(unittest.IsolatedAsyncioTestCase):
         status,accepted=await self.request(signed=False);self.assertEqual(status,401);self.assertFalse(accepted)
     async def test_no_durable_store_no_admission(self):
         status,accepted=await self.request(ready=False);self.assertEqual(status,503);self.assertFalse(accepted)
+    async def test_paused_connector_never_queues(self):
+        status,accepted=await self.request(enabled=False);self.assertEqual(status,503);self.assertFalse(accepted)
     async def test_oversize_refused(self):
         status,accepted=await self.request(body=b'x'*32769);self.assertEqual(status,413);self.assertFalse(accepted)
     async def test_signed_wakeup_is_awaited_and_never_becomes_a_ticket(self):

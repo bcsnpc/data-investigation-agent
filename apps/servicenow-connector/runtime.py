@@ -3,7 +3,6 @@ import asyncio
 import json
 import logging
 import os
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 from api import API
@@ -43,8 +42,8 @@ def create_runtime(settings, *, secrets, connect, token, snow_client=None, api_c
         await asyncio.wait_for(worker.tick(), timeout=120)
         return 'processed'
 
-    http = create_app(channel, lambda: secret_value,
-                      durable_ready=lambda: ready and settings.get('enabled', False), tick=tick)
+    http = create_app(channel, lambda: secret_value, durable_ready=lambda: ready,
+                      enabled=lambda: settings.get('enabled', False), tick=tick)
     async def app(scope, receive, send):
         nonlocal ready, secret_value
         if scope['type'] != 'lifespan': return await http(scope, receive, send)
@@ -77,7 +76,7 @@ def cloud_app():
     from azure.keyvault.secrets.aio import SecretClient
     import psycopg
     from psycopg.conninfo import make_conninfo
-    settings = json.loads(Path(os.environ['DIA_SERVICENOW_CONFIG']).read_text())
+    settings = json.loads(os.environ['DIA_SERVICENOW_SETTINGS']) if 'DIA_SERVICENOW_SETTINGS' in os.environ else json.loads(Path(os.environ['DIA_SERVICENOW_CONFIG']).read_text())
     credential = ManagedIdentityCredential(client_id=settings['identity_client_id'])
     vault = SecretClient(vault_url=settings['vault_url'], credential=credential)
     allowed = {'servicenow-dia-client-id','servicenow-dia-client-secret','servicenow-webhook-secret'}

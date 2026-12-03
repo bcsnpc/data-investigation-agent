@@ -3,7 +3,7 @@ import json
 from security import authenticate, authenticate_tick
 
 
-def create_app(channel, secret, *, durable_ready, tick=None):
+def create_app(channel, secret, *, durable_ready, tick=None, enabled=lambda: True):
     async def app(scope, receive, send):
         if scope['type'] != 'http': raise ValueError('HTTP_ONLY')
         async def reply(code, value):
@@ -12,11 +12,12 @@ def create_app(channel, secret, *, durable_ready, tick=None):
             await send({'type': 'http.response.body', 'body': json.dumps(value).encode()})
         if scope['path'] == '/health' and scope['method'] == 'GET':
             ready = bool(durable_ready())
-            return await reply(200 if ready else 503, {'ready': ready})
+            return await reply(200 if ready else 503, {'ready': ready, 'processing_enabled': bool(enabled())})
         is_tick = scope['path'] == '/api/servicenow/tick' and tick is not None
         if (scope['path'] != '/api/servicenow/events' and not is_tick) or scope['method'] != 'POST':
             return await reply(404, {'error': 'NOT_FOUND'})
         if not durable_ready(): return await reply(503, {'error': 'NOT_READY'})
+        if not enabled(): return await reply(503, {'error': 'INTEGRATION_PAUSED'})
         headers = {}
         for key, value in scope['headers']:
             key = key.decode('latin1').lower()

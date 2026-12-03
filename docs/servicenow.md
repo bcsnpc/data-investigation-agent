@@ -10,7 +10,7 @@
 - A native journal readback caught HTTP 200 without a saved work note. Corrected the task-owned PATCH operation to use `setJournalEntry()` rather than `setValue()` for journal fields. Repeated OAuth checks and native `sys_journal_field` readback now confirm persistence. Earlier HTTP-only update receipts do not prove journal delivery.
 - Machine user retains only the custom role and its automatic platform prerequisite: no `itil`, admin, MFA change or broad incident role. General Table API scope mappings and the experimental machine policy/control are inactive. Dedicated REST operations explicitly check the machine user, custom role, incident group and field ACLs, with four writable fields only.
 - Native setup artifacts and IDs are in `infra/servicenow/`. The historical machine-boundary script is retained inactive; do not use it as the production route. Nine scoped ACLs and nine bindings are registered. API path: `/api/global/dia_channel/incidents/{id}`.
-- CI `47218774429` passed build, full suite and all eight shards at `59833d2b`. New changes are undergoing qualification; focused channel tests currently pass 44/44. The previous 208 saved-file replay remains a prior-commit result, not a new qualification claim.
+- CI `47227391430` passed build, full suite and all eight shards at `c4c4a747`. Additional staging changes are undergoing qualification; focused channel and staging authentication tests currently pass 50/50. The 208 saved-file rendering replay was repeated successfully with zero model calls and estate reads.
 - Production API port, existing-saved-run handling and authenticated scheduled wakeup are implemented offline. Runtime composition is being qualified. Database migration, new connector identity, signed ServiceNow outbound rules, deployment and live acceptance are not complete. Integration remains disabled; no AI calls or estate reads: **$0 investigation spend**.
 
 ### Separate staging callback and rollback
@@ -72,3 +72,15 @@ Do not move the current `staging` label casually: the Teams bot uses that URL. A
 5. Full suite/eight image shards, saved-capture content checks; replay and the two authorized live checks; portal/Teams checks and screenshots. Do not call offline state-machine tests live acceptance.
 
 To pause a future deployment: set its recorded on/off property false, stop new admissions, reconcile existing cases and hand off unfinished ones. Do not delete journals or captures. Add users only through reviewed caller mappings; routing group IDs must be native readbacks. Teardown must remove only recorded objects created by this task, with the integration switch disabled first; no teardown has been run.
+
+## Additional staging preparation (not deployed)
+
+The separate application/managed identity is created and its own DIA.Invoke app-role assignment readied; IDs are in `infra/servicenow/azure-resources.json`. An initial Graph404 during identity propagation was retried successfully. It has no Key Vault, PostgreSQL, estate or worker grants yet. No existing identity was modified apart from the approved redirect URI.
+
+The web overlay uses the exact live portal base digest (`20f249563d681d07ac9a27778bee97b16c95776218e94dac6ff60acd928e97c8`, source06e5a8b6), changing only service authentication and the additional staging hostname. It is not deployed. Teams keeps its separate existing revision. Service callers cannot read another caller's run, access Teams state, or stop workers. Browser shared history stays unchanged.
+
+Three task-owned handoff groups, six incident category/subcategory choices, and the disabled endpoint properties are created and read back. No members or roles were added to these groups. `routing.json` contains their IDs and remains disabled. Native state3 is On Hold; state2 is In Progress; automatic resolution remains off.
+
+Two owner decisions are pending: a grant confined to the new `dia_servicenow` schema for durable channel state, and replacing the admin account's placeholder `admin@example.com` email with the existing allowed portal user's email. Neither database grant nor email change has been applied. Connector deployment and live acceptance remain pending.
+
+`scripts/servicenow-teardown.ps1 -RemoveStagingCallback` removes only the approved callback with readback. Full teardown is explicitly unqualified and refuses execution until all setup objects and deployment resources are finalized. It has not been run.

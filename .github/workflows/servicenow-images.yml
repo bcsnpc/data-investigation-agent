@@ -1,0 +1,39 @@
+name: ServiceNow channel images
+on:
+  push:
+    branches: [servicenow-connector]
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Log in for the exact qualified portal base
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Stage channel code only
+        run: |
+          mkdir -p "$RUNNER_TEMP/sn/apps/demo-kit" "$RUNNER_TEMP/sn/apps/servicenow-connector" "$RUNNER_TEMP/sn/infra/servicenow/web-overlay"
+          cp apps/servicenow-connector/*.py apps/servicenow-connector/*.cjs "$RUNNER_TEMP/sn/apps/servicenow-connector/"
+          cp apps/demo-kit/v4.js "$RUNNER_TEMP/sn/apps/demo-kit/"
+          cp infra/servicenow/Dockerfile infra/servicenow/requirements.txt "$RUNNER_TEMP/sn/infra/servicenow/"
+          cp infra/servicenow/web-overlay/*.py infra/servicenow/web-overlay/Dockerfile "$RUNNER_TEMP/sn/infra/servicenow/web-overlay/"
+      - name: Build without live settings
+        run: |
+          docker build -f "$RUNNER_TEMP/sn/infra/servicenow/Dockerfile" -t ghcr.io/${{ github.repository }}/dia-servicenow-connector:${{ github.sha }} "$RUNNER_TEMP/sn"
+          docker build -f "$RUNNER_TEMP/sn/infra/servicenow/web-overlay/Dockerfile" -t ghcr.io/${{ github.repository }}/dia-servicenow-web:${{ github.sha }} "$RUNNER_TEMP/sn"
+          docker run --rm --network=none --entrypoint python ghcr.io/${{ github.repository }}/dia-servicenow-connector:${{ github.sha }} -c "import runtime; from renderer import Renderer; assert 'Reply' in Renderer().question({'text':'Which report?','fields':[]}); print('Channel imports and shared renderer pass offline')"
+          docker run --rm --network=none ghcr.io/${{ github.repository }}/dia-servicenow-web:${{ github.sha }} --self-test
+      - name: Publish code images only; never deploy or promote traffic
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        run: |
+          docker push ghcr.io/${{ github.repository }}/dia-servicenow-connector:${{ github.sha }}
+          docker push ghcr.io/${{ github.repository }}/dia-servicenow-web:${{ github.sha }}

@@ -1,0 +1,16 @@
+{
+  "application": {
+    "id": "722889ba-cc0c-4e00-8f73-48d6cc966875",
+    "appId": "2bc2a473-3a19-4419-be69-a2c45570c70c"
+  },
+  "role_id": "563ef9b7-8d4e-4d37-8494-926392392978",
+  "audience_configured": true,
+  "service_principal": "de79ecc5-9c7a-42f3-9423-0e1834c00d85",
+  "identity": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/dia-servicenow-connector",
+    "tenantId": "aeb4d0a9-e637-4a7e-8efc-63cf0c3827df",
+    "principalId": "c3ca00ab-eb82-4ef9-8811-a947d7767f1d",
+    "clientId": "09c9b491-70fc-4557-8874-0a406f60c752"
+  },
+  "api_assignment": "qwDKw4Lr-U6IEalH13Z_Ha-VdhsNA8xIjDzb4OdY2c4"
+}

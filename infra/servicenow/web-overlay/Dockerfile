@@ -1,0 +1,6 @@
+# Exact live portal base: workflow47179346487, source06e5a8b6.
+# No engine, runner, UI asset, or existing Teams staging image replacement.
+FROM ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:20f249563d681d07ac9a27778bee97b16c95776218e94dac6ff60acd928e97c8
+COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_cloud_auth.py /app/scripts/investigator/demo_cloud_auth.py
+COPY --chown=10001:10001 apps/servicenow-connector/service_identity.py /app/scripts/investigator/demo_service_identity.py
+COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_cloud_web.py /app/scripts/demo_cloud_web.py

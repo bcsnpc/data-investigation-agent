@@ -1,0 +1,22 @@
+param([switch]$RemoveStagingCallback)
+$ErrorActionPreference = 'Stop'
+if (-not $RemoveStagingCallback) {
+    throw 'Full teardown is not yet qualified. Keep processing disabled. Use -RemoveStagingCallback only to remove the exact approved staging redirect.'
+}
+$appObjectId = '03428b24-8839-4b26-b799-5684e694d874'
+$callback = 'https://dia-demo-web---servicenow-staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/.auth/login/aad/callback'
+$cliPython = Join-Path $PSScriptRoot '..\.local\azure-cli-env\Scripts\python.exe'
+$app = & $cliPython -m azure.cli ad app show --id $appObjectId --query web -o json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Cannot read the app registration.' }
+$before = @($app.redirectUris)
+if ($before -contains $callback) {
+    $remaining = @($before | Where-Object { $_ -cne $callback })
+    & $cliPython -m azure.cli ad app update --id $appObjectId --web-redirect-uris @remaining --only-show-errors
+    if ($LASTEXITCODE -ne 0) { throw 'Callback removal failed.' }
+}
+$after = @((& $cliPython -m azure.cli ad app show --id $appObjectId --query web.redirectUris -o json | ConvertFrom-Json))
+if ($LASTEXITCODE -ne 0 -or $after -contains $callback) { throw 'Callback removal readback failed.' }
+if (@(Compare-Object @($before | Where-Object { $_ -cne $callback }) $after).Count -gt 0) {
+    throw 'An unrelated redirect URI changed; inspect the app registration.'
+}
+Write-Output 'Removed only the ServiceNow staging callback; other redirects retained.'

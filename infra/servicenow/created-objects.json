@@ -285,6 +285,72 @@
       "sys_id": "8204df7f93f09310adc736befaba10e9",
       "name": "Outside synthetic attachment probe",
       "revoke": "Disable processing first; remove only this task-created record after its dependent records."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "62f813f793349310adc736befaba1021",
+      "name": "DIA - Data Engineering",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "6ef813f793349310adc736befaba1025",
+      "name": "DIA - Business owner",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "eef813f793349310adc736befaba1028",
+      "name": "DIA - Platform team",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "62f813f793349310adc736befaba102c",
+      "name": "dia_data_discrepancy",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "b2f813f793349310adc736befaba1048",
+      "name": "dia_numbers",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "f6f813f793349310adc736befaba1062",
+      "name": "dia_missing",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "fef813f793349310adc736befaba1085",
+      "name": "dia_duplicates",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "32f813f793349310adc736befaba109d",
+      "name": "dia_stale",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "43f813f793349310adc736befaba10b4",
+      "name": "dia_other",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "83f813f793349310adc736befaba10cb",
+      "name": "dia.servicenow.enabled",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "a3f853f793349310adc736befaba109c",
+      "name": "dia.servicenow.endpoint",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
     }
   ],
   "automatic_role_readback": {
@@ -295,6 +361,6 @@
     "explicitly_granted_by_task": false
   },
   "oauth_application_created": true,
-  "azure_resources_created": false,
+  "azure_resources_created": true,
   "mfa_changed": false
 }
