@@ -1,4 +1,9 @@
-# DIA in Teams — implementation in progress
+# DIA in Teams — installed, replay verified, live budget-gated
+
+Open Teams as `admin@skynwhy.com`, select DIA in the left sidebar, then Chat.
+`help` and `status` are verified. The deployed bot currently submits **replays
+only**. New wording without an exact saved replay will not start a live run.
+Do not treat `DIA is ready` as permission to bypass the separate live budget.
 
 The Teams channel is separate from the investigation engine. It forwards user
 text, images and ask-back replies to the existing API. No AI or estate client is
@@ -73,7 +78,7 @@ Latest focused tests: 11 channel, 6 service-identity, 7 history tests passed.
 SDK missing/forged-token checks and seven saved replay-card checks passed.
 Microsoft Agents Playground completed a local API replay with one card created
 and then updated in place. Screenshots: `.local/teams/screens/`.
-Final-source qualification, staging deployment and live checks remain pending.
+The newer acceptance results below supersede this initial checkpoint.
 Live investigation spend for this task: $0.
 
 ## Staging checkpoint, 2 December 2026
@@ -96,3 +101,34 @@ initial attachment-error response is not counted as a passing help check.
 The staging callback remains registered because the staging label is still in
 use for acceptance checks. Main-host traffic remains on the rollback revision.
 No permission changes were needed to handle the inline message body.
+
+23:53 UTC: owner help and status passed in Teams desktop. Replay submit exposed the existing portal's X-DIA-Demo header requirement; the request was refused before submit. Fixed in cf289b7d with an HTTP transport regression test (four SDK tests passed), qualified bot image run 46998868983 passed. No guard or API contract was relaxed. Bot subscription ARM role-assignment readback was empty; main portal old revision remains 100%, staging 0%.
+
+## Verified native Teams result and remaining gate
+
+The replacement replay succeeded as case `8b07cc9fec304ec5913b54ac9e1cb566`.
+Teams showed one edited card labelled Replay, verdict Deviation, reported 8,765,
+compared 7,661 and gap 1,104. Its source/Bronze/Silver trail matched 7,661;
+Gold/model/report showed 8,765. The card's portal link opened the same saved case
+on the main URL. The same case also rendered on the staging label URL using
+the existing signed-in browser. Initial refused attempts remain in the chat;
+they are not counted as successful replay tests.
+
+Screenshots: `.local/teams/screens/teams-native-replay-final.png` and
+`teams-native-replay-trail.png`. The final card was observed updated in place.
+Live progress and live ask-back screenshots are **not established**; local
+mocked ask-back and card-update tests are separate evidence.
+
+Authoritative ledger read after these checks: demo round charged $31.821864,
+stop $35, leaving $3.178136. The unchanged harness requires a $4 admission
+forecast, so the next live ticket is short by **$0.821864**. Cash estimate is
+$89.318136 with the existing $8 protection; cash availability does not override
+the demo-round stop. No live admission was attempted and this Teams task used
+$0 AI. Coastal and live ask-back checks remain blocked by that gate.
+
+Therefore the portal is **not promoted**: `dia-demo-web--0000017` stays at 100%,
+the staging revision at 0%, and the bot remains in replay mode. The callback is
+retained while staging is in use. A later owner-approved budget decision and
+successful remaining acceptance checks are needed before live Teams use and
+portal promotion. No merge was performed.
+
