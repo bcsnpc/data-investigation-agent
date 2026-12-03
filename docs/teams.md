@@ -142,3 +142,14 @@ Owner requested live mode for their own ticket. The bot now uses `DIA_MODE=live`
 
 
 Owner approved $35 additional demo allowance: cumulative stop **$70**, deployed to the Teams staging API in `dia-demo-web--teams-budget70` (image digest in teams-resources.json). Main portal still old100%; staging0%. Prior usage/baseline preserved; last observed round usage $31.821864 leaves $38.178136 before new spending. Shared cash/monthly/reserve and Teams $10 cap/$8 stop unchanged. 72 mocked cloud tests +12 demo tests passed; offline $66+$4 boundary admits, $66.000001+$4 refuses. Web image workflow47022896608 passed; deployed revision Healthy and health endpoint200. No live ticket or AI call submitted.
+
+
+## Teams conversation rework (v2, owner request 2 December)
+
+Teams-only changes: greeting/help/new cards, deterministic intent routing, an editable confirmation before any submit, explicit saved-answer/live choice, in-place Adaptive Cards with tables and collapsible evidence/steps, matched/deduplicated clarification buttons. No AI intent calls. Native technical underscores are preserved. Copy handoff exposes selectable text because Teams has no portable clipboard action.
+
+Drafts are held only in bot memory for 30 minutes. A restart expires them safely; the user must paste the question again. Durable pre-submit claims prevent duplicate Start clicks, including uncertain POST responses. No backend state schema or portal changes. The bot still uses the configured practice estate and all existing spending guards. Saved lookup uses exact text in the configured estate against the owner-visible history and seven installed recording descriptors; attachments do not match text-only recordings.
+
+Local verification: 30 channel tests and 4 SDK tests passed; 179 saved case/recording card projections passed content and 24 KB bounds; 12 cards validate in the installed Teams SDK. Screenshot files are under `.local/teams/screens-v2/`. Ask-back screenshots are explicitly labelled display fixtures, not live investigations. $0 model spend; no live tickets admitted.
+
+Package 1.1.0 adds the `new` command alongside help/history/status. Existing installations may need this package update for the command menu; typing `new` works with the deployed bot immediately. Only dia-teams-bot is to be redeployed; portal revisions/traffic remain unchanged under the owner's 3 December 2pm CT restriction.

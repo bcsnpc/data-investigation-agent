@@ -7,9 +7,13 @@ import sqlite3
 import subprocess
 import time
 from pathlib import Path
+import uuid
+import sys
+sys.path.insert(0,str(Path(__file__).parent))
+import ux
 from urllib.parse import urlsplit
 
-TERMINAL = {'COMPLETED', 'FAILED', 'STOPPED', 'CANCELLED'}
+TERMINAL = {'COMPLETED', 'FAILED', 'STOPPED', 'CANCELLED', 'INTERRUPTED'}
 
 class Store:
     """Conversation references only; no credentials, prompts or result copies."""
@@ -63,7 +67,8 @@ class Channel:
         self.api,self.messenger,self.store=api,messenger,store
         self.tenant,self.users,self.portal,self.estate,self.mode=tenant,set(users),portal,estate,mode
         self.clock,self.sleep=clock,sleep
-        self.tasks=set(); self.lock=asyncio.Lock()
+        self.tasks=set(); self.lock=asyncio.Lock(); self.drafts={}
+        self.saved_questions=json.loads(Path(__file__).with_name("saved-questions.json").read_text(encoding="utf8")) if Path(__file__).with_name("saved-questions.json").exists() else []
 
     def user(self, activity):
         sender=activity.get('from',{}); tenant=activity.get('channelData',{}).get('tenant',{}).get('id')
@@ -72,38 +77,105 @@ class Channel:
         if activity.get('conversation',{}).get('conversationType')!='personal':raise PermissionError('Please message DIA in a personal chat.')
         return dict(tenant_id=tenant,object_id=oid,display_name=sender.get('name') or 'Teams user')
 
+    async def welcome(self, activity):
+        self.user(activity)
+        ref={k:activity[k] for k in ('serviceUrl','conversation')}
+        key='welcome-v2:'+activity['conversation']['id']
+        if not await self.store.get(key):
+            await self.messenger.send(ref,ux.help_card(True))
+            await self.store.put(key,{'accepted':True})
+
     async def receive(self, activity, screenshot=None):
         user=self.user(activity); ref={k:activity[k] for k in ('serviceUrl','conversation')}
         key='message:'+self.tenant+':'+activity['conversation']['id']+':'+activity['id']
         async with self.lock:
             if await self.store.get(key):return
-            value=activity.get('value') or {}
-            if value.get('action')=='reply':
+            value=activity.get('value') or {}; action=value.get('action')
+            if action=='reply':
                 record=await self.store.get('run:'+str(value.get('case_id')))
                 if not record or record['user']!=user or record['ref']['conversation']['id']!=ref['conversation']['id']:raise PermissionError('Only the original requester can answer.')
                 state=await self.api.get(record['case_id'],user)
                 if state.get('status')!='CLARIFYING' or state['question']['id']!=value.get('question_id'):raise ValueError('This question is no longer waiting for an answer.')
                 await self.api.reply(record['case_id'],dict(question_id=value['question_id'],answers=value.get('answers',{}),text=value.get('reply_text','')),user)
                 await self.store.put(key,{'accepted':True});self.watch(record);return
+            if action in ('start','saved','edit'):
+                draft=self.drafts.get(value.get('draft_id'))
+                if not draft or draft['user']!=user or draft['ref']!=ref or self.clock()-draft['at']>1800:
+                    await self.messenger.send(ref,ux.card('Draft expired',[ux.text('Please paste your question again. Nothing was started from this button.')]));return
+                if action=='edit':
+                    await self.messenger.send(ref,ux.card('Edit your question',[
+                        dict(type='Input.Text',id='edited_text',value=draft['text'],isMultiline=True,maxLength=6000)],
+                        [dict(type='Action.Submit',title='Review changes',data={'action':'review','draft_id':value['draft_id']})]));return
+                claim='draft-submit:'+value['draft_id']
+                if await self.store.get(claim):
+                    await self.messenger.send(ref,ux.card('Already received',[ux.text('This Start was already received. Use status or history; do not submit it again.')]));return
+                await self.store.put(claim,{'status':'submitting'})
+                # Save the claim BEFORE POST. A timeout must never create a duplicate.
+                if action=='saved' and draft.get('saved',{}).get('case_id'):
+                    saved=draft['saved'];state=await self.api.get(saved['case_id'],user)
+                    result=await self.api.result(saved['case_id'],user)
+                    state.update(case_id=saved['case_id'],mode='REPLAY',saved_date=saved['date'])
+                    await self.messenger.send(ref,render(state,result,self.portal));return
+                payload=dict(text=draft['text'],estate_id=self.estate,requester=user['display_name'],mode='replay' if action=='saved' else self.mode)
+                if action=='saved' and not draft.get('saved'):raise ValueError('No matching saved answer was confirmed.')
+                if draft.get('screenshot'):payload['screenshot']=draft['screenshot']
+                message_id=await self.messenger.send(ref,ux.card('Starting investigation',[ux.text('Your request is being checked for admission. No need to send it again.')]))
+                try:submitted=await self.api.submit(payload,user)
+                except Exception as error:
+                    # Only known server refusals are safe to describe. Never expose response bodies.
+                    status=getattr(getattr(error,'response',None),'status_code',None)
+                    await self.messenger.update(ref,message_id,ux.card('Could not start' if status in (400,403,409,429) else 'Checking submission status',[
+                      ux.text('The API refused this request. Check status for an active run or budget restriction.' if status in (400,403,409,429) else 'The response was interrupted. Check history before retrying; a run may have started.')],
+                      [ux.button('My investigations','history'),ux.button('Status','status')]))
+                    await self.store.put(key,{'accepted':True});return
+                record=dict(case_id=submitted['case_id'],user=user,ref=ref,updated=self.clock(),message_id=message_id)
+                # Store only existing approved reference fields. Drafts are memory-only and expire.
+                await self.store.put('run:'+record['case_id'],record);await self.store.put('active',record)
+                await self.store.put(key,{'case_id':record['case_id']});self.watch(record);return
             text=activity.get('text','').strip()
-            if text.lower()=='help':
-                await self.messenger.send(ref,'DIA investigates disputed report numbers with read-only checks. Include the report, filters, what you see and what you expected. You can attach one PNG or JPEG. Commands: help, history, status.');return
-            if text.lower()=='history':
+            if action=='review':
+                draft=self.drafts.get(value.get('draft_id'))
+                if not draft or draft['user']!=user or draft['ref']!=ref:raise ValueError('Draft expired; paste your question again.')
+                text=str(value.get('edited_text',''))[:6000];screenshot=draft.get('screenshot')
+                self.drafts.pop(value['draft_id'],None)
+            kind=action if action in ('help','history','status','new','example') else ux.intent(text)
+            if kind in ('greeting','help','new'):
+                await self.messenger.send(ref,ux.help_card(kind!='help'));return
+            if kind=='history':
                 rows=await self.api.history(user)
-                await self.messenger.send(ref,'\n\n'.join('[Open investigation]('+self.portal+'/?investigation='+r['id']+')' for r in rows[:5]) or 'No investigations yet.');return
-            if text.lower()=='status':
+                await self.messenger.send(ref,ux.card('My investigations',[
+                    ux.text((r.get('title') or 'Investigation')+' / '+r.get('status','')) for r in rows[:5]],
+                    [dict(type='Action.OpenUrl',title='Open '+str(r.get('started_at') or 'investigation'),url=self.portal+'/?investigation='+r['id']) for r in rows[:5]]));return
+            if kind=='status':
+                active=await self.store.get('active')
+                if active and active.get('case_id'):
+                    state=await self.api.get(active['case_id'],user);state['case_id']=active['case_id']
+                    result=await self.api.result(active['case_id'],user) if state['status']=='COMPLETED' else None
+                    await self.messenger.send(ref,render(state,result,self.portal));return
                 state=await self.api.health(user)
-                await self.messenger.send(ref,'DIA is ready.' if state.get('status')=='ok' or state.get('ready') is True else 'DIA is not ready. Open the portal for details.');return
-            if not text:raise ValueError('Please describe the number you want checked.')
-            # Persist before POST: an uncertain submission must never be automatically duplicated.
-            await self.store.put(key,{'status':'submitting'})
-            payload=dict(text=text,estate_id=self.estate,requester=user['display_name'],mode=self.mode)
-            if screenshot:payload['screenshot']=screenshot
-            submitted=await self.api.submit(payload,user)
-            record=dict(case_id=submitted['case_id'],user=user,ref=ref,updated=self.clock())
-            record['message_id']=await self.messenger.send(ref,render(dict(case_id=record['case_id'],mode=self.mode.upper(),status='RUNNING'),None,self.portal))
-            await self.store.put('run:'+record['case_id'],record);await self.store.put('active',record)
-            await self.store.put(key,{'case_id':record['case_id']});self.watch(record)
+                await self.messenger.send(ref,ux.card('DIA status',[ux.text('Ready to review your question. Start still checks budgets.' if state.get('ready') or state.get('status')=='ok' else 'A run or service condition needs attention. Open the portal.')],
+                  [ux.button('New investigation','new'),dict(type='Action.OpenUrl',title='Open portal',url=self.portal)]));return
+            await self.welcome(activity)
+            if kind=='example':text=next((x['text'] for x in self.saved_questions if x['estate_id']==self.estate),ux.EXAMPLE);kind='candidate'
+            if kind=='missing':
+                await self.messenger.send(ref,ux.card('Tell me a little more',[ux.text('Please include the report and the number you see. If the visual is blank, say blank instead of a number.'),ux.text(ux.EXAMPLE)], [ux.button('Try an example','example')]));return
+            if not text or len(text)>6000:raise ValueError('Use a question of at most 6,000 characters.')
+            active=await self.store.get('active')
+            if active and active.get('case_id'):
+                state=await self.api.get(active['case_id'],user)
+                if state.get('status') not in TERMINAL:
+                    state['case_id']=active['case_id']
+                    await self.messenger.send(ref,ux.card('Your investigation is still open',[ux.text('Use its answer choices for a clarification. This message has not started another ticket.')], [ux.button('Status','status'),dict(type='Action.OpenUrl',title='Open full investigation',url=self.portal+'/?investigation='+active['case_id'])]));return
+            saved=next((x for x in self.saved_questions if x['estate_id']==self.estate and x['text'].strip()==text),None)
+            rows=await self.api.history(user,search=text) if not screenshot else []
+            if screenshot:saved=None
+            for r in rows:
+                if r.get('ticket_text','').strip()==text and r.get('estate')==self.estate and r.get('status')=='COMPLETED':
+                    saved={'case_id':r['id'],'date':r.get('started_at') or 'date unavailable'};break
+            identity=uuid.uuid4().hex
+            self.drafts={k:v for k,v in self.drafts.items() if self.clock()-v['at']<1800}
+            self.drafts[identity]=dict(text=text,user=user,ref=ref,at=self.clock(),screenshot=screenshot,saved=saved)
+            await self.messenger.send(ref,ux.confirm(text,identity,saved));await self.store.put(key,{'accepted':True})
 
     async def restore(self):
         record=await self.store.get('active')
@@ -119,6 +191,9 @@ class Channel:
             await self.sleep(max(0,10-(self.clock()-record['updated'])))
             try:
                 state=await self.api.get(record['case_id'],record['user']);state['case_id']=record['case_id']
+                if str(state.get('mode','')).upper()=='REPLAY':
+                    saved=next((x for x in self.saved_questions if x['text']==state.get('ticket',{}).get('text')),None)
+                    if saved:state['saved_date']=saved['date']
                 result=await self.api.result(record['case_id'],record['user']) if state['status']=='COMPLETED' else None
                 card=render(state,result,self.portal)
                 if card!=last:
@@ -128,6 +203,6 @@ class Channel:
                     await self.store.put('active',{'status':'closed'});return
                 if state['status']=='CLARIFYING':return
             except Exception:
-                await self.messenger.update(record['ref'],record['message_id'],'DIA is temporarily unavailable. Open the portal to check this investigation; do not submit it again.')
+                await self.messenger.update(record['ref'],record['message_id'],ux.card('Updates interrupted',[ux.text('The investigation may still be running. Check status; do not submit it again.')],[ux.button('Status','status'),dict(type='Action.OpenUrl',title='Open full investigation',url=self.portal+'/?investigation='+record['case_id'])]))
                 return
-        await self.messenger.update(record['ref'],record['message_id'],'Updates timed out. The investigation may still be running. Open the portal to check its status.')
+        await self.messenger.update(record['ref'],record['message_id'],ux.card('Updates timed out',[ux.text('The investigation may still be running. Open the portal to check its status.')]))

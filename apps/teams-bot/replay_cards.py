@@ -8,7 +8,7 @@ from service import render
 def visible(value):
     if isinstance(value,list):return ' '.join(visible(x) for x in value)
     if not isinstance(value,dict):return ''
-    return ' '.join(str(v) for k,v in value.items() if k in ('text','title','placeholder'))+' '+ ' '.join(visible(v) for k,v in value.items() if k in ('body','actions','card','items','columns','inlines'))
+    return ' '.join(str(v) for k,v in value.items() if k in ('text','title','placeholder','value'))+' '+ ' '.join(visible(v) for k,v in value.items() if k in ('body','actions','card','items','columns','inlines','rows','cells','facts'))
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('manifest',type=Path);p.add_argument('--output',type=Path,required=True);args=p.parse_args()

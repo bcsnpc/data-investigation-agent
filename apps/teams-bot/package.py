@@ -1,4 +1,4 @@
-﻿"""Build an owner-only, personal-scope Teams package from the deployment receipt."""
+"""Build an owner-only, personal-scope Teams package from the deployment receipt."""
 import argparse,json,zipfile
 from pathlib import Path
 from PIL import Image,ImageDraw
@@ -8,14 +8,14 @@ def build(receipt,output):
     host='dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io'
     notice='https://github.com/bcsnpc/data-investigation-agent/blob/teams-bot/docs/teams-privacy.md'
     manifest={'$schema':'https://developer.microsoft.com/en-us/json-schemas/teams/v1.24/MicrosoftTeams.schema.json',
-      'manifestVersion':'1.24','version':'1.0.0','id':app,
+      'manifestVersion':'1.24','version':'1.1.0','id':app,
       'developer':{'name':'Skynwhy','websiteUrl':'https://skynwhy.com','privacyUrl':notice,'termsOfUseUrl':notice+'#evaluation-use'},
       'name':{'short':'DIA','full':'DIA Data Investigation Agent'},
       'description':{'short':'Investigate disputed report numbers with read-only evidence.',
         'full':'Internal evaluation for allow-listed users. Send a report question, follow its progress, answer clarification questions and open the evidence in the DIA portal. Replays are labelled.'},
       'icons':{'color':'color.png','outline':'outline.png'},'accentColor':'#3A6FD8',
       'bots':[{'botId':app,'scopes':['personal'],'isNotificationOnly':False,'supportsFiles':True,
-        'commandLists':[{'scopes':['personal'],'commands':[{'title':'help','description':'How to describe a report question'},{'title':'history','description':'Your last five investigations'},{'title':'status','description':'Check DIA readiness'}]}]}],
+        'commandLists':[{'scopes':['personal'],'commands':[{'title':'help','description':'How to describe a report question'},{'title':'history','description':'Your last five investigations'},{'title':'status','description':'Check DIA readiness'},{'title':'new','description':'Draft a new investigation'}]}]}],
       'validDomains':[host],'defaultInstallScope':'personal'}
     (output/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
     # Simple DIA mark, no external images or fonts.

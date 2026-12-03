@@ -1,5 +1,5 @@
 """HTTP-only port to DIA; never starts an Azure worker directly."""
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlencode
 import httpx
 import hashlib
 
@@ -21,9 +21,9 @@ class API:
     async def get(self,identity,user):return await self.call('GET','/v1/investigations/'+identity,user)
     async def result(self,identity,user):return await self.call('GET','/v1/investigations/'+identity+'/result',user)
     async def reply(self,identity,body,user):return await self.call('POST','/v1/investigations/'+identity+'/replies',user,body)
-    async def history(self,user):
-        value=await self.call('GET','/v1/investigations',user)
-        return value.get('investigations',[])[:5]
+    async def history(self,user,search=None):
+        value=await self.call('GET','/v1/investigations'+('?' + urlencode({'search':search}) if search else ''),user)
+        return value.get('investigations',[])
     async def health(self,user):
         health=await self.call('GET','/v1/health',user)
         status=await self.call('GET','/v1/run-status',user)

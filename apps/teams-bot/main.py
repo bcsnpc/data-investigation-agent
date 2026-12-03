@@ -8,6 +8,7 @@ from microsoft_teams.api import MessageActivityInput
 from microsoft_teams.cards import AdaptiveCard
 from azure.identity.aio import ManagedIdentityCredential
 from service import Channel, Store, image_attachment, uploaded_attachments
+import ux
 from api import API, RemoteStore
 
 class Messenger:
@@ -44,8 +45,13 @@ def build():
                 async with httpx.AsyncClient(timeout=20) as client:
                     screenshot=await image_attachment(attachments,client,str(bot_token),set(os.getenv('TEAMS_ATTACHMENT_HOSTS','').split(',')))
             await channel.receive(activity,screenshot)
-        except (ValueError,PermissionError) as error:await ctx.send(str(error))
-        except Exception:await ctx.send('DIA is temporarily unavailable. Check the portal before trying again; the request may have been received.')
+        except (ValueError,PermissionError) as error:await channel.messenger.send({k:activity[k] for k in ('serviceUrl','conversation')},ux.card('Please check',[ux.text(str(error))]))
+        except Exception:await channel.messenger.send({k:activity[k] for k in ('serviceUrl','conversation')},ux.card('DIA is temporarily unavailable',[ux.text('Check history before trying again; the request may have been received.')],[ux.button('My investigations','history')]))
+    @app.on_install_add
+    async def installed(ctx):
+        activity=ctx.activity.model_dump(by_alias=True,exclude_none=True)
+        try:await channel.welcome(activity)
+        except PermissionError:pass
     return app,channel
 
 if __name__=='__main__':
