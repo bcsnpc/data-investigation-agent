@@ -139,3 +139,6 @@ Final code qualification at cf289b7d: CI 46998991298 completed successfully, **6
 ## Owner live-mode request, 2 December 2026
 
 Owner requested live mode for their own ticket. The bot now uses `DIA_MODE=live` on the identical qualified image, revision `dia-teams-bot--owner-live-1202`. This supersedes the replay-only mode above. No ticket was submitted by the operator. Practice-fixture remains the configured estate. All admission limits remain unchanged: the last ledger check leaves $3.178136 against the $4 forecast, so mode selection does not authorize or guarantee admission. Portal main traffic stays on the old revision at 100%; staging remains at 0%. Live acceptance is not claimed.
+
+
+Owner approved $35 additional demo allowance: cumulative stop **$70**, deployed to the Teams staging API in `dia-demo-web--teams-budget70` (image digest in teams-resources.json). Main portal still old100%; staging0%. Prior usage/baseline preserved; last observed round usage $31.821864 leaves $38.178136 before new spending. Shared cash/monthly/reserve and Teams $10 cap/$8 stop unchanged. 72 mocked cloud tests +12 demo tests passed; offline $66+$4 boundary admits, $66.000001+$4 refuses. Web image workflow47022896608 passed; deployed revision Healthy and health endpoint200. No live ticket or AI call submitted.

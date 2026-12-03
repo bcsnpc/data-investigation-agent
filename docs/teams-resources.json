@@ -35,8 +35,8 @@
       "name": "F0"
     }
   },
-  "staged_revision": "dia-demo-web--teams-78d1e3d5",
-  "staged_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:c33fc7e441e7ba25c0a64bf1b5c713d9a0824bad971db9a6f71eabda4471bdc1",
+  "staged_revision": "dia-demo-web--teams-budget70",
+  "staged_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:fb0783b042b73ec01f23943e20c2bf71b7e3eb887b78edf7510bee2a8f47f667",
   "container_app": {
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerapps/dia-teams-bot",
     "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:5c4c4504c7d49f8daa236228fda07521869cd696b5fe4615c61ce3fcb73edd77",
@@ -45,7 +45,8 @@
   },
   "staging_url": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
   "previous_staged_revisions": [
-    "dia-demo-web--teams-9a12d52e"
+    "dia-demo-web--teams-9a12d52e",
+    "dia-demo-web--teams-78d1e3d5"
   ],
   "teams_developer_portal_id": "8320d9c5-0bd5-4729-8a45-81d8530325bb",
   "teams_setup_policy": {
