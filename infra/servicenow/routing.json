@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "resolve_as_designed": false,
+  "group": null,
+  "default_group": null,
+  "routes": {"Data Engineering": null, "Business owner": null, "Platform team": null},
+  "callers": {},
+  "live_stop_usd": 8,
+  "hard_cap_usd": 10
+}
