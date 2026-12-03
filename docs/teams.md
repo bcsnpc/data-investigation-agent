@@ -135,3 +135,7 @@ portal promotion. No merge was performed.
 
 Final code qualification at cf289b7d: CI 46998991298 completed successfully, **6,403 passed, 63 skipped**, all **8/8 image shards green**. Separate Teams SDK tests: 4 passed; channel tests: 11 passed. Later commits only record deployment/test facts. Live acceptance and promotion remain budget-gated as above.
 
+
+## Owner live-mode request, 2 December 2026
+
+Owner requested live mode for their own ticket. The bot now uses `DIA_MODE=live` on the identical qualified image, revision `dia-teams-bot--owner-live-1202`. This supersedes the replay-only mode above. No ticket was submitted by the operator. Practice-fixture remains the configured estate. All admission limits remain unchanged: the last ledger check leaves $3.178136 against the $4 forecast, so mode selection does not authorize or guarantee admission. Portal main traffic stays on the old revision at 100%; staging remains at 0%. Live acceptance is not claimed.

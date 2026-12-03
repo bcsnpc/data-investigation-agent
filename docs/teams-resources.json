@@ -40,8 +40,8 @@
   "container_app": {
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerapps/dia-teams-bot",
     "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:5c4c4504c7d49f8daa236228fda07521869cd696b5fe4615c61ce3fcb73edd77",
-    "mode": "replay",
-    "revision": "dia-teams-bot--api-header"
+    "mode": "live",
+    "revision": "dia-teams-bot--owner-live-1202"
   },
   "staging_url": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
   "previous_staged_revisions": [
