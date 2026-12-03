@@ -87,8 +87,8 @@ class HarnessRunner:
             pending = sum(self.claims.values())
             # Existing $3 actual-use stop can be crossed by the final in-flight
             # call. Hold $4 conservatively; do not raise the worker's $3 stop.
-            if spent >= 35000000 or spent + pending + 4000000 > 35000000:
-                raise ValueError('DEMO_35USD_ADMISSION_STOP')
+            if spent >= 70000000 or spent + pending + 4000000 > 70000000:
+                raise ValueError('DEMO_70USD_ADMISSION_STOP')
             receipt = self.admission(value)
             self.claims[case_id] = 4000000
             self._claims()
