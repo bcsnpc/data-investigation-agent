@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const {resolve}=require('../apps/demo-kit/estate-routing.js');
+const estates=[{id:'practice-fixture',name:'Practice fixture'},{id:'healthnet',name:'HealthNet Analytics'}];
+const tickets=[{request:{estate_id:'healthnet',text:'In HealthNet Operations, why are admissions lower?'}}];
+assert.equal(resolve('In HealthNet Operations, visits differ from admissions.',tickets,estates).estate,'healthnet');
+assert.equal(resolve('  In HealthNet Operations,\nwhy are admissions lower?  ',tickets,estates).exact,tickets[0]);
+assert.equal(resolve('Why is this number wrong?',tickets,estates).estate,null);
+assert.equal(resolve('Why is this number wrong?',tickets,estates,'healthnet').estate,'healthnet');
+assert.equal(resolve('Compare HealthNet and Practice fixture',tickets,estates).estate,null);
+assert.equal(resolve('nothealthnetexample',tickets,estates).estate,null);
+assert.throws(()=>resolve('HealthNet Operations',tickets,estates,'practice-fixture'),/different estate/);
+assert.throws(()=>resolve('Question',tickets,estates,'unknown'),/available estate/);
+assert.equal(resolve('Question',tickets,[estates[0]]).estate,'practice-fixture');
+assert.equal(resolve('Question',tickets,[{id:'third',name:'Third estate'}]).estate,'third');
+assert.equal(resolve('Third estate report',[],[...estates,{id:'third',name:'Third estate'}]).estate,'third');
+console.log('11 estate routing checks passed; no network or model calls.');

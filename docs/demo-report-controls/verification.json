@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-02",
+  "scope": "existing Practice report pages only",
+  "ai_calls": 0,
+  "dia_runs": 0,
+  "reports": [
+    {
+      "id": "2bc1cb2d-9230-4b8f-b7dc-c9f6b2151995",
+      "parts_before": 16,
+      "parts_after": 17,
+      "changed": [
+        "definition/pages/8b067ecb975e5af7a39b/page.json",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/385c1b82868a9069df03/visual.json",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/7b8db703ca845710aca9/visual.json",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/a32b6a48db655ac8a4f2/visual.json"
+      ],
+      "hashes_before": {
+        ".platform": "65702515d76e1febb329455d93cdcb8671f3e6b0d2d537255ee2da4a39677f39",
+        "definition.pbir": "16bc847b31ed1c821b23b15fd3ffb9123212be72cca9cac4cbed685a06ae2c00",
+        "definition/report.json": "0f8631becd6a9ec3172edb67d5f38f25ebe0ebd8132646b530b0adc7fdf88805",
+        "definition/version.json": "32bc72b8e7996a054f96e655c8dd8fda82e5f502532610b45bc21a18cffe30b6",
+        "definition/bookmarks/3ea29d97240757cdb0d6.bookmark.json": "c3a1d1eb155db7ea7e653e096dcf30c85e9cc6bed1e1c519122cb9158ab10109",
+        "definition/bookmarks/bookmarks.json": "4f799d337e66f4672896f46a500a538052e3f5a54995695b817e345b0da2917d",
+        "definition/pages/pages.json": "859fe0d24fba6d56a5d872a12cb59957531e18db4f30c5384939e846e31b120e",
+        "definition/pages/7547db8624ef59509188/page.json": "eadefced4ff48fa8bb43b15cc44da73b026926f5b733cf9168e06dd9a976ea17",
+        "definition/pages/8b067ecb975e5af7a39b/page.json": "518f78b0b9aa5fc6629bb8690dc76d0d1fc39bef67c86e7ae1e81d61723b930a",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/6b1bb066d22d5e9a9cc3/visual.json": "54ce9a77cea8718ec1f75bba33098f9f5280bcdee16745e3cde1bd2570765ee8",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/7b8db703ca845710aca9/visual.json": "c008eb226c6f5e1ad0e3fdf54c1fb0b2168db371e03a566c10c9c9ae2350f1c4",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/a32b6a48db655ac8a4f2/visual.json": "676e53f55b826174482f8dd88c53d10529e42cee817eca731e4ca3af648ad6cb",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/d93c45218e8d5014b475/visual.json": "db0e61ce2ed04009e53cbf4bbba3906763b3af314f387c95ce337277536ca29e",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/f330a73cbbdf5467ae5c/visual.json": "75075008339cae30d00dcc4cd3641fb2cc7a889d8b16c08d38b5568fa2fe2a9c",
+        "definition/pages/7547db8624ef59509188/visuals/0c3b2289ac445c1b99b9/visual.json": "a72f74b5cbc69917f399c2fb958cceb01664277d5dfd77893aedc51b4593d164",
+        "definition/pages/7547db8624ef59509188/visuals/c35f95e493de5d258b64/visual.json": "aa95980c7489c693e6a96a67b334a8335b643f5b0882ed07db42d0f3ae0187da"
+      },
+      "hashes_after": {
+        ".platform": "65702515d76e1febb329455d93cdcb8671f3e6b0d2d537255ee2da4a39677f39",
+        "definition.pbir": "16bc847b31ed1c821b23b15fd3ffb9123212be72cca9cac4cbed685a06ae2c00",
+        "definition/report.json": "0f8631becd6a9ec3172edb67d5f38f25ebe0ebd8132646b530b0adc7fdf88805",
+        "definition/version.json": "32bc72b8e7996a054f96e655c8dd8fda82e5f502532610b45bc21a18cffe30b6",
+        "definition/bookmarks/3ea29d97240757cdb0d6.bookmark.json": "c3a1d1eb155db7ea7e653e096dcf30c85e9cc6bed1e1c519122cb9158ab10109",
+        "definition/bookmarks/bookmarks.json": "4f799d337e66f4672896f46a500a538052e3f5a54995695b817e345b0da2917d",
+        "definition/pages/pages.json": "859fe0d24fba6d56a5d872a12cb59957531e18db4f30c5384939e846e31b120e",
+        "definition/pages/7547db8624ef59509188/page.json": "eadefced4ff48fa8bb43b15cc44da73b026926f5b733cf9168e06dd9a976ea17",
+        "definition/pages/8b067ecb975e5af7a39b/page.json": "2e86592531ca827ac7962bbc57dcd7e60f9c02b322cbf96bc9c861b9dcab4bf3",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/385c1b82868a9069df03/visual.json": "585e5eb259353a012f278c0bafc1d6411f78925c1669b1a5cf01bb5464e0ec1b",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/6b1bb066d22d5e9a9cc3/visual.json": "54ce9a77cea8718ec1f75bba33098f9f5280bcdee16745e3cde1bd2570765ee8",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/7b8db703ca845710aca9/visual.json": "c106b396ddf4012295ce720bae04a00a1941a515222c61844567dab45c8f0b29",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/a32b6a48db655ac8a4f2/visual.json": "747e7a45f3f82cbd1a246a2b6116ec9c5e5b31ef302fb8f5d6f8e208b39e8865",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/d93c45218e8d5014b475/visual.json": "db0e61ce2ed04009e53cbf4bbba3906763b3af314f387c95ce337277536ca29e",
+        "definition/pages/8b067ecb975e5af7a39b/visuals/f330a73cbbdf5467ae5c/visual.json": "75075008339cae30d00dcc4cd3641fb2cc7a889d8b16c08d38b5568fa2fe2a9c",
+        "definition/pages/7547db8624ef59509188/visuals/0c3b2289ac445c1b99b9/visual.json": "a72f74b5cbc69917f399c2fb958cceb01664277d5dfd77893aedc51b4593d164",
+        "definition/pages/7547db8624ef59509188/visuals/c35f95e493de5d258b64/visual.json": "aa95980c7489c693e6a96a67b334a8335b643f5b0882ed07db42d0f3ae0187da"
+      },
+      "readback_matches": true,
+      "existing_visuals_unchanged_except_position": true,
+      "page_filters_preserved": true
+    },
+    {
+      "id": "692f3ead-d1d1-4f7f-984b-51e54f3e7497",
+      "parts_before": 13,
+      "parts_after": 17,
+      "changed": [
+        "definition/pages/688de76fce97549d9756/page.json",
+        "definition/pages/688de76fce97549d9756/visuals/25189fcc5fe05539b3b6/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/318c3a09bdd75cf0aba0/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/578969b6661f63019127/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/76be5a925ac4b1a34f40/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/886713d347e65e368f0c/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/8ab0a65859d5586f8e6f/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/c7d61fa24ab1ad59a95a/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/d21708a8bc35561c81f5/visual.json",
+        "definition/pages/688de76fce97549d9756/visuals/d78c6da012ad590aa044/visual.json"
+      ],
+      "hashes_before": {
+        ".platform": "2b6a2415ff0780cd44f44b8c5b7644ff28cf85c3494d9e28e3e3d5e2f8948f9c",
+        "definition.pbir": "16bc847b31ed1c821b23b15fd3ffb9123212be72cca9cac4cbed685a06ae2c00",
+        "definition/report.json": "0f8631becd6a9ec3172edb67d5f38f25ebe0ebd8132646b530b0adc7fdf88805",
+        "definition/version.json": "32bc72b8e7996a054f96e655c8dd8fda82e5f502532610b45bc21a18cffe30b6",
+        "definition/pages/pages.json": "ab3406ca1c83c439dc0ffdd0be8a7c1b85d220de358a245abf481bf0126b324c",
+        "definition/pages/688de76fce97549d9756/page.json": "791e38e0d2fbeb3bd1008fc5d12e07810f975c9183f903dfa823ae53db4cfb09",
+        "definition/pages/688de76fce97549d9756/visuals/25189fcc5fe05539b3b6/visual.json": "79a443b84acd1b448be77e11bc0c65d959b5ea36e313fdc59d4c7adc22bafff5",
+        "definition/pages/688de76fce97549d9756/visuals/2d70e0f5e5fc596dae01/visual.json": "b0f767942e3a80acaca6c3ec086c92b7ce11c34566fb1e6baf5692c4f8733981",
+        "definition/pages/688de76fce97549d9756/visuals/52ad7845a29556c5bfbb/visual.json": "61762cc2604466a8049e146f0c3352d70a341ef0d18a245bbe5f58590eb0d7e9",
+        "definition/pages/688de76fce97549d9756/visuals/886713d347e65e368f0c/visual.json": "a7a6664408708bf1d5e107b6e08479ca444979bb2e956a371d067e73926de65d",
+        "definition/pages/688de76fce97549d9756/visuals/8ab0a65859d5586f8e6f/visual.json": "0e4b91062dd3d484b7058b7eb34b2ef2b1e44b993f7d9ba3fe7b351e370cfcbc",
+        "definition/pages/688de76fce97549d9756/visuals/d21708a8bc35561c81f5/visual.json": "f36e4ac3fae2aff11230056c250991e646dcd63716626dd904b0fa4dd385aba1",
+        "definition/pages/688de76fce97549d9756/visuals/d78c6da012ad590aa044/visual.json": "0ea36de39b0185b418316ab7cf247671aff4fd51566c2c76b7337758125b6e3e"
+      },
+      "hashes_after": {
+        ".platform": "2b6a2415ff0780cd44f44b8c5b7644ff28cf85c3494d9e28e3e3d5e2f8948f9c",
+        "definition.pbir": "16bc847b31ed1c821b23b15fd3ffb9123212be72cca9cac4cbed685a06ae2c00",
+        "definition/report.json": "0f8631becd6a9ec3172edb67d5f38f25ebe0ebd8132646b530b0adc7fdf88805",
+        "definition/version.json": "32bc72b8e7996a054f96e655c8dd8fda82e5f502532610b45bc21a18cffe30b6",
+        "definition/pages/pages.json": "ab3406ca1c83c439dc0ffdd0be8a7c1b85d220de358a245abf481bf0126b324c",
+        "definition/pages/688de76fce97549d9756/page.json": "1917bf0d6bb6d228c9cb1a8baeca4c5880132a0f867a0f063ff5f07471a6e627",
+        "definition/pages/688de76fce97549d9756/visuals/25189fcc5fe05539b3b6/visual.json": "e94627bd2cdb35d60d33a1b415ed22c83dddfc017233c614cd50ba89494dc02a",
+        "definition/pages/688de76fce97549d9756/visuals/2d70e0f5e5fc596dae01/visual.json": "b0f767942e3a80acaca6c3ec086c92b7ce11c34566fb1e6baf5692c4f8733981",
+        "definition/pages/688de76fce97549d9756/visuals/318c3a09bdd75cf0aba0/visual.json": "ee6567466eb87da11436bb8e502457fefe5b10b1452dbb1ed46f3f4ed627e560",
+        "definition/pages/688de76fce97549d9756/visuals/52ad7845a29556c5bfbb/visual.json": "61762cc2604466a8049e146f0c3352d70a341ef0d18a245bbe5f58590eb0d7e9",
+        "definition/pages/688de76fce97549d9756/visuals/578969b6661f63019127/visual.json": "cc9d49ebaf96f810d1e3cdd32abf005843332a49eb8db8834faab0a97ef6edde",
+        "definition/pages/688de76fce97549d9756/visuals/76be5a925ac4b1a34f40/visual.json": "359d455b44b441b1df737426ffca06aaf6208addf1073cce987666ed9a2b98c4",
+        "definition/pages/688de76fce97549d9756/visuals/886713d347e65e368f0c/visual.json": "24450900b99fab7a888d47ddd4730c29134ec99a420f98945dc4fcdc61b73465",
+        "definition/pages/688de76fce97549d9756/visuals/8ab0a65859d5586f8e6f/visual.json": "33f8221778fe6b4fb619b71ff80a654d0c40afbca717f3e8c51ca92de7a3bdaa",
+        "definition/pages/688de76fce97549d9756/visuals/c7d61fa24ab1ad59a95a/visual.json": "60485466f14a939193c39084068ae78a3877fbd9286516043b56591ff6b09158",
+        "definition/pages/688de76fce97549d9756/visuals/d21708a8bc35561c81f5/visual.json": "5f8cf8fa1dfba76e02c787308a6fcb22feba7cdc805813823398e16a3f5c5c32",
+        "definition/pages/688de76fce97549d9756/visuals/d78c6da012ad590aa044/visual.json": "16d2d2004490936558af3910e0cbbe642fb992db0770ceed94e41705accfcfe8"
+      },
+      "readback_matches": true,
+      "existing_visuals_unchanged_except_position": true,
+      "page_filters_preserved": true
+    }
+  ],
+  "browser_results": {
+    "DMT-01": 1659,
+    "DMT-02": 308,
+    "DMT-03": 266,
+    "DMT-04": 72,
+    "DMT-05": [
+      92,
+      16
+    ],
+    "DMT-06": [
+      "BLANK",
+      4
+    ],
+    "DMT-07": 35,
+    "DMT-08": 0.62
+  }
+}

@@ -937,3 +937,7 @@ Owner explicitly permits read-only wake-up of idle serverless ordersops; stop on
 2026-12-01 demo host repair: preserve the pinned worker budget spec (absent override already defaults to $3); do not inject a partial diagnostic override. Reject reduced-budget continuation before admission because the frozen worker does not support it; never raise the remaining allowance. Release only the zero-cost failed attempt host forecast after Azure terminal readback. Worker image and shared usage unchanged. See docs/demo-portal.md and demo-portal-budget-fix.json.
 
 2026-12-01 owner-approved demo-fixes branch: generic comparison preservation, historical read-error reconciliation guidance and complete bounded result projection, justified solely by saved Practice trace 599f82df. Evaluator unchanged; fallback dia-demo-2026-12 immutable. Qualify full suite/eight shards and saved replay before five specified UI live runs on new dia-demo-2026-12b, same $35 stop. No new sealed HealthNet scenario or expectation access. See docs/demo-fixes.md.
+
+
+## Owner-approved demo budget extension, 2026-12-02
+Owner requested $35 more after the shared $35 demo stop: new cumulative admission stop $70. Prior usage and round baseline stay unchanged. The $4 admission forecast, $3 worker actual-use stop, protected $8, monthly provider ceiling and Teams channel $10 cap/$8 admission stop remain unchanged. No test ticket is authorized by this configuration update. The historical $40 demo maximum is superseded by this explicit $70 limit.

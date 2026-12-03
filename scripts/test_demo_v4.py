@@ -201,6 +201,26 @@ class BrowserNavigationTests(unittest.TestCase):
     def completed(self):
         self.page.locator('#developers').wait_for(state='attached',timeout=15000)
 
+    def test_saved_ratio_answer_in_browser_without_live_calls(self):
+        from unittest.mock import patch
+        fixture=json.loads(Path('tests/fixtures/demo-receipt-share-display.json').read_bytes())
+        result={'verdict':'As designed','display':fixture,'evidence':fixture['queries'],'explanation':fixture['conclusion']['direct_answer']}
+        self.setup.runner.clarify=lambda _:None
+        self.setup.submitted['text']='Receipt Share is about 0.62 for this selection. Why is it different?'
+        with patch('investigator.demo_service.present',return_value=result):
+            self.submit();self.completed()
+        self.page.locator('#tab-activity').click()
+        text=self.page.locator('#answer').inner_text()
+        self.assertIn('92 of the 149',text);self.assertIn('0.67',text)
+        self.assertIn('0.62',self.page.locator('#title').inner_text())
+        self.assertEqual(self.page.locator('.trail-value').all_text_contents(),['0.6174','0.6174'])
+        output=Path('.local/demo-kit/ui-screens-v5/ratio');output.mkdir(parents=True,exist_ok=True)
+        self.page.screenshot(path=str(output/'ticket8-answer.png'),full_page=True)
+        self.page.locator('.lineage-link').click()
+        self.assertTrue(self.page.locator('#lineage-drawer').is_visible())
+        self.page.screenshot(path=str(output/'ticket8-drawer.png'),full_page=True)
+        self.assertEqual(self.errors,[])
+
     def test_explicit_report_selection_and_free_text_reply(self):
         self.submit();self.page.locator('.opt').first.wait_for()
         names=self.page.locator('.opt').all_text_contents();self.assertEqual(len(names),len(set(names)))
@@ -226,6 +246,26 @@ class BrowserNavigationTests(unittest.TestCase):
         self.page.locator('#newbtn').click();self.page.locator('#nav-investigations').click();self.page.locator('#case-rows button').first.click()
         self.page.locator('#live').wait_for();self.assertEqual(len(self.posts),1);release.set();self.completed()
         self.assertEqual(self.errors,[])
+
+    def test_new_case_and_reply_reset_activity_clock(self):
+        from threading import Event
+        release=Event();self.addCleanup(release.set)
+        def run(request,*,case_id,emit):
+            release.wait(20)
+            return {'conclusion':'AS DESIGNED','business':'Mock read completed.','case':{'queries':[]}}
+        self.setup.runner.run=run
+        self.page.evaluate('window.realNow=Date.now;Date.now=()=>window.realNow()+900000')
+        self.submit();self.page.locator('.opt').first.wait_for()
+        self.page.evaluate('Date.now=()=>window.realNow()+1800000')
+        self.page.locator('.opt').first.click();self.page.locator('#ask button[type=submit]').click()
+        self.page.locator('#live').wait_for()
+        age=self.page.locator('#live small').inner_text()
+        self.assertLess(int(age.split('for ')[1].split('s')[0]),10)
+        self.assertNotIn('Still working: waiting',self.page.locator('#current-action').inner_text())
+        release.set();self.completed()
+        self.page.locator('#newbtn').click();self.setup.runner.clarify=lambda _:None
+        self.page.evaluate('Date.now=()=>window.realNow()+2700000')
+        self.submit();self.completed();self.assertEqual(self.errors,[])
 
     def test_reply_error_retry_keeps_choices(self):
         self.submit();self.page.locator('.opt').first.wait_for()

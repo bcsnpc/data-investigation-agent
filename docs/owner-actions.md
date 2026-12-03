@@ -1067,3 +1067,8 @@ HealthNet continuation, owner date2026-11-26 / UTC2026-11-27: no permission or c
 - Refresh the local platform cost observation before demo day using the existing read-only maintenance command in `docs/demo-runbook.md`. An observed HTTP 429 did not renew the receipt; use Replay if a required receipt expires. No billing setting, resource, role or identity was changed for this refresh.
 
 - December 1 afternoon: the older elevated demo listener on port 8787 could not be stopped with the session's permissions. Close its original terminal when convenient. The current rehearsal uses port 8788, the same UI/API and the same Azure runner, without elevation or permission changes. Start with `--port 8788` and use `-BaseUrl http://127.0.0.1:8788` for the shell launcher. Do not start a live run merely to test the port. The native cost observation was successfully renewed read-only at 18:24 UTC; the earlier 429 entry remains historical.
+
+## Demo web graph-scan read scope ? 2026-12-02, pending
+The unchanged demo runner checks worker and graph-scan executions before launching. Requested approval: grant only `Microsoft.App/jobs/executions/read` to `id-dia-demo-web` (494c1d97-04de-47f9-a24c-7fd54ee9e06f) at `/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-graph-scan`. No start/stop/update action, worker modification or estate access. The task initially approved worker-job scope only; no additional assignment has been applied. On approval, record the assignment and add its removal to teardown.
+
+Demo graph status scope: owner approved and exact custom role applied/read back on 2026-12-02. The preceding pending action is resolved; no owner action remains for this permission.

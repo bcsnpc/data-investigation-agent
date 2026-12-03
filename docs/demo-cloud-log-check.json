@@ -1,0 +1,5 @@
+{
+  "scope": "latest 100 web console log records only",
+  "command_succeeded": true,
+  "credential_pattern_matches": 0
+}

@@ -1,0 +1,383 @@
+{
+  "purpose": "Owner-side direct-query proof, not a DIA run or sealed test grade",
+  "observed_utc": "2026-12-02",
+  "ai_calls": 0,
+  "dia_runs": 0,
+  "injections": 0,
+  "queries": [
+    {
+      "name": "billing-charges",
+      "target": "billing",
+      "query": "SELECT COUNT_BIG(*) AS charge_rows,SUM(CAST(c.amount_cents AS BIGINT))/100.0 AS signed_charges,SUM(CASE WHEN c.amount_cents>0 THEN CAST(c.amount_cents AS BIGINT) ELSE 0 END)/100.0 AS positive_charges,SUM(CASE WHEN c.amount_cents<0 THEN CAST(c.amount_cents AS BIGINT) ELSE 0 END)/100.0 AS negative_charges FROM app.charge c JOIN app.account a ON a.id=c.account_id WHERE c.is_deleted=0 AND a.is_deleted=0",
+      "at_utc": "2026-12-02T19:46:16.021838+00:00",
+      "rows": [
+        {
+          "charge_rows": 505322,
+          "signed_charges": "1935995659.28",
+          "positive_charges": "1936311459.28",
+          "negative_charges": "-315800"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "billing-denials",
+      "target": "billing",
+      "query": "SELECT SUM(CASE WHEN c.is_original=1 AND c.status='DENIED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS original_denied,SUM(CASE WHEN c.is_original=1 AND c.status<>'SUBMITTED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS original_adjudicated,SUM(CASE WHEN c.is_final=1 AND c.status='DENIED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS final_denied,SUM(CASE WHEN c.is_final=1 AND c.status<>'SUBMITTED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS final_adjudicated FROM app.claim c JOIN app.account a ON a.id=c.account_id WHERE c.is_deleted=0 AND a.is_deleted=0",
+      "at_utc": "2026-12-02T19:49:05.200634+00:00",
+      "rows": [
+        {
+          "original_denied": 28100,
+          "original_adjudicated": 232873,
+          "final_denied": 6615,
+          "final_adjudicated": 231438
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "billing-payments",
+      "target": "billing",
+      "query": "SELECT SUM(CAST(p.amount_cents AS BIGINT))/100.0 AS signed_collections,SUM(CASE WHEN p.amount_cents>0 THEN CAST(p.amount_cents AS BIGINT) ELSE 0 END)/100.0 AS positive_payments,SUM(CASE WHEN p.amount_cents<0 THEN CAST(p.amount_cents AS BIGINT) ELSE 0 END)/100.0 AS negative_payments FROM app.payment p JOIN app.account a ON a.id=p.account_id WHERE p.is_deleted=0 AND a.is_deleted=0",
+      "at_utc": "2026-12-02T19:46:34.310152+00:00",
+      "rows": [
+        {
+          "signed_collections": "747998887.73",
+          "positive_payments": "756651475.51",
+          "negative_payments": "-8652587.78"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "billing-wake",
+      "target": "billing",
+      "query": "SELECT 1 AS ok",
+      "at_utc": "2026-12-02T19:44:36.603641+00:00",
+      "status": "BLOCKED",
+      "error": ""
+    },
+    {
+      "name": "clinical-exclusions",
+      "target": "clinical",
+      "query": "SELECT SUM(CASE WHEN e.is_deleted<>0 THEN CAST(1 AS BIGINT) ELSE 0 END) AS deleted_encounters,SUM(CASE WHEN e.is_deleted=0 AND p.is_deleted<>0 THEN CAST(1 AS BIGINT) ELSE 0 END) AS active_encounters_deleted_patient FROM app.encounter e JOIN app.patient p ON p.id=e.patient_id",
+      "at_utc": "2026-12-02T19:48:46.148597+00:00",
+      "rows": [
+        {
+          "deleted_encounters": 202,
+          "active_encounters_deleted_patient": 223
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "clinical-orders",
+      "target": "clinical",
+      "query": "SELECT COUNT_BIG(*) AS orders,SUM(CASE WHEN l.status='RESULTED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS completed FROM app.order_line l JOIN app.order_header h ON h.id=l.order_header_id JOIN app.encounter e ON e.id=h.encounter_id WHERE l.is_deleted=0 AND e.is_deleted=0",
+      "at_utc": "2026-12-02T19:47:54.311312+00:00",
+      "rows": [
+        {
+          "orders": 1498788,
+          "completed": 1381284
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "clinical-visits",
+      "target": "clinical",
+      "query": "SELECT COUNT_BIG(*) AS all_encounters,SUM(CASE WHEN e.is_deleted=0 AND p.is_deleted=0 THEN CAST(1 AS BIGINT) ELSE 0 END) AS retained_visits,SUM(CASE WHEN e.is_deleted=0 AND p.is_deleted=0 AND e.admit_utc IS NOT NULL THEN CAST(1 AS BIGINT) ELSE 0 END) AS admissions,SUM(CASE WHEN e.is_deleted=0 AND p.is_deleted=0 AND e.discharge_utc IS NOT NULL THEN CAST(1 AS BIGINT) ELSE 0 END) AS discharges FROM app.encounter e JOIN app.patient p ON p.id=e.patient_id",
+      "at_utc": "2026-12-02T19:45:38.214835+00:00",
+      "rows": [
+        {
+          "all_encounters": 250000,
+          "retained_visits": 249575,
+          "admissions": 46942,
+          "discharges": 248855
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "clinical-wake",
+      "target": "clinical",
+      "query": "SELECT 1 AS ok",
+      "at_utc": "2026-12-02T19:43:38.379373+00:00",
+      "rows": [
+        {
+          "ok": 1
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "operations-measures",
+      "target": "model:HealthNet Operations",
+      "query": "EVALUATE ROW(\"Visits\", [Visits], \"Admissions\", [Admissions], \"Discharges\", [Discharges], \"Order Count\", [Order Count], \"Completed Orders\", [Completed Orders])",
+      "at_utc": "2026-12-02T19:46:51.640112+00:00",
+      "rows": [
+        {
+          "[Visits]": 249575,
+          "[Admissions]": 46942,
+          "[Discharges]": 248855,
+          "[Order Count]": 1498788,
+          "[Completed Orders]": 1381284
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "raw-counts",
+      "target": "raw",
+      "query": "SELECT (SELECT COUNT_BIG(*) FROM dbo.raw_clinical_encounter) AS encounters,(SELECT SUM(CAST(amount_cents AS BIGINT))/100.0 FROM dbo.raw_billing_charge WHERE is_deleted=0) AS signed_charges,(SELECT SUM(CAST(amount_cents AS BIGINT))/100.0 FROM dbo.raw_billing_payment WHERE is_deleted=0) AS signed_payments",
+      "at_utc": "2026-12-02T19:48:50.478397+00:00",
+      "rows": [
+        {
+          "encounters": 250000,
+          "signed_charges": 1935995659.28,
+          "signed_payments": 747998887.73
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "reader-operations-measures",
+      "target": "reader-model:HealthNet Operations",
+      "query": "EVALUATE ROW(\"Visits\", [Visits], \"Admissions\", [Admissions], \"Discharges\", [Discharges], \"Order Count\", [Order Count], \"Completed Orders\", [Completed Orders])",
+      "at_utc": "2026-12-02T19:48:14.692440+00:00",
+      "caller": {
+        "tid": "dff91047-ebc2-4657-8dbe-5af328d57780",
+        "oid": "439ceb25-d200-4f02-95cf-4b1318faca62",
+        "appid": "531419ef-1610-415a-b8bf-01a4b6aad751"
+      },
+      "rows": [
+        {
+          "[Visits]": 249575,
+          "[Admissions]": 46942,
+          "[Discharges]": 248855,
+          "[Order Count]": 1498788,
+          "[Completed Orders]": 1381284
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "reader-revenue-measures",
+      "target": "reader-model:HealthNet Revenue",
+      "query": "EVALUATE ROW(\"Gross Charges\", [Gross Charges], \"Collections\", [Collections], \"Initial Denial Rate\", [Initial Denial Rate (count)], \"Final Denial Rate\", [Final Denial Rate])",
+      "at_utc": "2026-12-02T19:48:32.754206+00:00",
+      "caller": {
+        "tid": "dff91047-ebc2-4657-8dbe-5af328d57780",
+        "oid": "439ceb25-d200-4f02-95cf-4b1318faca62",
+        "appid": "531419ef-1610-415a-b8bf-01a4b6aad751"
+      },
+      "rows": [
+        {
+          "[Gross Charges]": 1935995659.28,
+          "[Collections]": 747998887.73,
+          "[Initial Denial Rate]": 0.12066662945038711,
+          "[Final Denial Rate]": 0.028582168874601407
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "revenue-measures",
+      "target": "model:HealthNet Revenue",
+      "query": "EVALUATE ROW(\"Gross Charges\", [Gross Charges], \"Collections\", [Collections], \"Initial Denial Rate\", [Initial Denial Rate (count)], \"Final Denial Rate\", [Final Denial Rate])",
+      "at_utc": "2026-12-02T19:47:31.415315+00:00",
+      "rows": [
+        {
+          "[Gross Charges]": 1935995659.28,
+          "[Collections]": 747998887.73,
+          "[Initial Denial Rate]": 0.12066662945038711,
+          "[Final Denial Rate]": 0.028582168874601407
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "warehouse-charges",
+      "target": "dw",
+      "query": "SELECT COUNT_BIG(*) AS charge_rows,SUM(CAST(amount_cents AS BIGINT))/100.0 AS signed_charges,SUM(CASE WHEN amount_cents>0 THEN CAST(amount_cents AS BIGINT) ELSE 0 END)/100.0 AS positive_charges,SUM(CASE WHEN amount_cents<0 THEN CAST(amount_cents AS BIGINT) ELSE 0 END)/100.0 AS negative_charges FROM dbo.mart_charge",
+      "at_utc": "2026-12-02T19:46:22.693512+00:00",
+      "rows": [
+        {
+          "charge_rows": 505322,
+          "signed_charges": 1935995659.28,
+          "positive_charges": 1936311459.28,
+          "negative_charges": -315800.0
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "warehouse-denials",
+      "target": "dw",
+      "query": "SELECT SUM(CASE WHEN is_original=1 AND status='DENIED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS original_denied,SUM(CASE WHEN is_original=1 AND status<>'SUBMITTED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS original_adjudicated,SUM(CASE WHEN is_final=1 AND status='DENIED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS final_denied,SUM(CASE WHEN is_final=1 AND status<>'SUBMITTED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS final_adjudicated FROM dbo.mart_claim",
+      "at_utc": "2026-12-02T19:49:09.681961+00:00",
+      "rows": [
+        {
+          "original_denied": 28100,
+          "original_adjudicated": 232873,
+          "final_denied": 6615,
+          "final_adjudicated": 231438
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "warehouse-orders",
+      "target": "dw",
+      "query": "SELECT COUNT_BIG(*) AS orders,SUM(CASE WHEN status='RESULTED' THEN CAST(1 AS BIGINT) ELSE 0 END) AS completed FROM dbo.mart_order",
+      "at_utc": "2026-12-02T19:48:05.808481+00:00",
+      "rows": [
+        {
+          "orders": 1498788,
+          "completed": 1381284
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "warehouse-payments",
+      "target": "dw",
+      "query": "SELECT SUM(CAST(amount_cents AS BIGINT))/100.0 AS signed_collections,SUM(CASE WHEN amount_cents>0 THEN CAST(amount_cents AS BIGINT) ELSE 0 END)/100.0 AS positive_payments,SUM(CASE WHEN amount_cents<0 THEN CAST(amount_cents AS BIGINT) ELSE 0 END)/100.0 AS negative_payments FROM dbo.mart_payment",
+      "at_utc": "2026-12-02T19:46:39.319640+00:00",
+      "rows": [
+        {
+          "signed_collections": 747998887.73,
+          "positive_payments": 756651475.51,
+          "negative_payments": -8652587.78
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "warehouse-visits",
+      "target": "dw",
+      "query": "SELECT COUNT_BIG(*) AS visits,SUM(CASE WHEN admit_utc IS NOT NULL THEN CAST(1 AS BIGINT) ELSE 0 END) AS admissions,SUM(CASE WHEN discharge_utc IS NOT NULL THEN CAST(1 AS BIGINT) ELSE 0 END) AS discharges FROM dbo.mart_encounter",
+      "at_utc": "2026-12-02T19:45:43.219860+00:00",
+      "rows": [
+        {
+          "visits": 249575,
+          "admissions": 46942,
+          "discharges": 248855
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "physical_requests_charged": 18,
+  "uncertain_requests_kept_charged": 1,
+  "request_receipts": [
+    {
+      "name": "clinical-wake",
+      "reservation": "7e86fedfb3bb465d8a12df651801ba57",
+      "status": "SETTLED",
+      "seconds": 58.221323013305664
+    },
+    {
+      "name": "billing-wake",
+      "reservation": "3776abe813da43ea9353de66493d310f",
+      "status": "UNCERTAIN",
+      "seconds": 61.608805894851685
+    },
+    {
+      "name": "clinical-visits",
+      "reservation": "ba5f6a54a664440aae92f2647c3aa7da",
+      "status": "SETTLED",
+      "seconds": 5.001885890960693
+    },
+    {
+      "name": "warehouse-visits",
+      "reservation": "3aec4a8d869245c3a0f45abc989fb01e",
+      "status": "SETTLED",
+      "seconds": 32.79951024055481
+    },
+    {
+      "name": "billing-charges",
+      "reservation": "de1e37a5b3114e7e9e8517eb280c10ab",
+      "status": "SETTLED",
+      "seconds": 6.6682353019714355
+    },
+    {
+      "name": "warehouse-charges",
+      "reservation": "834d0e18919b4f4fa68c37417109030c",
+      "status": "SETTLED",
+      "seconds": 11.61385178565979
+    },
+    {
+      "name": "billing-payments",
+      "reservation": "ba64d6cdf3ee4f5fbe319fbfba534792",
+      "status": "SETTLED",
+      "seconds": 5.0074169635772705
+    },
+    {
+      "name": "warehouse-payments",
+      "reservation": "f2ee17dafe1d4d8b9730167ff682b662",
+      "status": "SETTLED",
+      "seconds": 12.317740678787231
+    },
+    {
+      "name": "operations-measures",
+      "reservation": "b85fbc8f6c1a4f1c957a09b3375eff29",
+      "status": "SETTLED",
+      "seconds": 35.60150623321533
+    },
+    {
+      "name": "revenue-measures",
+      "reservation": "e7bc68ada4744172bee45bdba77b5453",
+      "status": "SETTLED",
+      "seconds": 14.055301189422607
+    },
+    {
+      "name": "clinical-orders",
+      "reservation": "71c4b8438436430494b9529ec0e11865",
+      "status": "SETTLED",
+      "seconds": 11.49429965019226
+    },
+    {
+      "name": "warehouse-orders",
+      "reservation": "7843a47b83aa4f65b0a27c413dc49936",
+      "status": "SETTLED",
+      "seconds": 8.881929636001587
+    },
+    {
+      "name": "reader-operations-measures",
+      "reservation": "0608c605c6a44b95aab2743df3faf9c8",
+      "status": "SETTLED",
+      "seconds": 11.63495397567749
+    },
+    {
+      "name": "reader-revenue-measures",
+      "reservation": "5209ad72b6ef40c198d4d1a8c5a5979e",
+      "status": "SETTLED",
+      "seconds": 8.83885908126831
+    },
+    {
+      "name": "clinical-exclusions",
+      "reservation": "1a6fb5dfcfac48b296a2886cece26807",
+      "status": "SETTLED",
+      "seconds": 4.326547622680664
+    },
+    {
+      "name": "raw-counts",
+      "reservation": "41ab2cd829a34d29aa83ca54fedc5860",
+      "status": "SETTLED",
+      "seconds": 14.720154047012329
+    },
+    {
+      "name": "billing-denials",
+      "reservation": "66b9b3038d1145e1bba31537f01336aa",
+      "status": "SETTLED",
+      "seconds": 4.478416442871094
+    },
+    {
+      "name": "warehouse-denials",
+      "reservation": "b0bb0a36ac5a4c8c9564faff7e4fb063",
+      "status": "SETTLED",
+      "seconds": 10.089134216308594
+    }
+  ]
+}

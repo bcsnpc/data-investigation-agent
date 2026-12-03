@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-02",
+  "identity": "id-dia-demo-web",
+  "job_read": true,
+  "manifest_read": true,
+  "database": {
+    "current_user": "id-dia-demo-web",
+    "shared_mailbox_insert": false,
+    "shared_mailbox_update": false,
+    "shared_mailbox_delete": false,
+    "restricted_reply_execute": true,
+    "new_and_identical_reply_rolled_back": true
+  },
+  "storage": {
+    "new_ticket_input": "b3d854404ede4ab798413e3f8737986b",
+    "created": true,
+    "duplicate_put_status": 403
+  },
+  "model_calls": 0,
+  "estate_reads": 0,
+  "external_identity_header_spoof_status": 401
+}

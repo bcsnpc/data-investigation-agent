@@ -1,0 +1,72 @@
+{
+  "resource_group": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform",
+  "rollback_revision": "dia-demo-web--0000017",
+  "staging_callback": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/.auth/login/aad/callback",
+  "spend": 0,
+  "application": {
+    "id": "0c821635-cf68-4799-b180-98957c882d78",
+    "appId": "efe6078c-a4c0-4084-a937-6e558887cf8e",
+    "displayName": "dia-teams-bot"
+  },
+  "app_role_id": "d87a3272-7583-49c3-bd83-d689782e6c1e",
+  "service_principal": {
+    "id": "4b3a248c-1bb9-4950-b805-f2b210051290"
+  },
+  "identity": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/dia-teams-bot",
+    "tenantId": "aeb4d0a9-e637-4a7e-8efc-63cf0c3827df",
+    "principalId": "4216d7a3-78d1-40ad-a73f-4f7199c68f57",
+    "clientId": "45dbd707-b83f-4b74-b512-7f250c823219"
+  },
+  "federation": {
+    "id": "34026ccf-1193-4d25-b8ed-badac8c55e38",
+    "subject": "4216d7a3-78d1-40ad-a73f-4f7199c68f57"
+  },
+  "api_role_assignment": {
+    "id": "o9cWQtF4rUCnP09xmcaPV6fAXa2EXslJmeltGP8QXqs",
+    "principalId": "4216d7a3-78d1-40ad-a73f-4f7199c68f57",
+    "resourceId": "4b3a248c-1bb9-4950-b805-f2b210051290",
+    "appRoleId": "d87a3272-7583-49c3-bd83-d689782e6c1e"
+  },
+  "staging_callback_added": true,
+  "bot": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.BotService/botServices/dia-teams-bot",
+    "sku": {
+      "name": "F0"
+    }
+  },
+  "staged_revision": "dia-demo-web--teams-budget70",
+  "staged_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:fb0783b042b73ec01f23943e20c2bf71b7e3eb887b78edf7510bee2a8f47f667",
+  "container_app": {
+    "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerapps/dia-teams-bot",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:c4c9055d0bf08bf98112f9de1aa8371da31c0fd574bbb21e052589121de8e441",
+    "mode": "live",
+    "revision": "dia-teams-bot--cards-v3"
+  },
+  "staging_url": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
+  "previous_staged_revisions": [
+    "dia-demo-web--teams-9a12d52e",
+    "dia-demo-web--teams-78d1e3d5"
+  ],
+  "teams_developer_portal_id": "8320d9c5-0bd5-4729-8a45-81d8530325bb",
+  "teams_setup_policy": {
+    "name": "DIA owner evaluation",
+    "assigned_user": "admin@skynwhy.com",
+    "assigned_object_id": "23de217f-6e14-49cf-9acd-47dcd83cb82f",
+    "assignment_count_readback": 1,
+    "upload_custom_apps": true,
+    "user_pinning": true,
+    "global_upload_custom_apps": false
+  },
+  "teams_personal_install": {
+    "user": "admin@skynwhy.com",
+    "verified": true,
+    "version": "1.1.0",
+    "commands": [
+      "help",
+      "history",
+      "status",
+      "new"
+    ]
+  }
+}

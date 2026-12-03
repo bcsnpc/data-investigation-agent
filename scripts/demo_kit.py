@@ -46,6 +46,11 @@ def main():
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         live = module.install(manifest)
     auth = TokenAuth(secrets.token_urlsafe(48), principal='demo-presenter', estates=estates)
+    # Keep the original local authorization key for existing saved cases; the
+    # presentation identity comes from the actual signed-in Windows account.
+    import getpass
+    from investigator.demo_cloud_auth import person_name
+    auth.display_name = person_name(getpass.getuser())
     service = DemoService(root=manifest['cases'], estates=estates, recordings=recordings, live_runner=live,
                           authorized_demo_estates=manifest.get('authorized_demo_estates', []))
     service.default_estate=manifest.get('default_estate',next(iter(estates)))
