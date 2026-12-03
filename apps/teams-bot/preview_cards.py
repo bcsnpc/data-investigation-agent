@@ -8,6 +8,10 @@ import ux
 def main():
  p=argparse.ArgumentParser();p.add_argument('--cases',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
  cases=[];count=0
+ manifest_path=a.cases.parent/'manifest.json';m=json.loads(manifest_path.read_bytes());projections=json.loads(Path(m['presentation_file']['path']).read_bytes())['recordings'];mapped={}
+ for name in m['recordings']:
+  rec=json.loads(Path(name).read_bytes())
+  if rec.get('sha256') in projections:mapped[rec['live_case_id']]=projections[rec['sha256']]
  for f in a.cases.glob('*.json'):
   r=json.loads(f.read_bytes())
   if not r.get('result'):continue
@@ -19,6 +23,7 @@ def main():
  gallery=[]
  for label,ident in [('coastal','e98bbd36063c470498dc7b4054306965'),('8765','aec5867db750412da53a6f0ce704e979')]:
   r=json.loads((a.cases/(ident+'.json')).read_bytes());ticket=r['request']['text'];result=r['result']
+  if ident in mapped:result['display']=mapped[ident]
   state=dict(case_id=ident,mode='REPLAY',saved_date=r['started_at'],ticket=r['request'],progress=r.get('progress',[]),display=result.get('display',{}),status='COMPLETED')
   question=dict(id='display-test',text='Which report do you mean?',fields=[dict(field='report',choices=[dict(id='ui-fixture',name='Inventory Health',detail='Display test only; not a live clarification')])])
   queries=result.get('display',{}).get('queries',[])[:2]

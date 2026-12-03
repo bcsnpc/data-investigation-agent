@@ -39,9 +39,9 @@
   "staged_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:fb0783b042b73ec01f23943e20c2bf71b7e3eb887b78edf7510bee2a8f47f667",
   "container_app": {
     "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/containerapps/dia-teams-bot",
-    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:5c4c4504c7d49f8daa236228fda07521869cd696b5fe4615c61ce3fcb73edd77",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:9c4d1321e7e5466b2f0ff83176fa04c2fd43a86e9bf32890ddbf46274269ad03",
     "mode": "live",
-    "revision": "dia-teams-bot--owner-live-1202"
+    "revision": "dia-teams-bot--cards-v2"
   },
   "staging_url": "https://dia-demo-web---staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io",
   "previous_staged_revisions": [
@@ -60,6 +60,13 @@
   },
   "teams_personal_install": {
     "user": "admin@skynwhy.com",
-    "verified": true
+    "verified": true,
+    "version": "1.1.0",
+    "commands": [
+      "help",
+      "history",
+      "status",
+      "new"
+    ]
   }
 }
