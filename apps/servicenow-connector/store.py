@@ -18,6 +18,15 @@ def money(value):
 class Store:
     def __init__(self, connect): self.connect = connect
 
+    async def claim_tick(self, tick_id):
+        async with await self.connect() as conn:
+            # Older than the authentication window plus a margin; these keys
+            # are transport nonces, not investigation evidence.
+            await conn.execute("DELETE FROM dia_servicenow.ticks WHERE received_at<now()-interval '1 day'")
+            row = await (await conn.execute('''INSERT INTO dia_servicenow.ticks(tick_id)
+                VALUES(%s) ON CONFLICT DO NOTHING RETURNING tick_id''', (tick_id,))).fetchone()
+            return bool(row)
+
     @asynccontextmanager
     async def locked(self, incident):
         # Session lock spans network calls, and is released on connection loss.

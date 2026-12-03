@@ -1,6 +1,9 @@
 -- Dedicated channel state only. Apply as schema owner; no estate grants.
 -- Runtime credentials receive DML on these tables, never public.state_documents.
 CREATE SCHEMA IF NOT EXISTS dia_servicenow;
+CREATE TABLE IF NOT EXISTS dia_servicenow.ticks (
+ tick_id text PRIMARY KEY, received_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS dia_servicenow.events (
  event_id text PRIMARY KEY, incident_id text NOT NULL, payload jsonb NOT NULL,
  received_at timestamptz NOT NULL DEFAULT now(),

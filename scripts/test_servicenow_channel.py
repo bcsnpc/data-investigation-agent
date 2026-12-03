@@ -24,6 +24,33 @@ security, channel, renderer = module('security'), module('channel'), module('ren
 snow_transport = module('snow')
 durable_store = module('store')
 durable_worker = module('worker')
+api_transport = module('api')
+
+
+class APIPortTests(unittest.IsolatedAsyncioTestCase):
+    async def test_saved_requires_exact_ticket_estate_and_completed_state(self):
+        import httpx
+        seen=[]
+        async def handler(request):
+            seen.append(request)
+            return httpx.Response(200, json={'investigations':[
+                {'id':'wrong','status':'COMPLETED','estate':'other','ticket_text':'My number is wrong'},
+                {'id':'near','status':'COMPLETED','estate':'test','ticket_text':'My number is wrong today'},
+                {'id':'active','status':'RUNNING','estate':'test','ticket_text':'My number is wrong'},
+                {'id':'saved','status':'COMPLETED','estate':'test','ticket_text':'My number is wrong','started_at':'2026-12-03'}]})
+        async def token(): return 'test-token'
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            api=api_transport.API('https://example.test',token,client=client)
+            result=await api.saved('My number is wrong','test',{'tenant_id':'tenant','object_id':'caller'})
+        self.assertEqual(result,{'case_id':'saved','date':'2026-12-03'})
+        self.assertEqual(seen[0].headers['X-DIA-Service'],'servicenow')
+        self.assertNotIn('X-DIA-Teams-User',seen[0].headers)
+
+    def test_api_refuses_credentials_paths_and_case_traversal(self):
+        for url in ('http://example.test','https://user:pass@example.test','https://example.test/path'):
+            with self.assertRaises(ValueError): api_transport.API(url,None)
+        for value in ('../state','a/b','?x=1'):
+            with self.assertRaises(ValueError): api_transport.identity(value)
 
 
 class DurabilityTests(unittest.IsolatedAsyncioTestCase):
@@ -130,6 +157,8 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sum(url.endswith('/oauth_token.do') for _,url,_ in self.calls),1)
         self.assertEqual([kw['json'] for method,url,kw in self.calls if method=='PATCH'][0]['state'],'2')
         self.assertNotIn('admin',str(self.calls))
+        self.assertTrue(all('/api/global/dia_channel/incidents/' in url for method,url,_ in self.calls if method=='PATCH'))
+        self.assertFalse(any('/api/now/table/' in url for _,url,_ in self.calls))
 
     async def test_done_effect_does_not_duplicate_journal(self):
         await self.snow.write('b'*32,{'comments':'Answer'},key='one')
@@ -282,6 +311,18 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r['phase'],'saved-choice');self.assertFalse(self.api.submissions)
         await self.app.process(event(kind='reply',text='Show saved answer'))
         self.assertEqual(self.api.submissions[0][0]['mode'],'replay')
+    async def test_existing_saved_answer_is_read_without_resubmission(self):
+        self.api.saved_value={'date':'2026-12-01','case_id':'saved-case'}
+        self.api.state={'status':'COMPLETED','mode':'LIVE'}
+        await self.start()
+        self.assertFalse(self.api.submissions)
+        await self.app.process(event(kind='reply',text='Show saved answer'))
+        record=await self.store.incident('b'*32)
+        self.assertEqual(record['case_id'],'saved-case')
+        self.assertEqual(record['phase'],'complete')
+        self.assertEqual(record['mode'],'replay')
+        self.assertFalse(self.api.submissions)
+        self.assertFalse(self.store.reservations)
     async def test_replay_does_not_charge_saved_cost(self):
         self.api.saved_value={'date':'2026-12-01'};await self.start();self.store.spent=Decimal('9')
         await self.app.process(event(kind='reply',text='Show saved answer'))
@@ -343,16 +384,20 @@ class RendererTests(unittest.TestCase):
 
 
 class ReceiverTests(unittest.IsolatedAsyncioTestCase):
-    async def request(self, *, ready=True, signed=True, body=None):
+    async def request(self, *, ready=True, signed=True, body=None, tick=False):
         with patch.dict('sys.modules', {'security': security}): receiver = module('receiver')
         accepted=[]
         class Port:
             async def accept(self,e):accepted.append(e);return 'queued'
-        app=receiver.create_app(Port(),lambda:b'x'*32,durable_ready=lambda:ready)
+        async def worker_tick(tick_id):
+            accepted.append(tick_id)
+            return 'processed'
+        app=receiver.create_app(Port(),lambda:b'x'*32,durable_ready=lambda:ready,
+                                tick=worker_tick if tick else None)
         data=body if body is not None else json.dumps(event()).encode()
         timestamp=str(int(time.time()))
         digest=hmac.new(b'x'*32,timestamp.encode()+b'\n'+data,hashlib.sha256).hexdigest() if signed else '0'*64
-        scope={'type':'http','path':'/api/servicenow/events','method':'POST','headers':[
+        scope={'type':'http','path':'/api/servicenow/tick' if tick else '/api/servicenow/events','method':'POST','headers':[
             (b'content-type',b'application/json'),(b'x-dia-timestamp',timestamp.encode()),(b'x-dia-signature',digest.encode())]}
         sent=[]
         async def receive():return {'type':'http.request','body':data}
@@ -367,6 +412,48 @@ class ReceiverTests(unittest.IsolatedAsyncioTestCase):
         status,accepted=await self.request(ready=False);self.assertEqual(status,503);self.assertFalse(accepted)
     async def test_oversize_refused(self):
         status,accepted=await self.request(body=b'x'*32769);self.assertEqual(status,413);self.assertFalse(accepted)
+    async def test_signed_wakeup_is_awaited_and_never_becomes_a_ticket(self):
+        status,accepted=await self.request(body=json.dumps({'tick_id':'a'*32}).encode(),tick=True)
+        self.assertEqual(status,202);self.assertEqual(accepted,['a'*32])
+    async def test_tick_rejects_event_payload_and_forged_signature(self):
+        status,accepted=await self.request(body=json.dumps(event()).encode(),tick=True)
+        self.assertEqual(status,400);self.assertFalse(accepted)
+        status,accepted=await self.request(body=json.dumps({'tick_id':'a'*32}).encode(),tick=True,signed=False)
+        self.assertEqual(status,401);self.assertFalse(accepted)
+
+
+class RuntimeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_startup_checks_durable_store_and_shutdown_closes_clients(self):
+        with patch.dict('sys.modules', {'security':security}): receiver=module('receiver')
+        with patch.dict('sys.modules', {'api':api_transport,'channel':channel,'receiver':receiver,
+                'renderer':renderer,'snow':snow_transport,'store':durable_store,'worker':durable_worker}):
+            runtime=module('runtime')
+        calls=[]
+        class Conn:
+            async def __aenter__(self): return self
+            async def __aexit__(self,*args): pass
+            async def execute(self,sql): calls.append(sql)
+        class Client:
+            async def aclose(self): calls.append('closed')
+        async def connect(): return Conn()
+        async def secrets(name):
+            calls.append(name)
+            return 'x'*32
+        async def token(): raise AssertionError('No API token required on startup')
+        config={'instance':'https://example.service-now.com','group':'a'*32,'routes':{},
+            'default_group':'b'*32,'states':{'in_progress':'2','awaiting_caller':'3','resolved':'6'},
+            'api_url':'https://example.test','callers':{},'estate':'test','portal_url':'https://example.test',
+            'enabled':False}
+        app=runtime.create_runtime(config,secrets=secrets,connect=connect,token=token,
+                                   snow_client=Client(),api_client=Client())
+        messages=iter([{'type':'lifespan.startup'},{'type':'lifespan.shutdown'}]);sent=[]
+        async def receive(): return next(messages)
+        async def send(value): sent.append(value)
+        await app({'type':'lifespan'},receive,send)
+        self.assertEqual([v['type'] for v in sent],['lifespan.startup.complete','lifespan.shutdown.complete'])
+        self.assertEqual(calls.count('closed'),2)
+        self.assertIn('SELECT tick_id FROM dia_servicenow.ticks LIMIT 0',calls)
+        self.assertNotIn('servicenow-dia-client-secret',calls)
 
 
 if __name__=='__main__':unittest.main()

@@ -1,9 +1,9 @@
 """Webhook HTTP boundary. Deployment requires a durable queue, not local tasks."""
 import json
-from security import authenticate
+from security import authenticate, authenticate_tick
 
 
-def create_app(channel, secret, *, durable_ready):
+def create_app(channel, secret, *, durable_ready, tick=None):
     async def app(scope, receive, send):
         if scope['type'] != 'http': raise ValueError('HTTP_ONLY')
         async def reply(code, value):
@@ -13,7 +13,8 @@ def create_app(channel, secret, *, durable_ready):
         if scope['path'] == '/health' and scope['method'] == 'GET':
             ready = bool(durable_ready())
             return await reply(200 if ready else 503, {'ready': ready})
-        if scope['path'] != '/api/servicenow/events' or scope['method'] != 'POST':
+        is_tick = scope['path'] == '/api/servicenow/tick' and tick is not None
+        if (scope['path'] != '/api/servicenow/events' and not is_tick) or scope['method'] != 'POST':
             return await reply(404, {'error': 'NOT_FOUND'})
         if not durable_ready(): return await reply(503, {'error': 'NOT_READY'})
         headers = {}
@@ -31,11 +32,15 @@ def create_app(channel, secret, *, durable_ready):
             if len(body) > 32768: return await reply(413, {'error': 'BODY_BOUND'})
             if not message.get('more_body'): break
         try:
-            event = authenticate(bytes(body), headers.get('x-dia-timestamp'),
+            event = (authenticate_tick if is_tick else authenticate)(bytes(body), headers.get('x-dia-timestamp'),
                                  headers.get('x-dia-signature'), secret())
         except PermissionError: return await reply(401, {'error': 'WEBHOOK_AUTH'})
         except (ValueError, UnicodeError): return await reply(400, {'error': 'EVENT_INVALID'})
-        try: status = await channel.accept(event)
+        try:
+            # A signed scheduled ServiceNow request wakes a min-zero container.
+            # Await the durable worker before ending this request; no detached
+            # task is abandoned when Container Apps scales back to zero.
+            status = await tick(event) if is_tick else await channel.accept(event)
         except Exception: return await reply(503, {'error': 'QUEUE_UNAVAILABLE'})
         return await reply(202, {'status': status})
 

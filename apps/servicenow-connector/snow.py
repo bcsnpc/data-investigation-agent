@@ -55,7 +55,7 @@ class Snow:
         return {'Authorization': 'Bearer ' + self._token, 'Accept': 'application/json'}
 
     async def read(self, incident):
-        response = await self.client.request('GET', self.base + '/api/now/table/incident/' + native_id(incident),
+        response = await self.client.request('GET', self.base + '/api/global/dia_channel/incidents/' + native_id(incident),
             headers=await self.headers(), params={'sysparm_fields': 'sys_id,assignment_group,caller_id',
                                                  'sysparm_display_value': 'false'})
         if response.status_code != 200: raise RuntimeError('SN_INCIDENT_HTTP_' + str(response.status_code))
@@ -85,7 +85,7 @@ class Snow:
         if disposition == 'done': return
         if disposition != 'new': raise RuntimeError('SN_WRITE_RECONCILIATION_REQUIRED')
         await self.read(incident)
-        response = await self.client.request('PATCH', self.base + '/api/now/table/incident/' + incident,
+        response = await self.client.request('PATCH', self.base + '/api/global/dia_channel/incidents/' + incident,
             headers=await self.headers(), json=payload)
         if response.status_code != 200: raise RuntimeError('SN_WRITE_HTTP_' + str(response.status_code))
         await self.effects.done(incident, key)

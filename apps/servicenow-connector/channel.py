@@ -65,7 +65,7 @@ class Channel:
         await self.store.save(record)
         saved = await self.dia.saved(record['text'], self.estate, caller)
         if saved:
-            record.update(phase='saved-choice', saved_date=saved['date'])
+            record.update(phase='saved-choice', saved_date=saved['date'], saved_case_id=saved.get('case_id'))
             await self.store.save(record)
             await self.snow.write(incident, {'comments': 'A saved answer exists from ' + saved['date'] +
                 '. Reply Show saved answer or Run live.', 'state': 'awaiting_caller'}, key=event['event_id'])
@@ -73,6 +73,13 @@ class Channel:
         await self.start(record, 'live')
 
     async def start(self, record, mode):
+        if mode == 'replay' and record.get('saved_case_id'):
+            # Display the saved run itself. Submitting it again would either
+            # start a new run or require an unrelated replay template.
+            record.update(case_id=record['saved_case_id'], phase='running', mode='replay')
+            await self.store.save(record)
+            await self.poll(record)
+            return
         # Store must serialize admissions and include unsettled reservations.
         # Forecast includes possible per-ticket actual-cost overrun, not just a nominal cap.
         forecast = Decimal('4') if mode == 'live' else Decimal('0')
@@ -107,6 +114,8 @@ class Channel:
             return
         if state['status'] == 'COMPLETED':
             result = await self.dia.result(record['case_id'], record['caller'])
+            if record.get('mode') == 'replay':
+                state = dict(state, mode='REPLAY', saved_date=record.get('saved_date'))
             display = self.render.final(state, result, self.link(record))
             group = self.routing.get(display['routing'], self.default_group)
             target_state = 'resolved' if self.resolve_as_designed and display['verdict'] == 'AS_DESIGNED' else 'in_progress'

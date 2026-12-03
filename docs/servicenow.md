@@ -2,14 +2,32 @@
 
 **Not live. Do not create demo incidents expecting an investigation yet.**
 
-## Latest verified checkpoint — 3 December 2026
+## Latest verified checkpoint ? 3 December 2026, evening
 
-- Dedicated OAuth client created; its two credential values are in Key Vault. Token exchange returned HTTP 200, Bearer, with a 1,799-second lifetime. No token or secret is in the receipts or repository. Incident and unrelated-object probes all returned 403; positive access is still unproved and ACL setup is unfinished.
-- Authentication scope `dia_incident_channel` was saved and verified through its native preview. A GET Table API mapping is saved **inactive**. `Disable client restriction=true` is read back, preserving existing unrestricted clients rather than imposing the new scope on them. The dedicated client remains securely scoped. Exact object IDs and revoke steps are in the object register.
-- CI run `47214634723` passed the full-repository job, build, and all eight offline image shards for commit `a85a7c82`. Subsequent durable-store/worker and renderer changes have **44 focused tests passing**, but are not yet covered by that CI run.
-- Added PostgreSQL queue/effect/reservation implementation and worker tests locally; the SQL migration has not been applied. Production wiring, scale-to-zero wakeup, and reconciliation acceptance remain open.
-- Engineer notes now include actual result values with their declared column names, rather than only the returned-row count. No engine, portal or AI changes.
-- No ServiceNow live tickets or model calls: $0 investigation spend. Integration stays off.
+- Owner-approved `servicenow-staging` Microsoft callback added and read back. No roles, scopes or credentials changed. Main `dia-demo-web--portal-budget70` remains at 100%; Teams `dia-demo-web--teams-budget70`, label `staging`, remains at 0%. No new web revision has been deployed.
+- Playwright Edge uses the dedicated `C:/temp/pw-servicenow` profile and classic ServiceNow pages. Admin credentials are fetched in memory from Key Vault, never printed. Temporary session elevation is used for ACL setup only.
+- Scoped OAuth positive and negative probes pass: DIA-group incident GET/PATCH 200; outside incident GET/PATCH 404; arbitrary Table API 403; forbidden fields/routing 400; DELETE 405; allowed attachment 200 and outside attachment 404. The actual Python Snow transport also passes without an explicit token scope.
+- A native journal readback caught HTTP 200 without a saved work note. Corrected the task-owned PATCH operation to use `setJournalEntry()` rather than `setValue()` for journal fields. Repeated OAuth checks and native `sys_journal_field` readback now confirm persistence. Earlier HTTP-only update receipts do not prove journal delivery.
+- Machine user retains only the custom role and its automatic platform prerequisite: no `itil`, admin, MFA change or broad incident role. General Table API scope mappings and the experimental machine policy/control are inactive. Dedicated REST operations explicitly check the machine user, custom role, incident group and field ACLs, with four writable fields only.
+- Native setup artifacts and IDs are in `infra/servicenow/`. The historical machine-boundary script is retained inactive; do not use it as the production route. Nine scoped ACLs and nine bindings are registered. API path: `/api/global/dia_channel/incidents/{id}`.
+- CI `47218774429` passed build, full suite and all eight shards at `59833d2b`. New changes are undergoing qualification; focused channel tests currently pass 44/44. The previous 208 saved-file replay remains a prior-commit result, not a new qualification claim.
+- Production API port, existing-saved-run handling and authenticated scheduled wakeup are implemented offline. Runtime composition is being qualified. Database migration, new connector identity, signed ServiceNow outbound rules, deployment and live acceptance are not complete. Integration remains disabled; no AI calls or estate reads: **$0 investigation spend**.
+
+### Separate staging callback and rollback
+
+Approved application object: `03428b24-8839-4b26-b799-5684e694d874`.
+
+Exact added URI: `https://dia-demo-web---servicenow-staging.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/.auth/login/aad/callback`.
+
+Keep this only while the separate staging label is in use. Teardown removes this exact URI while preserving all other callbacks. Current rollback command (only use after an actual staged promotion):
+
+```powershell
+az containerapp ingress traffic set --resource-group rg-dia-platform --name dia-demo-web --revision-weight dia-demo-web--portal-budget70=100 dia-demo-web--teams-budget70=0
+```
+
+No traffic switch has occurred. Before a future promotion, re-read and retain the complete traffic configuration, including the Teams label.
+
+Journal API reference: [ServiceNow GlideRecord documentation](https://www.servicenow.com/docs/r/api-reference/server-api-reference/c_GlideRecordAPI.html). Screenshots and sanitized receipts: `.local/servicenow/pw-screens/`, `oauth-scoped-access.json`, `transport-probe.json`, `journal-readback.txt`, `staging-callback.json`.
 
 The sections below retain the earlier setup history; this checkpoint supersedes their older pending OAuth and CI status.
 

@@ -8,7 +8,7 @@ import time
 MAX_BODY = 32_768
 
 
-def authenticate(body, timestamp, signature, secret, *, now=None):
+def authenticated_body(body, timestamp, signature, secret, *, now=None):
     if not isinstance(body, bytes) or not 0 < len(body) <= MAX_BODY:
         raise ValueError('BODY_BOUND')
     if not isinstance(timestamp, str) or not re.fullmatch(r'[0-9]{10}', timestamp):
@@ -26,7 +26,20 @@ def authenticate(body, timestamp, signature, secret, *, now=None):
             if key in value: raise ValueError('DUPLICATE_JSON_KEY')
             value[key] = item
         return value
-    return validate(json.loads(body, object_pairs_hook=unique))
+    return json.loads(body, object_pairs_hook=unique)
+
+
+def authenticate(body, timestamp, signature, secret, *, now=None):
+    return validate(authenticated_body(body, timestamp, signature, secret, now=now))
+
+
+def authenticate_tick(body, timestamp, signature, secret, *, now=None):
+    value = authenticated_body(body, timestamp, signature, secret, now=now)
+    if (not isinstance(value, dict) or set(value) != {'tick_id'} or
+            not isinstance(value['tick_id'], str) or
+            not re.fullmatch(r'[0-9a-f]{32}', value['tick_id'])):
+        raise ValueError('TICK_INVALID')
+    return value['tick_id']
 
 
 def validate(value):
