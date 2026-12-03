@@ -1,21 +1,80 @@
-{
-  "instance": "https://dev463539.service-now.com",
-  "integration_enabled": false,
-  "objects": [
-    {"table": "sys_properties", "sys_id": "7c6463ef93f41310adc736befaba1083", "name": "glide.oauth.inbound.client.credential.grant_type.enabled", "value": "true", "prior": "absent", "revoke": "Disable the integration, then restore this property to its prior absent/default-false state after checking for other consumers."},
-    {"table": "sys_user_group", "sys_id": "5fa6e32f93381310adc736befaba109b", "name": "DIA – Data Investigation", "revoke": "Reassign any remaining incidents, then remove this task-created group only."},
-    {"table": "sys_user", "sys_id": "36c6a72393381310adc736befaba109f", "name": "dia.integration", "identity_type": "Machine", "web_service_access_only_verified": true, "password_set": false, "revoke": "Deactivate this user and revoke its OAuth tokens before removing task-created role bindings."},
-    {"table": "sys_user_role", "sys_id": "c327636f93381310adc736befaba1071", "name": "dia_integration", "elevated": false, "acls_created": false, "revoke": "Remove task-created assignments and ACLs before removing this role."},
-    {"table": "sys_user_has_role", "sys_id": "8f47676f93381310adc736befaba10ff", "user": "36c6a72393381310adc736befaba109f", "role": "c327636f93381310adc736befaba1071", "revoke": "Remove this exact task-created role assignment."}
-  ],
-  "automatic_role_readback": {
-    "name": "snc_required_script_writer_permission",
-    "assignment_sys_id": "c3572b6f93381310adc736befaba105b",
-    "inherited": true,
-    "description": "Platform prerequisite for script-field access; does not grant script write access on its own.",
-    "explicitly_granted_by_task": false
-  },
-  "oauth_application_created": false,
-  "azure_resources_created": false,
-  "mfa_changed": false
+﻿{
+    "instance":  "https://dev463539.service-now.com",
+    "integration_enabled":  false,
+    "objects":  [
+                    {
+                        "table":  "sys_properties",
+                        "sys_id":  "7c6463ef93f41310adc736befaba1083",
+                        "name":  "glide.oauth.inbound.client.credential.grant_type.enabled",
+                        "value":  "true",
+                        "prior":  "absent",
+                        "revoke":  "Disable the integration, then restore this property to its prior absent/default-false state after checking for other consumers."
+                    },
+                    {
+                        "table":  "sys_user_group",
+                        "sys_id":  "5fa6e32f93381310adc736befaba109b",
+                        "name":  "DIA â€“ Data Investigation",
+                        "revoke":  "Reassign any remaining incidents, then remove this task-created group only."
+                    },
+                    {
+                        "table":  "sys_user",
+                        "sys_id":  "36c6a72393381310adc736befaba109f",
+                        "name":  "dia.integration",
+                        "identity_type":  "Machine",
+                        "web_service_access_only_verified":  true,
+                        "password_set":  false,
+                        "revoke":  "Deactivate this user and revoke its OAuth tokens before removing task-created role bindings."
+                    },
+                    {
+                        "table":  "sys_user_role",
+                        "sys_id":  "c327636f93381310adc736befaba1071",
+                        "name":  "dia_integration",
+                        "elevated":  false,
+                        "acls_created":  false,
+                        "revoke":  "Remove task-created assignments and ACLs before removing this role."
+                    },
+                    {
+                        "table":  "sys_user_has_role",
+                        "sys_id":  "8f47676f93381310adc736befaba10ff",
+                        "user":  "36c6a72393381310adc736befaba109f",
+                        "role":  "c327636f93381310adc736befaba1071",
+                        "revoke":  "Remove this exact task-created role assignment."
+                    },
+                    {
+                        "table":  "oauth_entity",
+                        "sys_id":  "0e43077f93709310adc736befaba10c0",
+                        "name":  "dia-servicenow-connector",
+                        "grant":  "client_credentials",
+                        "scope_restriction":  "Securely scoped",
+                        "token_test":  "HTTP 200, Bearer, 1799 seconds",
+                        "revoke":  "Deactivate this dedicated client and revoke its tokens; remove only this task-created client and its secret versions."
+                    },
+                    {
+                        "table":  "sys_auth_scope",
+                        "sys_id":  "b8e7cfb793b09310adc736befaba10b0",
+                        "name":  "dia_incident_channel",
+                        "revoke":  "Remove task-created API and OAuth-client associations, then this scope."
+                    },
+                    {
+                        "table":  "sys_api_access_scope",
+                        "sys_id":  "9c774b7793b09310adc736befaba1036",
+                        "name":  "DIA incident channel reads",
+                        "active":  false,
+                        "api_path":  "now/table",
+                        "http_method":  "GET",
+                        "apply_all_methods":  false,
+                        "disable_client_restriction":  true,
+                        "revoke":  "Deactivate, then remove this exact task-created mapping. Existing unrestricted clients are not subjected to this new scope."
+                    }
+                ],
+    "automatic_role_readback":  {
+                                    "name":  "snc_required_script_writer_permission",
+                                    "assignment_sys_id":  "c3572b6f93381310adc736befaba105b",
+                                    "inherited":  true,
+                                    "description":  "Platform prerequisite for script-field access; does not grant script write access on its own.",
+                                    "explicitly_granted_by_task":  false
+                                },
+    "oauth_application_created":  true,
+    "azure_resources_created":  false,
+    "mfa_changed":  false
 }

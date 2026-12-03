@@ -22,6 +22,80 @@ def module(name):
 
 security, channel, renderer = module('security'), module('channel'), module('renderer')
 snow_transport = module('snow')
+durable_store = module('store')
+durable_worker = module('worker')
+
+
+class DurabilityTests(unittest.IsolatedAsyncioTestCase):
+    def test_nonfinite_and_negative_costs_refused(self):
+        for value in ('NaN', 'Infinity', '-0.01'):
+            with self.assertRaises(ValueError): durable_store.money(value)
+        self.assertEqual(durable_store.money('0.125'), Decimal('0.125'))
+
+    async def test_uncertain_submission_is_not_repeated_or_reported_with_secrets(self):
+        from contextlib import asynccontextmanager
+        reports, finishes, calls = [], [], []
+        class Store:
+            async def take(self): return ('lease', event())
+            async def incident(self, incident): return None
+            @asynccontextmanager
+            async def locked(self, incident): yield True
+            async def finish(self, *args, **kwargs): finishes.append(kwargs)
+            async def active(self): return []
+        class Channel:
+            async def process(self, e):
+                calls.append(e)
+                raise TimeoutError('private credential must not be logged')
+        async def report(*args): reports.append(args)
+        await durable_worker.Worker(Store(), Channel(), report).tick()
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(finishes, [{'attention': True}])
+        self.assertEqual(reports[0][0], 'TimeoutError')
+        self.assertNotIn('private credential', str(reports))
+
+    async def test_poll_rechecks_phase_after_acquiring_lock(self):
+        from contextlib import asynccontextmanager
+        calls=[]
+        class Store:
+            async def take(self): return None
+            async def active(self): return [{'incident_id':'a'*32,'phase':'running'}]
+            @asynccontextmanager
+            async def locked(self, incident): yield True
+            async def incident(self, incident): return {'incident_id':incident,'phase':'complete'}
+        class Channel:
+            async def poll(self, record): calls.append(record)
+        async def report(*args): pass
+        await durable_worker.Worker(Store(), Channel(), report).tick()
+        self.assertFalse(calls)
+
+    async def test_pending_write_failure_moves_poll_to_attention(self):
+        from contextlib import asynccontextmanager
+        saved=[]
+        class Store:
+            async def take(self): return None
+            async def active(self): return [{'incident_id':'a'*32,'phase':'running'}]
+            @asynccontextmanager
+            async def locked(self, incident): yield True
+            async def incident(self, incident): return {'incident_id':incident,'phase':'running'}
+            async def save(self, record): saved.append(dict(record))
+        class Channel:
+            async def poll(self, record): raise RuntimeError('SN_WRITE_RECONCILIATION_REQUIRED')
+            async def fail(self, record, message): raise RuntimeError('SN_WRITE_RECONCILIATION_REQUIRED')
+        async def report(*args): pass
+        await durable_worker.Worker(Store(), Channel(), report).tick()
+        self.assertEqual(saved[0]['phase'], 'attention')
+
+    async def test_failure_handoff_does_not_resubmit_or_release_budget(self):
+        handed=[]
+        record={'incident_id':'a'*32,'phase':'submit-pending'}
+        class Store:
+            async def incident(self, incident): return dict(record)
+        class Channel:
+            async def fail(self, record, message): handed.append((record,message))
+        async def report(*args): pass
+        await durable_worker.Worker(Store(),Channel(),report).handoff('a'*32)
+        self.assertEqual(len(handed),1)
+        self.assertIn('needs review',handed[0][1])
 
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):
@@ -246,6 +320,14 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(shutil.which('node'), 'Node display renderer tested separately; absent from worker image')
 class RendererTests(unittest.TestCase):
+    def test_evidence_preserves_named_values_without_guessing_the_measure(self):
+        result={'verdict':'UNRESOLVED','display':{'queries':[{'layer':'Gold','object':'movement_values',
+            'rows':[{'units_sum':1420,'record_count':19}]}]}}
+        value=renderer.Renderer().final({'mode':'REPLAY'},result,'https://portal.example.test')
+        self.assertIn('units_sum = 1,420',value['engineer'])
+        self.assertIn('record_count = 19',value['engineer'])
+        self.assertIn('movement_values',value['engineer'])
+
     def test_plain_question_with_distinct_numbers(self):
         text=renderer.Renderer().question({'text':'Which report?', 'fields':[{'choices':[
             {'id':'a','name':'Inventory Health e1b8e1'}, {'id':'b','name':'Inventory Health 0fd86f'}]}]})

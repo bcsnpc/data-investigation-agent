@@ -2,6 +2,17 @@
 
 **Not live. Do not create demo incidents expecting an investigation yet.**
 
+## Latest verified checkpoint — 3 December 2026
+
+- Dedicated OAuth client created; its two credential values are in Key Vault. Token exchange returned HTTP 200, Bearer, with a 1,799-second lifetime. No token or secret is in the receipts or repository. Incident and unrelated-object probes all returned 403; positive access is still unproved and ACL setup is unfinished.
+- Authentication scope `dia_incident_channel` was saved and verified through its native preview. A GET Table API mapping is saved **inactive**. `Disable client restriction=true` is read back, preserving existing unrestricted clients rather than imposing the new scope on them. The dedicated client remains securely scoped. Exact object IDs and revoke steps are in the object register.
+- CI run `47214634723` passed the full-repository job, build, and all eight offline image shards for commit `a85a7c82`. Subsequent durable-store/worker and renderer changes have **44 focused tests passing**, but are not yet covered by that CI run.
+- Added PostgreSQL queue/effect/reservation implementation and worker tests locally; the SQL migration has not been applied. Production wiring, scale-to-zero wakeup, and reconciliation acceptance remain open.
+- Engineer notes now include actual result values with their declared column names, rather than only the returned-row count. No engine, portal or AI changes.
+- No ServiceNow live tickets or model calls: $0 investigation spend. Integration stays off.
+
+The sections below retain the earlier setup history; this checkpoint supersedes their older pending OAuth and CI status.
+
 The setup is on `servicenow-connector`, based on demo-kit `fa66fe01`. The offline channel is implemented against injected API/store/ServiceNow ports, with 25 focused tests passing (32 including build-context checks). Production ports, native setup and deployment are not complete. Five ServiceNow records were created, listed with readbacks and revoke steps in `infra/servicenow/created-objects.json`. No Azure changes, model calls or live tickets were run. Journal content checks passed on 208 saved-case files; these are artifacts, not a claim of 208 unique investigations. Full suite is still running; eight image shards have not yet been dispatched.
 
 ## Authentication diagnosis
