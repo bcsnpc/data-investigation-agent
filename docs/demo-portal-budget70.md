@@ -16,3 +16,5 @@ az containerapp ingress traffic set -g rg-dia-platform -n dia-demo-web --revisio
 ```
 
 No ticket submitted or restarted by this correction. Deployment verification follows below.
+
+Deployment verified: portal-budget70 is Healthy at 100% traffic. Main /v1/health returned 200 ready:true; unauthenticated /v1/session returned 401; root redirected to Microsoft sign-in (302). Direct revision URL correctly refused its unapproved hostname (403); no redirect URI or host permission was added. Teams staging remains teams-budget70 at 0% with its existing label. Signed-in interactive continuation was not submitted by the agent; the owner can refresh and send the selected report answer. PR #443 remains draft; no merge.
