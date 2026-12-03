@@ -1,5 +1,12 @@
-param([switch]$RemoveStagingCallback)
+param([switch]$RemoveStagingCallback, [switch]$RemoveConnectorState, [switch]$ProcessingDisabled)
 $ErrorActionPreference = 'Stop'
+if ($RemoveConnectorState) {
+    if (-not $ProcessingDisabled) { throw 'Disable the ServiceNow property and connector processing first, then pass -ProcessingDisabled.' }
+    $python = Join-Path $PSScriptRoot '..\.local\llm-env\Scripts\python.exe'
+    & $python (Join-Path $PSScriptRoot '..\infra\servicenow\provision_state.py') --remove
+    if ($LASTEXITCODE -ne 0) { throw 'Connector schema removal failed; no broad fallback is permitted.' }
+    if (-not $RemoveStagingCallback) { return }
+}
 if (-not $RemoveStagingCallback) {
     throw 'Full teardown is not yet qualified. Keep processing disabled. Use -RemoveStagingCallback only to remove the exact approved staging redirect.'
 }

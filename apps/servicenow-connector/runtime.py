@@ -75,6 +75,7 @@ def cloud_app():
     from azure.identity.aio import ManagedIdentityCredential
     from azure.keyvault.secrets.aio import SecretClient
     import psycopg
+    import certifi
     from psycopg.conninfo import make_conninfo
     settings = json.loads(os.environ['DIA_SERVICENOW_SETTINGS']) if 'DIA_SERVICENOW_SETTINGS' in os.environ else json.loads(Path(os.environ['DIA_SERVICENOW_CONFIG']).read_text())
     credential = ManagedIdentityCredential(client_id=settings['identity_client_id'])
@@ -89,5 +90,5 @@ def cloud_app():
         db_token = (await credential.get_token('https://ossrdbms-aad.database.windows.net/.default')).token
         return await psycopg.AsyncConnection.connect(make_conninfo(
             host=settings['db_host'], dbname=settings['db_name'], user=settings['db_user'],
-            password=db_token, sslmode='verify-full', connect_timeout=20))
+            password=db_token, sslmode='verify-full', sslrootcert=certifi.where(), connect_timeout=20))
     return create_runtime(settings, secrets=secrets, connect=connect, token=token)

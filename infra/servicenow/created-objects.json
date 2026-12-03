@@ -351,6 +351,72 @@
       "sys_id": "a3f853f793349310adc736befaba109c",
       "name": "dia.servicenow.endpoint",
       "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "9e2bd3fb93349310adc736befaba1060",
+      "name": "dia.servicenow.credential",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "ea2b17fb93349310adc736befaba105d",
+      "name": "dia.servicenow.routing_groups",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_script_include",
+      "sys_id": "b22b57fb93349310adc736befaba1008",
+      "name": "DIAChannelOutbound",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_rest_message",
+      "sys_id": "cb2b57fb93349310adc736befaba1020",
+      "name": "DIA intake",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sysevent_register",
+      "sys_id": "4f2b57fb93349310adc736befaba1031",
+      "name": "dia.servicenow.dispatch",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sysevent_script_action",
+      "sys_id": "0f2b57fb93349310adc736befaba103c",
+      "name": "DIA asynchronous dispatch",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_script",
+      "sys_id": "4b2b57fb93349310adc736befaba105d",
+      "name": "DIA queue new incident",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_script",
+      "sys_id": "032b57fb93349310adc736befaba108f",
+      "name": "DIA queue caller journal",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sysauto_script",
+      "sys_id": "832b57fb93349310adc736befaba1098",
+      "name": "DIA connector wakeup",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_rest_message_fn",
+      "sys_id": "872b57fb93349310adc736befaba109e",
+      "name": "post",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "basic_auth_credentials",
+      "sys_id": "9bbad7bb93349310adc736befaba1020",
+      "name": "DIA webhook signing",
+      "revoke": "Disable outbound processing then remove this credential; do not print its password."
     }
   ],
   "automatic_role_readback": {
@@ -362,5 +428,15 @@
   },
   "oauth_application_created": true,
   "azure_resources_created": true,
-  "mfa_changed": false
+  "mfa_changed": false,
+  "existing_record_changes": [
+    {
+      "table": "sys_user",
+      "sys_id": "6816f79cc0a8016401c5a33be04be441",
+      "field": "email",
+      "before": "admin@example.com",
+      "after": "leelamounika14@gmail.com",
+      "owner_approved": true
+    }
+  ]
 }

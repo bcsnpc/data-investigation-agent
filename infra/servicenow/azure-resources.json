@@ -12,5 +12,23 @@
     "principalId": "c3ca00ab-eb82-4ef9-8811-a947d7767f1d",
     "clientId": "09c9b491-70fc-4557-8874-0a406f60c752"
   },
-  "api_assignment": "qwDKw4Lr-U6IEalH13Z_Ha-VdhsNA8xIjDzb4OdY2c4"
+  "api_assignment": "qwDKw4Lr-U6IEalH13Z_Ha-VdhsNA8xIjDzb4OdY2c4",
+  "webhook_secret_id": "https://kv-dia-d5dd7d65.vault.azure.net/secrets/servicenow-webhook-secret/59a712204ddc40a9a6727088656f7f5e",
+  "secret_reader_grants": [
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-dia-client-id/providers/Microsoft.Authorization/roleAssignments/0ce5f2df-eb44-59e8-9a88-e9d46c6745a3",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-dia-client-id",
+      "role": "Key Vault Secrets User"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-dia-client-secret/providers/Microsoft.Authorization/roleAssignments/66a1f94b-7ff8-511c-bc5d-01db06405863",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-dia-client-secret",
+      "role": "Key Vault Secrets User"
+    },
+    {
+      "id": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-webhook-secret/providers/Microsoft.Authorization/roleAssignments/f28b2b43-2edb-5542-bc01-e1d5b0f555e2",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-webhook-secret",
+      "role": "Key Vault Secrets User"
+    }
+  ]
 }
