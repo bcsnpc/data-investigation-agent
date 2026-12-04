@@ -52,6 +52,8 @@ def main():
         # Preserve the complete existing traffic list. Unlisted new revision receives zero.
         result=request('PATCH',path+'?api-version=2024-03-01',{'properties':{'configuration':configuration,'template':template}})
         (ROOT/'.local/servicenow/staging-rollback.json').write_text(json.dumps({'traffic':traffic,'live_revision':live[0]['revisionName']},indent=2))
+    if 'properties' not in result:
+        result=request('GET',path+'?api-version=2024-03-01')
     receipt={'resource':path,'image':args.image,'provisioning_state':result['properties'].get('provisioningState'),
         'latest_revision':result['properties'].get('latestRevisionName'),'processing_enabled':False,'traffic_promoted':False}
     (ROOT/('.local/servicenow/'+args.kind+'-deployment.json')).write_text(json.dumps(receipt,indent=2))

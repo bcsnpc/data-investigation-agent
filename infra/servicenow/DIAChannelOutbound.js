@@ -26,8 +26,14 @@ DIAChannelOutbound.prototype = {
     message.setRequestHeader('Content-Type', 'application/json');
     message.setRequestHeader('X-DIA-Timestamp', stamp); message.setRequestHeader('X-DIA-Signature', this.hex(mac));
     message.setRequestBody(body);
-    var response = message.execute(), status = response.getStatusCode();
-    if (status !== 202) throw 'DIA_CHANNEL_HTTP_' + status;
+    var status = 0;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try { status = message.execute().getStatusCode(); if (status === 202) return; }
+      catch (error) { status = 0; }
+      // Retry only transport/server failures, retaining the identical event ID.
+      if (status >= 400 && status < 500) break;
+    }
+    throw 'DIA_CHANNEL_HTTP_' + status;
   },
   event: function (current, event) {
     if (gs.getProperty('dia.servicenow.enabled', 'false') !== 'true') return;

@@ -1,5 +1,17 @@
-param([switch]$RemoveStagingCallback, [switch]$RemoveConnectorState, [switch]$ProcessingDisabled)
+param([switch]$RemoveStagingCallback, [switch]$RemoveConnectorState, [switch]$RemoveConnectorCloud, [switch]$PrepareNativeTeardown, [switch]$ProcessingDisabled)
 $ErrorActionPreference = 'Stop'
+$python = Join-Path $PSScriptRoot '..\.local\llm-env\Scripts\python.exe'
+if ($PrepareNativeTeardown) {
+    & $python (Join-Path $PSScriptRoot '..\infra\servicenow\generate_teardown.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Native teardown preparation failed.' }
+    if (-not ($RemoveConnectorCloud -or $RemoveConnectorState -or $RemoveStagingCallback)) { return }
+}
+if ($RemoveConnectorCloud) {
+    if (-not $ProcessingDisabled) { throw 'Disable native outbound processing and reconcile active investigations before cloud removal.' }
+    & $python (Join-Path $PSScriptRoot '..\infra\servicenow\teardown_cloud.py') --processing-disabled
+    if ($LASTEXITCODE -ne 0) { throw 'Cloud removal failed; inspect the recorded resources before proceeding.' }
+    if (-not $RemoveStagingCallback) { return }
+}
 if ($RemoveConnectorState) {
     if (-not $ProcessingDisabled) { throw 'Disable the ServiceNow property and connector processing first, then pass -ProcessingDisabled.' }
     $python = Join-Path $PSScriptRoot '..\.local\llm-env\Scripts\python.exe'
