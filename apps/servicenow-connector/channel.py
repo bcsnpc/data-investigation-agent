@@ -74,7 +74,9 @@ class Channel:
 
     async def route(self, record, key, *, selection='', reply_text=''):
         text = record['text'] + ('\n\nReport clarification: ' + reply_text if reply_text else '')
-        result = await self.dia.resolve_report(text, record['caller'], selection)
+        # The caller's clarification selects the report; keep the original
+        # question for investigation without letting its ambiguity override it.
+        result = await self.dia.resolve_report(reply_text or text, record['caller'], selection)
         if not result.get('estate_id'):
             choices = result.get('choices', [])
             record.update(phase='report-choice', report_choices=choices)

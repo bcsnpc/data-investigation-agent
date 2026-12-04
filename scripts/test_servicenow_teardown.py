@@ -29,7 +29,7 @@ class TeardownTests(unittest.TestCase):
         with patch.object(module, 'request', request), patch.object(sys, 'argv', ['teardown', '--processing-disabled']):
             module.main()
         self.assertIn({'revisionName': 'teams', 'weight': 0, 'label': 'staging'}, state['properties']['configuration']['ingress']['traffic'])
-        self.assertEqual(sum('/deactivate?' in p for _, p in calls), 2)
+        self.assertEqual(sum('/deactivate?' in p for _, p in calls), len(module.REVISIONS))
         self.assertFalse(any('teams/' in p for _, p in calls))
 
     def test_newer_portal_refuses_without_mutation(self):

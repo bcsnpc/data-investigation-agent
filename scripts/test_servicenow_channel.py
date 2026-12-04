@@ -361,7 +361,9 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body['estate_id'],'hospital');self.assertEqual(body['report'],'Visits')
         self.assertEqual(calls,['','chosen'])
     async def test_report_free_text_routes_without_changing_original_question(self):
+        lookups=[]
         async def route(text,caller,selection=''):
+            lookups.append(text)
             if 'Revenue' in text:return {'estate_id':'billing'}
             return {'question':'Which report?', 'choices':[]}
         self.api.resolve_report=route
@@ -369,6 +371,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         await self.app.process(event(kind='reply',text='Revenue'))
         body=self.api.submissions[0][0]
         self.assertEqual(body['estate_id'],'billing');self.assertTrue(body['text'].startswith(original))
+        self.assertEqual(lookups[-1],'Revenue')
     async def test_loop_and_other_group(self):
         for e in (event(actor_username='dia.integration'),event(assignment_group='0'*32)):
             self.assertEqual(await self.app.accept(e),'ignored')

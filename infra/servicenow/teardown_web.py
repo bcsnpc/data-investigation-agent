@@ -3,7 +3,8 @@ import argparse
 import time
 from provision_identity import request, BASE
 
-REVISIONS = {'dia-demo-web--servicenow-13b92722be', 'dia-demo-web--servicenow-cost-1203'}
+REVISIONS = {'dia-demo-web--servicenow-13b92722be', 'dia-demo-web--servicenow-cost-1203',
+             'dia-demo-web--report-routing-1203'}
 ROLLBACK = 'dia-demo-web--portal-budget70'
 
 
