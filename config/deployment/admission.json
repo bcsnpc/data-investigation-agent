@@ -1,5 +1,7 @@
 {
-  "execution": {"per_ticket_microdollars": 3000000},
+  "execution": {
+    "per_ticket_microdollars": 3000000
+  },
   "budgets": {
     "demo": {
       "forecast_microdollars": 4000000,
@@ -10,8 +12,8 @@
     },
     "servicenow": {
       "forecast_microdollars": 4000000,
-      "stop_microdollars": 8000000,
-      "cap_microdollars": 10000000,
+      "stop_microdollars": 18000000,
+      "cap_microdollars": 20000000,
       "reserve_microdollars": 0,
       "per_ticket_microdollars": 3000000
     },
