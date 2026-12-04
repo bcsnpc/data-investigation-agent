@@ -1,6 +1,6 @@
 {
   "instance": "https://dev463539.service-now.com",
-  "integration_enabled": false,
+  "integration_enabled": true,
   "objects": [
     {
       "table": "sys_properties",
@@ -13,7 +13,7 @@
     {
       "table": "sys_user_group",
       "sys_id": "5fa6e32f93381310adc736befaba109b",
-      "name": "DIA \u00e2\u20ac\u201c Data Investigation",
+      "name": "DIA \u2013 Data Investigation",
       "revoke": "Reassign any remaining incidents, then remove this task-created group only."
     },
     {
@@ -434,6 +434,18 @@
       "table": "incident",
       "sys_id": "e083efbb93749310adc736befaba10f4",
       "name": "INC0010004 denied caller acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    },
+    {
+      "table": "incident",
+      "sys_id": "2ea6e37393b49310adc736befaba10bf",
+      "name": "INC0010005 Coastal live acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    },
+    {
+      "table": "incident",
+      "sys_id": "b069673793b49310adc736befaba1089",
+      "name": "INC0010006 explicit saved-answer acceptance",
       "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
     }
   ],

@@ -1067,3 +1067,7 @@ HealthNet continuation, owner date2026-11-26 / UTC2026-11-27: no permission or c
 - Refresh the local platform cost observation before demo day using the existing read-only maintenance command in `docs/demo-runbook.md`. An observed HTTP 429 did not renew the receipt; use Replay if a required receipt expires. No billing setting, resource, role or identity was changed for this refresh.
 
 - December 1 afternoon: the older elevated demo listener on port 8787 could not be stopped with the session's permissions. Close its original terminal when convenient. The current rehearsal uses port 8788, the same UI/API and the same Azure runner, without elevation or permission changes. Start with `--port 8788` and use `-BaseUrl http://127.0.0.1:8788` for the shell launcher. Do not start a live run merely to test the port. The native cost observation was successfully renewed read-only at 18:24 UTC; the earlier 429 entry remains historical.
+
+## ServiceNow OAuth credential - 3 December 2026
+
+Rotate the ServiceNow DIA OAuth client secret that was pasted into chat, then store the replacement directly in Key Vault as `servicenow-dia-client-secret` using the hidden-prompt helper. No secret value is included in the repository. The integration tests use the owner-provided credential; rotation has not been performed or claimed.

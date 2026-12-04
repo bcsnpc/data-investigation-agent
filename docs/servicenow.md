@@ -1,17 +1,55 @@
-# ServiceNow status and operating notes
+# ServiceNow channel
 
-**Acceptance checks in progress. Do not create additional demo incidents yet.**
+## Current status - 3 December 2026
 
-## Current deployment checkpoint ? 3 December 2026, 18:25 CT
+Live acceptance is complete. The final connector is deployed and healthy; no further live acceptance calls are planned. Historical checkpoints below describe earlier states and are superseded by this section.
 
-This section supersedes the historical setup checkpoints below.
+Instance: https://dev463539.service-now.com, **Brazil**, native build `glide-brazil-08-25-2026__patch1-hotfix1-10-10-2026`. The enabled channel uses the existing DIA API and practice estate. Engine, prompts, evaluator, worker image and Teams image are unchanged.
 
-- Microsoft verification completed. Staging and main browser sign-in, allow-list, saved investigation and labelled replay checks passed. The connector?s actual managed identity passed session/history/saved-result checks; the Teams bot?s existing managed identity passed history and health checks. Teams revision and its `staging` label remain unchanged.
-- Main now uses `dia-demo-web--servicenow-cost-1203`, with the same qualified web image and a hash-verified immutable manifest whose only change is a fresh native Azure platform-cost observation. All budgets are unchanged. The first promotion was rolled back during the sign-in redirect; another was rolled back after one service replay HTTP500. Three staging repeats and sequential main checks passed afterward. The transient HTTP500?s root cause remains unverified.
-- Original portal rollback revision: `dia-demo-web--portal-budget70`. The separate `servicenow-staging` callback is retained for ongoing staging and is included in teardown. No engine, prompt, evaluator, worker image or Teams image changed.
-- Native outbound and its scheduled tick are enabled for acceptance; the connector is healthy. INC0010003 reached the same DIA API, posted an ask-back and accepted the caller?s comment. Its first resume failed before worker admission on `RUNNER_PLATFORM_COST_OBSERVATION_STALE`; no AI call occurred. Its original failure/handoff journals are retained. After refreshing Azure?s observation, the same case and reservation were reconciled; no replacement investigation was submitted.
-- The intended saved-answer probe exposed a blank-line search mismatch between ServiceNow summary and description. Generic normalization and a regression test were committed as `5ddd849e`; 55 focused tests pass. Qualification of that connector revision is in progress; the prior complete qualification passed 6,372 tests, 61 skipped and all eight image shards.
-- INC0010004, from an unlisted caller, received the refusal comment and was handed to Platform with no investigation. Forged HMAC was refused with HTTP401. Full live outcomes, replay-choice delivery and final loop-guard counts are still being checked.
+### Using it
+
+Create an incident with your question in Short description/Description, caller System Administrator (the approved email `leelamounika14@gmail.com`), and the DIA Data Investigation assignment group, ID `5fa6e32f93381310adc736befaba109b`. The native group label contains an en dash. Do not assign it to the separate Data Engineering handoff group initially. Replies must be customer-visible comments from the incident caller. A numbered report choice or free text follows the existing DIA reply path.
+
+For a matching saved ticket, the connector offers **Show saved answer** or **Run live**. It never silently substitutes a replay. If a saved run has no recorded date, the label says "unknown date" rather than inventing one. Production uses OAuth as `dia.integration`, never the admin password. Auto-resolution is off.
+
+### Acceptance results
+
+| Incident | Check | Result | Elapsed | New AI cost |
+|---|---|---|---:|---:|
+| INC0010003 | Ambiguous Inventory Health; caller answered 1 | Finished, Unresolved; customer comment and engineer note, Data Engineering, In Progress | 352.1 s | $1.161252 |
+| INC0010005 | Coastal 308 versus 262; caller chose Run live, then report 2 | Deviation: Gold duplicates two movements, adding 46; customer comment and engineer note, Data Engineering, In Progress | 223.8 s | $0.844087 |
+| INC0010006 | Explicit Show saved answer | Labelled 7,661 to 8,765 saved answer; same existing replay case, no new investigation | Saved result | $0 |
+| INC0010004 | Caller outside allow-list | Refusal comment, Platform handoff; no investigation | N/A | $0 |
+
+**Total new AI spend: $2.005339**, below the $8 stop/$10 acceptance cap. Own-schema reservation readback has zero unsettled reservations. The connector reserves $4 conservatively before a live admission. Neither guard nor cap was increased. Missing cost continues to keep its reservation held.
+
+Both live incidents posted a started note and one progress note (within the three-note limit), then final journals. The caller identity and portal links were preserved. The Coastal result has six read-only queries; its displayed engine time is 183.7406 seconds while API elapsed is 223.8 seconds. The ask-back result has eight queries. INC0010003 selected the 0fd86f report; its DAX returned HTTP401 and its answer stayed Unresolved. That is an engine/access outcome, not a claim of a correct resolved answer. No permission or engine change was made to improve it.
+
+Negative checks: invalid HMAC HTTP401; unrelated incidents/attachments refused; forbidden write fields/routes refused; arbitrary Table API403. Final queue audit found 10 events and zero integration-user events, despite DIA's own journals and routing updates. All three admitted incidents are complete; replay has no budget reservation.
+
+### Deployment and verification
+
+Main portal: https://dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io
+
+Main revision is `dia-demo-web--servicenow-cost-1203` at 100%. Original rollback: `dia-demo-web--portal-budget70`. Teams `staging` label/revision remains unchanged. The independent `servicenow-staging` label/callback is retained for future staging; teardown removes that exact callback. Web image digest: `sha256:c57bb4318fbbd7464f87e7ce18103b9af3ff4c19151f4ea7772f0913b92722be`.
+
+Staging and main Microsoft sign-in, allow-list, saved investigation, replay, actual connector service access and existing Teams managed-identity checks passed before/after promotion. Two attempted promotions were immediately rolled back: a browser check raced sign-in redirection, and one service replay returned HTTP500. Three subsequent staging repeats and sequential main checks passed. The transient HTTP500 root cause remains unverified.
+
+The first ask-back resume hit `RUNNER_PLATFORM_COST_OBSERVATION_STALE` before any worker attempt or AI call. A real Azure cost read, immutable manifest hash verification and staged cost-only revision refreshed the observation without changing the $20 Azure limit. The same case resumed; the original failure/handoff notes remain. Cost observations expire after 24 hours; never alter only a timestamp.
+
+Connector: https://dia-servicenow-connector.ashymoss-7544b38a.southcentralus.azurecontainerapps.io, Consumption 0.25 CPU/0.5 GiB, min0/max1. Native outbound processing and the minute wake-up schedule are enabled. Repository configuration defaults remain disabled for safe provisioning.
+
+Generic connector fixes found during acceptance: normalize whitespace between short description and description before exact saved-answer lookup; tolerate a missing saved-run date; read actual provider/conversation microdollar cost from the API result. The last issue initially omitted the journal cost and safely retained both $4 reservations. The recorded API amounts were verified against completed cases, settled through the connector's own Store, and appended as explicit cost-readback notes without rerunning either case. The renderer now includes that amount automatically.
+
+Validation: 60 focused tests; 208 saved captures passed content checks with zero model calls or estate reads. Full repository suite and all eight shards passed at `27886f3a` in workflow47238807561; connector image published in47238811539. Direct job readbacks were used when GitHub's aggregate jobs endpoint returned502. Full-suite job144726853247 completed successfully at01:03:16 UTC on4 December (19:03 CT on3 December).
+
+Final connector revision: `dia-servicenow-connector--actual-cost-1203`; image `ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-connector@sha256:6edd5489fcdadf83b867f3efdd3d7592ea038381b81494fb3a24eb1365e4237d`. Azure readiness is Succeeded/ready, health200, processing enabled. This final update changes only the connector image; configuration, identity, portal traffic and all other apps are unchanged. Deployment receipt: `.local/servicenow/final-connector-deployment.json`.
+
+Inside that deployed image, the connector's own managed identity fetched both completed acceptance results and its renderer preserved their verdicts and exact recorded costs (1.161252 and0.844087). This used saved results only: no new ticket, engine invocation or AI call. Final portal traffic readback remains ServiceNow cost revision100%, Teams staging0%.
+
+Screenshots: `.local/servicenow/screens/` contains incident activity for saved answer, started, progress, ask-back and final; `.local/servicenow/pw-screens/` contains setup/save readbacks and portal checks. Private receipts and actual API results are in `.local/servicenow/`; no secrets or plaintext credentials are committed.
+
+Owner action: rotate the OAuth client secret that was exposed in chat, then store its replacement through the hidden-prompt helper. Setup did not disable MFA or grant itil/admin to the machine user. See `docs/owner-actions.md`. Teardown is prepared, tested offline and **not executed**. No merge.
 
 ## Historical checkpoint ? 3 December 2026, evening
 
@@ -119,3 +157,18 @@ Tests executed from inside the connector container under its own managed identit
 Microsoft sign-in on the staging URL needs the owner to select the existing allowed account `leelamounika14@gmail.com`; the prompt is pending. No sign-in success is claimed. Browser saved-case/replay checks, Teams check, main-URL checks, processing enablement and live incident acceptance remain outstanding. All processing switches remain off.
 
 Teardown preparation: `scripts/servicenow-teardown.ps1 -PrepareNativeTeardown` emits the exact recorded native-record removal script for the classic signed-in UI. It first disables outbound processing, preserves test incident/attachment evidence, and refuses to remove groups with assigned incidents. The shared OAuth feature property is preserved for a consumer review. After processing is disabled and active runs reconciled, `-RemoveConnectorCloud -ProcessingDisabled` removes the task-owned connector app, its three secret-reader grants, own database state/role, own API role assignment and own managed identity/application. The scripts have not been executed. The staging web revision must remain at0 and be deactivated before removing its callback; do not remove or redirect the Teams staging label. Restore the approved admin email separately only if requested.
+
+## Operating and removal details
+
+The deployed channel is restricted to `leelamounika14@gmail.com` (native ServiceNow admin caller email) and the practice estate. Add callers only through reviewed `routing.json` mappings. Runtime uses `dia.integration` OAuth, never the setup admin password. Native replies are accepted only from the incident caller. Assignment routes are the exact recorded Data Engineering, Business owner and Platform groups; As designed does not auto-resolve by default.
+
+Pause by applying `infra/servicenow/set-processing.js` with its checked-in `enabled=false`. It verifies the endpoint, disables new outbound events and disables the wake-up schedule. Reconcile active runs before disabling the connector or tearing down state. Do not delete their journals or captures. Re-enable only after checking API readiness and budgets, using `enabled=true` and native readback. Native cost observations expire after 24 hours: refresh through the real Azure cost query and stage the resulting config, never merely edit a timestamp.
+
+Teardown is prepared and has not been run. With processing disabled and active runs reconciled:
+
+1. `scripts/servicenow-teardown.ps1 -RestorePortal -ProcessingDisabled` restores the exact original portal revision and deactivates only the two recorded ServiceNow web revisions, preserving Teams. It refuses if another owner revision has become live.
+2. `-PrepareNativeTeardown` generates the exact-record removal script for the classic signed-in ServiceNow UI. Review and run that file; it preserves incident/attachment evidence and the shared OAuth client-credentials property. Groups with assigned incidents stop removal. Existing admin email is not reverted automatically.
+3. `-RemoveConnectorCloud -ProcessingDisabled` removes only the connector app, its secret-reader grants, own schema/state/role and own API identity. It never deletes the shared vault, storage, portal, worker or estate resources. The three Key Vault secret values are retained for owner-controlled rotation/removal rather than purged.
+4. `-RemoveStagingCallback` removes only the exact ServiceNow staging callback. Keep it while the staging label remains in use; do not remove the Teams callback.
+
+The exposed OAuth client secret must be rotated by the owner using the hidden-prompt helper; see `docs/owner-actions.md`. It has not been copied into this repository.
