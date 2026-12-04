@@ -8,7 +8,6 @@ def intent(text):
     if t in ('help','history','status','new'):return t
     if re.fullmatch(r'(hi|hello|hey|good morning|good evening|thanks|thank you|thankyou|ok|okay|great|bye)( dia)?',t):return 'greeting'
     if re.search(r'^(what can you do|what do you do|how (does (dia|it) work|do (you|i) (work|use))|who are you|what is dia)',t):return 'help'
-    if not re.search(r'\d|\bblank\b',t) or not re.search(r'\b(report|dashboard|page|visual|card|table)\b|\b(in|on)\s+[A-Z]',text,re.I):return 'missing'
     return 'candidate'
 def fields(text):
     def find(pattern):

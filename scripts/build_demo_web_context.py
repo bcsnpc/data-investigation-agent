@@ -13,7 +13,7 @@ SEEDS = (
  'investigator.postgres_connection','investigator.anthropic_credit','investigator.provider_tape_contract',
  'investigator.disk_hygiene','investigator.shared_usage','investigator.usage_governance',
  'investigator.model_spend','investigator.shared_writer_lease','investigator.demo_cloud_replies','investigator.demo_cloud_stop',
- 'investigator.adapters.blob_artifacts','investigator.admission_policy',
+ 'investigator.adapters.blob_artifacts','investigator.admission_policy','investigator.demo_service_identity','investigator.demo_teams_identity',
 )
 FORBIDDEN = {'agent_loop.py','adaptive_runtime.py','cloud_guided_investigator.py','cloud_investigator.py',
              'runtime.py','workspace.py','ledger_investigator.py','agent_session.py'}

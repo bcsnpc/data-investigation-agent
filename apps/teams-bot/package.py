@@ -30,4 +30,3 @@ def build(receipt,output):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('receipt',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     build(json.loads(a.receipt.read_bytes()),a.output);print(a.output/'dia-teams.zip')
-

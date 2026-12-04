@@ -14,4 +14,6 @@ Budgets are validated integer microdollars in config/deployment/admission.json. 
 
 The literal inventory records file, line, match and disposition in no-hardcoding-literal-inventory.json. Generic verdict enums are not expected answers; numeric validator bounds and deployment budgets are not ticket expectations. The build guard checks known ticket identifiers/expected totals, full business-ticket prose, and removed content-selected configuration keys in runtime policy, routing, engine and estate configuration. It does not decrypt sealed answers. Documentation, grading/evaluation fixtures and regression assertions remain separate from live admission.
 
+Literal inventory: 3,302 matching lines, zero runtime violations after removal. Each retained match has a file/line and disposition in the JSON inventory.
+
 Verified so far:208 saved presentation replays;22 browser tests;55 ServiceNow channel tests;34 Teams tests;7 report routing tests. All used zero AI calls and zero estate reads. Further tests and deployment results will be appended after completion.

@@ -110,6 +110,8 @@ class Channel:
                         dict(type='Input.Text',id='edited_text',value=draft['text'],isMultiline=True,maxLength=6000)],
                         [dict(type='Action.Submit',title='Review changes',data={'action':'review','draft_id':value['draft_id']})]));return
                 resolved = await self.api.resolve_report(draft['text'],user,value.get('selection',''))
+                if resolved.get('admission_error') and action!='saved':
+                    await self.messenger.send(ref,ux.card('Cannot start',[ux.text(resolved['admission_error'])]));return
                 if not resolved.get('estate_id'):
                     choices=resolved.get('choices',[])
                     await self.messenger.send(ref,ux.card('Choose your report',[ux.text(resolved['question']),

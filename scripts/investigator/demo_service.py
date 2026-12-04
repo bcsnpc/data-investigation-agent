@@ -238,7 +238,8 @@ class DemoService(Service):
 
     def submit(self, submitted, principal, allowed):
         value = request(submitted)
-        if value.get('mode', 'replay') == 'replay':
+        value.setdefault('mode', 'live')
+        if value.get('mode', 'live') == 'replay':
             identity = super().submit(value, principal, allowed)
             from .investigation_api import signature
             with self.lock:

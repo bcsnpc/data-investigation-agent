@@ -9,7 +9,10 @@ def patch(root):
     new = """const text=$('text').value;
   let box=$('report-routing');
   const selection=box?.dataset.text===text?(box.querySelector('select')?.value||''):'';
-  const resolved=await api('/v1/resolve-report',{text,selection});
+  const selectedSaved=location.hash==='#replay'?tickets.find(t=>t.saved_run_id===$('saved-run-choice')?.value):null;
+  if(location.hash==='#replay'&&!selectedSaved)throw Error('Select a saved run to replay.');
+  const resolved=selectedSaved?{estate_id:selectedSaved.request.estate_id}:await api('/v1/resolve-report',{text,selection});
+  if(resolved.admission_error && location.hash!=='#replay')throw Error(resolved.admission_error);
   if(!resolved.estate_id){
    if(!box){box=el('div','field');box.id='report-routing';$('text').closest('.field').after(box);}
    box.dataset.text=text;box.replaceChildren();

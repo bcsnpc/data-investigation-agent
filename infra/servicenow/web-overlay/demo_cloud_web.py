@@ -41,7 +41,14 @@ def build(settings, *, transport=None):
         authorized_demo_estates=manifest['authorized_demo_estates'])
     service.default_estate=manifest['default_estate']
     from investigator.demo_report_routing import resolve
-    service.resolve_report=lambda text, selection='': resolve(text, manifest['cloud']['catalogs'], service.estates, selection)
+    def resolve_report(text, selection=''):
+        result=resolve(text, manifest['cloud']['catalogs'], service.estates, selection)
+        if result.get('estate_id'):
+            from investigator.admission_policy import normal
+            try: normal(authorized=True,estate=service.estates[result['estate_id']],budget_available=True)
+            except ValueError as error: result['admission_error']=str(error)
+        return result
+    service.resolve_report=resolve_report
     service.stop_transport=transport
     identity=EntraIdentity(tenant_id=settings['tenant_id'],client_id=settings['application_client_id'],allowed_object_ids=settings['allowed_object_ids'],platform_auth=True)
     from investigator.demo_service_identity import ServiceIdentity

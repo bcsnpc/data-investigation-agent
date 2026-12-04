@@ -4202,66 +4202,6 @@
     "reason": "Allowed: explicit example text; cannot select live configuration"
   },
   {
-    "file": "config/estates/practice-fixture.json",
-    "line": 328,
-    "matches": [
-      "7,661",
-      "8,765"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
-    "file": "config/estates/practice-fixture.json",
-    "line": 346,
-    "matches": [
-      "8,765"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
-    "file": "config/estates/practice-fixture.json",
-    "line": 354,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
-    "file": "config/estates/practice-fixture.json",
-    "line": 363,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
-    "file": "config/estates/practice-fixture.json",
-    "line": 372,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
-    "file": "config/estates/practice-fixture.json",
-    "line": 381,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
-    "file": "config/estates/practice-fixture.json",
-    "line": 390,
-    "matches": [
-      "8765",
-      "8765"
-    ],
-    "reason": "REVIEW: runtime literal"
-  },
-  {
     "file": "demo/new-questions.json",
     "line": 29,
     "matches": [
@@ -28751,7 +28691,7 @@
   },
   {
     "file": "scripts/test_round28_api.py",
-    "line": 34,
+    "line": 35,
     "matches": [
       "8765"
     ],
@@ -28759,7 +28699,7 @@
   },
   {
     "file": "scripts/test_round28_api.py",
-    "line": 36,
+    "line": 37,
     "matches": [
       "8765"
     ],
@@ -28767,7 +28707,7 @@
   },
   {
     "file": "scripts/test_round28_api.py",
-    "line": 88,
+    "line": 89,
     "matches": [
       "8765"
     ],

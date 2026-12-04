@@ -119,7 +119,7 @@ class ChannelTests(unittest.IsolatedAsyncioTestCase):
 
 class IntentAndCards(unittest.TestCase):
     def test_intents(self):
-        for message,expected in [('help','help'),('hi','greeting'),('thanks','greeting'),('what can you do?','help'),('new','new'),('My report is wrong','missing'),('42','missing'),('In Sales, Revenue shows 42 but I expected 20.','candidate')]:
+        for message,expected in [('help','help'),('hi','greeting'),('thanks','greeting'),('what can you do?','help'),('new','new'),('My report is wrong','candidate'),('42','candidate'),('In Sales, Revenue shows 42 but I expected 20.','candidate')]:
             self.assertEqual(s.ux.intent(message),expected,message)
     def test_confirm_missing_fields_and_explicit_start(self):
         c=s.ux.confirm('The report shows 42','draft')

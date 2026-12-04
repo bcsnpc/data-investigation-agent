@@ -6,7 +6,7 @@ class BudgetTests(unittest.TestCase):
     def test_cash_protection_refuses_before_other_checks(self):
         budget=Budget(Mock(),round_start=100,cash_at_start=12000000,estates={'practice':{'mode':'live'}})
         budget.total=lambda:101
-        with self.assertRaisesRegex(ValueError,'PROTECTS_8USD_PLUS_4USD'):budget.admit({'estate_id':'practice'})
+        with self.assertRaisesRegex(ValueError,'PROTECTED'):budget.admit({'estate_id':'practice'})
 
     def test_existing_shared_cap_still_refuses(self):
         budget=Budget(Mock(),round_start=100,cash_at_start=20000000,estates={'practice':{'mode':'live'}})

@@ -25,10 +25,10 @@ class Budget:
         from .provider_budget import report
         from .build_phase import shared_physical_rows,physical_status
         if self.cash_at_start-(self.total()-self.round_start)<required:
-            raise ValueError('DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST')
+            raise ValueError('DEMO_CASH_PROTECTED')
         ai=report(self.state,time.time())['providers']['anthropic']
         headroom=ai['ceiling_microdollars']-ai['committed_microdollars']
-        if headroom<required:raise ValueError('DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST')
+        if headroom<required:raise ValueError('DEMO_SHARED_BUDGET_PROTECTED')
         with self.state.transaction(_read_only=True) as db:
             physical=physical_status(*shared_physical_rows(self.state,db,time.time()),time.time())
         if physical['limits']['INVESTIGATION']-physical['used']['INVESTIGATION']<80:

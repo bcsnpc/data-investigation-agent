@@ -68,5 +68,3 @@ if __name__=='__main__':
     bad=violations()
     print(json.dumps({'hits':len(rows),'runtime_violations':bad}))
     raise SystemExit(bool(bad))
-
-

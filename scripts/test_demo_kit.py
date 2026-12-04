@@ -65,6 +65,30 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(status['mode'],'REPLAY'); self.assertEqual(status['progress'],self.recording['progress'])
         self.assertEqual(self.runner.calls,[])
 
+    def test_new_wording_uses_normal_intake_and_evaluation_is_not_public(self):
+        fresh={**self.submitted,'text':'Please investigate this completely new business question.'}
+        self.assertEqual(self.call('/v1/investigations',fresh)[0],202)
+        for _ in range(100):
+            if self.runner.calls: break
+            time.sleep(.01)
+        self.assertEqual(self.runner.calls[0]['text'],fresh['text'])
+        for _ in range(100):
+            if not self.service._active: break
+            time.sleep(.01)
+        self.assertEqual(self.call('/v1/investigations',{**fresh,'mode':'evaluation'})[0],400)
+
+    def test_evaluation_only_denial_precedes_runner_admission(self):
+        self.service.estates['draft']['mode']='evaluation_only'
+        code,raw=self.call('/v1/investigations',self.submitted)
+        self.assertEqual(code,400)
+        self.assertEqual(json.loads(raw)['error'],'This estate is reserved for testing.')
+        self.assertEqual(self.runner.calls,[])
+
+    def test_replay_without_selected_saved_run_is_refused(self):
+        code,raw=self.call('/v1/investigations',{**self.submitted,'mode':'replay'})
+        self.assertEqual(code,400)
+        self.assertEqual(self.runner.calls,[])
+
     def test_same_origin_and_custom_post_header_block_cross_site_requests(self):
         for extra in ({'HTTP_HOST':'evil.example'}, {'HTTP_ORIGIN':'http://evil.example'}, {'HTTP_X_DIA_DEMO':''}):
             self.assertEqual(self.call('/v1/investigations',self.submitted,**extra)[0],403)

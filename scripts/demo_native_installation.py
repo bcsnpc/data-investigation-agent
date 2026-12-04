@@ -111,13 +111,13 @@ def install(manifest):
         if time.time() < datetime.fromisoformat(settings['not_before_utc'].replace('Z', '+00:00')).timestamp():
             raise ValueError('DATABASE_ALLOWANCE_WAIT_UNTIL_2026_12_01_0005_UTC')
         if settings['cash_available_at_round_start_microdollars'] - (budget()-start) < required:
-            raise ValueError('DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST')
+            raise ValueError('DEMO_CASH_PROTECTED')
         # Retain the existing shared dollars, $8 protection, estate and disk checks.
         from investigator.disk_hygiene import require_laptop_headroom
         disk = require_laptop_headroom()
         ai = report(state, time.time())['providers']['anthropic']
         if ai['ceiling_microdollars'] - ai['committed_microdollars'] < required:
-            raise ValueError('DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST')
+            raise ValueError('DEMO_SHARED_BUDGET_PROTECTED')
         with state.transaction(_read_only=True) as db:
             physical = physical_status(*shared_physical_rows(state, db, time.time()), time.time())
         if physical['limits']['INVESTIGATION'] - physical['used']['INVESTIGATION'] < 80:

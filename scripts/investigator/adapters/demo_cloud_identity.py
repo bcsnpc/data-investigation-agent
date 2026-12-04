@@ -51,4 +51,3 @@ class EntraIdentity:
         if claims.get('oid') not in self.allowed:
             raise PermissionError('ACCOUNT_NOT_ALLOWED')
         return dict(object_id=claims['oid'], name=self._person_name(claims.get('name')))
-

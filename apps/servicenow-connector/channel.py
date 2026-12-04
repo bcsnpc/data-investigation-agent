@@ -12,8 +12,8 @@ ADMISSION_MESSAGES = {
     'This estate is reserved for testing.': 'This estate is reserved for testing.',
     'DEMO_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
     'DEMO_35USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
-    'DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST': 'Available AI credit is reserved or insufficient for another investigation.',
-    'DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST': 'The shared AI budget has insufficient room for another investigation.',
+    'DEMO_CASH_PROTECTED': 'Available AI credit is reserved or insufficient for another investigation.',
+    'DEMO_SHARED_BUDGET_PROTECTED': 'The shared AI budget has insufficient room for another investigation.',
     'DEMO_SHARED_PHYSICAL_HEADROOM': 'The shared query allowance has insufficient room for another investigation.',
     'RUNNER_PLATFORM_COST_OBSERVATION_STALE': 'The deployment cost check needs refreshing before another investigation can start.',
     'DEMO_RUN_ACTIVE_OR_UNCERTAIN_RECONCILE_FIRST': 'Another investigation is active or needs reconciliation before this one can start.',
@@ -88,6 +88,8 @@ class Channel:
         # The caller's clarification selects the report; keep the original
         # question for investigation without letting its ambiguity override it.
         result = await self.dia.resolve_report(reply_text or text, record['caller'], selection)
+        if result.get('admission_error'):
+            await self.fail(record, result['admission_error']); return
         if not result.get('estate_id'):
             choices = result.get('choices', [])
             record.update(phase='report-choice', report_choices=choices)
