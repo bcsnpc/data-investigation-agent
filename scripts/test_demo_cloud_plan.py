@@ -20,7 +20,9 @@ class PlanTests(unittest.TestCase):
             subprocess.run([sys.executable,str(root/'scripts/build_demo_web_context.py'),
                 '--output',folder],check=True,capture_output=True)
             code=('import sys;sys.path.insert(0,'+repr(str(Path(folder)/'scripts'))+');'
-                'from investigator.adapters.demo_cloud_plan import packaging_selftest;packaging_selftest()')
+                'from investigator.adapters.demo_cloud_plan import packaging_selftest;packaging_selftest();'
+                'from investigator.demo_report_routing import resolve;'
+                "assert resolve('An unspecified report', {}, {})['choices'] == []")
             subprocess.run([sys.executable,'-I','-c',code],cwd=folder,check=True,capture_output=True)
 
     def test_only_ticket_descriptor_uploaded_and_exact_archive_read_retained(self):

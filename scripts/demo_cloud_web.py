@@ -75,5 +75,7 @@ if __name__=='__main__':
         # merely in a checkout where omitted modules remain importable.
         from investigator.adapters.demo_cloud_plan import packaging_selftest
         packaging_selftest()
+        from investigator.demo_report_routing import resolve
+        assert resolve('An unspecified report', {}, {})['choices'] == []
         print('Web imports passed; non-root; engine implementation absent; no network calls.')
     else:main()
