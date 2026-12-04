@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 from investigator.adapters.demo_cloud_database import connector
-from investigator.adapters.demo_cloud_captures import Captures
+from investigator.adapters.demo_cloud_captures import Captures, MissingFinalCapture
 from investigator.adapters.demo_cloud_plan import prepare
 from investigator.demo_cloud_budget import Budget
 from investigator.demo_cloud_history import History
@@ -85,7 +85,18 @@ def restore(row, *, controls, captures, estates, image_tag):
                 case['status']='CLARIFYING';case['question']=ui['question']
             else:case['_cloud_question']=question
         return case
-    outcome=captures.outcome(run)
+    try:outcome=captures.outcome(run)
+    except MissingFinalCapture:
+        # A startup failure can precede the sealed final capture. Only an
+        # independently confirmed native failure permits this failure-only view.
+        # Success, unreadable storage and invalid seals remain errors.
+        if execution.get('status') not in ('Failed','Stopped','Cancelled','Canceled'):raise
+        case.update(status='FAILED',error='FINAL_CAPTURE_ABSENT',result={
+            'status':'FAILED','verdict':'Run failed','evidence':[],
+            'explanation':'The investigation did not finish. This is a run failure, not an answer to your question. Its partial capture has been retained for diagnosis.'})
+        case.pop('question',None)
+        controls.release(execution_id)
+        return case
     from investigator.demo_service import present
     from investigator.demo_projection import estate_graph
     result=present(outcome);result['display']['graph']=estate_graph(result['display']['graph'],estates[row['estate']])

@@ -8,6 +8,10 @@ from ..run_capture import record_value
 from ..shared_state import StateConflict
 
 
+class MissingFinalCapture(RuntimeError):
+    """The exact final manifest is absent; no claim about evidence validity."""
+
+
 class Captures:
     def __init__(self, transport):self.transport=transport
 
@@ -38,6 +42,14 @@ class Captures:
         from .demo_cloud_launcher import ManagedIdentityCommands
         user=AzureCLIUser.__new__(AzureCLIUser)
         user.config={'capture':{'account_url':'https://'+self.transport.account+'.blob.core.windows.net','prefix':'demo-kit/runner'}}
-        user.fetch=ManagedIdentityCommands(self.transport,'').fetch
+        fetch=ManagedIdentityCommands(self.transport,'').fetch
+        manifest_url=user.config['capture']['account_url']+'/captures/demo-kit/runner/'+run['run_id']+'/run-record.json'
+        def fetch_final(url):
+            try:return fetch(url)
+            except RuntimeError as error:
+                if url==manifest_url and str(error)=='CLOUD_HTTP_404':
+                    raise MissingFinalCapture('FINAL_CAPTURE_ABSENT') from None
+                raise
+        user.fetch=fetch_final
         state=self.transport.status(run['execution_name'])['properties']
         return user.outcome(run, {k:state.get(k) for k in ('status','startTime','endTime')})

@@ -19,6 +19,7 @@ COPY --chown=10001:10001 scripts/investigator/investigation_api.py /app/scripts/
 COPY --chown=10001:10001 scripts/demo_cloud_installation.py /app/scripts/demo_cloud_installation.py
 COPY --chown=10001:10001 scripts/demo_native_installation.py /app/scripts/demo_native_installation.py
 COPY --chown=10001:10001 scripts/investigator/adapters/demo_cloud_plan.py /app/scripts/investigator/adapters/demo_cloud_plan.py
+COPY --chown=10001:10001 scripts/investigator/adapters/demo_cloud_captures.py /app/scripts/investigator/adapters/demo_cloud_captures.py
 COPY --chown=10001:10001 apps/demo-kit/v4.js apps/demo-kit/demo.js apps/demo-kit/estate-routing.js /app/apps/demo-kit/
 RUN python /tmp/patch_report_ui.py
 

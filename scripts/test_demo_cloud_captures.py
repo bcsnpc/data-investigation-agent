@@ -2,9 +2,20 @@ import hashlib
 import json
 import unittest
 from unittest.mock import Mock
-from investigator.adapters.demo_cloud_captures import Captures
+from investigator.adapters.demo_cloud_captures import Captures, MissingFinalCapture
 
 class CaptureTests(unittest.TestCase):
+    def test_only_exact_manifest_404_is_missing_final_capture(self):
+        transport=Mock(account='testaccount');transport.status.return_value={'properties':{'status':'Failed'}}
+        run={'run_id':'run','execution_name':'execution','image':'pinned'}
+        transport.capture.side_effect=RuntimeError('CLOUD_HTTP_404')
+        with self.assertRaises(MissingFinalCapture):Captures(transport).outcome(run)
+        transport.capture.assert_called_with('demo-kit/runner/run/run-record.json')
+        for error in ('CLOUD_HTTP_403','CLOUD_HTTP_500','CLOUD_TRANSPORT_UNCERTAIN'):
+            transport.capture.side_effect=RuntimeError(error)
+            with self.assertRaises(RuntimeError) as raised:Captures(transport).outcome(run)
+            self.assertNotIsInstance(raised.exception,MissingFinalCapture)
+
     def test_import_requires_exact_hash(self):
         transport=Mock();transport.capture.return_value=b'{"id":"original"}'
         reader=Captures(transport)
