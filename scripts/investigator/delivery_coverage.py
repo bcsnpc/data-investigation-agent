@@ -66,7 +66,11 @@ def explicit_observed_target(args, case):
         and nodes.get(e.get('target'), {}).get('kind') == 'MEASURE'})
     if len(measures) != 1:
         return None
-    asset = nodes.get(next(iter(measures)), {}).get('properties', {}).get('asset_id')
+    measure_id = next(iter(measures))
+    stated_measure = case['intake'].get('measure') or (case['intake'].get('details') or {}).get('measure')
+    if (stated_measure and stated_measure != measure_id) or (explicit.get('measure') and explicit['measure'] != measure_id):
+        return None
+    asset = nodes.get(measure_id, {}).get('properties', {}).get('asset_id')
     if not asset:
         return None
     cited = query_references(case, args.get('evidence_ids', []))

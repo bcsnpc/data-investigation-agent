@@ -63,6 +63,7 @@ class SavedTargetDeliveryTests(unittest.TestCase):
         self.refusal(lambda c: c['intake'].update(description='No filters applied. Use yesterday.'))
         self.refusal(lambda c: c['context']['explicit_target'].update(report='other-report'))
         self.refusal(lambda c: c['intake'].update(page='other-page'))
+        self.refusal(lambda c: c['intake']['details'].update(measure='other-measure'))
 
     def test_native_filtered_query_and_wrong_measure_refuse_reuse(self):
         def change(c, text):
@@ -121,3 +122,29 @@ class SavedTargetDeliveryTests(unittest.TestCase):
         self.assertNotIn('TOOL_OR_TIME_LIMIT', fallback['stop'])
         self.assertEqual(pending_handoff({'status': 'ANSWERED'}, engine.state['rejected_delivery']),
                          {'status': 'ANSWERED'})
+
+    def test_real_finish_retains_rejected_portal_draft_after_fallback_check(self):
+        from unittest.mock import patch
+        case = deepcopy(self.portal['case'])
+        draft = deepcopy(self.portal['drafts'][0])
+        engine = Investigator.__new__(Investigator)
+        engine.context = case['context']
+        engine.model_seconds = 0
+        engine.queries = SimpleNamespace(records=case['queries'], layers=case['context']['layers'])
+        engine.state = {'outcome': {'status': 'UNRESOLVED', 'business': 'Generic handoff',
+                                   'stop': 'TOOL_OR_TIME_LIMIT'},
+                        'model_calls': 0, 'tools_used': 20,
+                        'rejected_delivery': repair_context(draft, 'CHECK_TARGET_CANDIDATES_BEFORE_CONCLUSION')}
+        engine.case_view = lambda: deepcopy(case)
+        engine.save = lambda: None
+        def reject(_):
+            raise ValueError('DELIVERY_EVALUATOR_REJECTED: draft lacked the cause')
+        engine.evaluate_draft = reject
+        with patch('investigator.ai_investigation.enabled', return_value=True):
+            result = engine.finish()
+        self.assertEqual(result['status'], 'UNRESOLVED')
+        self.assertEqual(result['handoff']['rejected_delivery']['draft']['cause'], draft['cause'])
+        self.assertEqual(result['handoff']['rejected_delivery']['draft']['evidence_ids'], draft['evidence_ids'])
+        self.assertIn('original cause', result['business'])
+        self.assertIn('CHECK_TARGET_CANDIDATES', result['business'])
+        self.assertFalse(result['rejected_delivery']['validated'])
