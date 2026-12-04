@@ -31,6 +31,13 @@ class Channel:
         record = await self.store.incident(incident)
         if event['kind'] == 'reply':
             if not record or record.get('caller_id') != event['actor_id']: return
+            if record.get('phase') == 'report-choice':
+                text = event.get('text', '').strip()
+                if not text or len(text) > 2000: return
+                choices = record.get('report_choices', [])
+                selected = choices[int(text)-1]['id'] if text.isdecimal() and 1 <= int(text) <= len(choices) else ''
+                await self.route(record, event['event_id'], selection=selected, reply_text='' if selected else text)
+                return
             if record.get('phase') == 'saved-choice':
                 mode = {'show saved answer': 'replay', 'run live': 'live'}.get(event.get('text', '').strip().casefold())
                 if mode: await self.start(record, mode)
@@ -63,12 +70,29 @@ class Channel:
                       event.get('description', '')).strip(), phase='prepared', progress=[],
                       attachments=event.get('attachments', False))
         await self.store.save(record)
-        saved = await self.dia.saved(record['text'], self.estate, caller)
+        await self.route(record, event['event_id'])
+
+    async def route(self, record, key, *, selection='', reply_text=''):
+        text = record['text'] + ('\n\nReport clarification: ' + reply_text if reply_text else '')
+        result = await self.dia.resolve_report(text, record['caller'], selection)
+        if not result.get('estate_id'):
+            choices = result.get('choices', [])
+            record.update(phase='report-choice', report_choices=choices)
+            await self.store.save(record)
+            lines = [result['question']] + [str(i+1)+'. '+c['name']+' — '+c['detail'] for i,c in enumerate(choices)]
+            await self.snow.write(record['incident_id'], {'comments': '\n'.join(lines), 'state':'awaiting_caller'}, key=key)
+            return
+        record['estate_id'] = result['estate_id']
+        if result.get('report'): record['report'] = result['report']
+        record['text'] = text
+        record['phase'] = 'prepared'
+        await self.store.save(record)
+        saved = await self.dia.saved(record['text'], record['estate_id'], record['caller'])
         if saved:
             record.update(phase='saved-choice', saved_date=saved['date'], saved_case_id=saved.get('case_id'))
             await self.store.save(record)
-            await self.snow.write(incident, {'comments': 'A saved answer exists from ' + saved['date'] +
-                '. Reply Show saved answer or Run live.', 'state': 'awaiting_caller'}, key=event['event_id'])
+            await self.snow.write(record['incident_id'], {'comments': 'A saved answer exists from ' + saved['date'] +
+                '. Reply Show saved answer or Run live.', 'state': 'awaiting_caller'}, key=key)
             return
         await self.start(record, 'live')
 
@@ -87,7 +111,8 @@ class Channel:
             await self.fail(record, 'DIA cannot start within its test budget.'); return
         record.update(phase='submit-pending', mode=mode)
         await self.store.save(record)
-        body = dict(text=record['text'], requester=record['requester'], estate_id=self.estate, mode=mode)
+        body = dict(text=record['text'], requester=record['requester'], estate_id=record.get('estate_id', self.estate), mode=mode)
+        if record.get('report'): body['report'] = record['report']
         if record['attachments']:
             image = await self.snow.image(record['incident_id'])  # bounded/magic-checked by transport
             if image: body['screenshot'] = image

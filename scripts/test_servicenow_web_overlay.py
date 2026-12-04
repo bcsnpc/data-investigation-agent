@@ -38,6 +38,21 @@ class FacadeTests(unittest.TestCase):
         status,value=self.call()
         self.assertEqual(status,'200 OK');self.assertEqual(value['investigations'],self.rows[:1])
 
+    def test_report_route_is_authenticated_and_does_not_submit(self):
+        seen=[]
+        self.service.resolve_report=lambda text,selection: seen.append((text,selection)) or {'estate_id':'clinical'}
+        raw=json.dumps({'text':'Visits is different','selection':''}).encode()
+        env={'PATH_INFO':'/v1/resolve-report','HTTP_HOST':'stage.example.test','REQUEST_METHOD':'POST',
+             'CONTENT_LENGTH':str(len(raw)),'wsgi.input':io.BytesIO(raw),'HTTP_AUTHORIZATION':'Bearer synthetic'}
+        response=[]
+        result=json.loads(b''.join(self.app(env,lambda status,headers:response.append(status))))
+        self.assertEqual(response,['200 OK']);self.assertEqual(result,{'estate_id':'clinical'})
+        self.assertEqual(seen,[('Visits is different','')])
+        env.update(HTTP_ORIGIN='https://other.test', **{'wsgi.input':io.BytesIO(raw)})
+        response=[]
+        self.app(env,lambda status,headers:response.append(status))
+        self.assertEqual(response,['403 Forbidden']);self.assertEqual(len(seen),1)
+
     def test_browser_keeps_existing_shared_history(self):
         status,value=self.call(bearer=False,host='main.example.test')
         self.assertEqual(status,'200 OK');self.assertEqual(value['investigations'],self.rows)

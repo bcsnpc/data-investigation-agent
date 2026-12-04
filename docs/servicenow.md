@@ -160,7 +160,15 @@ Teardown preparation: `scripts/servicenow-teardown.ps1 -PrepareNativeTeardown` e
 
 ## Operating and removal details
 
-The deployed channel is restricted to `leelamounika14@gmail.com` (native ServiceNow admin caller email) and the practice estate. Add callers only through reviewed `routing.json` mappings. Runtime uses `dia.integration` OAuth, never the setup admin password. Native replies are accepted only from the incident caller. Assignment routes are the exact recorded Data Engineering, Business owner and Platform groups; As designed does not auto-resolve by default.
+The caller remains restricted to `leelamounika14@gmail.com` (native ServiceNow admin caller email). Add callers only through reviewed `routing.json` mappings. Runtime uses `dia.integration` OAuth, never the setup admin password. Native replies are accepted only from the incident caller. Assignment routes are the exact recorded Data Engineering, Business owner and Platform groups; As designed does not auto-resolve by default.
+
+### Report routing update (3 December, deployment pending)
+
+The previous connector always submitted to Practice; the portal recognized estate names or exact saved examples. The new channel-only resolver uses report names from the already installed catalog. It selects an enabled estate only when matching reports identify one estate. Same-estate report ambiguity remains with the existing target checks. Cross-estate or unknown reports produce a report-name clarification before admission; there is no default-to-Practice fallback. No model call or estate query is used to route.
+
+Both authenticated browser and ServiceNow use `POST /v1/resolve-report`. Its response contains only report names, an estate display label and opaque choices, or the resolved estate/report. It changes no state. ServiceNow stores the choice per incident, accepts a numbered choice or a free-text report name, then performs the existing saved-answer/live flow. Existing incidents preserve their selected estate. The portal hides the technical estate selector and asks for a report only when needed. A choice never auto-submits.
+
+The web overlay applies a checked patch to the immutable qualified portal assets, rather than replacing them with older branch files. Engine, prompts, worker image, permissions, caller allow-list and budget limits remain unchanged. Deployment requires a zero-traffic staging revision and the existing sign-in, saved investigation, replay and service checks before promotion. Rollback point at preparation: `dia-demo-web--servicenow-cost-1203`.
 
 Pause by applying `infra/servicenow/set-processing.js` with its checked-in `enabled=false`. It verifies the endpoint, disables new outbound events and disables the wake-up schedule. Reconcile active runs before disabling the connector or tearing down state. Do not delete their journals or captures. Re-enable only after checking API readiness and budgets, using `enabled=true` and native readback. Native cost observations expire after 24 hours: refresh through the real Azure cost query and stage the resulting config, never merely edit a timestamp.
 

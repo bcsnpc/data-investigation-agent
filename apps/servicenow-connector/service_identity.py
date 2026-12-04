@@ -36,6 +36,6 @@ class ServiceIdentity:
 def permitted(env):
     method, path = env.get('REQUEST_METHOD'), env.get('PATH_INFO', '')
     if method == 'GET' and path in ('/v1/investigations','/v1/session','/v1/run-status','/v1/health'): return True
-    if method == 'POST' and path == '/v1/investigations': return True
+    if method == 'POST' and path in ('/v1/investigations', '/v1/resolve-report'): return True
     if method == 'GET' and re.fullmatch(r'/v1/investigations/[0-9a-f]{32}(?:/result)?', path): return True
     return bool(method == 'POST' and re.fullmatch(r'/v1/investigations/[0-9a-f]{32}/replies', path))

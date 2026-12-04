@@ -37,6 +37,9 @@ class API:
     async def submit(self, body, caller):
         return await self.call('POST', '/v1/investigations', caller, body)
 
+    async def resolve_report(self, text, caller, selection=''):
+        return await self.call('POST', '/v1/resolve-report', caller, {'text': text, 'selection': selection})
+
     async def status(self, case, caller):
         return await self.call('GET', '/v1/investigations/' + identity(case), caller)
 

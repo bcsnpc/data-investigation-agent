@@ -315,6 +315,7 @@ class MemoryStore:
 class API:
     def __init__(self):self.submissions=[];self.replies=[];self.saved_value=None;self.state={'status':'RUNNING','progress':[]}
     async def saved(self,*args):return self.saved_value
+    async def resolve_report(self,*args):return {'estate_id':'test-estate'}
     async def submit(self,body,caller):self.submissions.append((body,caller));return {'case_id':'e'*32}
     async def reply(self,*args):self.replies.append(args)
     async def status(self,*args):return self.state
@@ -345,6 +346,29 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
     async def test_duplicate_event(self):
         self.assertEqual(await self.app.accept(event()),'queued')
         self.assertEqual(await self.app.accept(event()),'duplicate')
+    async def test_report_clarification_has_no_admission_until_answer(self):
+        calls=[]
+        async def route(text,caller,selection=''):
+            calls.append(selection)
+            if selection=='chosen':return {'estate_id':'hospital','report':'Visits'}
+            return {'question':'Which report?', 'choices':[{'id':'chosen','name':'Visits','detail':'Clinical'}]}
+        self.api.resolve_report=route
+        record=await self.start()
+        self.assertEqual(record['phase'],'report-choice')
+        self.assertFalse(self.api.submissions);self.assertFalse(self.store.reservations)
+        await self.app.process(event(kind='reply',text='1'))
+        body=self.api.submissions[0][0]
+        self.assertEqual(body['estate_id'],'hospital');self.assertEqual(body['report'],'Visits')
+        self.assertEqual(calls,['','chosen'])
+    async def test_report_free_text_routes_without_changing_original_question(self):
+        async def route(text,caller,selection=''):
+            if 'Revenue' in text:return {'estate_id':'billing'}
+            return {'question':'Which report?', 'choices':[]}
+        self.api.resolve_report=route
+        record=await self.start();original=record['text']
+        await self.app.process(event(kind='reply',text='Revenue'))
+        body=self.api.submissions[0][0]
+        self.assertEqual(body['estate_id'],'billing');self.assertTrue(body['text'].startswith(original))
     async def test_loop_and_other_group(self):
         for e in (event(actor_username='dia.integration'),event(assignment_group='0'*32)):
             self.assertEqual(await self.app.accept(e),'ignored')

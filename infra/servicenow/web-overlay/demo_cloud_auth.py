@@ -68,6 +68,15 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
             return reply(start, '302 Found', {}, [('Location', '/.auth/login/aad?' + urlencode({'post_login_redirect_uri': target}))])
         if env.get('HTTP_ORIGIN', '') not in ('', 'https://' + request_host):
             return reply(start, '403 Forbidden', {'error': 'SAME_ORIGIN_REQUIRED'})
+        if env.get('REQUEST_METHOD') == 'POST' and path == '/v1/resolve-report':
+            try:
+                size = int(env.get('CONTENT_LENGTH', '0'))
+                if not 0 < size <= MAX_BODY: raise ValueError()
+                value = json.loads(env['wsgi.input'].read(size))
+                result = service.resolve_report(value.get('text'), value.get('selection', ''))
+                return reply(start, '200 OK', result)
+            except (ValueError, TypeError, AttributeError):
+                return reply(start, '400 Bad Request', {'error': 'REPORT_ROUTING_REQUEST_INVALID'})
         if env.get('REQUEST_METHOD') == 'GET' and path == '/v1/session':
             return reply(start,'200 OK',{'principal':user['name'],'initials':''.join(w[0].upper() for w in user['name'].split()[:2]),
                 'mode':service.mode,'live_enabled':service.live_enabled,'history_shared':True,
