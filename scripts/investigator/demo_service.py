@@ -3,6 +3,7 @@
 The browser never receives the backend bearer token. No engine, provider or native
 query route is implemented here. Live execution is an injected, qualified runner.
 """
+from .admission_policy import deployment_limits
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
@@ -144,10 +145,12 @@ class DemoService(Service):
             with self.lock: self._ask(case, question)
             return
         spent = sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case.get('attempts', []))
-        if spent >= 3000000: raise RequestError('CASE_ACTUAL_COST_LIMIT_REACHED')
+        from .admission_policy import deployment_limits
+        limit = deployment_limits('demo').per_ticket_microdollars
+        if spent >= limit: raise RequestError('CASE_ACTUAL_COST_LIMIT_REACHED')
         check_budget = getattr(self.live_runner, 'validate_remaining', None)
         try:
-            if check_budget: check_budget(3000000 - spent)
+            if check_budget: check_budget(limit - spent)
         except ValueError as error: raise RequestError(str(error)) from None
         execution_id = uuid4().hex
         try: admission = self.live_runner.admit(case['request'], case_id=execution_id)
@@ -155,7 +158,7 @@ class DemoService(Service):
         case.update(status='RUNNING', admission=admission)
         case.pop('question', None)
         case.setdefault('attempts', []).append({'execution_id': execution_id, 'status': 'RUNNING'})
-        case['remaining_microdollars'] = 3000000 - spent
+        case['remaining_microdollars'] = limit - spent
         with self.lock: self._write(case['id'], case)
         Thread(target=self._run, args=(case, execution_id), daemon=True).start()
 
@@ -229,17 +232,14 @@ class DemoService(Service):
         self.presentations = {}
         self.live_enabled = live_runner is not None
         self.mode = 'LIVE_AND_REPLAY' if self.live_enabled else 'REPLAY'
-        for key in authorized_demo_estates:
-            if key not in self.estates: raise ValueError('UNKNOWN_DEMO_ESTATE')
-            # Explicit operator demo admission; original installation config stays sealed.
-            self.estates[key]['enabled'] = True
         from .investigation_api import signature
         self.recorded_progress = {signature(row['request']): row.get('progress', []) for row in recordings}
         self.recorded_display = {signature(row['request']): row.get('display') for row in recordings}
 
     def submit(self, submitted, principal, allowed):
         value = request(submitted)
-        if value.get('mode', 'replay') == 'replay':
+        value.setdefault('mode', 'live')
+        if value.get('mode', 'live') == 'replay':
             identity = super().submit(value, principal, allowed)
             from .investigation_api import signature
             with self.lock:
@@ -251,7 +251,9 @@ class DemoService(Service):
         if principal != value['requester']: raise PermissionError('REQUESTER_MISMATCH')
         if value['estate_id'] not in allowed or value['estate_id'] not in self.estates:
             raise PermissionError('ESTATE_NOT_AUTHORIZED')
-        if not self.estates[value['estate_id']]['enabled']: raise RequestError('ESTATE_DISABLED')
+        from .admission_policy import normal
+        try: normal(authorized=True, estate=self.estates[value['estate_id']], budget_available=True)
+        except ValueError as error: raise RequestError(str(error)) from None
         if not self.live_enabled: raise RequestError('LIVE_NOT_INSTALLED')
         identity = uuid4().hex
         case = dict(id=identity, estate_id=value['estate_id'], requester=principal, status='RUNNING',
@@ -293,7 +295,7 @@ class DemoService(Service):
                 if not done.is_set():emit({'phase':'Heartbeat'})
         Thread(target=heartbeat, daemon=True).start()
         try:
-            run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', 3000000)}
+            run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', deployment_limits('demo').per_ticket_microdollars)}
             raw = self.live_runner.run(run_request, case_id=execution_id or case['id'], emit=emit)
             body = raw.get('result', raw)
             if body.get('status') == 'NEEDS_INPUT':
@@ -322,8 +324,10 @@ class DemoService(Service):
             self._write('recording-' + case['id'], recording)
         except Exception as error:
             # Never leak the provider exception, command environment or credential.
-            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Unresolved',
-                        'explanation': 'The run did not finish. Its private capture is retained; use a labelled replay.', 'evidence': []})
+            before_start=type(error).__name__=='BeforeStartError'
+            case.update(status='FAILED', error=type(error).__name__, result={'status': 'FAILED', 'verdict': 'Failed to start' if before_start else 'Run failed',
+                        'explanation': ('The investigation could not start. No worker was launched and no answer was produced. The launch error has been retained for diagnosis.' if before_start else
+                                        'The investigation did not finish. This is a run failure, not an answer to your question. Its capture has been retained for diagnosis.'), 'evidence': []})
         finally:
             done.set()
             case['elapsed_seconds'] = round(time.monotonic() - started, 2)
@@ -344,12 +348,37 @@ def browser_app(service, auth, *, port, assets, tickets):
             start('403 Forbidden', [('Content-Type', 'text/plain'), ('Content-Length', str(len(raw)))])
             return [raw]
         path = env.get('PATH_INFO', '')
+        if path == '/v1/session':
+            path='/v1/health';env=dict(env,PATH_INFO=path)
         if path.startswith('/v1/'):
             if env.get('REQUEST_METHOD') == 'POST' and env.get('HTTP_X_DIA_DEMO') != '1':
                 start('403 Forbidden', [('Content-Type', 'application/json')]); return [b'{"error":"SAME_ORIGIN_HEADER_REQUIRED"}']
             env = dict(env, HTTP_AUTHORIZATION='Bearer ' + auth._token)
-            return api(env, start)
-        allowed = {'/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
+            display_name = getattr(auth, 'display_name', None)
+            if not display_name: return api(env, start)
+            if env.get('REQUEST_METHOD') == 'POST' and path == '/v1/investigations':
+                from .investigation_api import MAX_BODY
+                try:
+                    length=int(env.get('CONTENT_LENGTH','0'))
+                    if not 0 < length <= MAX_BODY: raise ValueError()
+                    submitted=json.loads(env['wsgi.input'].read(length))
+                    submitted['requester']=auth.principal
+                    payload=json.dumps(submitted).encode('utf8')
+                except (ValueError,TypeError):
+                    start('400 Bad Request',[('Content-Type','application/json')]);return [b'{"error":"INVALID_REQUEST"}']
+                env.update({'wsgi.input':io.BytesIO(payload),'CONTENT_LENGTH':str(len(payload))})
+            response=[]
+            raw=b''.join(api(env,lambda status,headers:response.append((status,headers))))
+            from .demo_cloud_auth import display_people
+            body=display_people(json.loads(raw),legacy_name=display_name)
+            if path=='/v1/health':
+                body['principal']=display_name
+                body['initials']=''.join(word[0].upper() for word in display_name.split()[:2])
+            raw=json.dumps(body,ensure_ascii=False).encode('utf8')
+            status,headers=response[0]
+            start(status,[(k,v) for k,v in headers if k.lower()!='content-length']+[('Content-Length',str(len(raw)))])
+            return [raw]
+        allowed = {'/estate-routing.js': ('estate-routing.js', 'text/javascript'), '/': ('index.html', 'text/html'), '/demo.js': ('demo.js', 'text/javascript'), '/demo.css': ('demo.css', 'text/css'), '/v4.js': ('v4.js', 'text/javascript')}
         font = re.fullmatch(r'/fonts/([a-z-]+-\d+\.(?:ttf|woff2))', path)
         if env.get('REQUEST_METHOD') != 'GET' or path not in (*allowed, '/tickets.json') and not font:
             start('404 Not Found', [('Content-Type', 'text/plain')]); return [b'Not found']
@@ -358,7 +387,10 @@ def browser_app(service, auth, *, port, assets, tickets):
             if not target.is_file():
                 start('404 Not Found', [('Content-Type','text/plain')]); return [b'Not found']
             raw, kind = target.read_bytes(), 'font/woff2' if font[1].endswith('.woff2') else 'font/ttf'
-        elif path == '/tickets.json': raw, kind = json.dumps(tickets).encode(), 'application/json'
+        elif path == '/tickets.json':
+            from .investigation_api import signature
+            saved = {v:k for k,v in service.engine.saved_runs.items()}
+            raw, kind = json.dumps([{**t,'saved_run_id':saved.get(signature(t['request']))} for t in tickets]).encode(), 'application/json'
         else:
             name, kind = allowed[path]; raw = (assets / name).read_bytes()
         start('200 OK', [('Content-Type', kind + '; charset=utf-8'), ('Content-Length', str(len(raw))),

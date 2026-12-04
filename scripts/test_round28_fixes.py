@@ -79,7 +79,9 @@ class Fixes(TestCase):
     def test_corrected_delivery_after_three_different_rejections_still_delivers(self):
         from test_round23_reasoning import LoopTests,tool
         fixture=LoopTests()
-        validator=Mock(side_effect=[ValueError('TARGET_NOT_A_UNIQUE_OBSERVED_MATCH')]*3+
+        # These revisions change the cause, so the rejection must challenge
+        # the cause. Target-only repair now preserves causal content.
+        validator=Mock(side_effect=[ValueError('CAUSAL_EXPLANATION_NEEDS_REVISION')]*3+
                        [{'business':'The checked total is 7.'}])
         loop=fixture.assemble([],validator=validator)
         def draft(number):

@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 
-PUBLIC_CODE_POLICIES = frozenset({'scripts/investigator/build_phase_policy.json','infra/scripts/WorkerResponseBounds.json',
+PUBLIC_CODE_POLICIES = frozenset({'config/deployment/admission.json','scripts/investigator/build_phase_policy.json','infra/scripts/WorkerResponseBounds.json',
     'scripts/investigator/regression_features.json','scripts/investigator/regression_baseline_prompts.json',
     'acceptance/model_steps/intake-resolution-policy.json'})
 
@@ -25,6 +25,7 @@ def admitted(name):
             or (path.parent == PurePosixPath('infra/scripts') and path.suffix == '.ps1')
             or (path.parent == PurePosixPath('infra/xmla-reader') and path.name in {'Program.cs', 'Dia.XmlaReader.csproj'})
             or (path.parent in {PurePosixPath('apps/investigator-workspace'), PurePosixPath('apps/demo-kit')} and path.suffix in {'.html','.js','.css'})
+            or (path.parent == PurePosixPath('apps/servicenow-connector') and path.suffix in {'.py','.cjs'})
             or (path.parent == PurePosixPath('apps/demo-kit/fonts') and path.suffix in {'.ttf','.woff2','.txt'})
             or name == 'infra/cloud-worker/Dockerfile')
 

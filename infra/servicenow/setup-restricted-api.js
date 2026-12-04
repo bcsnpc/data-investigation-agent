@@ -1,0 +1,14 @@
+// Dedicated endpoint avoids Table API's unrelated public-table grants.
+(function(){
+ var def=new GlideRecord('sys_ws_definition');def.addQuery('service_id','dia_channel');def.addQuery('namespace','global');def.query();
+ if(!def.next()){def.initialize();def.setValue('name','DIA incident channel');def.setValue('service_id','dia_channel');def.setValue('namespace','global');def.setValue('active',true);def.setValue('consumes','application/json');def.setValue('produces','application/json');if(!def.insert())throw 'DIA_API_CREATE_FAILED';}
+ var guard="if(gs.getUserID()!=='36c6a72393381310adc736befaba109f'||!gs.hasRole('dia_integration')){response.setStatus(403);return;} var id=String(request.pathParams.id||''); if(!/^[a-f0-9]{32}$/.test(id)){response.setStatus(400);return;} var i=new GlideRecord('incident');if(!i.get(id)||!i.canRead()||i.getValue('assignment_group')!=='5fa6e32f93381310adc736befaba109b'){response.setStatus(404);return;} ";
+ var finish="var out={}; ['sys_id','number','short_description','description','assignment_group','caller_id','state'].forEach(function(f){out[f]=i.getValue(f);});response.setBody(out);";
+ var patch="var b=request.body.data; if(!b||typeof b!=='object'){response.setStatus(400);return;} var keys=Object.keys(b);if(!keys.length||keys.some(function(k){return ['comments','work_notes','state','assignment_group'].indexOf(k)<0;})){response.setStatus(400);return;} for(var j=0;j<keys.length;j++){var k=keys[j],v=b[k]; if(typeof v!=='string'||v.length>12000){response.setStatus(400);return;} if(k==='state'&&['2','3'].indexOf(v)<0){response.setStatus(400);return;} if(k==='assignment_group'){var groups=gs.getProperty('dia.servicenow.routing_groups','5fa6e32f93381310adc736befaba109b').split(',');if(groups.indexOf(v)<0){response.setStatus(400);return;}} if(!i.getElement(k).canWrite()){response.setStatus(403);return;}} keys.forEach(function(k){if(k==='comments'||k==='work_notes'){i.getElement(k).setJournalEntry(b[k]);}else{i.setValue(k,b[k]);}});if(!i.update()){response.setStatus(409);return;} ";
+ [['GET','Read DIA incident',guard+finish],['PATCH','Update DIA incident',guard+patch+finish]].forEach(function(p){
+  var op=new GlideRecord('sys_ws_operation');op.addQuery('web_service_definition',def.getUniqueValue());op.addQuery('http_method',p[0]);op.addQuery('relative_path','/incidents/{id}');op.query();
+  if(!op.next()){op.initialize();op.setValue('web_service_definition',def.getUniqueValue());op.setValue('http_method',p[0]);op.setValue('name',p[1]);op.setValue('relative_path','/incidents/{id}');op.setValue('active',true);op.setValue('requires_authentication',true);op.setValue('requires_acl_authorization',false);op.setValue('operation_script','(function process(request,response){'+p[2]+'})(request,response);');if(!op.insert())throw 'DIA_OPERATION_CREATE_FAILED';}
+  gs.print('DIA_OPERATION '+op.getUniqueValue()+' '+p[0]);
+ });
+ gs.print('DIA_API '+def.getUniqueValue()+' '+def.getValue('base_uri'));
+})();

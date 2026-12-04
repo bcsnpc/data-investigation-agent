@@ -28,7 +28,7 @@ Windows user; never commit the file, put the key in a URL, or use an Entra token
 class WorkspaceTokenRequired(ValueError): pass
 
 
-def demo(manifest_path, case_path, port, live=False):
+def demo(manifest_path, case_path, port, live=False, *, fixture_states=None):
     """Same existing workspace, exact approved fixture pin; no default execution."""
     import os
     from threading import Thread
@@ -46,7 +46,11 @@ def demo(manifest_path, case_path, port, live=False):
     if manifest.get('recording',{}).get('tape_class') == 'PRIVACY_PROJECTED':
         workspace.close()
         raise ValueError('Projected installations use atomic investigate/replay; the asynchronous demo interface is not exposed')
-    selected = pin_run_context(workspace, case_path, fixture=manifest)
+    acceptance_fixture=manifest
+    if fixture_states is not None:
+        from investigator.acceptance_context import with_fixture_states
+        acceptance_fixture=with_fixture_states(manifest,fixture_states)
+    selected = pin_run_context(workspace, case_path, fixture=acceptance_fixture)
     from investigator.screenshot_intake import azure_extract
     workspace.screenshots.extractor = azure_extract if live else None
     model = manifest['model']
@@ -115,6 +119,7 @@ def main(argv=None):
     show = commands.add_parser('demo', help='Serve the existing workspace against a pinned approved fixture context')
     show.add_argument('--manifest', required=True, type=Path)
     show.add_argument('--case', required=True, type=Path)
+    show.add_argument('--fixture-states', type=Path, help='Separate acceptance fixture states; never part of estate configuration')
     show.add_argument('--port', type=int, default=8776)
     show.add_argument('--live', action='store_true', help='Explicitly enable existing governed execution')
     args = parser.parse_args(argv)
@@ -181,7 +186,7 @@ def main(argv=None):
         print(json.dumps(summary(planned), indent=2))
         if args.apply: apply(planned, root=args.root, audit=args.audit)
     elif args.command == 'demo':
-        try:demo(args.manifest, args.case, args.port, args.live)
+        try:demo(args.manifest, args.case, args.port, args.live, fixture_states=args.fixture_states)
         except WorkspaceTokenRequired as exc:
             import sys
             print(str(exc),file=sys.stderr)

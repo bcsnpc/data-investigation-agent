@@ -3,6 +3,7 @@
 No API key, SQL password, identity change, alternative engine or grading material.
 Installation paths and the qualified image digest live in a private local manifest.
 """
+from investigator.admission_policy import deployment_limits
 from copy import deepcopy
 import base64
 import hashlib
@@ -60,9 +61,9 @@ def control_command(command, cli, resource):
 
 def check_frozen_case_budget(remaining):
     """The pinned worker accepts only its default $3 allowance, not a new cap."""
-    if type(remaining) is not int or not 0 < remaining <= 3000000:
+    if type(remaining) is not int or not 0 < remaining <= deployment_limits('demo').per_ticket_microdollars:
         raise ValueError('DEMO_REMAINING_COST_BOUND')
-    if remaining != 3000000:
+    if remaining != deployment_limits('demo').per_ticket_microdollars:
         raise ValueError('DEMO_FROZEN_WORKER_CANNOT_RESUME_WITH_REDUCED_BUDGET')
 
 
@@ -71,7 +72,7 @@ def frozen_budget_spec(spec, remaining):
     # Preserve the installed spec byte-for-byte in this area. An absent diagnostic
     # override already means $3; adding a partial override breaks the worker schema.
     value = deepcopy(spec)
-    expected = {'label': 'UNSCORED_STATIC_DIAGNOSTIC', 'actual_usage_limit_microdollars': 3000000}
+    expected = {'label': 'UNSCORED_STATIC_DIAGNOSTIC', 'actual_usage_limit_microdollars': deployment_limits('demo').per_ticket_microdollars}
     if 'diagnostic_budget' in value and value['diagnostic_budget'] != expected:
         raise ValueError('GUIDED_OWNER_DIAGNOSTIC_BUDGET_REQUIRED')
     return value
@@ -104,24 +105,27 @@ def install(manifest):
 
     def admit(value):
         from datetime import datetime
+        from investigator.admission_policy import deployment_limits
+        limits = deployment_limits('demo')
+        required = limits.reserve_microdollars + limits.forecast_microdollars
         if time.time() < datetime.fromisoformat(settings['not_before_utc'].replace('Z', '+00:00')).timestamp():
             raise ValueError('DATABASE_ALLOWANCE_WAIT_UNTIL_2026_12_01_0005_UTC')
-        if settings['cash_available_at_round_start_microdollars'] - (budget()-start) < 12000000:
-            raise ValueError('DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST')
+        if settings['cash_available_at_round_start_microdollars'] - (budget()-start) < required:
+            raise ValueError('DEMO_CASH_PROTECTED')
         # Retain the existing shared dollars, $8 protection, estate and disk checks.
         from investigator.disk_hygiene import require_laptop_headroom
         disk = require_laptop_headroom()
         ai = report(state, time.time())['providers']['anthropic']
-        if ai['ceiling_microdollars'] - ai['committed_microdollars'] < 12000000:
-            raise ValueError('DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST')
+        if ai['ceiling_microdollars'] - ai['committed_microdollars'] < required:
+            raise ValueError('DEMO_SHARED_BUDGET_PROTECTED')
         with state.transaction(_read_only=True) as db:
             physical = physical_status(*shared_physical_rows(state, db, time.time()), time.time())
         if physical['limits']['INVESTIGATION'] - physical['used']['INVESTIGATION'] < 80:
             raise ValueError('DEMO_SHARED_PHYSICAL_HEADROOM')
         source = settings['estates'].get(value['estate_id'])
         if source is None: raise ValueError('DEMO_ESTATE_NOT_INSTALLED')
-        if value['estate_id'] == 'healthnet' and value['text'] not in source['already_graded_texts']:
-            raise ValueError('HEALTHNET_ONLY_ALREADY_GRADED_TICKETS')
+        from investigator.admission_policy import normal
+        normal(authorized=True, estate=manifest['estates'][value['estate_id']], budget_available=True)
         return dict(disk=disk, physical=physical, anthropic_headroom=ai['ceiling_microdollars']-ai['committed_microdollars'])
 
     def execute(command, **kwargs):
@@ -148,14 +152,10 @@ def install(manifest):
         cfg = json.loads(Path(source['runner']).read_bytes())
         # Refresh this through the existing read-only Cost Management query.
         cfg['platform_cost_observation'] = json.loads(Path(settings['platform_cost_receipt']).read_bytes())['observation']
-        selected = next((t for t in manifest['tickets'] if t['request']['estate_id'] == value['estate_id'] and t['request']['text'] == value['text']), None)
-        model_spec = json.loads(Path(source.get('ticket_specs', {}).get(value['text'], source['spec'])).read_bytes())
-        model_spec = frozen_budget_spec(model_spec, value.get('_demo_remaining_microdollars', 3000000))
-        if selected and selected.get('saved_intake'):
-            ticket = {'intake': deepcopy(selected['saved_intake'])}
-        else:
-            from investigator.demo_conversation import worker_text
-            ticket = {'text': worker_text(value)}
+        model_spec = json.loads(Path(source['spec']).read_bytes())
+        model_spec = frozen_budget_spec(model_spec, value.get('_demo_remaining_microdollars', deployment_limits('demo').per_ticket_microdollars))
+        from investigator.demo_conversation import worker_text
+        ticket = {'text': worker_text(value)}
         if value.get('screenshot'):
             raw = base64.b64decode(value['screenshot'], validate=True)
             checksum = hashlib.sha256(raw).hexdigest()
@@ -234,7 +234,6 @@ def install(manifest):
         catalogs[estate] = asset_catalog(retained['assets'] if isinstance(retained, dict) else retained)
     questions = CatalogQuestions(catalogs)
     def clarify(value):
-        if any(t.get('saved_intake') and t['request']['text'] == value['text'] and t['request']['estate_id'] == value['estate_id'] for t in manifest['tickets']): return None
         return questions(value)
     runner.clarify = clarify
     runner.validate_remaining = check_frozen_case_budget

@@ -5,6 +5,24 @@ from uuid import UUID
 from .onboarding import ModelStore,Conflict,digest
 
 
+def load_fixture_states(path):
+    """Explicit acceptance-only input; ordinary estate loaders never call this."""
+    value=json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    if not isinstance(value,dict) or set(value)!={'fixture_states'}:
+        raise ValueError('Expected a separate acceptance fixture-state file')
+    rows=value['fixture_states']
+    if not isinstance(rows,list) or any(not isinstance(r,dict) or not r.get('id') for r in rows):
+        raise ValueError('Invalid acceptance fixture states')
+    if len({r['id'] for r in rows})!=len(rows):raise ValueError('Duplicate acceptance fixture state')
+    return rows
+
+
+def with_fixture_states(fixture,path):
+    value=copy.deepcopy(fixture)
+    value['fixture_states']=load_fixture_states(path)
+    return value
+
+
 def validate_case_pin(case):
     pin=case.get('context_pin')
     if not isinstance(pin,dict) or set(pin)!={'context_id','hash'}:raise ValueError('Context provenance pin required')

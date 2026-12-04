@@ -5,10 +5,69 @@ import unittest
 from pathlib import Path
 
 class DisplayTests(unittest.TestCase):
+    def test_layer_bindings_follow_captured_metadata_and_reset_between_estates(self):
+        root=Path(__file__).resolve().parents[1]
+        script=r"""
+const a=require('node:assert/strict'),legacy=require(LEGACY),v5=require(V5);
+a.equal(legacy.role('ordersops'),'Check');
+legacy.setLayerBindings({layers:{'unfamiliar-reader':'Source app','another-reader':'Gold'}});
+a.equal(legacy.role('unfamiliar-reader'),'Source app');a.equal(legacy.role('another-reader'),'Gold');
+const q=(layer)=>({layer,text:'SELECT SUM(amount)',result:{rows:[{total:23}]}});
+a.equal(legacy.boxes([q('unfamiliar-reader')],null)['Source app'].value,23);
+legacy.setLayerBindings({layers:{'another-reader':'Bronze'}});
+a.equal(legacy.role('another-reader'),'Bronze');a.equal(legacy.role('unfamiliar-reader'),'Check');
+const graph={nodes:[]},query={...q('Gold'),object:'arbitrary_database / other_schema.changed_name',asset_ids:['renamed']};
+const trail=v5.numberTrail(graph,[query],null,{});a.equal(trail.items[0].layer,'Gold');a.equal(trail.items[0].value,23);
+""".replace('LEGACY',json.dumps(str(root/'apps/demo-kit/demo.js'))).replace('V5',json.dumps(str(root/'apps/demo-kit/v4.js')))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_saved_ratio_display_uses_visual_binding_and_preserves_decimals(self):
+        root=Path(__file__).resolve().parents[1]
+        script=r"""
+const a=require('node:assert/strict'),d=require(SOURCE),p=require(FIXTURE);
+const trail=d.numberTrail(p.graph,p.queries,null,p);
+a.deepEqual(trail.items.map(x=>[x.layer,x.name,x.value]),[['Model','Inbound Fraction',0.6174496644295302],['Report','Receipt Share',0.6174496644295302]]);
+const drawer=d.drawerNodes(p.graph,p.queries,null,p);a.equal(drawer.find(x=>x.label==='Handled Quantity').value,149);a.equal(drawer.find(x=>x.label==='Inbound Quantity').value,92);a.equal(drawer.find(x=>x.label==='Inbound Fraction').value,0.6174496644295302);
+const answer=d.answerContent({display:p}).lead.join(' ');
+a.match(answer,/92 of the 149/);a.match(answer,/0.6174/);a.match(answer,/0.62/);a.match(answer,/0.67.*6 of 9/);
+a.equal(d.sentences('The share is 0.62 for this selection. Next sentence.',1),'The share is 0.62 for this selection.');
+p.queries[1].rows[0]['[Inbound Fraction]']=null;
+a.equal(d.recreatedMetric(p.graph,p.queries).value,null);
+delete p.queries[1].rows[0]['[Inbound Fraction]'];
+a.equal(d.recreatedMetric(p.graph,p.queries),null);
+a.equal(d.numberTrail(p.graph,p.queries).items.length,0);
+a.equal(d.comparisonSummary(p.graph,p.queries).model,null);
+p.graph.edges=[];a.equal(d.numberTrail(p.graph,p.queries).items.length,0);
+a.deepEqual(d.answerContent({display:{conclusion:{direct_answer:'Unproven 0.99.'},queries:[]}}).lead,[]);
+""".replace('SOURCE',json.dumps(str(root/'apps/demo-kit/v4.js'))).replace('FIXTURE',json.dumps(str(root/'tests/fixtures/demo-receipt-share-display.json')))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_selected_blank_does_not_become_record_value_or_zero_gap(self):
+        source=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        script=r"""
+const assert=require('node:assert/strict'),d=require(SOURCE);
+const graph={nodes:[{kind:'MEASURE',layer:'Model',label:'Volume',asset_id:'measure'},{kind:'VISUAL',layer:'Report',label:'Volume card'}]};
+const qs=[{layer:'Source app',purpose:'record',object:'app.events',text:'SELECT * FROM events',result:{rows:[{units:9,event_day:'2030-04-03'}]}},
+{layer:'Model',purpose:'recreate',asset_ids:['measure'],text:'EVALUATE ROW(...)',result:{rows:[{'[Volume]':null,'[Volume_anyday]':9}]}},
+{layer:'Model',purpose:'compare',asset_ids:['measure'],text:'EVALUATE ROW(...)',result:{rows:[{'[Other_scope]':9}]}}];
+const c=d.comparisonSummary(graph,qs);assert.equal(c.model.value,null);assert.equal(c.comparable,false);
+const t=d.numberTrail(graph,qs);assert.equal(t.items.find(x=>x.layer==='Model').value,null);assert.equal(t.items.find(x=>x.layer==='Report').value,null);assert.match(t.summary,/blank/);
+const original='Bronze and Silver field values were not fetched.';
+const rows=['Bronze','Silver'].map(layer=>({layer,result:{rows:[{quantity:9,day:'2030-04-03'}]}}));
+assert.match(d.checkedLimitations([original],rows)[0],/original answer flags/);
+assert.equal(d.checkedLimitations(['The payer field was not fetched.'],rows)[0],'The payer field was not fetched.');
+assert.equal(d.checkedLimitations([original],rows.slice(0,1))[0],original);
+""".replace('SOURCE',json.dumps(str(source)))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_plain_templates_and_layer_states(self):
         source=Path(__file__).resolve().parents[1]/'apps/demo-kit/demo.js'
         script=r"""
 const assert=require('node:assert/strict'),d=require(SOURCE);
+d.setLayerBindings({layers:{'ordersops':'Source app','warehouse_gold_e1b8e1':'Gold','warehouse_silver_e1b8e1':'Silver','hn_dw':'Gold','hn_billing':'Source app','Application load fixture 20261003':'Model'}});
 const q=(layer,text,rows)=>({layer,text,result:{rows}});
 let rows=[q('ordersops','SELECT SUM(CAST([units] AS bigint)) FROM app.rows',[{total:7661}]),q('warehouse_gold_e1b8e1','SELECT SUM([units]) FROM dbo.rows',[{total:8765}]),q('warehouse_silver_e1b8e1','SELECT SUM([units]) FROM dbo.rows',[{total:7661}]),q('warehouse_silver_e1b8e1','SELECT SUM([units]) FROM dbo.rows WHERE product_id=7',[{total:1104}]),q('warehouse_gold_e1b8e1','SELECT COUNT(*) AS duplicated FROM dbo.rows',[{duplicated:46}])];
 let b=d.boxes(rows,null);assert.equal(b.Gold.value,8765);assert.equal(b.Silver.value,7661);assert.equal(b.Gold.changed,true);assert.equal(b.Bronze.checked,false);assert.equal(b.Report.checked,false);

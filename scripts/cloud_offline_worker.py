@@ -12,6 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_MODULES = (
+    'test_servicenow_channel.py',
     'test_demo_saved_replay.py',
     'test_demo_v4.py',
     'test_demo_kit.py',
@@ -47,7 +48,7 @@ TEST_MODULES = (
     'test_source_availability.py',
     'test_investigator_frontier.py', 'test_fixture_failure_scenarios.py', 'test_fixture_source_latency.py',
     'test_operational_run_selection.py', 'test_operational_intake.py', 'test_calculation_intake.py', 'test_control_meter_reporting.py',
-    'test_normal_audit.py',
+    'test_normal_audit.py', 'test_admission_policy.py', 'test_no_ticket_hardcoding.py',
     'test_worker_capture_publication.py', 'test_worker_lifecycle.py', 'test_smoke_demo_expectation.py',
     'test_streaming_tape.py', 'test_smoke_run_bound_capture.py',
     'test_connection_rotation.py', 'test_facts_ledger.py', 'test_runtime_facts_microsoft.py',

@@ -31,7 +31,7 @@ class DemoTests(unittest.TestCase):
         self.token = secrets.token_urlsafe(48)
         self.auth = TokenAuth(self.token, principal='demo-presenter', estates=['draft'])
         self.submitted = dict(text='Why 12?', estate_id='draft', requester='demo-presenter', mode='live')
-        self.runner = Runner(); config = draft(); config['enabled'] = True
+        self.runner = Runner(); config = draft(); config['enabled'] = True; config['mode'] = 'live'
         self.recording = dict(request={**self.submitted, 'mode': 'replay'}, result={'verdict': 'As designed', 'explanation': 'Saved only'}, progress=[{'phase': 'Verdict', 'label': 'Saved verdict'}])
         with patch('investigator.estate_config.validate', side_effect=deepcopy):
             self.service = DemoService(root=self.tmp.name, estates={'draft': config}, recordings=[self.recording], live_runner=self.runner)
@@ -60,9 +60,33 @@ class DemoTests(unittest.TestCase):
         self.assertNotIn(self.token,''.join(p.read_text() for p in Path(self.tmp.name).glob('*')))
 
     def test_replay_has_visible_mode_and_saved_events_never_calls_live(self):
-        _,raw=self.call('/v1/investigations',{**self.submitted,'mode':'replay'})
+        _,raw=self.call('/v1/investigations',{**self.submitted,'mode':'replay','saved_run_id':next(iter(self.service.engine.saved_runs))})
         status=json.loads(self.call(json.loads(raw)['status_url'])[1])
         self.assertEqual(status['mode'],'REPLAY'); self.assertEqual(status['progress'],self.recording['progress'])
+        self.assertEqual(self.runner.calls,[])
+
+    def test_new_wording_uses_normal_intake_and_evaluation_is_not_public(self):
+        fresh={**self.submitted,'text':'Please investigate this completely new business question.'}
+        self.assertEqual(self.call('/v1/investigations',fresh)[0],202)
+        for _ in range(100):
+            if self.runner.calls: break
+            time.sleep(.01)
+        self.assertEqual(self.runner.calls[0]['text'],fresh['text'])
+        for _ in range(100):
+            if not self.service._active: break
+            time.sleep(.01)
+        self.assertEqual(self.call('/v1/investigations',{**fresh,'mode':'evaluation'})[0],400)
+
+    def test_evaluation_only_denial_precedes_runner_admission(self):
+        self.service.estates['draft']['mode']='evaluation_only'
+        code,raw=self.call('/v1/investigations',self.submitted)
+        self.assertEqual(code,400)
+        self.assertEqual(json.loads(raw)['error'],'This estate is reserved for testing.')
+        self.assertEqual(self.runner.calls,[])
+
+    def test_replay_without_selected_saved_run_is_refused(self):
+        code,raw=self.call('/v1/investigations',{**self.submitted,'mode':'replay'})
+        self.assertEqual(code,400)
         self.assertEqual(self.runner.calls,[])
 
     def test_same_origin_and_custom_post_header_block_cross_site_requests(self):
@@ -146,8 +170,8 @@ class DemoTests(unittest.TestCase):
             rebind_capture({'identities':{'capture':{'runner_captures':[scope,scope]}}},account_url=scope['account_url'],old_prefix='prior/run',new_prefix='demo-kit/runner',run_id='demo-one')
 
     def test_round_stop_and_persistent_claims(self):
-        runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:35000000,round_start=0,admit=lambda _: {},progress=None)
-        with self.assertRaisesRegex(ValueError,'35USD'): runner.admit({},case_id='one')
+        runner=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:70000000,round_start=0,admit=lambda _: {},progress=None)
+        with self.assertRaisesRegex(ValueError,'DEMO_ADMISSION_STOP'): runner.admit({},case_id='one')
         runner.budget=lambda:0; runner.admit({},case_id='one')
         other=HarnessRunner(root=Path(self.tmp.name)/'runner',prepare=None,budget=lambda:0,round_start=0,admit=lambda _: {},progress=None)
         with self.assertRaisesRegex(ValueError,'UNCERTAIN'):other.admit({},case_id='two')

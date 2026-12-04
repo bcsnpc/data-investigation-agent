@@ -76,6 +76,8 @@ class HarnessRunner:
         self.root = Path(root); self.root.mkdir(parents=True, exist_ok=True)
         self.prepare, self.budget, self.round_start = prepare, budget, round_start
         self.admission, self.progress = admit, progress
+        from .admission_policy import deployment_limits
+        self.limits = deployment_limits('demo')
         self.lock = RLock()
         path = self.root / 'admissions.json'
         self.claims = json.loads(path.read_bytes()) if path.exists() else {}
@@ -87,12 +89,12 @@ class HarnessRunner:
             pending = sum(self.claims.values())
             # Existing $3 actual-use stop can be crossed by the final in-flight
             # call. Hold $4 conservatively; do not raise the worker's $3 stop.
-            if spent >= 35000000 or spent + pending + 4000000 > 35000000:
-                raise ValueError('DEMO_35USD_ADMISSION_STOP')
+            if spent >= self.limits.stop_microdollars or spent + pending + self.limits.forecast_microdollars > self.limits.stop_microdollars:
+                raise ValueError('DEMO_ADMISSION_STOP')
             receipt = self.admission(value)
-            self.claims[case_id] = 4000000
+            self.claims[case_id] = self.limits.forecast_microdollars
             self._claims()
-            return dict(round_spend_microdollars=spent, forecast_microdollars=4000000, shared=receipt)
+            return dict(round_spend_microdollars=spent, forecast_microdollars=self.limits.forecast_microdollars, shared=receipt)
 
     def _claims(self):
         # Never auto-release these on a restart; reconcile against the shared ledger.

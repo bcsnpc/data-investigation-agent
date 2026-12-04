@@ -1,0 +1,66 @@
+{
+  "source_commit": "07217bc1",
+  "files": [
+    {
+      "source": "infra/estates/fixture.json",
+      "target": "tests/fixtures/estate-states/fixture.json",
+      "state_count": 7,
+      "states_hash": "07572cca6c72875e8d9d6f263230d76558e8bb8be8476070ff051d0c7ebceab8",
+      "state_hashes": {
+        "inventory-baseline": "8597c71f98927938d9c1343bba15ac699efae68af6c02229e929cc0da30eb743",
+        "report-14sep": "eb89d2dc2830b6e56cb9bf89d07ea0e591802f3c1bc2e72e1747e26df0987893",
+        "report-15sep": "f6a06d75fb1f43150eb3a174d1cdc4cc9d870b36d9c2cb95e3df6acddaf38312",
+        "source-baseline": "4d250fa2f4852a0506ccea8fa738bed7a2f56121f3108c424d06340925b32390",
+        "source-gap": "234860a72941975cd48d57d178972b7084491ec548775b37998d78c62211008f",
+        "source-latency": "aa2e61cf10c5cfc8c2d6524951258c1dbdba15ebf3ffd0adc9fecb22fe8e77bf",
+        "source-unreachable": "aeed2d9954d9a85e0b76347ecf8ab17b56bfa82a2e400abb79d9239dbc83f2fd"
+      }
+    },
+    {
+      "source": "infra/estates/fixture-code-git.json",
+      "target": "tests/fixtures/estate-states/fixture-code-git.json",
+      "state_count": 7,
+      "states_hash": "07572cca6c72875e8d9d6f263230d76558e8bb8be8476070ff051d0c7ebceab8",
+      "state_hashes": {
+        "inventory-baseline": "8597c71f98927938d9c1343bba15ac699efae68af6c02229e929cc0da30eb743",
+        "report-14sep": "eb89d2dc2830b6e56cb9bf89d07ea0e591802f3c1bc2e72e1747e26df0987893",
+        "report-15sep": "f6a06d75fb1f43150eb3a174d1cdc4cc9d870b36d9c2cb95e3df6acddaf38312",
+        "source-baseline": "4d250fa2f4852a0506ccea8fa738bed7a2f56121f3108c424d06340925b32390",
+        "source-gap": "234860a72941975cd48d57d178972b7084491ec548775b37998d78c62211008f",
+        "source-latency": "aa2e61cf10c5cfc8c2d6524951258c1dbdba15ebf3ffd0adc9fecb22fe8e77bf",
+        "source-unreachable": "aeed2d9954d9a85e0b76347ecf8ab17b56bfa82a2e400abb79d9239dbc83f2fd"
+      }
+    },
+    {
+      "source": "infra/estates/fixture-lineage-proposer.json",
+      "target": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+      "state_count": 7,
+      "states_hash": "07572cca6c72875e8d9d6f263230d76558e8bb8be8476070ff051d0c7ebceab8",
+      "state_hashes": {
+        "inventory-baseline": "8597c71f98927938d9c1343bba15ac699efae68af6c02229e929cc0da30eb743",
+        "report-14sep": "eb89d2dc2830b6e56cb9bf89d07ea0e591802f3c1bc2e72e1747e26df0987893",
+        "report-15sep": "f6a06d75fb1f43150eb3a174d1cdc4cc9d870b36d9c2cb95e3df6acddaf38312",
+        "source-baseline": "4d250fa2f4852a0506ccea8fa738bed7a2f56121f3108c424d06340925b32390",
+        "source-gap": "234860a72941975cd48d57d178972b7084491ec548775b37998d78c62211008f",
+        "source-latency": "aa2e61cf10c5cfc8c2d6524951258c1dbdba15ebf3ffd0adc9fecb22fe8e77bf",
+        "source-unreachable": "aeed2d9954d9a85e0b76347ecf8ab17b56bfa82a2e400abb79d9239dbc83f2fd"
+      }
+    },
+    {
+      "source": "config/estates/practice-fixture.json",
+      "target": "tests/fixtures/estate-states/practice-fixture.json",
+      "state_count": 8,
+      "states_hash": "b7473680ca1c9fd9b7387e1816d46b5202d27fc6a3401835532967cf9d8ca35c",
+      "state_hashes": {
+        "inventory-baseline": "8597c71f98927938d9c1343bba15ac699efae68af6c02229e929cc0da30eb743",
+        "report-14sep": "eb89d2dc2830b6e56cb9bf89d07ea0e591802f3c1bc2e72e1747e26df0987893",
+        "report-15sep": "f6a06d75fb1f43150eb3a174d1cdc4cc9d870b36d9c2cb95e3df6acddaf38312",
+        "source-baseline": "4d250fa2f4852a0506ccea8fa738bed7a2f56121f3108c424d06340925b32390",
+        "source-gap": "234860a72941975cd48d57d178972b7084491ec548775b37998d78c62211008f",
+        "source-latency": "aa2e61cf10c5cfc8c2d6524951258c1dbdba15ebf3ffd0adc9fecb22fe8e77bf",
+        "source-unreachable": "aeed2d9954d9a85e0b76347ecf8ab17b56bfa82a2e400abb79d9239dbc83f2fd",
+        "round-ten-visuals": "0f7211f9b13301de7daa96ef7eff15dc5344cf497984a9a5b96468ee292b2085"
+      }
+    }
+  ]
+}

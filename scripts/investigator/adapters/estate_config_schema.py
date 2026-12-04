@@ -13,6 +13,7 @@ LIMITS = _object({name: CAP for name in ('requests_per_ticket', 'requests_per_da
     'microdollars_per_ticket', 'microdollars_per_day', 'microdollars_per_month')})
 SCHEMA = _object({
     'version': {'const': 'estate-config/1'}, 'id': IDENTIFIER, 'name': TEXT,
+    'mode': {'enum':['live','evaluation_only','disabled']},
     'enabled': FLAG, 'status': {'enum': ['DRAFT', 'CONFIGURED', 'SMOKE_ONLY', 'READY_SEALED_TEST']},
     'references': _object({key: TEXT for key in ('tenant', 'subscription', 'resource_group')}),
     'connectors': {'type': 'array', 'minItems': 1, 'items': _object({
@@ -36,4 +37,4 @@ SCHEMA = _object({
     # Existing adapter-owned manifest is the sole native-address/credential binding.
     # The outer connector and layer lists reference it; they never override it.
     'installation': {'type': ['object', 'null']},
-}, optional=('connections',))
+}, optional=('connections','mode'))
