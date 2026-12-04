@@ -277,6 +277,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
         self.refresh_tools()
         if name not in self.schemas:raise ValueError('UNKNOWN_TOOL')
         if name=='submit_finding':
+            from .delivery_repair_context import protect_target_repair
+            protect_target_repair(args, self.state.get('rejected_delivery'))
             from .delivery_references import reformat,calculation_measure
             path=self.context.get('path',{})
             definition_measure=calculation_measure(self.context,args)
@@ -403,6 +405,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
         calls=[b for b in response.get('content',[]) if b.get('type')=='tool_use']
         if len(calls)!=1 or calls[0].get('name')!='repair_delivery':raise ValueError('DELIVERY_REPAIR_STRUCTURED_RESULT_REQUIRED')
         repaired=calls[0]['input']
+        from .delivery_repair_context import protect_target_repair, repair_context
+        protect_target_repair(repaired, repair_context(args, reason))
         self.schemas['submit_finding'].validate(repaired)
         from .conclusion_contract import validate
         if self.context.get('conclusion_contract')=='question-first-v1':validate(repaired,self.case_view())
@@ -691,6 +695,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                         self.evidence(result);is_error=True
                         if name in ('submit_finding','ask_user_choice'):
                             self.record_delivery_rejection(message,draft=args)
+                            result['repair_context']=deepcopy(self.state['rejected_delivery'])
                     self.state['pending']=None
                     results.append({'type':'tool_result','tool_use_id':call['id'],
                                     'content':canonical(result),'is_error':is_error})
@@ -719,6 +724,11 @@ that detailed timeline undecided rather than inventing a source-history cause.
         native query. Count identical failed drafts separately from revisions;
         both the total submission and model-only repair bounds still apply.
         """
+        from .delivery_repair_context import repair_context
+        # A failed attempt to weaken a target repair must not replace the
+        # original draft we are protecting.
+        if reason != 'TARGET_REPAIR_MUST_PRESERVE_CAUSE_AND_CITATIONS' or not self.state.get('rejected_delivery'):
+            self.state['rejected_delivery']=repair_context(draft, reason)
         frontier=digest([q['id'] for q in self.queries.records])
         prior=self.state.get('delivery_rejection_frontier')
         attempts=self.state.get('delivery_rejection_attempts',0)+1 if prior==frontier else 1
@@ -756,7 +766,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
         return self.run()
 
     def finish(self):
-        outcome=deepcopy(self.state['outcome'])
+        from .delivery_repair_context import pending_handoff
+        outcome=pending_handoff(self.state['outcome'], self.state.get('rejected_delivery'))
         from .terminal_findings import attach
         outcome=attach(outcome,queries=self.queries.records,context=self.context)
         if (self.context.get('conclusion_contract')=='question-first-v1'
@@ -782,12 +793,14 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 else:
                     outcome['status']='UNRESOLVED'
                     outcome['evaluator_unresolved']=str(error)
+        outcome=pending_handoff(outcome, self.state.get('rejected_delivery'))
         outcome['case']=self.case_view()
         if outcome['status']!='ANSWERED':
             measured={q['layer'] for q in self.queries.records if q['status']=='SUCCEEDED'}
             remaining=sorted(set(self.queries.layers)-measured)
             outcome['handoff']={**self.case_view(),'stopping_point':outcome.get('stop',outcome.get('question')),
                                 'investigation_report':deepcopy(outcome.get('investigation_report',{})),
+                                **({'rejected_delivery':deepcopy(outcome['rejected_delivery'])} if outcome.get('rejected_delivery') else {}),
                                 'ruled_out':deepcopy(outcome.get('ruled_out',[])),
                                 'next_checks':['Check the unread layer '+name+'.' for name in remaining]
                                               +['Review '+q['id']+': '+q['error'] for q in self.queries.records if q['status']=='ERROR']}
