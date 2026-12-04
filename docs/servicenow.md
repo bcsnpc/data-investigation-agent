@@ -218,3 +218,7 @@ Teardown is prepared and has not been run. With processing disabled and active r
 4. `-RemoveStagingCallback` removes only the exact ServiceNow staging callback. Keep it while the staging label remains in use; do not remove the Teams callback.
 
 The exposed OAuth client secret must be rotated by the owner using the hidden-prompt helper; see `docs/owner-actions.md`. It has not been copied into this repository.
+
+## Owner-approved ServiceNow budget increase — 4 December 2026
+
+The owner approved $10 more for the ServiceNow channel. Its admission stop increases from $8 to $18 and its cap from $10 to $20, retaining the $2 margin. Forecast remains $4 and the per-ticket limit remains $3. Existing committed spend is $4.931191; no ledger or reservation is reset. Demo/Teams limits, shared cash protection, permissions and the portal revision are unchanged. This does not retry the incident that failed report resolution.

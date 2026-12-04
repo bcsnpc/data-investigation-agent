@@ -408,7 +408,9 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         await self.app.poll(await self.store.incident('b'*32))
         self.assertEqual(self.store.spent,Decimal('9'));self.assertFalse(self.store.reservations)
     async def test_budget_includes_reservations(self):
-        self.store.spent=Decimal('4.01');r=await self.start()
+        limits=channel.deployment_limits('servicenow')
+        self.store.spent=Decimal(limits.stop_microdollars-limits.forecast_microdollars)/1000000+Decimal('0.01')
+        r=await self.start()
         self.assertFalse(self.api.submissions);self.assertEqual(r['phase'],'attention')
     async def test_progress_at_most_three(self):
         r=await self.start()
