@@ -85,3 +85,5 @@ Both admitted the owner's previously unseen wording without a text allow-list, t
 The ServiceNow answer reconciled upstream 7,661 to Gold/model/report 8,765, attributing the extra 1,104 units to duplicated product-rate versions. The portal had relevant evidence but did not deliver that cause. This investigation-quality difference is retained for follow-up; no prompt, evaluator or reasoning repair was made during these checks.
 
 Runtime images are recorded in `docs/no-hardcoding-verification.json`. Screenshots and full retained smoke results are local under `.local/no-hardcoding/`; no secrets or plaintext sealed answers were added. Main traffic remains on `dia-demo-web--no-hardcoding-1203`; both channel revisions use the same suffix and the main API. No merge or tag.
+
+Post-check ServiceNow ledger readback: committed USD4.931191. With the unchanged USD8 stop and USD4 admission forecast, the next ServiceNow live run will be refused (USD0.931191 short of the forecast). No cap was raised or reservation reset. A further live ServiceNow run needs an owner-approved budget change.
