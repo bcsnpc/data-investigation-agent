@@ -33,6 +33,10 @@ Correction-pass implementation: all 29 state definitions across four configs mov
 
 Focused correction checks: 57 tests passed, followed by 14 acceptance/display tests including exact migration hashes and arbitrary renamed display bindings. No live changes or model calls. Final full-suite, eight-shard and deployment results remain pending.
 
+Additional qualification: 208 saved results passed explicit API replay admission and returned unchanged (none missing request metadata); 38 saved native outcomes retained classifications and recorded delivery-contract results; 152 demo tests passed. These are offline saved-evidence checks, not new model answers. The shared structured-call execution ceiling also reads deployment configuration now, retaining the approved three-dollar value; the deployed frozen worker remains unchanged. Earlier full-suite runs found stale error-name assertions, corrected without relaxing their budget-refusal checks.
+
+Estate validation distinction: the configuration/schema checks pass in tests. Running `dia estate validate` without the required discovery snapshot correctly refuses `DISCOVERY_INCOMPLETE`; this is not new readiness proof and the requirement was not bypassed. Deployment retains the installed catalog and existing access.
+
 Teams now calls the same metadata-based report resolver as the portal and ServiceNow. Saved matching only offers an explicit saved/live choice. Authentication allow-lists remain: they authorize people and service identities, not ticket wording.
 
 Budgets are validated integer microdollars in config/deployment/admission.json. Demo stop remains 70 dollars, protected credit 8 dollars, conservative admission forecast 4 dollars and per-ticket limit 3 dollars. The demo cap field equals the existing effective 70-dollar hard admission bound; this grants no additional spend. ServiceNow retains forecast4/stop8/cap10. Teams retains forecast3.25/stop8/cap10. No ledger reset or permission expansion.
