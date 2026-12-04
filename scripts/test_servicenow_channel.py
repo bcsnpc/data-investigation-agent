@@ -54,6 +54,18 @@ class ServiceIdentityTests(unittest.TestCase):
 
 
 class APIPortTests(unittest.IsolatedAsyncioTestCase):
+    async def test_replay_without_start_time_has_no_invented_date(self):
+        import httpx
+        async def handler(request):
+            return httpx.Response(200, json={'investigations':[
+                {'id':i,'status':'COMPLETED','estate':'test','ticket_text':'A question','started_at':None}
+                for i in ('saved1','saved2')]})
+        async def token(): return 'test-token'
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            api=api_transport.API('https://example.test',token,client=client)
+            result=await api.saved('A question','test',{'tenant_id':'t','object_id':'u'})
+        self.assertEqual(result,{'case_id':'saved1','date':'unknown date'})
+
     async def test_summary_description_blank_line_matches_saved_ticket(self):
         import httpx
         async def handler(request):

@@ -56,7 +56,7 @@ class API:
         rows = [r for r in value.get('investigations', [])
                 if r.get('status') == 'COMPLETED' and r.get('estate') == estate
                 and normalize(r.get('ticket_text', '')) == normalize(text)]
-        rows.sort(key=lambda r: r.get('started_at', ''), reverse=True)
+        rows.sort(key=lambda r: r.get('started_at') or '', reverse=True)
         if not rows: return None
         row = rows[0]
-        return {'case_id': identity(row['id']), 'date': row.get('started_at', '')}
+        return {'case_id': identity(row['id']), 'date': row.get('started_at') or 'unknown date'}
