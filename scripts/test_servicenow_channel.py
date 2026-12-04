@@ -8,7 +8,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, AsyncMock
 import time
 import shutil
 
@@ -54,6 +54,36 @@ class ServiceIdentityTests(unittest.TestCase):
 
 
 class APIPortTests(unittest.IsolatedAsyncioTestCase):
+    async def test_report_lookup_retries_timeouts_only(self):
+        import httpx
+        calls=[]
+        async def handler(request):
+            calls.append(request.url.path)
+            if len(calls)<3: raise httpx.ReadTimeout('private details',request=request)
+            return httpx.Response(200,json={'estate_id':'test'})
+        async def token(): return 'test-token'
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            api=api_transport.API('https://example.test',token,client=client)
+            with patch.object(api_transport.asyncio,'sleep',new_callable=AsyncMock):
+                self.assertEqual(await api.resolve_report('question',{'tenant_id':'t','object_id':'u'}),{'estate_id':'test'})
+        self.assertEqual(calls,['/v1/resolve-report']*3)
+
+    async def test_lookup_exhaustion_is_safe_and_submit_never_retries(self):
+        import httpx
+        calls=[]
+        async def handler(request):
+            calls.append(request.url.path)
+            raise httpx.ReadTimeout('private details',request=request)
+        async def token(): return 'test-token'
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            api=api_transport.API('https://example.test',token,client=client)
+            with patch.object(api_transport.asyncio,'sleep',new_callable=AsyncMock):
+                with self.assertRaisesRegex(TimeoutError,'^DIA_REPORT_LOOKUP_TIMEOUT$'):
+                    await api.resolve_report('question',{'tenant_id':'t','object_id':'u'})
+            with self.assertRaises(httpx.ReadTimeout):
+                await api.submit({}, {'tenant_id':'t','object_id':'u'})
+        self.assertEqual(calls,['/v1/resolve-report']*3+['/v1/investigations'])
+
     async def test_replay_without_start_time_has_no_invented_date(self):
         import httpx
         async def handler(request):
@@ -412,6 +442,13 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.store.spent=Decimal(limits.stop_microdollars-limits.forecast_microdollars)/1000000+Decimal('0.01')
         r=await self.start()
         self.assertFalse(self.api.submissions);self.assertEqual(r['phase'],'attention')
+    async def test_report_timeout_handoff_explains_no_run_started(self):
+        with patch.object(self.api,'resolve_report',new_callable=AsyncMock,side_effect=TimeoutError('DIA_REPORT_LOOKUP_TIMEOUT')):
+            r=await self.start()
+        self.assertEqual(r['phase'],'attention')
+        self.assertFalse(self.api.submissions)
+        self.assertFalse(self.store.reservations)
+        self.assertIn('No investigation was started',str(self.snow.writes))
     async def test_progress_at_most_three(self):
         r=await self.start()
         self.api.state['progress']=[{'phase':p,'sentence':'Captured finding'} for p in ('Pick target','Finding','Checks','Query')]*10

@@ -1,5 +1,7 @@
 """Service-client port to the existing DIA API; no worker or estate access."""
 import re
+import asyncio
+import httpx
 from urllib.parse import urlsplit, urlencode
 
 
@@ -38,7 +40,15 @@ class API:
         return await self.call('POST', '/v1/investigations', caller, body)
 
     async def resolve_report(self, text, caller, selection=''):
-        return await self.call('POST', '/v1/resolve-report', caller, {'text': text, 'selection': selection})
+        # Metadata lookup only: it never submits a ticket or creates a worker.
+        # Do not apply these retries to submit, reply or journal writes.
+        for attempt in range(3):
+            try:
+                return await self.call('POST', '/v1/resolve-report', caller, {'text': text, 'selection': selection})
+            except httpx.TimeoutException:
+                if attempt == 2:
+                    raise TimeoutError('DIA_REPORT_LOOKUP_TIMEOUT') from None
+                await asyncio.sleep(2 * (attempt + 1))
 
     async def status(self, case, caller):
         return await self.call('GET', '/v1/investigations/' + identity(case), caller)
