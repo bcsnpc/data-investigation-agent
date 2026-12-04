@@ -412,6 +412,19 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(shutil.which('node'), 'Node display renderer tested separately; absent from worker image')
 class RendererTests(unittest.TestCase):
+    def test_actual_api_cost_and_conversation_total_are_preserved(self):
+        for result, expected in [({'cost':{'charged_microdollars':844087}},.844087),
+                                 ({'conversation_cost_microdollars':1161252,'cost':{'charged_microdollars':2}},1.161252),
+                                 ({'cost':{'charged_microdollars':0}},0)]:
+            value=renderer.Renderer().final({'mode':'live'},result,'https://portal.example.test')
+            self.assertEqual(value['cost'],expected)
+            self.assertIn(f'${expected:.6f}',value['engineer'])
+
+    def test_missing_or_invalid_cost_does_not_release_reservation(self):
+        for result in [{},{'cost':{'charged_microdollars':-1}},{'cost':{'charged_microdollars':'unknown'}}]:
+            value=renderer.Renderer().final({'mode':'live'},result,'https://portal.example.test')
+            self.assertIsNone(value['cost'])
+
     def test_evidence_preserves_named_values_without_guessing_the_measure(self):
         result={'verdict':'UNRESOLVED','display':{'queries':[{'layer':'Gold','object':'movement_values',
             'rows':[{'units_sum':1420,'record_count':19}]}]}}

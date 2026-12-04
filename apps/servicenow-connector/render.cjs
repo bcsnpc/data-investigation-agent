@@ -18,6 +18,9 @@ function queryResult(q) {
 }
 function final(state, result, link) {
   const d=result.display||{}, sections=ui.sections(result), answer=ui.answerContent(result);
+  const micro=result.conversation_cost_microdollars??result.cost?.charged_microdollars;
+  const recorded=micro!=null?micro/1000000:d.cost_usd;
+  const cost=typeof recorded==='number'&&Number.isFinite(recorded)&&recorded>=0?recorded:null;
   const verdict=String(result.verdict||result.classification||'UNRESOLVED').toUpperCase().replaceAll(' ','_');
   const label=({DEVIATION:'Deviation',AS_DESIGNED:'As designed',UNRESOLVED:'Unresolved'})[verdict]||'Unresolved';
   const route=ui.routing(sections.routing), queries=d.queries||result.evidence||[];
@@ -30,10 +33,10 @@ function final(state, result, link) {
     ({matches:'matches',changed:'changed here',carry:'carries the change'})[n.state]||'checked'].join(' | ')),
     ...answer.lead.map(plain),...evidence,...answer.allLimits.map(plain)];
   if(state.elapsed_seconds!=null)lines.push(ui.fmt(state.elapsed_seconds)+' seconds');
-  if(d.cost_usd!=null)lines.push('$'+ui.fmt(d.cost_usd));
+  if(cost!=null)lines.push('$'+cost.toFixed(6));
   if(queries.length)lines.push(ui.plural(queries.length,'query'));
   lines.push(link);
-  return {verdict,routing:route,customer:bound(customer),engineer:bound(lines.join('\n')),cost:d.cost_usd??null};
+  return {verdict,routing:route,customer:bound(customer),engineer:bound(lines.join('\n')),cost};
 }
 function question(q) {
   const rows=[plain(q.text)];let index=0;
