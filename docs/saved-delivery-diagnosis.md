@@ -33,7 +33,7 @@ Read existing `captures/demo-kit/runner/` records only. Each manifest seal and d
 | Q6 Silver sum: 7,661 | Q6 Bronze sum 7,661; rows 360 |
 | Q7 Silver rate counts: product 7 has 2, other products 1 | Q7 Gold product 7 / rate version 2: 1,104 units, 46 rows |
 | Q8 Gold product 7 grouped by rate version: each version 1,104 units, 46 rows | Q8 model scalar 8,765, through candidate-check tool after the first delivery rejection |
-| Q9 Silver product 7 sum: 1,104 | — |
+| Q9 Silver product 7 sum: 1,104 | â€” |
 
 Exact executed/proposed query text and result rows are in `scripts/fixtures/saved-delivery-target-traces.json`. Both fetched notebook definition reference `case-evidence:0a4898bbbc7b513df5e5e206aab400f2e9ac816772cdddaa3c212bea42df209f`, visual reference `case-evidence:1829310b25820816af52cf83540c4f672dee6b0bb102c3c4c834903baa8fcb14`, and measure reference `case-evidence:232414aa4bd2459005cb73ac672f4d01c8ce6482f01c48e0326a84d1b7ef699d`.
 
