@@ -4,7 +4,7 @@
 
 Live acceptance is complete. The final connector is deployed and healthy; no further live acceptance calls are planned. Historical checkpoints below describe earlier states and are superseded by this section.
 
-Instance: https://dev463539.service-now.com, **Brazil**, native build `glide-brazil-08-25-2026__patch1-hotfix1-10-10-2026`. The enabled channel uses the existing DIA API and practice estate. Engine, prompts, evaluator, worker image and Teams image are unchanged.
+Instance: https://dev463539.service-now.com, **Brazil**, native build `glide-brazil-08-25-2026__patch1-hotfix1-10-10-2026`. The channel uses the existing DIA API. Report-based routing supports the enabled Practice and HealthNet installations; see the deployment status below. Engine, prompts, evaluator, worker image and Teams image are unchanged.
 
 ### Using it
 
@@ -162,13 +162,27 @@ Teardown preparation: `scripts/servicenow-teardown.ps1 -PrepareNativeTeardown` e
 
 The caller remains restricted to `leelamounika14@gmail.com` (native ServiceNow admin caller email). Add callers only through reviewed `routing.json` mappings. Runtime uses `dia.integration` OAuth, never the setup admin password. Native replies are accepted only from the incident caller. Assignment routes are the exact recorded Data Engineering, Business owner and Platform groups; As designed does not auto-resolve by default.
 
-### Report routing update (3 December, deployment pending)
+### Report routing update (3 December)
 
 The previous connector always submitted to Practice; the portal recognized estate names or exact saved examples. The new channel-only resolver uses report names from the already installed catalog. It selects an enabled estate only when matching reports identify one estate. Same-estate report ambiguity remains with the existing target checks. Cross-estate or unknown reports produce a report-name clarification before admission; there is no default-to-Practice fallback. No model call or estate query is used to route.
 
 Both authenticated browser and ServiceNow use `POST /v1/resolve-report`. Its response contains only report names, an estate display label and opaque choices, or the resolved estate/report. It changes no state. ServiceNow stores the choice per incident, accepts a numbered choice or a free-text report name, then performs the existing saved-answer/live flow. Existing incidents preserve their selected estate. The portal hides the technical estate selector and asks for a report only when needed. A choice never auto-submits.
 
 The web overlay applies a checked patch to the immutable qualified portal assets, rather than replacing them with older branch files. Engine, prompts, worker image, permissions, caller allow-list and budget limits remain unchanged. Deployment requires a zero-traffic staging revision and the existing sign-in, saved investigation, replay and service checks before promotion. Rollback point at preparation: `dia-demo-web--servicenow-cost-1203`.
+
+Portal deployment: `dia-demo-web--report-routing-1203` now serves 100% of main traffic, image `sha256:8b0e2c5ded6955b2305721b88b58f09519d0d1f9776cdcf3defad439bef6d25b`, source `468bd35e`. Its full suite passed 6,387 tests with 62 skipped; all eight image shards passed (workflow47245365100). The Teams `staging` label remains on `dia-demo-web--teams-budget70`; the ServiceNow staging label points to the promoted revision.
+
+Staging and main checks: authenticated session200, saved Coastal investigation rendered, labelled replay completed, report prompt rendered with estate selector hidden, and the connector's managed identity accessed routing and its saved result. The HealthNet submit payload was intercepted in the browser and verified without launching a run. Selecting a report generated zero submissions until Submit. All 15 installed report names routed correctly from existing metadata. An unknown report asks instead of defaulting. The Teams bot's own identity read its three history entries through its unchanged endpoint. Screenshots: `.local/servicenow/screens/report-routing-*.png`. New AI spend: $0; no business-data reads.
+
+Replays used only saved evidence: staging `e529fcef19f74026a6df6f1acb3efca2`, main `022d254ad3fb43558f856626b7f614bc`, both COMPLETED / REPLAY. Local replay content checks passed for all 208 saved captures. Focused routing/channel/auth/teardown checks: 70 passed.
+
+Connector deployment: `dia-servicenow-connector--report-routing-1203`, image `sha256:1bd4a9194c60f280f931acc805fb0e925727aa13d57ee8c57fea9752118c472d`, source `102cd45b`. Final qualification47246751875 passed 6,387 tests with 62 skipped and all eight shards green. Publish47246756342 succeeded. Azure readback confirms this is the latest ready revision and provisioning succeeded. Its runtime settings, managed identity, native processing switch and budgets are unchanged. All four existing incidents were complete before rollout. Previous connector image for rollback: `sha256:6edd5489fcdadf83b867f3efdd3d7592ea038381b81494fb3a24eb1365e4237d` (`actual-cost-1203`).
+
+Post-deployment `/health` returned200 with ready/processing enabled. A smoke check inside the new container used its installed Channel and API classes and its own managed identity against the real report-routing endpoint. Direct HealthNet routing, unknown-report clarification before admission, and a free-text HealthNet reply all passed. Investigation submission, journals and budget reservation were mocked in memory: zero real submissions, zero incident writes, zero model calls. Azure exec disconnected once; reconnecting and transferring the probe in a shorter form succeeded. No service setting was changed for the probe.
+
+For a ticket, write the report name in the summary or description. If DIA asks which report, reply with the displayed number or its name. No estate ID is required. The original ticket is preserved, and the caller's report clarification selects routing before any live admission.
+
+Immediate portal rollback: set main traffic to `dia-demo-web--servicenow-cost-1203` (100%) and `dia-demo-web--report-routing-1203` (0%), preserving the Teams `staging` label and ServiceNow `servicenow-staging` label. The original cost revision is retained. Full channel teardown separately restores the original pre-ServiceNow portal and now records the report-routing revision among its own revisions; do not use teardown for a routine traffic rollback.
 
 Pause by applying `infra/servicenow/set-processing.js` with its checked-in `enabled=false`. It verifies the endpoint, disables new outbound events and disables the wake-up schedule. Reconcile active runs before disabling the connector or tearing down state. Do not delete their journals or captures. Re-enable only after checking API readiness and budgets, using `enabled=true` and native readback. Native cost observations expire after 24 hours: refresh through the real Azure cost query and stage the resulting config, never merely edit a timestamp.
 
