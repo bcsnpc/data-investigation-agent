@@ -436,6 +436,29 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.store.records['b'*32]['phase'],'attention')
         self.assertIn('b'*32,self.store.reservations)
 
+    async def test_admission_refusal_retains_link_and_releases_only_proven_zero(self):
+        self.api.state = {'status':'FAILED','error':'ADMISSION_REFUSED'}
+        async def result(*args):
+            return {'worker_started':False,'admission_reason':'ONLY_ALREADY_GRADED_TICKETS',
+                    'message':'Untrusted text must not be displayed'}
+        self.api.result = result
+        record = await self.start()
+        self.assertEqual(record['case_id'], 'e'*32)
+        self.assertEqual(record['phase'], 'attention')
+        self.assertNotIn('b'*32, self.store.reservations)
+        notes = '\n'.join(x[1].get('work_notes','') for x in self.snow.writes.values())
+        self.assertIn('approved demo ticket list', notes)
+        self.assertIn('e'*32, notes)
+        self.assertNotIn('Untrusted', notes)
+        self.assertNotIn('started investigating', notes)
+
+    async def test_unknown_refusal_does_not_release_reservation(self):
+        self.api.state = {'status':'FAILED','error':'ADMISSION_REFUSED'}
+        async def result(*args): return {'worker_started':False,'admission_reason':'UNKNOWN'}
+        self.api.result = result
+        await self.start()
+        self.assertIn('b'*32, self.store.reservations)
+
 
 @unittest.skipUnless(shutil.which('node'), 'Node display renderer tested separately; absent from worker image')
 class RendererTests(unittest.TestCase):

@@ -8,6 +8,7 @@ from investigator.adapters.demo_cloud_transport import CloudTransport
 from investigator.adapters.demo_cloud_captures import Captures
 from investigator.demo_cloud_auth import EntraIdentity,cloud_facade
 from investigator.demo_cloud_service import CloudService
+from investigator.demo_admission_reporting import AdmissionReporting
 from investigator.investigation_api import signature
 from demo_cloud_installation import install,restore
 
@@ -16,6 +17,8 @@ class Server(ThreadingMixIn,WSGIServer):daemon_threads=True
 class Quiet(WSGIRequestHandler):
     def log_message(self,*args):pass
 
+class ReportingService(AdmissionReporting, CloudService):
+    pass
 
 def build(settings, *, transport=None):
     transport=transport or CloudTransport.managed_identity(client_id=settings['identity_client_id'],
@@ -32,7 +35,7 @@ def build(settings, *, transport=None):
         materializer_source=(base/'scripts/investigator/demo_cloud_inputs.py').read_text(encoding='utf8'))
     estates=manifest['estates']
     def read_case(row):return restore(row,controls=controls,captures=captures,estates=estates,image_tag=manifest['cloud']['image_tag'])
-    service=CloudService(root=root/'cases',history=history,read_saved_case=read_case,
+    service=ReportingService(root=root/'cases',history=history,read_saved_case=read_case,
         recording_references=references,controls=controls,estates=estates,recordings=recordings,
         live_runner=runner if settings.get('live_enabled') else None,
         authorized_demo_estates=manifest['authorized_demo_estates'])

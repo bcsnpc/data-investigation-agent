@@ -7,6 +7,16 @@ from decimal import Decimal
 
 TERMINAL = {'FAILED', 'STOPPED', 'CANCELLED', 'INTERRUPTED'}
 PROGRESS = {'Pick target': 'target', 'Finding': 'change', 'Checks': 'checks'}
+ADMISSION_MESSAGES = {
+    'ONLY_ALREADY_GRADED_TICKETS': 'This wording is not in the approved demo ticket list. Ask the demo owner to approve it before retrying.',
+    'DEMO_70USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
+    'DEMO_35USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
+    'DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST': 'Available AI credit is reserved or insufficient for another investigation.',
+    'DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST': 'The shared AI budget has insufficient room for another investigation.',
+    'DEMO_SHARED_PHYSICAL_HEADROOM': 'The shared query allowance has insufficient room for another investigation.',
+    'RUNNER_PLATFORM_COST_OBSERVATION_STALE': 'The deployment cost check needs refreshing before another investigation can start.',
+    'DEMO_RUN_ACTIVE_OR_UNCERTAIN_RECONCILE_FIRST': 'Another investigation is active or needs reconciliation before this one can start.',
+}
 
 
 class Channel:
@@ -121,6 +131,10 @@ class Channel:
         response = await self.dia.submit(body, record['caller'])
         record.update(case_id=response['case_id'], phase='running')
         await self.store.save(record)
+        state = await self.dia.status(record['case_id'], record['caller'])
+        if state['status'] in TERMINAL:
+            await self.poll(record)
+            return
         await self.snow.write(record['incident_id'], {'work_notes': 'DIA started investigating\n' + self.link(record),
                               'state': 'in_progress'}, key='started:' + record['case_id'])
 
@@ -131,6 +145,12 @@ class Channel:
         if record.get('phase') in ('complete', 'attention'): return
         state = await self.dia.status(record['case_id'], record['caller'])
         if state['status'] in TERMINAL:
+            if state.get('error') == 'ADMISSION_REFUSED':
+                result = await self.dia.result(record['case_id'], record['caller'])
+                if result.get('worker_started') is False and result.get('admission_reason') in ADMISSION_MESSAGES:
+                    await self.store.settle(record['incident_id'], Decimal('0'))
+                    await self.fail(record, 'DIA did not start. ' + ADMISSION_MESSAGES[result['admission_reason']])
+                    return
             await self.fail(record, 'The investigation did not finish. This is not an answer to the question.'); return
         if state['status'] == 'CLARIFYING':
             question = state['question']

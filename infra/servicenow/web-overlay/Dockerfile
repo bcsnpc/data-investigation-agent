@@ -6,5 +6,6 @@ COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_cloud_auth.py /app/sc
 COPY --chown=10001:10001 apps/servicenow-connector/service_identity.py /app/scripts/investigator/demo_service_identity.py
 COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_cloud_web.py /app/scripts/demo_cloud_web.py
 COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_report_routing.py /app/scripts/investigator/demo_report_routing.py
+COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_admission_reporting.py /app/scripts/investigator/demo_admission_reporting.py
 COPY --chown=10001:10001 infra/servicenow/web-overlay/patch_report_ui.py /tmp/patch_report_ui.py
 RUN python /tmp/patch_report_ui.py
