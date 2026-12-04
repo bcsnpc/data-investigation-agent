@@ -9595,6 +9595,15 @@
     "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
   },
   {
+    "file": "docs/no-hardcoding.md",
+    "line": 85,
+    "matches": [
+      "7,661",
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
     "file": "docs/oracle-amendment-a1.md",
     "line": 7,
     "matches": [
@@ -27934,7 +27943,7 @@
   },
   {
     "file": "scripts/test_admission_policy.py",
-    "line": 36,
+    "line": 37,
     "matches": [
       "saved_intake"
     ],
@@ -27942,7 +27951,7 @@
   },
   {
     "file": "scripts/test_admission_policy.py",
-    "line": 37,
+    "line": 38,
     "matches": [
       "qualified_text"
     ],
@@ -27950,7 +27959,7 @@
   },
   {
     "file": "scripts/test_admission_policy.py",
-    "line": 38,
+    "line": 39,
     "matches": [
       "saved_intake"
     ],

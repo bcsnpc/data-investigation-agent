@@ -1,6 +1,6 @@
-# Admission policy change (qualification in progress)
+# Admission policy and deployment audit
 
-Branch: no-hardcoding. Base commit: `07217bc1` (servicenow-connector), fast-forwarded before implementation. The deployed portal files from `06e5a8b6` and Teams files from `9d4b311a` were imported because the deployed components do not share one branch head. PR #445 targets demo-kit. No deployment or live smoke has happened yet.
+Branch: no-hardcoding. Base commit: `07217bc1` (servicenow-connector), fast-forwarded before implementation. The deployed portal files from `06e5a8b6` and Teams files from `9d4b311a` were imported because the deployed components do not share one branch head. PR #445 targets demo-kit. Offline qualification and staged deployment are complete; the two approved live checks finished (results below).
 
 ## Completed source audit, before the correction pass
 
@@ -43,6 +43,45 @@ Budgets are validated integer microdollars in config/deployment/admission.json. 
 
 The literal inventory records file, line, match and disposition in no-hardcoding-literal-inventory.json. Generic verdict enums are not expected answers; numeric validator bounds and deployment budgets are not ticket expectations. The build guard checks known ticket identifiers/expected totals, full business-ticket prose, and removed content-selected configuration keys in runtime policy, routing, engine and estate configuration. It does not decrypt sealed answers. Documentation, grading/evaluation fixtures and regression assertions remain separate from live admission.
 
-Literal inventory: 3,302 matching lines, zero runtime violations after removal. Each retained match has a file/line and disposition in the JSON inventory.
+Final literal inventory: 3,310 matching lines, zero runtime violations after removal. Each retained match has a file/line and disposition in the JSON inventory.
 
 Verified so far:208 saved presentation replays;22 browser tests;55 ServiceNow channel tests;34 Teams tests;7 report routing tests. All used zero AI calls and zero estate reads. Further tests and deployment results will be appended after completion.
+
+Final qualification at 051164b0: CI47261334655 passed all eight offline image shards and the complete repository suite (6,508 passed,64 skipped). Published channel runtime source9523d680 differs from that tested commit only in documentation, an explicit replay-check helper and the corrected budget-error test assertion. Web revision dia-demo-web--no-hardcoding-1203 staged at zero traffic; promotion and live checks pending. Frozen worker images unchanged.
+
+Deployment: web revision no-hardcoding-1203 passed staging and main authentication, unauthenticated401, saved-result rendering and explicit Replay checks. Actual Teams and ServiceNow managed-identity session/history calls returned200 on both hosts. Promoted100%; rollback remains dia-demo-web--admission-report-1203b. Teams and ServiceNow revisions no-hardcoding-1203 are Healthy; both API endpoints now use main. ServiceNow readiness true and processing enabled. Teams has no /health route (404 is not a readiness assertion); native revision health and authenticated service calls are the checks. Portal owner-wording run5bea5d11ae504ccab5416ca6de974f85 asked which report; operator selected Inventory Health e1b8e1 from the real choices, as identified in docs/demo-new-tickets.md. No preset intake or wording eligibility was used. Live result pending.
+
+
+Rollback command (recorded old revision, no identity changes):
+
+```powershell
+az containerapp ingress traffic set --resource-group rg-dia-platform --name dia-demo-web --revision-weight dia-demo-web--admission-report-1203b=100 dia-demo-web--no-hardcoding-1203=0 dia-demo-web--teams-budget70=0
+```
+
+The existing approved `servicenow-staging` callback remains for staging; no app-registration changes were needed. The earlier Teams staging label remains on its previous zero-main-traffic revision; the bot now calls the main URL. No new grants or secrets were created.
+
+Evaluation boundary: the public API accepts only live and explicitly selected replay. The separate evaluation policy is tested for trusted runner authorization and versioned sealed-ticket membership. Existing frozen evaluation controllers were neither changed nor run; integration of this helper into their next unfrozen revision remains unverified. This deployment does not expose an evaluation override to portal, Teams or ServiceNow callers.
+
+Live metadata-only policy readback: HealthNet Operations resolves to the HealthNet estate and returns `This estate is reserved for testing.`; no HealthNet investigation was submitted. A direct POST without the browser's required CSRF headers returned403; the same authorized browser request with the normal headers returned200 and that policy message.
+
+
+Final inventory dispositions: 3,210 documentation/evidence/fixture/build/evaluation-tooling matches, 98 audit-signature or regression-assertion matches, and two explicit example-text matches. All 3,310 entries include file and line in `docs/no-hardcoding-literal-inventory.json`; none are runtime violations. The detector is a finite known-literal guard plus structural estate-oracle checks, not a claim of semantic proof over arbitrary future constants.
+
+Portal live smoke: the owner's new wording was admitted, asked for the report, and ran once after the explicit documented report choice. Case `5bea5d11ae504ccab5416ca6de974f85`: Unresolved, 302.183 seconds, six AI calls, $0.973386 actual provider usage. It read the upstream and downstream totals but drafted no supported cause; the unchanged evaluator rejected delivery. This is successful arbitrary-wording admission, **not a successful investigative answer**. No engine fix or rerun was made.
+
+ServiceNow incident `INC0010010` received the same normalized wording (first sentence in Short description, remainder in Description). It offered the portal's saved answer or Run live. The operator explicitly chose Run live, then chose the same report through the numbered ask-back. New case `36b3c187e2614c6ebc7732efb1d4eb59` finished: Deviation, 189.614 seconds, six AI calls, $1.076995. Customer-visible answer and engineering work notes were read back on the incident, and its reservation settled to the actual cost. The incident remains In Progress for the human repair handoff; DIA did not resolve it automatically.
+
+
+## Final live checks
+
+| Channel | Result | Engine time | AI calls | Actual USD |
+| --- | --- | ---: | ---: | ---: |
+| Portal | Unresolved: draft did not explain the cause; evaluator rejected it | 302.183 s | 6 | 0.973386 |
+| ServiceNow | Deviation: duplicate rate-version join explains the extra units | 189.614 s | 6 | 1.076995 |
+| Total | Two live investigations, no retries | | 12 | 2.050381 |
+
+Both admitted the owner's previously unseen wording without a text allow-list, then asked for the ambiguous report. The ServiceNow submission preserved the same wording with a paragraph break between Short description and Description. It offered the saved portal result first; Run live was explicitly selected. Neither outcome was substituted or silently replayed. These are admission/channel checks, not a claim of identical stochastic answers or a newly graded accuracy score. Actual spend exceeded the approximate $1.50 estimate by $0.550381, stayed within existing approved limits, and no additional run was admitted.
+
+The ServiceNow answer reconciled upstream 7,661 to Gold/model/report 8,765, attributing the extra 1,104 units to duplicated product-rate versions. The portal had relevant evidence but did not deliver that cause. This investigation-quality difference is retained for follow-up; no prompt, evaluator or reasoning repair was made during these checks.
+
+Runtime images are recorded in `docs/no-hardcoding-verification.json`. Screenshots and full retained smoke results are local under `.local/no-hardcoding/`; no secrets or plaintext sealed answers were added. Main traffic remains on `dia-demo-web--no-hardcoding-1203`; both channel revisions use the same suffix and the main API. No merge or tag.
