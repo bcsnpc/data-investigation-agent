@@ -68,7 +68,7 @@ def bootstrap(base, blueprint, estate, validation_source):
         'result["image_source"]=json.loads(Path("/app/image-source-manifest.json").read_bytes())["engine_revision"]\n'
         'result["config_sha256"]=expected\n'
         'from investigator.run_capture import blob_sink\n'
-        'blob_sink(config["capture"])(config["run_id"]+"/preflight.json",canonical(result))\n'
+        'blob_sink(config["capture"])(config["run_id"]+"/run-record.json",canonical(result))\n'
         'print(json.dumps(result),flush=True)\nraise SystemExit(0)\n')
 
 
