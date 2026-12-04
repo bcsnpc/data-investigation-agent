@@ -73,4 +73,8 @@ ServiceNow's first draft was also rejected by step 2. It used its next action fo
 
 **This does not claim a new AI evaluator PASS.** No saved evaluator response exists for the portal's original causal drafts. Reusing the fallback rejection for a different draft, or borrowing ServiceNow's review, would be invalid. The offline result proves the code blocker is repaired and that the original cause survives. A fresh end-to-end/evaluator result remains pending owner approval for live calls. Machine receipt: `docs/saved-delivery-replay.json`.
 
-Validation: focused regression suite 39 passed (20 subtests). Full suite pending at this checkpoint. No live calls or deployment authorized for this change.
+Validation on source `04ce3aca`: **6,517 passed, 64 skipped, zero failures/errors; all 8 image shards passed**, workflow [47268939493](https://github.com/bcsnpc/data-investigation-agent/actions/runs/47268939493). Focused checks: 118 passed / 35 subtests. Broader replay: all 38 saved native outcomes unchanged, saved files unchanged, no classification regressions. Receipt: `docs/saved-delivery-verification.json`.
+
+Qualification caught and corrected two issues before the final green run: the native scope helper belongs in `adapters/` under the platform-literal boundary; an older synthetic retry test changed causal text after a target-only rejection, so it now exercises those revisions after a cause-specific rejection. The new portal regression separately prohibits dropping cause/citations during a target-only repair. No guard baseline was relaxed.
+
+No new live run, model call, estate read, deployment, merge or tag. The live portal/ServiceNow results remain the originals; a new AI evaluator/end-to-end result requires owner approval.
