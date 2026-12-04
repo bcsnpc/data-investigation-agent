@@ -4,7 +4,8 @@ import time
 from provision_identity import request, BASE
 
 REVISIONS = {'dia-demo-web--servicenow-13b92722be', 'dia-demo-web--servicenow-cost-1203',
-             'dia-demo-web--report-routing-1203'}
+             'dia-demo-web--report-routing-1203', 'dia-demo-web--admission-report-1203',
+             'dia-demo-web--admission-report-1203b'}
 ROLLBACK = 'dia-demo-web--portal-budget70'
 
 

@@ -6,6 +6,30 @@ Live acceptance is complete. The final connector is deployed and healthy; no fur
 
 Instance: https://dev463539.service-now.com, **Brazil**, native build `glide-brazil-08-25-2026__patch1-hotfix1-10-10-2026`. The channel uses the existing DIA API. Report-based routing supports the enabled Practice and HealthNet installations; see the deployment status below. Engine, prompts, evaluator, worker image and Teams image are unchanged.
 
+### HealthNet admission wording incident (3 December, diagnosed 4 December UTC)
+
+The owner's Admissions-versus-Visits submission created portal case `fdb38077bd8549b3a7e0a4397dc050a9`, but admission refused it before a worker started. Readback shows `FAILED / ADMISSION_REFUSED`, no attempts and no admission receipt. A read-only evaluation of the installed admission checks returned `ONLY_ALREADY_GRADED_TICKETS`; routing correctly selected HealthNet. The historical configuration key is an exact-text manual-demo allow-list, not proof that these manual questions were previously graded. ServiceNow prepended the short title, and the suggested description quoted the visual title. That text was different from the existing approved entry. No AI or estate query ran for this refusal.
+
+The configuration repair adds only the owner's authorized description and title-plus-description renderings to that list (9 to 11 entries). Their SHA-256 values are `32759cef395573b93f9414dd9a06df824f3c740a0baf5cdf4d9123a4d7b008d8` and `057642a4bc1c9270ef28e2296a5cc5cebc6153538f01ec26cd7c29c1e26b80b5`; the latter matches the retained request. There is no fuzzy matching, unrestricted HealthNet admission, engine change or expectation injection. Other wording can still require owner approval.
+
+The web reporting mixin retains the failed case ID for known initial admission refusals and stores a safe, allow-listed explanation. It neither bypasses admission nor catches unknown errors as zero-cost refusals. ServiceNow retrieves that result, links the retained investigation, avoids saying investigation started, and settles its reservation at zero only with an explicit known refusal and `worker_started=false`. Unknown failures and resumed attempts preserve the uncertainty hold. The original incident is not automatically rerun.
+
+Runtime source: `9709c70a`. Focused contracts: 75 passed. Saved-capture content checks: 208 passed, $0. Image build/publish: `47250121555`. Full-suite/eight-shard qualification: `47250419654` (rollout results recorded below). Worker image, permissions, shared $70 demo stop, $8 protection and connector $8 stop/$10 cap are unchanged.
+
+Staging caught a preparation-script error: reusing a routing probe's mutated in-memory estate map carried its temporary `enabled=true` into the first manifest. The validator rejected startup on zero-traffic revision `admission-report-1203`; main traffic stayed on `report-routing-1203`. The script was corrected to reparse original hash-verified blob bytes. Replacement manifest `db32c0569440259439e9d9852bbc2d6b3bb6ad993b478324e5d9182fd88a8cc2` preserves all original fields except the two authorized text entries. This failed staging revision is included in teardown.
+
+Rollout completed: main portal 100% on `dia-demo-web--admission-report-1203b`, web digest `sha256:59ba4e831358b240f8293a089a10d40a7864498cde60e4612cd0da222925c861`; connector latest-ready `dia-servicenow-connector--admission-report-1203`, digest `sha256:9e1205ef48bc767348829b28d12bf37b2cee45e343afbabb54f2eb5258e72764`. Connector health is 200, ready and processing enabled. Full qualification: **6,392 passed, 62 skipped; eight shards passed**. Authenticated staging and main sessions, saved Coastal case, HealthNet route and service-identity access passed. Labelled $0 replays completed: staging `2ecad2be29ee471ca34c29a6c1871ab3`, main `0c01aeabaffc4694812607dadf11aa89`. Teams' `staging` label remains on `teams-budget70`; its app/config/identity are untouched. Screenshots: `.local/servicenow/screens/admission-*.png`.
+
+The deployed image's real **read-only** `Budget.admit` passed the exact failed request (matched by SHA-256), with 110,649,409 microdollars of shared headroom; round usage was 39,350,591 microdollars against the owner-approved $70 stop. An offline composition check inside the image used the real DemoService with a refusing mock runner and proved failed-ID retention without starting a worker. No end-to-end paid HealthNet investigation was run by this repair.
+
+The original connector incident `816bb3f793389310adc736befaba10eb` was reconciled to retained portal case `fdb38077bd8549b3a7e0a4397dc050a9`; its held $4 reservation was settled at $0 after request-hash, failure-state and no-attempt readbacks. Its attention state and original journals were preserved; no duplicate submission or journal write occurred. To retest, the owner can create a new DIA-group incident using the same approved title and description. Other wording still requires admission to the HealthNet manual-demo list.
+
+Immediate portal rollback (preserves the separate Teams staging label):
+```powershell
+az containerapp ingress traffic set -n dia-demo-web -g rg-dia-platform --revision-weight dia-demo-web--report-routing-1203=100 dia-demo-web--admission-report-1203b=0
+```
+Connector rollback image: `ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-connector@sha256:1bd4a9194c60f280f931acc805fb0e925727aa13d57ee8c57fea9752118c472d`. Use an image-only new revision; do not replace settings or permissions. Earlier deployment sections below are historical.
+
 ### Using it
 
 Create an incident with your question in Short description/Description, caller System Administrator (the approved email `leelamounika14@gmail.com`), and the DIA Data Investigation assignment group, ID `5fa6e32f93381310adc736befaba109b`. The native group label contains an en dash. Do not assign it to the separate Data Engineering handoff group initially. Replies must be customer-visible comments from the incident caller. A numbered report choice or free text follows the existing DIA reply path.
