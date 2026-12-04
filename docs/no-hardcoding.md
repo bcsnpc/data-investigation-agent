@@ -87,3 +87,24 @@ The ServiceNow answer reconciled upstream 7,661 to Gold/model/report 8,765, attr
 Runtime images are recorded in `docs/no-hardcoding-verification.json`. Screenshots and full retained smoke results are local under `.local/no-hardcoding/`; no secrets or plaintext sealed answers were added. Main traffic remains on `dia-demo-web--no-hardcoding-1203`; both channel revisions use the same suffix and the main API. No merge or tag.
 
 Post-check ServiceNow ledger readback: committed USD4.931191. With the unchanged USD8 stop and USD4 admission forecast, the next ServiceNow live run will be refused (USD0.931191 short of the forecast). No cap was raised or reservation reset. A further live ServiceNow run needs an owner-approved budget change.
+
+## Final portal confirmation — 4 December 2026
+
+This supersedes the earlier portal outcome above; the original results remain recorded. After the generic scope-bound evidence reuse and draft-preserving repair fixes, the owner approved one replacement portal run following a $0 deployment-bundle preflight. Case `8f936d22d5d54bffb42d4d41ebf6d428` used the same owner wording and the explicit Inventory Health e1b8e1 ask-back choice.
+
+| Item | Final live result |
+| --- | --- |
+| Verdict | DEVIATION |
+| Checked totals | Gold/model 8,765 versus source/Bronze/Silver 7,661; gap 1,104 |
+| Cause | The Gold movement-to-rate join matches multiple rate versions and duplicates units |
+| Investigation time | 288.022 seconds (4m 48s) |
+| Portal admission to completion | 331.61 seconds, including startup and report choice |
+| Actual Anthropic cost | $0.898622 |
+| AI calls | 6: 2 intake, 3 investigator, 1 evaluator |
+| Draft disposition | First draft delivered; zero repairs |
+
+The first draft passed the blocking question gate, but was **not unconditionally evaluator-approved**. The unchanged slim evaluator passed question, target and numerical support; it retained an advisory unsupported-claim finding for the uncited model-to-Gold Direct Lake binding (`approved=false`, `blocking_rejection=false`, `would_reject=true`). The cause and numerical reconciliation were delivered without repair. See [the complete live confirmation and deployment record](saved-delivery-live-confirmation.md).
+
+The preceding startup-only attempt failed schema validation before intake, made zero AI calls and cost $0. The compatible deployment bundle then passed the exact-worker dry preflight before staging promotion; no guard or permission was relaxed.
+
+For the PR #445 merge, the deployed web revision stays `dia-demo-web--delivery-a1ad5fb0d`. This documentation/merge operation performs no deployment, new live run or change to `main`. Teams and ServiceNow remain on their existing revisions.
