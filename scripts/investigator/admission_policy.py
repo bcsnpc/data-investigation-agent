@@ -54,11 +54,23 @@ class BudgetLimits:
         return result
 
 
-def deployment_limits(channel):
+def deployment_configuration():
     """Approved deployment values live in versioned config, never ticket code."""
     import json
     import os
     from pathlib import Path
     path = Path(os.environ.get('DIA_ADMISSION_CONFIG',
         Path(__file__).resolve().parents[2] / 'config/deployment/admission.json'))
-    return BudgetLimits.parse(json.loads(path.read_text(encoding='utf8'))['budgets'][channel])
+    return json.loads(path.read_text(encoding='utf8'))
+
+
+def ticket_limit_microdollars():
+    value=deployment_configuration()['execution']['per_ticket_microdollars']
+    if type(value) is not int or value<=0:raise ValueError('TICKET_LIMIT_POSITIVE_INTEGER_REQUIRED')
+    return value
+
+
+def deployment_limits(channel):
+    result=BudgetLimits.parse(deployment_configuration()['budgets'][channel])
+    if result.per_ticket_microdollars>ticket_limit_microdollars():raise ValueError('CHANNEL_EXCEEDS_EXECUTION_LIMIT')
+    return result

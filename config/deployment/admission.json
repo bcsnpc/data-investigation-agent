@@ -1,4 +1,5 @@
 {
+  "execution": {"per_ticket_microdollars": 3000000},
   "budgets": {
     "demo": {
       "forecast_microdollars": 4000000,

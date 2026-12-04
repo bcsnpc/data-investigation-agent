@@ -5,6 +5,7 @@ import unittest
 from investigator.admission_policy import normal, evaluation, replay, BudgetLimits, deployment_limits
 from investigator.demo_cloud_inputs import ticket_files, canonical
 import hashlib
+from unittest.mock import patch
 
 
 class AdmissionPolicyTests(unittest.TestCase):
@@ -46,6 +47,14 @@ class AdmissionPolicyTests(unittest.TestCase):
             BudgetLimits.parse({**limits.__dict__,'forecast_microdollars':0})
         with self.assertRaises(ValueError):
             BudgetLimits.parse({**limits.__dict__,'stop_microdollars':True})
+
+    def test_execution_ceiling_is_loaded_from_validated_config(self):
+        from investigator.admission_policy import ticket_limit_microdollars
+        with patch('investigator.admission_policy.deployment_configuration',return_value={'execution':{'per_ticket_microdollars':2345678}}):
+            self.assertEqual(ticket_limit_microdollars(),2345678)
+        for invalid in (True,0,-1,'2345678'):
+            with patch('investigator.admission_policy.deployment_configuration',return_value={'execution':{'per_ticket_microdollars':invalid}}):
+                with self.assertRaises(ValueError):ticket_limit_microdollars()
 
 
 if __name__=='__main__': unittest.main()
