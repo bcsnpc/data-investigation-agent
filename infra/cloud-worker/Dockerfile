@@ -21,6 +21,7 @@ COPY scripts/requirements-*.txt /app/scripts/
 RUN pip install --no-cache-dir -r scripts/requirements-lineage.txt -r scripts/requirements-llm.txt \
     -r scripts/requirements-replay.txt -r scripts/requirements-cloud-worker.txt
 COPY scripts/ /app/scripts/
+COPY config/deployment/ /app/config/deployment/
 COPY acceptance/ /app/acceptance/
 COPY infra/scripts/ /app/infra/scripts/
 COPY infra/xmla-reader/ /app/infra/xmla-reader/

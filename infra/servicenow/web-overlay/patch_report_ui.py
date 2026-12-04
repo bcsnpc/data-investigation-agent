@@ -19,7 +19,7 @@ def patch(root):
    box.append(select);select.focus();throw Error('Choose the report above, or add its name to your question, then Submit. Nothing has started yet.');
   }
   box?.remove();
-  const routing={estate:resolved.estate_id,exact:tickets.find(t=>t.request.text===text&&t.request.estate_id===resolved.estate_id)};"""
+  const routing={estate:resolved.estate_id,exact:null};"""
     if value.count(old) != 1: raise ValueError('PORTAL_ROUTING_PATCH_BASE_CHANGED')
     value = value.replace(old, new)
     needle = 'if(attachment)body.screenshot=attachment;'

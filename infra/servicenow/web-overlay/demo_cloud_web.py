@@ -46,8 +46,10 @@ def build(settings, *, transport=None):
     identity=EntraIdentity(tenant_id=settings['tenant_id'],client_id=settings['application_client_id'],allowed_object_ids=settings['allowed_object_ids'],platform_auth=True)
     from investigator.demo_service_identity import ServiceIdentity
     caller = ServiceIdentity(settings['servicenow_service']) if settings.get('servicenow_service') else None
+    from investigator.demo_teams_identity import TeamsIdentity
+    teams=TeamsIdentity(settings['teams_service']) if settings.get('teams_service') else None
     return cloud_facade(service,identity,hostname=settings['hostname'],assets=base/'apps/demo-kit',tickets=manifest['tickets'],ready=lambda:True,
-                        service_identity=caller,additional_hosts=settings.get('additional_hosts',()))
+                        service_identity=caller,teams_identity=teams,additional_hosts=settings.get('additional_hosts',()))
 
 
 def main():

@@ -423,5 +423,6 @@
       "identity": "analytics-reader",
       "secret_refs": []
     }
-  }
+  },
+  "mode": "evaluation_only"
 }

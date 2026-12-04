@@ -13,7 +13,7 @@ def resolve(text, catalogs, estates, selection=''):
         raise ValueError('QUESTION_REQUIRED')
     rows = []
     for estate, assets in catalogs.items():
-        if estate not in estates or not estates[estate].get('enabled'): continue
+        if estate not in estates or estates[estate].get('mode', 'disabled') == 'disabled': continue
         for asset in assets:
             if asset.get('kind') != 'report' or not asset.get('name'): continue
             key = hashlib.sha256((estate + '\0' + asset['id']).encode()).hexdigest()

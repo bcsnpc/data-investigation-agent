@@ -439,7 +439,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
     async def test_admission_refusal_retains_link_and_releases_only_proven_zero(self):
         self.api.state = {'status':'FAILED','error':'ADMISSION_REFUSED'}
         async def result(*args):
-            return {'worker_started':False,'admission_reason':'ONLY_ALREADY_GRADED_TICKETS',
+            return {'worker_started':False,'admission_reason':'DEMO_ADMISSION_STOP',
                     'message':'Untrusted text must not be displayed'}
         self.api.result = result
         record = await self.start()
@@ -447,7 +447,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record['phase'], 'attention')
         self.assertNotIn('b'*32, self.store.reservations)
         notes = '\n'.join(x[1].get('work_notes','') for x in self.snow.writes.values())
-        self.assertIn('approved demo ticket list', notes)
+        self.assertIn('spending limit', notes)
         self.assertIn('e'*32, notes)
         self.assertNotIn('Untrusted', notes)
         self.assertNotIn('started investigating', notes)

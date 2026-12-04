@@ -11,7 +11,7 @@ from threading import RLock
 from .process_tape import uuid4
 
 MAX_BODY = 1500000
-REQUEST_KEYS = {'text', 'screenshot', 'report', 'page', 'visual', 'estate_id', 'requester', 'mode'}
+REQUEST_KEYS = {'text', 'screenshot', 'report', 'page', 'visual', 'estate_id', 'requester', 'mode', 'saved_run_id'}
 
 
 class RequestError(ValueError): pass
@@ -35,7 +35,7 @@ def request(value):
 
 def signature(value):
     # Requester is an authorization/audit field, never a different data credential.
-    return hashlib.sha256(json.dumps({k: v for k, v in value.items() if k not in ('requester', 'mode')},
+    return hashlib.sha256(json.dumps({k: v for k, v in value.items() if k not in ('requester', 'mode', 'saved_run_id')},
                                     sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
@@ -45,15 +45,21 @@ class ReplayEngine:
 
     def __init__(self, records):
         self.records = {}
+        self.saved_runs = {}
         for row in records:
             key = signature(request(row['request']))
             if key in self.records: raise ValueError('DUPLICATE_REPLAY_REQUEST')
             self.records[key] = deepcopy(row['result'])
+            self.saved_runs[str(row.get('id') or key)] = key
 
     def submit(self, value, *, case_id, requester):
         if value.get('mode', 'replay') != 'replay': raise RequestError('LIVE_NOT_INSTALLED')
         if value['requester'] != requester: raise PermissionError('REQUESTER_MISMATCH')
+        from .admission_policy import replay
+        try: replay(selected_run_id=value.get('saved_run_id'),available_runs=self.saved_runs)
+        except ValueError as error: raise RequestError(str(error)) from None
         key = signature(value)
+        if self.saved_runs[value['saved_run_id']] != key: raise RequestError('SAVED_RUN_REQUEST_DIFFERS')
         if key not in self.records: raise RequestError('No exact saved replay for this request')
         return deepcopy(self.records[key])
 
@@ -112,7 +118,6 @@ class Service:
         if value['requester'] != principal: raise PermissionError('REQUESTER_MISMATCH')
         estate = value['estate_id']
         if estate not in allowed or estate not in self.estates: raise PermissionError('ESTATE_NOT_AUTHORIZED')
-        if not self.estates[estate]['enabled']: raise RequestError('ESTATE_DISABLED')
         identity = uuid4().hex
         case = {'id': identity, 'estate_id': estate, 'requester': principal, 'status': 'RUNNING',
                 'mode': 'REPLAY', 'request': value, 'events': []}
@@ -142,7 +147,7 @@ def create_app(service, auth, *, port):
     def app(env, start):
         status, body, principal, identity = 500, {'error': 'INTERNAL_ERROR'}, None, None
         method, path = env.get('REQUEST_METHOD', ''), env.get('PATH_INFO', '')
-        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/(?:result|replies))?', path)
+        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/(?:result|replies|stop))?', path)
         route = '/v1/investigations/{id}' + (match[2] or '') if match else path if path in ('/v1/health', '/v1/investigations') else 'UNKNOWN'
         try:
             if env.get('HTTP_HOST') not in hosts or env.get('HTTP_ORIGIN') not in (None, '', *('http://' + host for host in hosts)):
@@ -152,8 +157,8 @@ def create_app(service, auth, *, port):
             if method == 'GET' and path == '/v1/health':
                 status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
                 body.update(principal=principal, initials=''.join(w[0].upper() for w in principal.split('-')[:2]),
-                            default_estate=getattr(service,'default_estate',next(iter(service.estates),None)), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
-            elif method == 'POST' and (path == '/v1/investigations' or match and match[2] == '/replies'):
+                            estates=[{'id':k,'name':v.get('name',k)} for k,v in service.estates.items()], default_estate=getattr(service,'default_estate',next(iter(service.estates),None)), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
+            elif method == 'POST' and (path == '/v1/investigations' or match and match[2] in ('/replies','/stop')):
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
                 except ValueError: raise RequestError('Content-Length required') from None
@@ -163,11 +168,12 @@ def create_app(service, auth, *, port):
                 except (ValueError, UnicodeError): raise RequestError('Invalid JSON') from None
                 if match:
                     identity = match[1]
-                    if not hasattr(service, 'reply'): raise RequestError('REPLIES_NOT_INSTALLED')
-                    identity = service.reply(identity, value, principal, auth.estates)
+                    operation='stop' if match[2]=='/stop' else 'reply'
+                    if not hasattr(service, operation): raise RequestError('OPERATION_NOT_INSTALLED')
+                    identity = getattr(service,operation)(identity, value, principal, auth.estates)
                 else: identity = service.submit(value, principal, auth.estates)
                 status, body = 202, {'case_id': identity, 'status_url': '/v1/investigations/' + identity}
-            elif method == 'GET' and match and match[2] != '/replies':
+            elif method == 'GET' and match and match[2] not in ('/replies','/stop'):
                 identity = match[1]
                 case = service.get(identity, principal, auth.estates)
                 body = case.get('result', {'status': case['status']}) if match[2] else {

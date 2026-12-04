@@ -43,7 +43,7 @@ class ReportingTests(unittest.TestCase):
         self.service.error = 'private diagnostic not for display'
         with self.assertRaises(ValueError): self.service.submit({}, 'owner', [])
         self.assertNotIn('result', self.service.saved)
-        self.service.error = 'ONLY_ALREADY_GRADED_TICKETS'; self.service.attempts = [{}]
+        self.service.error = 'DEMO_ADMISSION_STOP'; self.service.attempts = [{}]
         with self.assertRaises(ValueError): self.service.submit({}, 'owner', [])
         self.assertNotIn('result', self.service.saved)
 

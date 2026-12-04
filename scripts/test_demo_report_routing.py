@@ -14,7 +14,7 @@ class RoutingTests(unittest.TestCase):
     def setUp(self):
         spec=importlib.util.spec_from_file_location('report_routing', SOURCE/'demo_report_routing.py')
         self.module=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.module)
-        self.estates={'a':{'enabled':True,'name':'Operations'},'b':{'enabled':True,'name':'Clinical'}}
+        self.estates={'a':{'enabled':True,'mode':'live','name':'Operations'},'b':{'enabled':True,'mode':'live','name':'Clinical'}}
         self.catalogs={'a':[{'id':'a1','kind':'report','name':'Stock Health abc123'},
                             {'id':'a2','kind':'report','name':'Stock Health def456'}],
                        'b':[{'id':'b1','kind':'report','name':'Hospital Visits'}]}
@@ -36,7 +36,7 @@ class RoutingTests(unittest.TestCase):
     def test_two_separate_named_reports_never_choose_longest(self):
         self.assertIn('question',self.resolve('Compare Stock Health abc123 and Hospital Visits'))
     def test_disabled_and_nonreports_never_offered(self):
-        self.estates['b']['enabled']=False
+        self.estates['b']['mode']='disabled'
         self.catalogs['a'].append({'id':'v1','kind':'visual','name':'Secret total'})
         self.assertEqual(len(self.resolve('unclear')['choices']),2)
     def test_no_catalog_no_silent_selection(self):

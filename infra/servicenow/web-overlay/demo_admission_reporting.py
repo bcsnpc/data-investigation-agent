@@ -1,8 +1,8 @@
 """Present known pre-worker refusals without changing admission decisions."""
 
 MESSAGES = {
-    'ONLY_ALREADY_GRADED_TICKETS': 'This wording is not in the approved demo ticket list. Ask the demo owner to approve it before retrying.',
-    'DEMO_70USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
+    'This estate is reserved for testing.': 'This estate is reserved for testing.',
+    'DEMO_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
     'DEMO_35USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
     'DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST': 'Available AI credit is reserved or insufficient for another investigation.',
     'DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST': 'The shared AI budget has insufficient room for another investigation.',

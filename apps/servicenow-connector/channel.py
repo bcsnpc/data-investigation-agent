@@ -4,12 +4,13 @@ The production store must atomically persist state before an external side effec
 An uncertain side effect is held for reconciliation, never submitted twice.
 """
 from decimal import Decimal
+from investigator.admission_policy import deployment_limits
 
 TERMINAL = {'FAILED', 'STOPPED', 'CANCELLED', 'INTERRUPTED'}
 PROGRESS = {'Pick target': 'target', 'Finding': 'change', 'Checks': 'checks'}
 ADMISSION_MESSAGES = {
-    'ONLY_ALREADY_GRADED_TICKETS': 'This wording is not in the approved demo ticket list. Ask the demo owner to approve it before retrying.',
-    'DEMO_70USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
+    'This estate is reserved for testing.': 'This estate is reserved for testing.',
+    'DEMO_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
     'DEMO_35USD_ADMISSION_STOP': 'The demo spending limit has insufficient room for another investigation.',
     'DEMO_CASH_PROTECTS_8USD_PLUS_4USD_FORECAST': 'Available AI credit is reserved or insufficient for another investigation.',
     'DEMO_SHARED_CAP_PROTECTS_8USD_PLUS_4USD_FORECAST': 'The shared AI budget has insufficient room for another investigation.',
@@ -118,8 +119,9 @@ class Channel:
             return
         # Store must serialize admissions and include unsettled reservations.
         # Forecast includes possible per-ticket actual-cost overrun, not just a nominal cap.
-        forecast = Decimal('4') if mode == 'live' else Decimal('0')
-        if mode == 'live' and not await self.store.reserve(record['incident_id'], forecast, stop=Decimal('8'), cap=Decimal('10')):
+        limits = deployment_limits('servicenow')
+        forecast = Decimal(limits.forecast_microdollars) / 1000000 if mode == 'live' else Decimal('0')
+        if mode == 'live' and not await self.store.reserve(record['incident_id'], forecast, stop=Decimal(limits.stop_microdollars)/1000000, cap=Decimal(limits.cap_microdollars)/1000000):
             await self.fail(record, 'DIA cannot start within its test budget.'); return
         record.update(phase='submit-pending', mode=mode)
         await self.store.save(record)
