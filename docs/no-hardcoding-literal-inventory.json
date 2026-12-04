@@ -27615,159 +27615,6 @@
     "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
   },
   {
-    "file": "infra/estates/fixture-code-git.json",
-    "line": 396,
-    "matches": [
-      "7,661",
-      "8,765"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-code-git.json",
-    "line": 414,
-    "matches": [
-      "8,765"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-code-git.json",
-    "line": 422,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-code-git.json",
-    "line": 431,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-code-git.json",
-    "line": 440,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-code-git.json",
-    "line": 449,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-lineage-proposer.json",
-    "line": 514,
-    "matches": [
-      "7,661",
-      "8,765"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-lineage-proposer.json",
-    "line": 532,
-    "matches": [
-      "8,765"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-lineage-proposer.json",
-    "line": 540,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-lineage-proposer.json",
-    "line": 549,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-lineage-proposer.json",
-    "line": 558,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture-lineage-proposer.json",
-    "line": 567,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture.json",
-    "line": 515,
-    "matches": [
-      "7,661",
-      "8,765"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture.json",
-    "line": 533,
-    "matches": [
-      "8,765"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture.json",
-    "line": 541,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture.json",
-    "line": 550,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture.json",
-    "line": 559,
-    "matches": [
-      "7,661",
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
-    "file": "infra/estates/fixture.json",
-    "line": 568,
-    "matches": [
-      "7,661"
-    ],
-    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
-  },
-  {
     "file": "scripts/audit_lineage_tape.py",
     "line": 40,
     "matches": [
@@ -28209,7 +28056,7 @@
   },
   {
     "file": "scripts/test_demo_display.py",
-    "line": 54,
+    "line": 72,
     "matches": [
       "7661",
       "8765",
@@ -28219,7 +28066,7 @@
   },
   {
     "file": "scripts/test_demo_display.py",
-    "line": 55,
+    "line": 73,
     "matches": [
       "8765",
       "7661"
@@ -28228,7 +28075,7 @@
   },
   {
     "file": "scripts/test_demo_display.py",
-    "line": 56,
+    "line": 74,
     "matches": [
       "249575"
     ],
@@ -28236,7 +28083,7 @@
   },
   {
     "file": "scripts/test_demo_display.py",
-    "line": 62,
+    "line": 80,
     "matches": [
       "8765",
       "8,765"
@@ -28245,7 +28092,7 @@
   },
   {
     "file": "scripts/test_demo_display.py",
-    "line": 96,
+    "line": 114,
     "matches": [
       "saved_intake"
     ],
@@ -28859,5 +28706,218 @@
       "8765"
     ],
     "reason": "Allowed: audit signature or regression assertion"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-code-git.json",
+    "line": 6,
+    "matches": [
+      "7,661",
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-code-git.json",
+    "line": 24,
+    "matches": [
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-code-git.json",
+    "line": 32,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-code-git.json",
+    "line": 41,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-code-git.json",
+    "line": 50,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-code-git.json",
+    "line": 59,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+    "line": 6,
+    "matches": [
+      "7,661",
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+    "line": 24,
+    "matches": [
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+    "line": 32,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+    "line": 41,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+    "line": 50,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture-lineage-proposer.json",
+    "line": 59,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture.json",
+    "line": 6,
+    "matches": [
+      "7,661",
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture.json",
+    "line": 24,
+    "matches": [
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture.json",
+    "line": 32,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture.json",
+    "line": 41,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture.json",
+    "line": 50,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/fixture.json",
+    "line": 59,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 4,
+    "matches": [
+      "7,661",
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 22,
+    "matches": [
+      "8,765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 30,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 39,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 48,
+    "matches": [
+      "7,661",
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 57,
+    "matches": [
+      "7,661"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
+  },
+  {
+    "file": "tests/fixtures/estate-states/practice-fixture.json",
+    "line": 66,
+    "matches": [
+      "8765",
+      "8765"
+    ],
+    "reason": "Allowed: documentation, retained evidence, fixture/build or evaluation tooling; not live admission"
   }
 ]

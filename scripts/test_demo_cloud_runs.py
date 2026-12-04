@@ -26,14 +26,14 @@ class RunControlTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             controls=Mock()
             runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:70000000,round_start=0,admit=Mock(),progress=Mock())
-            with self.assertRaisesRegex(ValueError,'70USD'):runner.admit({},case_id='a'*32)
+            with self.assertRaisesRegex(ValueError,'DEMO_ADMISSION_STOP'):runner.admit({},case_id='a'*32)
             controls.release.assert_called_once_with('a'*32)
             runner.prepare.assert_not_called()
 
     def test_stale_cost_refuses_and_releases_before_prepare(self):
         from investigator.demo_cloud_budget import Budget
         budget=Budget(Mock(),round_start=0,cash_at_start=20000000,
-                      estates={'practice':{'runner':{'platform_cost_observation':{'observed_at':0}}}})
+                      estates={'practice':{'mode':'live','runner':{'platform_cost_observation':{'observed_at':0}}}})
         with tempfile.TemporaryDirectory() as root:
             controls=Mock()
             runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:0,

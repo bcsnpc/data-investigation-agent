@@ -5,6 +5,23 @@ import unittest
 from pathlib import Path
 
 class DisplayTests(unittest.TestCase):
+    def test_layer_bindings_follow_captured_metadata_and_reset_between_estates(self):
+        root=Path(__file__).resolve().parents[1]
+        script=r"""
+const a=require('node:assert/strict'),legacy=require(LEGACY),v5=require(V5);
+a.equal(legacy.role('ordersops'),'Check');
+legacy.setLayerBindings({layers:{'unfamiliar-reader':'Source app','another-reader':'Gold'}});
+a.equal(legacy.role('unfamiliar-reader'),'Source app');a.equal(legacy.role('another-reader'),'Gold');
+const q=(layer)=>({layer,text:'SELECT SUM(amount)',result:{rows:[{total:23}]}});
+a.equal(legacy.boxes([q('unfamiliar-reader')],null)['Source app'].value,23);
+legacy.setLayerBindings({layers:{'another-reader':'Bronze'}});
+a.equal(legacy.role('another-reader'),'Bronze');a.equal(legacy.role('unfamiliar-reader'),'Check');
+const graph={nodes:[]},query={...q('Gold'),object:'arbitrary_database / other_schema.changed_name',asset_ids:['renamed']};
+const trail=v5.numberTrail(graph,[query],null,{});a.equal(trail.items[0].layer,'Gold');a.equal(trail.items[0].value,23);
+""".replace('LEGACY',json.dumps(str(root/'apps/demo-kit/demo.js'))).replace('V5',json.dumps(str(root/'apps/demo-kit/v4.js')))
+        result=subprocess.run(['node','-e',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_saved_ratio_display_uses_visual_binding_and_preserves_decimals(self):
         root=Path(__file__).resolve().parents[1]
         script=r"""
@@ -50,6 +67,7 @@ assert.equal(d.checkedLimitations([original],rows.slice(0,1))[0],original);
         source=Path(__file__).resolve().parents[1]/'apps/demo-kit/demo.js'
         script=r"""
 const assert=require('node:assert/strict'),d=require(SOURCE);
+d.setLayerBindings({layers:{'ordersops':'Source app','warehouse_gold_e1b8e1':'Gold','warehouse_silver_e1b8e1':'Silver','hn_dw':'Gold','hn_billing':'Source app','Application load fixture 20261003':'Model'}});
 const q=(layer,text,rows)=>({layer,text,result:{rows}});
 let rows=[q('ordersops','SELECT SUM(CAST([units] AS bigint)) FROM app.rows',[{total:7661}]),q('warehouse_gold_e1b8e1','SELECT SUM([units]) FROM dbo.rows',[{total:8765}]),q('warehouse_silver_e1b8e1','SELECT SUM([units]) FROM dbo.rows',[{total:7661}]),q('warehouse_silver_e1b8e1','SELECT SUM([units]) FROM dbo.rows WHERE product_id=7',[{total:1104}]),q('warehouse_gold_e1b8e1','SELECT COUNT(*) AS duplicated FROM dbo.rows',[{duplicated:46}])];
 let b=d.boxes(rows,null);assert.equal(b.Gold.value,8765);assert.equal(b.Silver.value,7661);assert.equal(b.Gold.changed,true);assert.equal(b.Bronze.checked,false);assert.equal(b.Report.checked,false);

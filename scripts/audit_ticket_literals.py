@@ -16,7 +16,23 @@ def runtime(path):
             name in ('scripts/demo_native_installation.py','scripts/demo_cloud_installation.py') or
             name.startswith('infra/servicenow/web-overlay/') or
             name in ('apps/teams-bot/service.py','apps/teams-bot/ux.py','apps/servicenow-connector/channel.py') or
-            name.startswith('config/estates/') or name.startswith('config/deployment/'))
+            name.startswith('config/estates/') or name.startswith('infra/estates/') or
+            name.startswith('apps/demo-kit/') and path.suffix=='.js' or name.startswith('config/deployment/'))
+
+
+def estate_answer_fields(value,path=''):
+    """Structural oracle guard, independent of the currently known ticket numbers."""
+    forbidden={'fixture_states','arithmetic','expected_answer','expected_answers','expected_verdict',
+               'expected_totals','expected_total','expected_numbers','grading','grading_rubric'}
+    found=[]
+    if isinstance(value,dict):
+        for key,child in value.items():
+            location=path+'/'+key
+            if key in forbidden:found.append(location)
+            found.extend(estate_answer_fields(child,location))
+    elif isinstance(value,list):
+        for i,child in enumerate(value):found.extend(estate_answer_fields(child,path+'/'+str(i)))
+    return found
 
 
 def files():
@@ -36,6 +52,13 @@ def violations():
     for p in files():
         if not runtime(p): continue
         text=(ROOT/p).read_text(encoding='utf-8-sig',errors='replace')
+        if p.suffix=='.json' and p.as_posix().startswith(('config/estates/','infra/estates/')):
+            for location in estate_answer_fields(json.loads(text)):
+                found.append((p.as_posix(),0,'expected-answer field: '+location))
+        if p.as_posix().startswith('apps/demo-kit/') and p.suffix=='.js':
+            for i,line in enumerate(text.splitlines(),1):
+                if re.search(r'''["']native:[a-f0-9]{9,}["']\s*:|(?:warehouse_\w+_[a-f0-9]{6,8}|Warehouse Operations [a-f0-9]{6,8})''',line):
+                    found.append((p.as_posix(),i,'installation-specific display binding'))
         for i,line in enumerate(text.splitlines(),1):
             if PATTERN.search(line): found.append((p.as_posix(),i,'ticket literal or removed bypass'))
         if p.suffix=='.py':
