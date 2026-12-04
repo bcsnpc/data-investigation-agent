@@ -84,7 +84,7 @@ def explicit_observed_target(args, case):
         if layer.get('dialect') != 'DAX' or len(rows) != 1 or not isinstance(rows[0], dict):
             continue
         column = direct_row_measure_column(query, layer, asset, rows[0])
-        from .saved_target_scope import unfiltered_recreation
+        from .adapters.saved_target_scope import unfiltered_recreation
         if column is not None and unfiltered_recreation(case, candidate, query, asset):
             observations.append({'candidate': identity, 'status': 'SUCCEEDED',
                                  'evidence_id': query['id'], 'value': rows[0][column],

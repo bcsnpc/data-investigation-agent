@@ -42,7 +42,7 @@ def unfiltered_recreation(case, candidate, query, measure):
         targets = [p['id'] for p in parts if p['name'] == visual_path]
         if len(targets) != 1:
             return False
-        from .adapters.intake_candidate_scope import compile_scope
+        from .intake_candidate_scope import compile_scope
         pinned = {'id': model_id, 'workspace': workspace, 'native_id': model,
                   'revision': 0, 'context_id': context.get('route_registry_hash', 'retained'),
                   'context': {'model_assets': layer['objects'], 'reports': [{
