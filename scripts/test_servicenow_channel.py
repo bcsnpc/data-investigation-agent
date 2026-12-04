@@ -54,6 +54,19 @@ class ServiceIdentityTests(unittest.TestCase):
 
 
 class APIPortTests(unittest.IsolatedAsyncioTestCase):
+    async def test_summary_description_blank_line_matches_saved_ticket(self):
+        import httpx
+        async def handler(request):
+            self.assertEqual(request.url.params['search'], 'Revenue differs this month')
+            return httpx.Response(200, json={'investigations':[
+                {'id':'saved','status':'COMPLETED','estate':'test',
+                 'ticket_text':'Revenue differs this month','started_at':'2026-12-03'}]})
+        async def token(): return 'test-token'
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            api=api_transport.API('https://example.test',token,client=client)
+            result=await api.saved('Revenue differs\n\nthis month','test',{'tenant_id':'t','object_id':'u'})
+        self.assertEqual(result['case_id'],'saved')
+
     async def test_saved_requires_exact_ticket_estate_and_completed_state(self):
         import httpx
         seen=[]

@@ -47,10 +47,12 @@ class API:
         return await self.call('POST', '/v1/investigations/' + identity(case) + '/replies', caller, body)
 
     async def saved(self, text, estate, caller):
-        value = await self.call('GET', '/v1/investigations?' + urlencode({'search': text}), caller)
+        # ServiceNow joins summary and description with a blank line. Search the
+        # same whitespace-normalized wording that the exact comparison uses.
+        normalize = lambda s: ' '.join(str(s).split()).casefold()
+        value = await self.call('GET', '/v1/investigations?' + urlencode({'search': ' '.join(text.split())}), caller)
         # Search can be fuzzy; a saved answer may only match the complete ticket
         # and estate. Do not turn approximate matches into silently reused runs.
-        normalize = lambda s: ' '.join(str(s).split()).casefold()
         rows = [r for r in value.get('investigations', [])
                 if r.get('status') == 'COMPLETED' and r.get('estate') == estate
                 and normalize(r.get('ticket_text', '')) == normalize(text)]
