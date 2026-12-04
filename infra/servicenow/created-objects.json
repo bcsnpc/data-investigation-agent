@@ -417,6 +417,24 @@
       "sys_id": "9bbad7bb93349310adc736befaba1020",
       "name": "DIA webhook signing",
       "revoke": "Disable outbound processing then remove this credential; do not print its password."
+    },
+    {
+      "table": "oauth_entity_auth_scope_mapping",
+      "sys_id": "316a4bfb93b09310adc736befaba1057",
+      "name": "DIA OAuth application scope association",
+      "revoke": "Remove this task-created application/scope association before the OAuth entity."
+    },
+    {
+      "table": "incident",
+      "sys_id": "0ff1a33b93749310adc736befaba101c",
+      "name": "INC0010003 ask-back acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    },
+    {
+      "table": "incident",
+      "sys_id": "e083efbb93749310adc736befaba10f4",
+      "name": "INC0010004 denied caller acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
     }
   ],
   "automatic_role_readback": {

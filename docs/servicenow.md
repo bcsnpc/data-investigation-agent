@@ -1,8 +1,19 @@
 # ServiceNow status and operating notes
 
-**Not live. Do not create demo incidents expecting an investigation yet.**
+**Acceptance checks in progress. Do not create additional demo incidents yet.**
 
-## Latest verified checkpoint ? 3 December 2026, evening
+## Current deployment checkpoint ? 3 December 2026, 18:25 CT
+
+This section supersedes the historical setup checkpoints below.
+
+- Microsoft verification completed. Staging and main browser sign-in, allow-list, saved investigation and labelled replay checks passed. The connector?s actual managed identity passed session/history/saved-result checks; the Teams bot?s existing managed identity passed history and health checks. Teams revision and its `staging` label remain unchanged.
+- Main now uses `dia-demo-web--servicenow-cost-1203`, with the same qualified web image and a hash-verified immutable manifest whose only change is a fresh native Azure platform-cost observation. All budgets are unchanged. The first promotion was rolled back during the sign-in redirect; another was rolled back after one service replay HTTP500. Three staging repeats and sequential main checks passed afterward. The transient HTTP500?s root cause remains unverified.
+- Original portal rollback revision: `dia-demo-web--portal-budget70`. The separate `servicenow-staging` callback is retained for ongoing staging and is included in teardown. No engine, prompt, evaluator, worker image or Teams image changed.
+- Native outbound and its scheduled tick are enabled for acceptance; the connector is healthy. INC0010003 reached the same DIA API, posted an ask-back and accepted the caller?s comment. Its first resume failed before worker admission on `RUNNER_PLATFORM_COST_OBSERVATION_STALE`; no AI call occurred. Its original failure/handoff journals are retained. After refreshing Azure?s observation, the same case and reservation were reconciled; no replacement investigation was submitted.
+- The intended saved-answer probe exposed a blank-line search mismatch between ServiceNow summary and description. Generic normalization and a regression test were committed as `5ddd849e`; 55 focused tests pass. Qualification of that connector revision is in progress; the prior complete qualification passed 6,372 tests, 61 skipped and all eight image shards.
+- INC0010004, from an unlisted caller, received the refusal comment and was handed to Platform with no investigation. Forged HMAC was refused with HTTP401. Full live outcomes, replay-choice delivery and final loop-guard counts are still being checked.
+
+## Historical checkpoint ? 3 December 2026, evening
 
 - Owner-approved `servicenow-staging` Microsoft callback added and read back. No roles, scopes or credentials changed. Main `dia-demo-web--portal-budget70` remains at 100%; Teams `dia-demo-web--teams-budget70`, label `staging`, remains at 0%. No new web revision has been deployed.
 - Playwright Edge uses the dedicated `C:/temp/pw-servicenow` profile and classic ServiceNow pages. Admin credentials are fetched in memory from Key Vault, never printed. Temporary session elevation is used for ACL setup only.

@@ -1,6 +1,12 @@
-param([switch]$RemoveStagingCallback, [switch]$RemoveConnectorState, [switch]$RemoveConnectorCloud, [switch]$PrepareNativeTeardown, [switch]$ProcessingDisabled)
+param([switch]$RemoveStagingCallback, [switch]$RemoveConnectorState, [switch]$RemoveConnectorCloud, [switch]$PrepareNativeTeardown, [switch]$RestorePortal, [switch]$ProcessingDisabled)
 $ErrorActionPreference = 'Stop'
 $python = Join-Path $PSScriptRoot '..\.local\llm-env\Scripts\python.exe'
+if ($RestorePortal) {
+    if (-not $ProcessingDisabled) { throw 'Disable native processing and reconcile incidents first.' }
+    & $python (Join-Path $PSScriptRoot '..\infra\servicenow\teardown_web.py') --processing-disabled
+    if ($LASTEXITCODE -ne 0) { throw 'Portal rollback readback failed; inspect before continuing.' }
+    if (-not ($RemoveConnectorCloud -or $RemoveConnectorState -or $RemoveStagingCallback -or $PrepareNativeTeardown)) { return }
+}
 if ($PrepareNativeTeardown) {
     & $python (Join-Path $PSScriptRoot '..\infra\servicenow\generate_teardown.py')
     if ($LASTEXITCODE -ne 0) { throw 'Native teardown preparation failed.' }
