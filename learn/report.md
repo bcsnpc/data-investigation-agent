@@ -4,7 +4,7 @@ Source pin: `2851a5c160bcefae82dc99acce0953d481f0d2f0` (demo-kit head used to cr
 
 ## Deliverable
 
-4 paths, 17 modules, 68 units, 68 executable lab entry points and 68 companion exercises. 85 interactive knowledge-check questions. Estimated learning time: 9h 27m.
+4 paths, 17 modules, 68 units, 68 executable lab entry points and 68 companion exercises. 85 interactive knowledge-check questions. Short explanation reading time: about 68 minutes; optional code and exercises are additional.
 
 | Path | Modules | Estimated time |
 |---|---:|---:|
@@ -122,3 +122,9 @@ No changes to production engine code, portal, Teams, ServiceNow, deployment conf
 ## Azure deployment teaching update ? 4 December 2026
 
 Added a dated Azure deployment section, available from the header and all unit source-placement links. It contrasts the serving inspector revision with the newer staged view, distinguishes worker templates from execution overrides, records direct identity grants and resources, and separates native execution success from historical answer correctness. Recent execution-list reads returned BadGateway twice; direct known-execution readback succeeded. No AI calls, estate queries or Azure mutations. The generated unit estimate is now 569 minutes (9h29m), excluding time spent on the deployment reference.
+
+## Plain-language rewrite
+
+All 68 lessons now lead with a short everyday explanation, an illustrative example and wording for explaining the step to someone else. The original source excerpts, labs and detailed notes remain in a collapsed optional section. Azure deployment details are under Where DIA runs, with exact versions folded away; they are a dated reference, not a competing course. Navigation and progress use short-reading estimates; the earlier technical-course estimates above are historical. No engine or deployed DIA behavior changed.
+
+Rewrite validation: all 68 labs and 68 companion exercises match their captured output; all 68 lessons and 85 quiz questions pass offline browser checks with no network requests or page errors. Mobile navigation, optional code, quizzes and login/logout pass at 375, 414 and 1366 pixels. Five authentication test groups and two deployment-reference tests pass. Desktop and mobile screenshots are saved under `.local/learn/screens/`.

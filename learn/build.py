@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'learn'))
 from course import MODULES,PATHS,PIN
 from teaching import DETAILS,SCENARIOS
+from plain_course import LESSONS
 BASE='https://github.com/bcsnpc/data-investigation-agent/blob/'+PIN+'/'
 L=ROOT/'learn';cache={}
 def source(file):
@@ -66,7 +67,8 @@ def main():
     normal={r['id']:r for r in json.loads((L/'data/lab-results.json').read_text(encoding='utf-8-sig'))['labs']};exercises={r['id']:r for r in json.loads((L/'data/exercise-results.json').read_text(encoding='utf-8-sig'))['labs']}
     units=[];excerpts=[];modules=[]
     for mi,(path,title,concept,items) in enumerate(MODULES,1):
-        module=dict(id=mi,path=path,title=title,units=[],quiz=[])
+        plain_module,example,plain_units=LESSONS[mi-1]
+        module=dict(id=mi,path=path,title=plain_module,units=[],quiz=[])
         for ui,(boundary,unit_title,selector) in enumerate(items,1):
             identity=f'{mi:02d}_{ui:02d}';node=nodes[boundary];ref=next(r for r in node['code_refs'] if r['file'].endswith('.py'));code=excerpt(ref['file'],ref['symbol']);excerpts.append({'unit':identity,**code})
             lab=normal[identity];exercise=exercises[identity];assert lab['status']==exercise['status']=='PASS'
@@ -91,14 +93,25 @@ def main():
             rendered=markdown((L/'units'/f'{identity}.md').read_text(encoding='utf-8'))
             highlighted='<div class="codewrap"><pre class="source"><code>'+''.join('<span class="line '+('highlight' if num in [n['line'] for n in code['notes']] else '')+'"><span class="ln">'+str(num)+'</span>'+html.escape(line)+'\n</span>' for num,line in enumerate(code['text'].splitlines(),code['start']))+'</code></pre></div>'
             rendered=rendered.replace('<div class="codewrap"><pre class="python"><code>'+html.escape(code['text'])+'</code></pre></div>',highlighted,1)
+            plain_title,plain_explanation=plain_units[ui-1]
+            following=plain_units[ui][0] if ui<4 else (LESSONS[mi][0] if mi<17 else 'You have reached the end. Revisit any lesson when you need it.')
+            say=' '.join(re.split(r'(?<=[.!?]) +',plain_explanation)[:2])
+            short=f'# {plain_title}\n\n## What this step does\n{plain_explanation}\n\n## Picture it\n{example} This lesson explains one part of how DIA handles that situation; it is an illustration, not a new live result.\n\n## How to explain it to someone\n{say}\n\n## What comes next\n{following}. Use Next below to continue. You do not need to read the code to move on.\n'
+            if identity=='17_04':short=short.replace('You have reached the end. Revisit any lesson when you need it.. Use Next below to continue. You do not need to read the code to move on.', 'You have reached the end. Revisit any lesson when you need it, or open the optional code when you are ready.')
+            if identity=='01_01':short=short.replace('## What this step does','Follow the lessons in order using Next. There is one course. Each page is a short explanation; code and exercises are optional. The Where DIA runs reference is for looking up hosting details, not a second version to study.\n\n## What this step does',1)
+            technical=rendered.replace('<h1 ', '<h2 ',1).replace('</h1>','</h2>',1)
+            rendered=markdown(short)+'<details class="technical"><summary>Optional: see the code and try it on your laptop</summary><p>These are the detailed source notes. To run the exercise, open PowerShell on your laptop and first enter <code>cd C:\\temp\\dia-r26-build</code>. Then use Copy command in Try it. A PASS means this recorded test passed; it does not start a live investigation.</p>'+technical+'</details>'
+            text=short+'\n## Optional technical reference and laptop exercise\n'+text
+            (L/'units'/f'{identity}.md').write_text(text,encoding='utf-8')
+            unit_title=plain_title
+            minutes=max(1,math.ceil(len(short.split())/180))
             unit=dict(id=identity,module=mi,path=path,title=unit_title,minutes=minutes,html=rendered,text=text,lab_seconds=lab['seconds'],source=ref['file']);units.append(unit);module['units'].append(identity)
-            module['quiz'].append(dict(question='In this unit ('+unit_title+'), which statement matches the code?',options=[node['description'],'This step grants write permission to fix the estate automatically.','This step bypasses admission for familiar ticket wording.','This local test verifies all deployed permissions.'],answer=0,explanation=node['description']+' Source: '+ref['file']+' :: '+ref['symbol']+'.'))
-        question,options,why=SCENARIOS[mi]
-        module['quiz'].append(dict(question=question,options=options,answer=0,explanation=why))
+            module['quiz'].append(dict(question='What is the main point of "'+plain_title+'"?',options=[plain_explanation.split('. ')[0]+'.','This step can change business data whenever it finds a problem.','A successful local exercise proves every live connection works.','A missing result should always be treated as zero.'],answer=0,explanation=plain_explanation))
+        module['quiz'].append(dict(question='Which explanation best fits "'+plain_module+'"?',options=[plain_units[0][1],'DIA can skip its checks if the question sounds familiar.','Every completed worker run proves its answer is correct.','A saved result proves the data is still the same today.'],answer=0,explanation=plain_units[0][1]))
         for qi,q in enumerate(module['quiz']):
             rotation=(mi+qi)%4;q['options']=q['options'][rotation:]+q['options'][:rotation];q['answer']=(-rotation)%4
         module['minutes']=sum(u['minutes'] for u in units if u['module']==mi);modules.append(module)
-    data=dict(deployment=markdown((L/'deployment.md').read_text(encoding='utf-8')),pin=PIN,paths=PATHS,modules=modules,units=units,glossary=markdown((L/'glossary.md').read_text(encoding='utf-8-sig')),boundaries=markdown((L/'boundaries.md').read_text(encoding='utf-8-sig')),optional=markdown((L/'optional-labs.md').read_text(encoding='utf-8-sig')),total_minutes=sum(u['minutes'] for u in units))
+    data=dict(deployment=markdown((L/'deployment-intro.md').read_text(encoding='utf-8'))+'<details class="technical"><summary>Optional: exact Azure names, versions and audit evidence</summary>'+markdown((L/'deployment.md').read_text(encoding='utf-8'))+'</details>',pin=PIN,paths=['Start here','Follow a question','Understand the data setup','Handle problems and explain results'],modules=modules,units=units,glossary=markdown((L/'glossary.md').read_text(encoding='utf-8-sig')),boundaries=markdown((L/'boundaries.md').read_text(encoding='utf-8-sig')),optional=markdown((L/'optional-labs.md').read_text(encoding='utf-8-sig')),total_minutes=sum(u['minutes'] for u in units))
     (L/'data/excerpts.json').write_text(json.dumps(excerpts,indent=2),encoding='utf-8');(L/'data/course.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
     direct={e['file'] for e in excerpts};covered=[r for r in inv['files'] if r['file'] in direct]
     (L/'coverage.md').write_text('# Coverage and limits\n\n'+f'{len(covered)}/{len(inv["files"])} files ({len(covered)/len(inv["files"])*100:.2f}%) have an exact unit source or lab-assertion reference. All files are indexed. Indexing is not a claim that every file is taught.\n\n## Not directly walked through\n\n'+'\n'.join('- `'+r['file']+'`: '+('historical/fixture/test support; not a separate current-runtime lesson' if any(t in r['status'] for t in ['historical','fixture']) else 'supporting artifact indexed; detailed behavior and current use unverified') for r in inv['files'] if r['file'] not in direct)+'\n',encoding='utf-8')

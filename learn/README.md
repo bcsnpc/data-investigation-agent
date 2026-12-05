@@ -44,4 +44,4 @@ Unit Markdown is the source rendered into the site. `course.py` and `teaching.py
 
 The outer verification tools may write generated course files or screenshots and read Git. **The core lab processes cannot write files.** Screenshots are local at `.local/learn/screens/`. Tests validate exact excerpts and links against the pinned Git tree. HTTP availability of private GitHub links still depends on the reader's sign-in and is not claimed by an offline test.
 
-Reading estimates use about 200 words/minute, an additional slower code allowance, measured lab time and two minutes per observation exercise. They are learning estimates, not promises about individual reading speed. Progress is stored locally, with an in-memory fallback when storage is unavailable.
+The short explanations take about 68 minutes at 180 words/minute. Optional code reading and laptop exercises take additional time. Follow Next in order; there is one learning path. Progress is stored locally, with an in-memory fallback when storage is unavailable.

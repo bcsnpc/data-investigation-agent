@@ -15,10 +15,13 @@ with sync_playwright() as p:
     for u in data['units']:
         page.evaluate('(id)=>show(id)',u['id']);assert page.locator('#content h1').inner_text()==u['title']
         assert page.locator('.source .ln').count()>0
+        assert not page.locator('details.technical').get_attribute('open')
+        assert page.locator('#content h1').count()==1
+        assert page.locator('#content > h2').count()==4
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert page.locator('.copy').count()==2
     assert page.locator('#next').is_disabled()
-    page.evaluate('show("05_02")');page.locator('#try-it').scroll_into_view_if_needed();page.screenshot(path=str(OUT/'lab.png'))
+    page.evaluate('show("05_02")');page.locator('details.technical > summary').click();page.locator('#try-it').scroll_into_view_if_needed();page.screenshot(path=str(OUT/'lab.png'))
     page.evaluate('window.copied="";Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>{window.copied=t}},configurable:true})')
     page.locator('.copy').first.click();assert '05_02.py' in page.evaluate('window.copied');assert page.locator('.copy').first.inner_text()=='Copied'
     page.locator('#complete').click();assert page.locator('#complete').inner_text()=='Mark incomplete';page.reload();assert '1/68 complete' in page.locator('#remaining').inner_text()
@@ -35,6 +38,7 @@ with sync_playwright() as p:
     page.locator('#optional').click();assert 'Optional manual labs' in page.locator('#content h1').inner_text();assert page.locator('.copy').count()==1
     page.locator('#boundary').click();assert 'Tools, boundaries' in page.locator('#content h1').inner_text()
     page.evaluate('show("01_01")');page.locator('#next').click();assert '01_02' in page.locator('#crumb').inner_text();page.locator('#prev').click();assert '01_01' in page.locator('#crumb').inner_text()
+    page.locator('details.technical > summary').click()
     # Clipboard API unavailable: real document copy fallback stays operable.
     page.evaluate('Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true})');page.locator('.copy').first.click();assert page.locator('.copy').first.inner_text() in ('Copied','Select and copy the command')
     other=browser.new_context(viewport={'width':1366,'height':768},offline=True)
