@@ -1,0 +1,378 @@
+{
+  "image": {
+    "status": "SUCCESS",
+    "source": "973bbf53ac06ad4bb96965ed67414c6da27045d0",
+    "workflow": 46789776915,
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc",
+    "tag": "dia-demo-2026-12d",
+    "full": {
+      "tests": 6370,
+      "passed": 6316,
+      "skipped": 54,
+      "failures": 0,
+      "errors": 0
+    },
+    "shards": 8,
+    "fallback_digest": "sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+    "fallback_unchanged_by_workflow": true
+  },
+  "baseline": "Most recent demo-fixes/12b UI run; earlier filtered pre-fix result was Unresolved. Core matches are not new independent grades.",
+  "runs": [
+    {
+      "ticket": "form-v2-fixture-quantity-v1",
+      "before": {
+        "case_id": "f6d6fb92411142d09ca2dbb4ea0feb1c",
+        "verdict": "Deviation",
+        "api_elapsed_seconds": 200.16,
+        "ui_wall_seconds": 205.31,
+        "engine_seconds": 139.46557349200003,
+        "cost_microdollars": 639178,
+        "queries": 8,
+        "model_calls": 4
+      },
+      "after": {
+        "ticket": "form-v2-fixture-quantity-v1",
+        "case_id": "99a6af314754409db36e060e04d45227",
+        "status": "COMPLETED",
+        "verdict": "Deviation",
+        "expected_verdict": "Deviation",
+        "matches_earlier_core_verdict": true,
+        "api_elapsed_seconds": 327.38,
+        "ui_wall_seconds": 334.81,
+        "engine_seconds": 279.093852881,
+        "cost_microdollars": 677616,
+        "queries": 10,
+        "model_calls": 4,
+        "questions": 0,
+        "javascript_errors": []
+      },
+      "expected_core_verdict": "Deviation",
+      "core_match": true,
+      "azure": {
+        "ticket": "form-v2-fixture-quantity-v1",
+        "case_id": "99a6af314754409db36e060e04d45227",
+        "native_case": "257aa0571cb34c2684ae147c07f274aa",
+        "execution": "job-dia-worker-gl9atvj",
+        "status": "Succeeded",
+        "images": [
+          "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc"
+        ],
+        "cost_microdollars": 677616,
+        "round_spend_microdollars": 20792378,
+        "queries": 10,
+        "model_calls": 4,
+        "questions": 0
+      },
+      "evaluations": [
+        {
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ]
+        }
+      ],
+      "capture_seal": "acd2eeaf4ea110059336ede7beb11ae01202f36026361175feef35b186accfe7"
+    },
+    {
+      "ticket": "form-v2-record-absent-everywhere-v1",
+      "before": {
+        "case_id": "7baf6bfdfb4140138cd574c9534f670c",
+        "verdict": "As designed",
+        "api_elapsed_seconds": 296.65,
+        "ui_wall_seconds": 302.57,
+        "engine_seconds": 237.83611163800003,
+        "cost_microdollars": 925542,
+        "queries": 8,
+        "model_calls": 8
+      },
+      "after": {
+        "ticket": "form-v2-record-absent-everywhere-v1",
+        "case_id": "6d03bdb64ed94268bbe08940fa46788b",
+        "status": "COMPLETED",
+        "verdict": "As designed",
+        "expected_verdict": "As designed",
+        "matches_earlier_core_verdict": true,
+        "api_elapsed_seconds": 249.61,
+        "ui_wall_seconds": 254.99,
+        "engine_seconds": 196.345769144,
+        "cost_microdollars": 602012,
+        "queries": 7,
+        "model_calls": 6,
+        "questions": 0,
+        "javascript_errors": []
+      },
+      "expected_core_verdict": "As designed",
+      "core_match": true,
+      "azure": {
+        "ticket": "form-v2-record-absent-everywhere-v1",
+        "case_id": "6d03bdb64ed94268bbe08940fa46788b",
+        "native_case": "d14010eae41641179bcdc9ace57e09ce",
+        "execution": "job-dia-worker-o5vurva",
+        "status": "Succeeded",
+        "images": [
+          "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc"
+        ],
+        "cost_microdollars": 602012,
+        "round_spend_microdollars": 21394390,
+        "queries": 7,
+        "model_calls": 6,
+        "questions": 0
+      },
+      "evaluations": [
+        {
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ]
+        }
+      ],
+      "capture_seal": "553106b3b9beae46411112ed439547391fa8211e1fb2bfd872c8102eca02942a"
+    },
+    {
+      "ticket": "form-v2-screenshot-record-01-v1",
+      "before": {
+        "case_id": "b540700d68df4e6a8ec49853ad649fe9",
+        "verdict": "As designed",
+        "api_elapsed_seconds": 193.85,
+        "ui_wall_seconds": 198.52,
+        "engine_seconds": 138.80944146499996,
+        "cost_microdollars": 410375,
+        "queries": 3,
+        "model_calls": 3
+      },
+      "after": {
+        "ticket": "form-v2-screenshot-record-01-v1",
+        "case_id": "a340a4824b204984b5c1aee57eaa60fe",
+        "status": "COMPLETED",
+        "verdict": "As designed",
+        "expected_verdict": "As designed",
+        "matches_earlier_core_verdict": true,
+        "api_elapsed_seconds": 186.96,
+        "ui_wall_seconds": 191.77,
+        "engine_seconds": 143.275450939,
+        "cost_microdollars": 412702,
+        "queries": 3,
+        "model_calls": 3,
+        "questions": 0,
+        "javascript_errors": []
+      },
+      "expected_core_verdict": "As designed",
+      "core_match": true,
+      "azure": {
+        "ticket": "form-v2-screenshot-record-01-v1",
+        "case_id": "a340a4824b204984b5c1aee57eaa60fe",
+        "native_case": "0756597c2bdd47e6bde89f36f0c8d740",
+        "execution": "job-dia-worker-givg3y0",
+        "status": "Succeeded",
+        "images": [
+          "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc"
+        ],
+        "cost_microdollars": 412702,
+        "round_spend_microdollars": 21807092,
+        "queries": 3,
+        "model_calls": 3,
+        "questions": 0
+      },
+      "evaluations": [
+        {
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ]
+        }
+      ],
+      "capture_seal": "06b31bbf3e1cc094fc0204212d24128549b094fa690ecd8781c9deccd7e4974a"
+    },
+    {
+      "ticket": "HN-011",
+      "before": {
+        "case_id": "bff2a986b4484ff09f0715ab98ddfd0c",
+        "verdict": "As designed",
+        "api_elapsed_seconds": 384.26,
+        "ui_wall_seconds": 390.77,
+        "engine_seconds": 336.6517079329999,
+        "cost_microdollars": 613227,
+        "queries": 7,
+        "model_calls": 6
+      },
+      "after": {
+        "ticket": "HN-011",
+        "case_id": "8ee4902d95ee4037b79aceadf475ddba",
+        "status": "COMPLETED",
+        "verdict": "As designed",
+        "expected_verdict": "As designed",
+        "matches_earlier_core_verdict": true,
+        "api_elapsed_seconds": 291.89,
+        "ui_wall_seconds": 296.02,
+        "engine_seconds": 239.179502817,
+        "cost_microdollars": 536792,
+        "queries": 7,
+        "model_calls": 5,
+        "questions": 0,
+        "javascript_errors": []
+      },
+      "expected_core_verdict": "As designed",
+      "core_match": true,
+      "azure": {
+        "ticket": "HN-011",
+        "case_id": "8ee4902d95ee4037b79aceadf475ddba",
+        "native_case": "89c1984c72c5498dbbe4d17fb3957b98",
+        "execution": "job-dia-worker-vkkyioh",
+        "status": "Succeeded",
+        "images": [
+          "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc"
+        ],
+        "cost_microdollars": 536792,
+        "round_spend_microdollars": 22343884,
+        "queries": 7,
+        "model_calls": 5,
+        "questions": 0
+      },
+      "evaluations": [
+        {
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ]
+        }
+      ],
+      "capture_seal": "668f326c3907b7249172e864118e31657097cfd3e3bbf95580ed5df3dc2a381b"
+    },
+    {
+      "ticket": "filtered-comparison",
+      "before": {
+        "case_id": "a352bf53e32a4f4885223be58369f6d3",
+        "verdict": "Deviation",
+        "api_elapsed_seconds": 384.8,
+        "ui_wall_seconds": 394.28,
+        "engine_seconds": 277.599551065,
+        "cost_microdollars": 974199,
+        "queries": 9,
+        "model_calls": 5
+      },
+      "after": {
+        "ticket": "filtered-comparison",
+        "case_id": "0bfb71d6e3ef4e2cb0fe22dbd5e65875",
+        "status": "COMPLETED",
+        "verdict": "Deviation",
+        "expected_verdict": "Deviation",
+        "matches_earlier_core_verdict": true,
+        "api_elapsed_seconds": 244.15,
+        "ui_wall_seconds": 249.01,
+        "engine_seconds": 199.06299242900002,
+        "cost_microdollars": 1043385,
+        "queries": 8,
+        "model_calls": 6,
+        "questions": 1,
+        "javascript_errors": []
+      },
+      "expected_core_verdict": "Deviation",
+      "core_match": true,
+      "azure": {
+        "ticket": "filtered-comparison",
+        "case_id": "0bfb71d6e3ef4e2cb0fe22dbd5e65875",
+        "native_case": "3715b041fe65461983f3a3c579ce2aa9",
+        "execution": "job-dia-worker-9i8hkh6",
+        "status": "Succeeded",
+        "images": [
+          "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc"
+        ],
+        "cost_microdollars": 1043385,
+        "round_spend_microdollars": 23387269,
+        "queries": 8,
+        "model_calls": 6,
+        "questions": 1
+      },
+      "evaluations": [
+        {
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "question",
+            "support",
+            "target",
+            "claims"
+          ]
+        },
+        {
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ]
+        }
+      ],
+      "capture_seal": "282852d276a140514a4845524d7ed851843778e2e3fb0629f8eb565a337cdfe1"
+    }
+  ],
+  "new_live_cost_microdollars": 3272507,
+  "round_spend_microdollars": 23387269,
+  "round_stop_microdollars": 35000000,
+  "protected_cash_microdollars": 8000000,
+  "open_host_reservations": {},
+  "ui_build_model_calls": 0,
+  "part_d": {
+    "same_worker_pause_resume": "mock tests passed",
+    "free_text_reply": "mock tests passed",
+    "timeout_30_minutes": "clock tests passed",
+    "qualified_examples_questions": 0,
+    "live_catalog_question_reply": "filtered report choice, same issue; first worker launched once",
+    "live_worker_pause_calibration": false
+  },
+  "official_scores_changed": false,
+  "engine_replay": {
+    "status": "PASS",
+    "cases": 32,
+    "model_calls": 0,
+    "estate_reads": 0,
+    "report": "demo-ui-engine-replay.json"
+  },
+  "browser_replay": {
+    "status": "PASS",
+    "cases": 32,
+    "raw_results_unchanged": 32,
+    "model_calls": 0,
+    "screenshots": ".local/demo-kit/ui-screens-v4/"
+  },
+  "live_display_checks": {
+    "status": "PASS",
+    "runs": [
+      {
+        "ticket": "filtered-comparison",
+        "verdict": "Deviation",
+        "visible_internals": false,
+        "horizontal_overflow": false
+      },
+      {
+        "ticket": "form-v2-fixture-quantity-v1",
+        "verdict": "Deviation",
+        "visible_internals": false,
+        "horizontal_overflow": false
+      },
+      {
+        "ticket": "form-v2-record-absent-everywhere-v1",
+        "verdict": "As designed",
+        "visible_internals": false,
+        "horizontal_overflow": false
+      },
+      {
+        "ticket": "form-v2-screenshot-record-01-v1",
+        "verdict": "As designed",
+        "visible_internals": false,
+        "horizontal_overflow": false
+      },
+      {
+        "ticket": "HN-011",
+        "verdict": "As designed",
+        "visible_internals": false,
+        "horizontal_overflow": false
+      }
+    ],
+    "new_submissions": 0,
+    "model_calls": 0
+  }
+}

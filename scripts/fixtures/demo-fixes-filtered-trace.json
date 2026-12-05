@@ -1,0 +1,569 @@
+{
+  "provenance": "Saved user-submitted Practice run, 2026-12-01; no new query/model call. Native identity attestations and unrelated definitions omitted from this test projection.",
+  "source_case": "599f82df96c84639bda95e7c117b7f01",
+  "intake": {
+    "classified_issue_type": "NUMBER_LOOKS_WRONG",
+    "compared_with": {
+      "kind": "NOTHING"
+    },
+    "description": "In Inventory Health, on the Inventory Health page, Movement Units shows 1,659. I selected North, receipts only, and 10 to 14 September 2026, with all products included. The stock app totals 1,420 for the same selection. Where did the extra 239 units come from?\n\nUser-confirmed selection: report: Inventory Health e1b8e1.",
+    "details": {
+      "date_range": {
+        "from": "10 September 2026",
+        "to": "14 September 2026"
+      },
+      "filters": [
+        {
+          "field": "selection",
+          "value": "North"
+        },
+        {
+          "field": "selection",
+          "value": "receipts only"
+        },
+        {
+          "field": "products",
+          "value": "all products included"
+        }
+      ],
+      "measure": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04"
+    },
+    "intake": {
+      "classified_issue_type": "NUMBER_LOOKS_WRONG",
+      "compared_with": {
+        "kind": "NOTHING"
+      },
+      "description": "In Inventory Health, on the Inventory Health page, Movement Units shows 1,659. I selected North, receipts only, and 10 to 14 September 2026, with all products included. The stock app totals 1,420 for the same selection. Where did the extra 239 units come from?\n\nUser-confirmed selection: report: Inventory Health e1b8e1.",
+      "details": {
+        "date_range": {
+          "from": "10 September 2026",
+          "to": "14 September 2026"
+        },
+        "filters": [
+          {
+            "field": "selection",
+            "value": "North"
+          },
+          {
+            "field": "selection",
+            "value": "receipts only"
+          },
+          {
+            "field": "products",
+            "value": "all products included"
+          }
+        ],
+        "measure": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04"
+      },
+      "issue_type": "NUMBER_LOOKS_WRONG",
+      "page": "b3a2d7f441a96786eeab5b9bd1f128b9b6bdb93b616a0a5f5d4c9c54f76ee7c3",
+      "report": "faa54d7813d1339c2c95acf0641c56fa7f7a359aeedc08032377e13a16b90881",
+      "reported_figure": {
+        "precision": "EXACT",
+        "state": "NUMBER",
+        "value": "1659"
+      },
+      "version": "IntakeRequest/1",
+      "visual": "876742ea6015103efaa379485dba54a194bae2cbb5e92616a8e9d39f285c3072"
+    },
+    "issue_type": "NUMBER_LOOKS_WRONG",
+    "measure_candidates": [
+      {
+        "id": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04",
+        "name": "Handled Quantity"
+      }
+    ],
+    "page": "b3a2d7f441a96786eeab5b9bd1f128b9b6bdb93b616a0a5f5d4c9c54f76ee7c3",
+    "provenance": {
+      "reported_figure": {
+        "end": 77,
+        "quote": "Movement Units shows 1,659",
+        "start": 51
+      },
+      "visual": {
+        "end": 65,
+        "quote": "Movement Units",
+        "start": 51
+      }
+    },
+    "provenance_references": {
+      "reported_figure": [
+        11,
+        16
+      ],
+      "visual": [
+        11,
+        12
+      ]
+    },
+    "report": "faa54d7813d1339c2c95acf0641c56fa7f7a359aeedc08032377e13a16b90881",
+    "reported_figure": {
+      "precision": "EXACT",
+      "state": "NUMBER",
+      "value": "1659"
+    },
+    "resolution_confidence": "NAMED",
+    "source": {
+      "figure_mentions": [
+        {
+          "reference": [
+            14,
+            16
+          ],
+          "role": "PRIMARY"
+        },
+        {
+          "reference": [
+            41,
+            43
+          ],
+          "role": "COMPARISON"
+        },
+        {
+          "reference": [
+            53,
+            53
+          ],
+          "role": "CONTEXT"
+        },
+        {
+          "reference": [
+            26,
+            26
+          ],
+          "role": "DATE"
+        },
+        {
+          "reference": [
+            28,
+            28
+          ],
+          "role": "DATE"
+        },
+        {
+          "reference": [
+            30,
+            30
+          ],
+          "role": "DATE"
+        },
+        {
+          "reference": [
+            67,
+            67
+          ],
+          "role": "IDENTIFIER"
+        }
+      ],
+      "kind": "MAPPED_TEXT",
+      "provenance": {
+        "reported_figure": [
+          11,
+          16
+        ],
+        "visual": [
+          11,
+          12
+        ]
+      },
+      "text": "In Inventory Health, on the Inventory Health page, Movement Units shows 1,659. I selected North, receipts only, and 10 to 14 September 2026, with all products included. The stock app totals 1,420 for the same selection. Where did the extra 239 units come from?\n\nUser-confirmed selection: report: Inventory Health e1b8e1."
+    },
+    "status": "READY",
+    "version": "IntakeRequest/1",
+    "visual": "876742ea6015103efaa379485dba54a194bae2cbb5e92616a8e9d39f285c3072"
+  },
+  "queries": [
+    {
+      "id": "query:0cdae5c946c2a9e20bc6889c58a5038704f4373b278222407b0cf190888c3d2f:1",
+      "layer": "native:2d42754f9d02ac097d82",
+      "purpose": "recreate",
+      "status": "ERROR",
+      "text": "EVALUATE ROW(\"HandledQuantity\", CALCULATE([Handled Quantity], 'Locations'[warehouse_name] = \"North\", 'Activity'[movement_type] = \"RECEIPT\", 'Activity'[event_day] >= \"2026-09-10\", 'Activity'[event_day] <= \"2026-09-14\"))",
+      "signature": "0cdae5c946c2a9e20bc6889c58a5038704f4373b278222407b0cf190888c3d2f",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/event_day",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/movement_type",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Locations/columns/warehouse_name"
+      ],
+      "row_count": null,
+      "error": "The read operation timed out"
+    },
+    {
+      "id": "query:c6dc21a8fc02102577f5af2f17f1955257d314affd9d8b6226f02e947ceb38d9:2",
+      "layer": "native:4cae44c18700427b5bd6",
+      "purpose": "compare",
+      "status": "SUCCEEDED",
+      "text": "SELECT SUM(units) AS units_sum FROM dbo.movement_values WHERE warehouse_id = 1 AND movement_type = 'RECEIPT' AND event_day BETWEEN '2026-09-10' AND '2026-09-14'",
+      "signature": "c6dc21a8fc02102577f5af2f17f1955257d314affd9d8b6226f02e947ceb38d9",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/b0ab76f7-20c7-410e-90e4-2c4eb104059a/table/movement_values"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "units_sum": "1659"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:c35264442ae74a41e76683041f945bb4e2660176a6cbdc29952a342850e8e54a:3",
+      "layer": "native:2bace10c68be9c1798d1",
+      "purpose": "compare",
+      "status": "SUCCEEDED",
+      "text": "SELECT SUM(units) AS units_sum FROM dbo.stock_movements_e1b8e1 WHERE warehouse_id = 1 AND movement_type = 'RECEIPT' AND event_day BETWEEN '2026-09-10' AND '2026-09-14'",
+      "signature": "c35264442ae74a41e76683041f945bb4e2660176a6cbdc29952a342850e8e54a",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/ba24d52c-fcf9-4f1f-a377-f4d38547d887/table/stock_movements_e1b8e1"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "units_sum": "1420"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:340367bef25e10ffd4f9dcd98ad18e1ff84c199982e9d7ac79f91ed5dcceb4ce:4",
+      "layer": "native:5f79ea32cda68657788b",
+      "purpose": "compare",
+      "status": "SUCCEEDED",
+      "text": "SELECT SUM(units) AS units_sum FROM dbo.stock_movements_e1b8e1 WHERE warehouse_id = 1 AND movement_type = 'RECEIPT' AND event_day BETWEEN '2026-09-10' AND '2026-09-14'",
+      "signature": "340367bef25e10ffd4f9dcd98ad18e1ff84c199982e9d7ac79f91ed5dcceb4ce",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/09ba0ef9-7342-4179-a49e-1fc8adf48d82/table/stock_movements_e1b8e1"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "units_sum": "1420"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:2aecc21bff7aa4bf1c1b2df15f1eafbe51f4c5fc00fe5933e027e20b3c0848dc:5",
+      "layer": "native:9e3796a26d8d5c1a039e",
+      "purpose": "compare",
+      "status": "SUCCEEDED",
+      "text": "SELECT SUM(units) AS units_sum FROM app.stock_movements_round_two_20261003 WHERE warehouse_id = 1 AND movement_type = 'RECEIPT' AND event_day BETWEEN '2026-09-10' AND '2026-09-14'",
+      "signature": "2aecc21bff7aa4bf1c1b2df15f1eafbe51f4c5fc00fe5933e027e20b3c0848dc",
+      "asset_ids": [
+        "sql://sql-orderops-9696025.database.windows.net/ordersops/object/1938105945"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "units_sum": "1420"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:6a0f2caea57630f87f3dfc1792e4935217ca378c31f37f5f8c47851a55073e0d:6",
+      "layer": "native:2bace10c68be9c1798d1",
+      "purpose": "lookup",
+      "status": "SUCCEEDED",
+      "text": "SELECT product_id, COUNT(*) AS rate_rows FROM dbo.product_rates_e1b8e1 GROUP BY product_id HAVING COUNT(*) > 1",
+      "signature": "6a0f2caea57630f87f3dfc1792e4935217ca378c31f37f5f8c47851a55073e0d",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/ba24d52c-fcf9-4f1f-a377-f4d38547d887/table/product_rates_e1b8e1"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "product_id": "7",
+            "rate_rows": "2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:06dd99025fb375c86cbc085c2fd42502eaa0cdc578c0ac91b4a2368618cd363b:7",
+      "layer": "native:2bace10c68be9c1798d1",
+      "purpose": "compare",
+      "status": "SUCCEEDED",
+      "text": "SELECT product_id, SUM(units) AS units_sum FROM dbo.stock_movements_e1b8e1 WHERE warehouse_id = 1 AND movement_type = 'RECEIPT' AND event_day BETWEEN '2026-09-10' AND '2026-09-14' GROUP BY product_id",
+      "signature": "06dd99025fb375c86cbc085c2fd42502eaa0cdc578c0ac91b4a2368618cd363b",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/ba24d52c-fcf9-4f1f-a377-f4d38547d887/table/stock_movements_e1b8e1"
+      ],
+      "row_count": 8,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "product_id": "1",
+            "units_sum": "17"
+          },
+          {
+            "product_id": "4",
+            "units_sum": "154"
+          },
+          {
+            "product_id": "3",
+            "units_sum": "272"
+          },
+          {
+            "product_id": "5",
+            "units_sum": "145"
+          },
+          {
+            "product_id": "2",
+            "units_sum": "200"
+          },
+          {
+            "product_id": "8",
+            "units_sum": "152"
+          },
+          {
+            "product_id": "6",
+            "units_sum": "241"
+          },
+          {
+            "product_id": "7",
+            "units_sum": "239"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:53bdb01cda20dfd73f1074b159ccee26ca80a76b9597a5344f1c5d69918a9264:8",
+      "layer": "native:4cae44c18700427b5bd6",
+      "purpose": "compare",
+      "status": "SUCCEEDED",
+      "text": "SELECT product_id, SUM(units) AS units_sum FROM dbo.movement_values WHERE warehouse_id = 1 AND movement_type = 'RECEIPT' AND event_day BETWEEN '2026-09-10' AND '2026-09-14' GROUP BY product_id",
+      "signature": "53bdb01cda20dfd73f1074b159ccee26ca80a76b9597a5344f1c5d69918a9264",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/b0ab76f7-20c7-410e-90e4-2c4eb104059a/table/movement_values"
+      ],
+      "row_count": 8,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "product_id": "1",
+            "units_sum": "17"
+          },
+          {
+            "product_id": "4",
+            "units_sum": "154"
+          },
+          {
+            "product_id": "3",
+            "units_sum": "272"
+          },
+          {
+            "product_id": "5",
+            "units_sum": "145"
+          },
+          {
+            "product_id": "2",
+            "units_sum": "200"
+          },
+          {
+            "product_id": "8",
+            "units_sum": "152"
+          },
+          {
+            "product_id": "6",
+            "units_sum": "241"
+          },
+          {
+            "product_id": "7",
+            "units_sum": "478"
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:730bc6a1f7d726d91b57cee9a9b3b39a916236068fef6e1061ddebd92d12696d:9",
+      "layer": "native:2d42754f9d02ac097d82",
+      "purpose": "recreate",
+      "status": "SUCCEEDED",
+      "text": "EVALUATE ROW(\"HandledQuantity\", CALCULATE([Handled Quantity], 'Activity'[warehouse_id] = 1, 'Activity'[movement_type] = \"RECEIPT\", 'Activity'[event_day] IN {\"2026-09-10\",\"2026-09-11\",\"2026-09-12\",\"2026-09-13\",\"2026-09-14\"}))",
+      "signature": "730bc6a1f7d726d91b57cee9a9b3b39a916236068fef6e1061ddebd92d12696d",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/event_day",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/movement_type",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/warehouse_id",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "[HandledQuantity]": 1659
+          }
+        ]
+      }
+    },
+    {
+      "id": "query:ba06c87a48f9aed2ef55b8ed375d2af82492b38b2a83c535158ef53ebc23acdd:10",
+      "layer": "native:4cae44c18700427b5bd6",
+      "purpose": "lookup",
+      "status": "ERROR",
+      "text": "SELECT warehouse_id, warehouse_name FROM dbo.warehouse_locations WHERE warehouse_name = 'North'",
+      "signature": "ba06c87a48f9aed2ef55b8ed375d2af82492b38b2a83c535158ef53ebc23acdd",
+      "row_count": null,
+      "error": "SQL object unavailable or view dependencies not validated"
+    },
+    {
+      "id": "query:8fa7b974c6ee73d7044114c0ae0a4363cb3c9dca84151d8840c4eaffca1cd7e4:11",
+      "layer": "native:2d42754f9d02ac097d82",
+      "purpose": "lookup",
+      "status": "SUCCEEDED",
+      "text": "EVALUATE FILTER('Locations', 'Locations'[warehouse_name] = \"North\")",
+      "signature": "8fa7b974c6ee73d7044114c0ae0a4363cb3c9dca84151d8840c4eaffca1cd7e4",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Locations",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Locations/columns/warehouse_name"
+      ],
+      "row_count": 1,
+      "truncated": false,
+      "result": {
+        "rows": [
+          {
+            "Locations[warehouse_id]": 1,
+            "Locations[warehouse_name]": "North"
+          }
+        ]
+      }
+    }
+  ],
+  "draft": {
+    "calculation_explanation": "The Movement Units card shows the Handled Quantity measure, defined as SUM('Activity'[units]) (addr201, addr203). In Direct Lake, 'Activity' reads the gold table dbo.movement_values. The notebook builds that table by left-joining silver stock_movements_e1b8e1 to silver product_rates_e1b8e1 on product_id only (addr202). Any product with more than one rate row therefore gets one row per rate. The selection was applied as warehouse_id = 1, which is North in the Locations table (addr241); movement_type = \"RECEIPT\"; and event_day from 2026-09-10 to 2026-09-14. The DAX recreation returned 1659 (addr233), matching the reported figure. The same scope returned 1659 in gold (addr209), 1420 in silver (addr213), 1420 in bronze (addr217) and 1420 in the app source table (addr221). Product 7 is the only product with more than one rate row (2 rows; addr225), and it accounts for the whole difference of 239 (addr230).",
+    "cause": "The notebook that builds the gold movement_values table left-joins stock movements to product_rates_e1b8e1 on product_id only. product_rates_e1b8e1 has two rate rows for product 7 (rate_version 1 and 2), so every product-7 movement is written twice. In the selected scope, product 7 counts 239 units in silver and 478 in gold. That accounts for all 239 extra units. Every other product matches.",
+    "checked": [
+      "query:730bc6a1f7d726d91b57cee9a9b3b39a916236068fef6e1061ddebd92d12696d:9",
+      "query:c6dc21a8fc02102577f5af2f17f1955257d314affd9d8b6226f02e947ceb38d9:2",
+      "query:c35264442ae74a41e76683041f945bb4e2660176a6cbdc29952a342850e8e54a:3",
+      "query:340367bef25e10ffd4f9dcd98ad18e1ff84c199982e9d7ac79f91ed5dcceb4ce:4",
+      "query:2aecc21bff7aa4bf1c1b2df15f1eafbe51f4c5fc00fe5933e027e20b3c0848dc:5",
+      "query:6a0f2caea57630f87f3dfc1792e4935217ca378c31f37f5f8c47851a55073e0d:6",
+      "query:06dd99025fb375c86cbc085c2fd42502eaa0cdc578c0ac91b4a2368618cd363b:7",
+      "query:53bdb01cda20dfd73f1074b159ccee26ca80a76b9597a5344f1c5d69918a9264:8",
+      "query:8fa7b974c6ee73d7044114c0ae0a4363cb3c9dca84151d8840c4eaffca1cd7e4:11",
+      "query:0cdae5c946c2a9e20bc6889c58a5038704f4373b278222407b0cf190888c3d2f:1",
+      "query:ba06c87a48f9aed2ef55b8ed375d2af82492b38b2a83c535158ef53ebc23acdd:10"
+    ],
+    "context_gap": {
+      "note": "There is no documented rule for which product rate_version applies to a stock movement, so the product_id-only rate join has no stated intended rule to check against.",
+      "type": "business rule"
+    },
+    "direct_answer": "The extra 239 units are product 7's North receipts from 10\u201314 September 2026, counted twice. When the gold table is built, each movement is matched to product rates by product only, and product 7 has two rate rows. Gold therefore shows 478 units for product 7 instead of 239. The model and gold give 1,659, while silver, bronze and the stock app table (app.stock_movements_round_two_20261003) all give 1,420.",
+    "evidence_ids": [
+      "case-evidence:9823e059174b6dcf75d073bfc0ee7d40478d747746984df875554bcf621947da",
+      "case-evidence:65412b26a4f474e639934728d38436fe18ce1a10ce9dc5e39e6ec4841c1b9f78",
+      "case-evidence:e1dd34481b4e96fe6eda77b85b72ee00c7186ca471be78edca92e29ada2495bf",
+      "case-evidence:a959a4d6a8bb3eb3fd639bb73091de78f3c370a5be7e144e60cb46fd58242342",
+      "case-evidence:a2dcf4151daea1fc49be609834279094f0f7dbb25dcda44b72db2ddd82ba7718",
+      "case-evidence:2289f20144e8e61236993f92b6a15ce4ba62f6d5a01804c25b637ccde3f736db",
+      "case-evidence:5954a6cc8eb314d10c93bb6cff3474a1a5b4afa83a7e933ad6eb4b900eddbe45",
+      "case-evidence:a51140501c7e94d97db58784a1249560a5649204f16fdb0f4099ddae16a2e01e",
+      "case-evidence:cdf4a8a86d57f7fa73aa63af92b87205cec92b4e06a0dabe85e5d526115df93a",
+      "case-evidence:31df47bd2242f5f3cdd46ad72171a21b48d99fa0bf87a126305fb5b82e8b06c9",
+      "case-evidence:949d5d110f32c43aeaa4fdfd52fbbf41c21c093b0741305f9b0058612a885c6d",
+      "case-evidence:a088a171d52fbbd64ec9aed9fe93aa5fdffcd83d95e133168267f5acb2c9d018",
+      "case-evidence:eee5dddd6e5679129f0387a471b058aeee6b379c864d265fa66278fa5b3fba7f"
+    ],
+    "numbers": [
+      1659,
+      1420,
+      1420,
+      1420,
+      1420,
+      239,
+      478,
+      239,
+      7,
+      2,
+      1
+    ],
+    "routing": "ENGINEER",
+    "undecided": [
+      "Whether product 7's two rate versions should both apply to movements (for example, by date) is a business rule that no evidence here defines; this finding judges only the implemented join.",
+      "Snapshot alignment between layers is not established; the values agree, but the reads were taken separately.",
+      "My first DAX query, which filtered by warehouse name, timed out (addr206), so I filtered by warehouse_id = 1 instead. Separately, a SQL lookup of a gold warehouse_locations table was rejected (addr237). North = 1 is confirmed only from the model's Locations table."
+    ],
+    "verdict": "transformation logic",
+    "verdict_class": "DEVIATION"
+  },
+  "context": {
+    "layers": {
+      "native:2bace10c68be9c1798d1": {
+        "dialect": "T-SQL",
+        "label": "warehouse_silver_e1b8e1"
+      },
+      "native:2d42754f9d02ac097d82": {
+        "dialect": "DAX",
+        "label": "Warehouse Operations e1b8e1"
+      },
+      "native:4cae44c18700427b5bd6": {
+        "dialect": "T-SQL",
+        "label": "warehouse_gold_e1b8e1"
+      },
+      "native:5f79ea32cda68657788b": {
+        "dialect": "T-SQL",
+        "label": "warehouse_bronze_e1b8e1"
+      },
+      "native:9e3796a26d8d5c1a039e": {
+        "dialect": "T-SQL",
+        "label": "ordersops"
+      }
+    },
+    "path": {
+      "nodes": [
+        {
+          "confidence": "DECLARED",
+          "id": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04",
+          "kind": "MEASURE",
+          "label": "Handled Quantity",
+          "owner": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e",
+          "properties": {
+            "asset_id": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity",
+            "definition": {
+              "bytes": 68,
+              "sha256": "cb8ae306e95a996a2eba0a0ffdbb40d5bbc3ce13de43ff63d3dd74259d7dd039",
+              "uri": "https://diaplatformd5dd7d65.blob.core.windows.net/snapshots/files/cb8ae306e95a996a2eba0a0ffdbb40d5bbc3ce13de43ff63d3dd74259d7dd039"
+            },
+            "definition_source_owner": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e",
+            "hidden": null,
+            "native_kind": "Measure"
+          },
+          "provenance": {
+            "definition_hash": "cb8ae306e95a996a2eba0a0ffdbb40d5bbc3ce13de43ff63d3dd74259d7dd039",
+            "observed_at": "2026-10-13T18:01:39.173565Z",
+            "source": "STATIC_DEFINITION",
+            "source_id": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity",
+            "span": {
+              "kind": "JSON_POINTER",
+              "path": ""
+            }
+          },
+          "unknown": null,
+          "valid_from": "2026-10-13T18:01:39.173565Z",
+          "valid_to": null,
+          "verification": {
+            "evidence_ids": [],
+            "scope_hash": null,
+            "state": "NOT_VERIFIED"
+          }
+        }
+      ]
+    }
+  }
+}

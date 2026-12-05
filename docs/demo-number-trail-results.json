@@ -1,0 +1,20 @@
+{
+  "source": "0264b3347ccaa6f7316c75f3a656ab98a6ea34f1",
+  "workflow": 46815978734,
+  "full_suite": {
+    "passed": 6317,
+    "skipped": 61
+  },
+  "image_shards": "8/8",
+  "focused_tests": 24,
+  "saved_replay_records": 51,
+  "original_results_unchanged": true,
+  "max_boxes": 7,
+  "no_unchecked_placeholders": true,
+  "values_backed_by_saved_queries": true,
+  "model_and_report_names_checked": true,
+  "full_lineage_collapsed_and_expandable": true,
+  "new_ai_calls": 0,
+  "new_live_runs": 0,
+  "screenshots": ".local/demo-kit/ui-screens-v5/trail/"
+}

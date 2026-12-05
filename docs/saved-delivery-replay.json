@@ -1,0 +1,45 @@
+{
+  "fixture_sha256": "56dcee176c9d1622eb819bfa18ded13d9167a9caf98267643f6eb7aacad88340",
+  "estate_reads": 0,
+  "model_calls": 0,
+  "cost_usd": 0,
+  "drafts": [
+    {
+      "channel": "portal",
+      "draft": 1,
+      "saved_final_verdict": "UNRESOLVED",
+      "deterministic_validation": "PASS",
+      "draft_verdict": "DEVIATION",
+      "resolution": "EXPLICIT_TARGET",
+      "reused_cited_read": true,
+      "cause_unchanged": true,
+      "direct_answer_unchanged": true,
+      "business_sha256": "479ead5763f149197f96eb7542d7087267414ce4f5397dd584ce7d9b426a86fa"
+    },
+    {
+      "channel": "portal",
+      "draft": 2,
+      "saved_final_verdict": "UNRESOLVED",
+      "deterministic_validation": "PASS",
+      "draft_verdict": "DEVIATION",
+      "resolution": "EXPLICIT_TARGET",
+      "reused_cited_read": true,
+      "cause_unchanged": true,
+      "direct_answer_unchanged": true,
+      "business_sha256": "479ead5763f149197f96eb7542d7087267414ce4f5397dd584ce7d9b426a86fa"
+    },
+    {
+      "channel": "servicenow",
+      "draft": 1,
+      "saved_final_verdict": "DEVIATION",
+      "deterministic_validation": "PASS",
+      "draft_verdict": "DEVIATION",
+      "resolution": "EXPLICIT_TARGET",
+      "reused_cited_read": false,
+      "cause_unchanged": true,
+      "direct_answer_unchanged": true,
+      "business_sha256": "77c4dc2fac46144cdad0daa37050dea47ffaaa097e99ababd8f06e358637e19e"
+    }
+  ],
+  "limitation": "Replays saved drafts through deterministic reference, scope, target, conclusion and grounded-answer checks. No new evaluator decision or live outcome is claimed. The saved portal evaluator reviewed the later fallback, not these causal drafts."
+}

@@ -1,0 +1,445 @@
+{
+  "qualified_source": "d8e26ee5d90ce59353e6fd6cb820f12b45a081a5",
+  "scope": "display only",
+  "model_calls": 0,
+  "live_admissions": 0,
+  "replay_records": 51,
+  "replay_status": "PASS",
+  "results_unchanged": true,
+  "focused_tests": 25,
+  "workflow": "https://github.com/bcsnpc/data-investigation-agent/actions/runs/46819290330",
+  "screenshots": ".local/demo-kit/ui-screens-v5/drawer/",
+  "drawer_interactions": [
+    "trail click scrolls to layer",
+    "480px desktop /390px phone",
+    "SQL/DAX/results expand",
+    "Escape and close button",
+    "no POST for saved-case checks"
+  ],
+  "files": {
+    "apps\\demo-kit\\v4.js": "8ca7c9c901e98dd4d22f758832df4c32ea091353f32ddb3d150c201e5b4f5fb4",
+    "apps\\demo-kit\\index.html": "1695bfac42aae1a7fa6521e00a4263cf3b70d91a3f77b4b70edc43c6f618b402",
+    "apps\\demo-kit\\demo.css": "7e307ff1c8dc6b616504a607f5076e89b61ef42408aea824ad02aa00e6a99c3c"
+  },
+  "runs": [
+    {
+      "id": "0473659fd52241879b4402364d541eca",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "094d865e6aeb4efa821edc3096725ccc",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "0a42e4e459d042b8a4cb813019cd7cb4",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "344e73c0caf74e9fba146096e232bf09",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "53207535926e45c4807126761eec530f",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "5572de59f3044c06aa2e782a7091b66e",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "61349a920d75427790695f492fad9bb7",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "688355ae31054cc6874fad7bd8b61ac7",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "6a1497db404540938dc99f570d9d7cc7",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "74571afd66ef4415b0f1cf1c995b6601",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "7d39a4d63b6142ef8ee2fdd8c1250ba0",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 5
+    },
+    {
+      "id": "855dce2f2af84646bdd7c16978980542",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 6
+    },
+    {
+      "id": "ac6e9d0839e14482a72ced177dcca26b",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 5
+    },
+    {
+      "id": "aec5867db750412da53a6f0ce704e979",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 10
+    },
+    {
+      "id": "bb58e60c4d854292a95b6c53eb3c18dc",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "bd214970ed6f4d1da6218eab79b14fad",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "bed7c2fcfabd4fcd879fc4dcfcac2188",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "bf062b941f374bdd851763925dee264f",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "bf903ffce11b4680ac95dc71da1a25b0",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 13
+    },
+    {
+      "id": "c525cdcebec542bf93edf9ed4c71a01e",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 10
+    },
+    {
+      "id": "cabfdf0da3c6416ca8b73a108348687c",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "d91903b16ac44785b77efb0b2c8621cb",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 6
+    },
+    {
+      "id": "da673a83194f44ce8f154dba9d4b476a",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "e0b8a51e3c5a43babb6700e97dabc9e0",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "e43d3c5fe77e423bb3f63f00738e6549",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "f87c05123d5544c88bc50e240e61ae6b",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "fb7b88419b044d02b18a081cc30417df",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 11
+    },
+    {
+      "id": "257aa0571cb34c2684ae147c07f274aa",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 10
+    },
+    {
+      "id": "d14010eae41641179bcdc9ace57e09ce",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "0756597c2bdd47e6bde89f36f0c8d740",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "89c1984c72c5498dbbe4d17fb3957b98",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "3715b041fe65461983f3a3c579ce2aa9",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "0bfb71d6e3ef4e2cb0fe22dbd5e65875",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "2100e291cb8f4aa3a49643f73067ec7f",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "6d03bdb64ed94268bbe08940fa46788b",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "8ee4902d95ee4037b79aceadf475ddba",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "99a6af314754409db36e060e04d45227",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 10
+    },
+    {
+      "id": "a340a4824b204984b5c1aee57eaa60fe",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "a9b001cbc5fd4959ad533385b9f9300f",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 10
+    },
+    {
+      "id": "46cd0716f9154681affcbd520e096970",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 0
+    },
+    {
+      "id": "599f82df96c84639bda95e7c117b7f01",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 11
+    },
+    {
+      "id": "7baf6bfdfb4140138cd574c9534f670c",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "9eb0af586e284c07906399fb069f10ff",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 0
+    },
+    {
+      "id": "a352bf53e32a4f4885223be58369f6d3",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "b540700d68df4e6a8ec49853ad649fe9",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 3
+    },
+    {
+      "id": "bff2a986b4484ff09f0715ab98ddfd0c",
+      "verdict": "As designed",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 7
+    },
+    {
+      "id": "c23b7fc4715c4590bb2a8aeddfb96d6c",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 5
+    },
+    {
+      "id": "cb0f2276e6f747839ae8114383ac4ed7",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "e98bbd36063c470498dc7b4054306965",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 9
+    },
+    {
+      "id": "f6d6fb92411142d09ca2dbb4ea0feb1c",
+      "verdict": "Deviation",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 8
+    },
+    {
+      "id": "fc76b035b74c46b08b89762b2f6b6f02",
+      "verdict": "Unresolved",
+      "raw_result_unchanged": true,
+      "javascript_errors": [],
+      "nodes": 0,
+      "queries": 0
+    }
+  ],
+  "screenshot_sha256": {
+    "coastal.png": "81f5d9d476c0b2bf67f1cd04b4bdd46c75d7e92da86e498a9cd6063df6fe266a",
+    "8765.png": "f6a6843848b2d0c5d1a11aff26d93abe71113ff0ced33a26bea06a8c06f9122f"
+  },
+  "full_suite": {
+    "passed": 6318,
+    "skipped": 61,
+    "failures": 0
+  },
+  "image_shards": "8/8 PASS",
+  "auxiliary_windows_full_suite": "Stopped intentionally at about31%; not counted as qualification. GitHub full suite completed."
+}

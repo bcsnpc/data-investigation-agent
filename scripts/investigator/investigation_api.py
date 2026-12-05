@@ -11,7 +11,7 @@ from threading import RLock
 from .process_tape import uuid4
 
 MAX_BODY = 1500000
-REQUEST_KEYS = {'text', 'screenshot', 'report', 'page', 'visual', 'estate_id', 'requester'}
+REQUEST_KEYS = {'text', 'screenshot', 'report', 'page', 'visual', 'estate_id', 'requester', 'mode', 'saved_run_id'}
 
 
 class RequestError(ValueError): pass
@@ -23,6 +23,7 @@ def request(value):
     for key, item in value.items():
         if not isinstance(item, str) or not item.strip() or len(item) > (1000000 if key == 'screenshot' else 100000 if key == 'text' else 500):
             raise RequestError('Invalid field: ' + key)
+    if value.get('mode', 'replay') not in ('live', 'replay'): raise RequestError('Invalid mode')
     if 'screenshot' in value:
         import base64
         try:
@@ -34,7 +35,7 @@ def request(value):
 
 def signature(value):
     # Requester is an authorization/audit field, never a different data credential.
-    return hashlib.sha256(json.dumps({k: v for k, v in value.items() if k != 'requester'},
+    return hashlib.sha256(json.dumps({k: v for k, v in value.items() if k not in ('requester', 'mode', 'saved_run_id')},
                                     sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
@@ -44,14 +45,21 @@ class ReplayEngine:
 
     def __init__(self, records):
         self.records = {}
+        self.saved_runs = {}
         for row in records:
             key = signature(request(row['request']))
             if key in self.records: raise ValueError('DUPLICATE_REPLAY_REQUEST')
             self.records[key] = deepcopy(row['result'])
+            self.saved_runs[str(row.get('id') or key)] = key
 
     def submit(self, value, *, case_id, requester):
+        if value.get('mode', 'replay') != 'replay': raise RequestError('LIVE_NOT_INSTALLED')
         if value['requester'] != requester: raise PermissionError('REQUESTER_MISMATCH')
+        from .admission_policy import replay
+        try: replay(selected_run_id=value.get('saved_run_id'),available_runs=self.saved_runs)
+        except ValueError as error: raise RequestError(str(error)) from None
         key = signature(value)
+        if self.saved_runs[value['saved_run_id']] != key: raise RequestError('SAVED_RUN_REQUEST_DIFFERS')
         if key not in self.records: raise RequestError('No exact saved replay for this request')
         return deepcopy(self.records[key])
 
@@ -110,7 +118,6 @@ class Service:
         if value['requester'] != principal: raise PermissionError('REQUESTER_MISMATCH')
         estate = value['estate_id']
         if estate not in allowed or estate not in self.estates: raise PermissionError('ESTATE_NOT_AUTHORIZED')
-        if not self.estates[estate]['enabled']: raise RequestError('ESTATE_DISABLED')
         identity = uuid4().hex
         case = {'id': identity, 'estate_id': estate, 'requester': principal, 'status': 'RUNNING',
                 'mode': 'REPLAY', 'request': value, 'events': []}
@@ -140,16 +147,18 @@ def create_app(service, auth, *, port):
     def app(env, start):
         status, body, principal, identity = 500, {'error': 'INTERNAL_ERROR'}, None, None
         method, path = env.get('REQUEST_METHOD', ''), env.get('PATH_INFO', '')
-        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/result)?', path)
-        route = '/v1/investigations/{id}' + ('/result' if match and match[2] else '') if match else path if path in ('/v1/health', '/v1/investigations') else 'UNKNOWN'
+        match = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})(/(?:result|replies|stop))?', path)
+        route = '/v1/investigations/{id}' + (match[2] or '') if match else path if path in ('/v1/health', '/v1/investigations') else 'UNKNOWN'
         try:
             if env.get('HTTP_HOST') not in hosts or env.get('HTTP_ORIGIN') not in (None, '', *('http://' + host for host in hosts)):
                 raise PermissionError('LOOPBACK_SAME_ORIGIN_REQUIRED')
             principal = auth.check(env.get('HTTP_AUTHORIZATION', ''))
             if env.get('QUERY_STRING'): raise RequestError('Query parameters are not supported')
             if method == 'GET' and path == '/v1/health':
-                status, body = 200, {'status': 'ok', 'mode': service.engine.mode, 'live_enabled': False}
-            elif method == 'POST' and path == '/v1/investigations':
+                status, body = 200, {'status': 'ok', 'mode': getattr(service, 'mode', service.engine.mode), 'live_enabled': getattr(service, 'live_enabled', False)}
+                body.update(principal=principal, initials=''.join(w[0].upper() for w in principal.split('-')[:2]),
+                            estates=[{'id':k,'name':v.get('name',k)} for k,v in service.estates.items()], default_estate=getattr(service,'default_estate',next(iter(service.estates),None)), image_tag=getattr(getattr(service,'live_runner',None),'image_tag',None))
+            elif method == 'POST' and (path == '/v1/investigations' or match and match[2] in ('/replies','/stop')):
                 if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json': raise RequestError('application/json required')
                 try: length = int(env.get('CONTENT_LENGTH', ''))
                 except ValueError: raise RequestError('Content-Length required') from None
@@ -157,14 +166,27 @@ def create_app(service, auth, *, port):
                 from .provider_tape_contract import parse
                 try: value = parse(env['wsgi.input'].read(length))
                 except (ValueError, UnicodeError): raise RequestError('Invalid JSON') from None
-                identity = service.submit(value, principal, auth.estates)
+                if match:
+                    identity = match[1]
+                    operation='stop' if match[2]=='/stop' else 'reply'
+                    if not hasattr(service, operation): raise RequestError('OPERATION_NOT_INSTALLED')
+                    identity = getattr(service,operation)(identity, value, principal, auth.estates)
+                else: identity = service.submit(value, principal, auth.estates)
                 status, body = 202, {'case_id': identity, 'status_url': '/v1/investigations/' + identity}
-            elif method == 'GET' and match:
+            elif method == 'GET' and match and match[2] not in ('/replies','/stop'):
                 identity = match[1]
                 case = service.get(identity, principal, auth.estates)
                 body = case.get('result', {'status': case['status']}) if match[2] else {
                     'case_id': identity, 'status': case['status'], 'mode': case['mode'],
                     'result_url': '/v1/investigations/' + identity + '/result'}
+                if not match[2]:
+                    body.update(progress=case.get('progress', []), started_at=case.get('started_at'),
+                                elapsed_seconds=case.get('elapsed_seconds'), error=case.get('error'))
+                    if case.get('display') is not None: body['display'] = case['display']
+                    if case.get('request'): body['ticket'] = {k: case['request'][k] for k in ('text','estate_id','requester') if k in case['request']}
+                    if 'conversation' in case: body['conversation'] = case['conversation']
+                    if case.get('status') == 'CLARIFYING':
+                        body.update(question=case['question'], reply_url='/v1/investigations/' + identity + '/replies')
                 status = 200
             else: status, body = 404, {'error': 'NOT_FOUND'}
         except PermissionError as error: status, body = 401 if principal is None else 403, {'error': str(error)}

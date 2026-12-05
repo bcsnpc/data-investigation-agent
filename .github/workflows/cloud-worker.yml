@@ -122,4 +122,14 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag "dia-offline:$GITHUB_SHA" "$IMAGE"
           docker push "$IMAGE"
+          if [ "$GITHUB_REF" = "refs/heads/demo-kit" ]; then
+            DEMO_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/offline-worker:dia-demo-2026-12d"
+            docker tag "$IMAGE" "$DEMO_IMAGE"
+            docker push "$DEMO_IMAGE"
+          fi
+          if [ "$GITHUB_REF" = "refs/heads/demo-fixes" ]; then
+            DEMO_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/offline-worker:dia-demo-2026-12b"
+            docker tag "$IMAGE" "$DEMO_IMAGE"
+            docker push "$DEMO_IMAGE"
+          fi
           docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"

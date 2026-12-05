@@ -34,10 +34,11 @@ class Steps:
         if key not in self.clients:
             purpose = 'GRADING' if step in ('REVIEWER', 'SECONDARY_GRADING') else step
             from .provider_dev_budget import budget_types
+            from .admission_policy import ticket_limit_microdollars
             budget_type,rate_type=budget_types(config)
             budget = budget_type(self.state, case_id=case_id, owner=config['worker_identity'],
                 rate=rate_type(model=config['model'], **config['rate_card']), provider=config.get('provider', 'anthropic'),
-                actual_usage_limit=3000000, purpose=purpose)
+                actual_usage_limit=ticket_limit_microdollars(), purpose=purpose)
             self.clients[key] = self.client_factory(config, budget=budget, record=self.record)
         return self.clients[key]
 

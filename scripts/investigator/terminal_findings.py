@@ -19,8 +19,8 @@ def report(*,outcome,queries=(),context=None,candidates=()):
             if q['status']=='SUCCEEDED':
                 rows=q['result']['rows']
                 observations.append({'evidence_id':q['id'],'purpose':q['purpose'],'status':'OBSERVED',
-                    'row_count':q['row_count'],'rows_sample':deepcopy(rows[:3]),
-                    'sample_only':len(rows)>3,'truncated':bool(q.get('truncated')),
+                    'row_count':q['row_count'],'rows_sample':deepcopy(rows),
+                    'sample_only':bool(q.get('truncated')),'truncated':bool(q.get('truncated')),
                     **({'metadata_scope':deepcopy(q['metadata_scope'])} if q.get('metadata_scope') else {})})
             else :observations.append({'evidence_id':q['id'],'purpose':q['purpose'],'status':'READ_FAILED',
                                       'reason':q.get('error','Native result not established')})

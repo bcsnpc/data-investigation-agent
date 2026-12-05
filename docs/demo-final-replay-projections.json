@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "ticket": "form-v2-fixture-quantity-v1",
+      "case_id": "aec5867db750412da53a6f0ce704e979",
+      "recording_sha256": "929068b2dba58d4a61e30b10442685ffdae7e7774ce98a3392d37144980b15b1",
+      "verdict_answer_evidence_unchanged": true
+    },
+    {
+      "ticket": "form-v2-record-absent-everywhere-v1",
+      "case_id": "74571afd66ef4415b0f1cf1c995b6601",
+      "recording_sha256": "88a79b4d33398c833f9d3f3d293eb96d7b51d9370e798c824e618b316b7f227e",
+      "verdict_answer_evidence_unchanged": true
+    },
+    {
+      "ticket": "form-v2-screenshot-record-01-v1",
+      "case_id": "e43d3c5fe77e423bb3f63f00738e6549",
+      "recording_sha256": "d7cb625eab14e464fd0f9cab1773ffc7d9fe2e730b47b0cd190908235ba8defc",
+      "verdict_answer_evidence_unchanged": true
+    },
+    {
+      "ticket": "HN-011",
+      "case_id": "53207535926e45c4807126761eec530f",
+      "recording_sha256": "267743b674af6da964cde64cf891c4d62d6687fa02f57748a5ac22334465b822",
+      "verdict_answer_evidence_unchanged": true
+    }
+  ],
+  "raw_tapes_changed": false,
+  "purpose": "Current host display projection only; original recordings retained."
+}

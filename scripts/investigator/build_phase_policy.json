@@ -1,4 +1,11 @@
 {
+  "monthly_scan_transfers": {
+    "2026-11": {
+      "effective_at": "2026-11-27T05:31:00+00:00",
+      "requests": 100,
+      "approval": "Owner 2026-11-26 overnight: transfer 100 November investigation requests to SCAN only; total 20500, reserve and model caps unchanged"
+    }
+  },
   "approval": "owner-approved 2026-10-26",
   "effective_at": "2026-10-26T00:00:00+00:00",
   "monthly_physical_requests": 9000,
@@ -34,8 +41,8 @@
       "reason": "Closing Anthropic credit window; $96 normalized October hard ceiling across inference and grading, no auto-reload."
     },
     "2026-11": {
-      "ceiling_microdollars": 255108251,
-      "approval": "Owner additional10USD Nov25/26; lower cash56USD, reserve3 excluded; counters preserved"
+      "ceiling_microdollars": 285326068,
+      "approval": "Owner 2026-11-30: Console balance121.14; demo40 maximum, stop35; protected8; no history reset"
     }
   },
   "round24": {
@@ -104,17 +111,17 @@
     "per_ticket_actual_microdollars": 3000000,
     "providers": {
       "anthropic": {
-        "ceiling_microdollars": 255108251,
-        "warning_microdollars": 249108251,
-        "owner_confirmed_cash_microdollars": 56000000,
-        "protected_cash_microdollars": 3000000,
+        "ceiling_microdollars": 285326068,
+        "warning_microdollars": 277326068,
+        "owner_confirmed_cash_microdollars": 121140000,
+        "protected_cash_microdollars": 8000000,
         "allowed_purposes": [
           "INTAKE",
           "INVESTIGATOR",
           "EVALUATOR",
           "SCREENSHOT"
         ],
-        "credit_source": "Owner extra10USD Nov25/26: approximate balance56USD, conservatively below ledger-implied56.1764; exact cash API unavailable; reserve3 excluded"
+        "credit_source": "Owner Console confirmation2026-11-30:121.14USD; only demo40 funded; protection8; counters unchanged"
       },
       "openai": {
         "ceiling_microdollars": 202938628,

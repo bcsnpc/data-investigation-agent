@@ -14,6 +14,9 @@ class CloudOfflineWorkerTests(unittest.TestCase):
         self.assertIn('chown dia:dia /results /work /inputs',dockerfile)
         self.assertIn('USER 10001:10001',dockerfile)
         self.assertIn('COPY infra/xmla-reader/ /app/infra/xmla-reader/',dockerfile)
+        self.assertIn('COPY apps/servicenow-connector/ /app/apps/servicenow-connector/',dockerfile)
+        self.assertTrue(admitted('apps/servicenow-connector/channel.py'))
+        self.assertFalse(admitted('apps/servicenow-connector/credentials.json'))
 
     def test_public_build_context_excludes_private_and_untyped_material(self):
         for name in ['.local/tape.json', 'acceptance/answer.json', 'scripts/reader-secret.txt',

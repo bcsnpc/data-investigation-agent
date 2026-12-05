@@ -30,6 +30,16 @@ def metadata_tokens(configuration):
     return provider(credential(configuration['fabric']['auth']))
 
 
+def split_ticket_attachment(submitted):
+    """Detach only the pinned metadata, never image bytes or a new target."""
+    if isinstance(submitted, dict) and set(submitted) == {'text', 'screenshot'}:
+        from jsonschema import Draft202012Validator
+        from investigator.guided_intake import SCHEMA
+        Draft202012Validator(SCHEMA['properties']['screenshot']).validate(submitted['screenshot'])
+        return {'text': submitted['text']}, submitted['screenshot']
+    return submitted, None
+
+
 def specification(options):
     if not isinstance(options,dict) or not {'spec'}<=set(options)<={'spec','ticket'}:
         raise ValueError('GUIDED_RUNNER_OPTIONS')
@@ -109,6 +119,10 @@ def _run(plan,context):
     ai_usage=[]
     def record(value):
         if value.get('event')=='AI_NORMALIZED_USAGE':ai_usage.append(value)
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            from investigator.demo_runner import trace_events
+            for event in trace_events(value):
+                context.progress({'demo_event': event})
         return context.record('guided-case-event',value)
     from investigator.ai_cost_report import summarize as step_costs
     intake_resolution=None
@@ -123,6 +137,11 @@ def _run(plan,context):
     files,_=recording_stores(storage)
     graph.definition_reader=DefinitionSink(files,storage['account_url']+'/snapshots',recording_class='EXACT',scratch=root).read
     submitted=json.loads(reference(spec['ticket'],maximum=250000).read_bytes())
+    if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+        context.progress({'demo_event':{'phase':'Ticket'}})
+    # Transport-only attachment envelope: resolution still uses the existing
+    # intake route, then its existing screenshot reader receives the pinned hash.
+    submitted, screenshot_attachment = split_ticket_attachment(submitted)
     retained=json.loads(reference(spec['assets'],maximum=64*1024*1024).read_bytes())
     assets=retained['assets'] if isinstance(retained,dict) else retained
     if isinstance(retained,dict):assets=[*assets,*retained.get('native_relation_witnesses',[])]
@@ -180,7 +199,7 @@ def _run(plan,context):
     initial_intake_queries=[]
     candidate_binding=None
     operational_admission = None
-    if set(submitted)=={'text'}:
+    if set(submitted)=={'text'} and screenshot_attachment is None:
         from investigator.operational_intake import admit as admit_operational
         admission = admit_operational(submitted, {'candidates': list(catalog.nodes.values())})
         if admission['status'] == 'READY':operational_admission = admission
@@ -205,6 +224,7 @@ def _run(plan,context):
             if mapped.get('code')=='AMBIGUOUS_PRIMARY_FIGURE':proposal.pop('reported_figure',None)
             explicit=explicit_names(catalog,submitted['text'])
             proposal.update(version=VERSION,description=submitted['text'])
+            if screenshot_attachment is not None: proposal['screenshot'] = screenshot_attachment
             proposal.setdefault('issue_type','SOMETHING_ELSE')
             proposal.setdefault('compared_with',{'kind':'NOTHING'})
             pending_inventory=enumerate_targets(catalog,text=submitted['text'],proposal=proposal,explicit=explicit,native_assets=assets)
@@ -216,9 +236,16 @@ def _run(plan,context):
             common={key:value for key,value in proposal.items()if key not in ('report','page','visual','measure','table')}
             common.update(explicit)
             pending_intake={**mapped,'candidate_common_intake':common}
-        else:submitted={'intake':mapped['intake'],'source':mapped['source']}
+        else:
+            submitted={'intake':mapped['intake'],'source':mapped['source']}
+            if screenshot_attachment is not None: submitted['intake']['screenshot'] = screenshot_attachment
     if pending_intake is None and operational_admission is None and (not isinstance(submitted,dict) or not {'intake'}<=set(submitted)<={'intake','source'}):
         raise ValueError('GUIDED_TICKET_ENVELOPE')
+    if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+        selected = submitted.get('intake') or {}
+        record({'event': 'DEMO_INTAKE', 'intake': selected,
+                'target_names': {key: catalog.nodes[identity]['label'] for key, identity in selected.items()
+                                 if key in ('report', 'page', 'visual', 'measure', 'table') and identity in catalog.nodes}})
     meter=Meter(state,{'environment':manifest['environment']},spec['max_requests'],reporting_mirror=False,enforce_limit=True)
     def physical(kind,call):
         if meter.used>=spec['max_requests']:raise UsageHold('GUIDED_PHYSICAL_CAP_REACHED')
@@ -329,6 +356,13 @@ def _run(plan,context):
             investigated=time.monotonic();result=cases.run(queued['id'])
             phases.append({'phase':'triage-and-investigation','seconds':time.monotonic()-investigated})
         outcome=result['outcome']
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1' and outcome.get('status') == 'NEEDS_INPUT':
+            from investigator.demo_pause import wait,resume
+            engine=getattr(factory,'last_engine',None)
+            if engine is not None and outcome.get('question'):
+                answer=wait(state,queued['id'],outcome['question'],lambda event:context.progress({'demo_event':event}))
+                if answer is not None:
+                    outcome=resume(state,cases,queued['id'],engine,answer)
         if 'investigation_report'not in outcome:
             from investigator.terminal_findings import attach
             saved=outcome.get('case',{})

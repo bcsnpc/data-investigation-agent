@@ -1058,3 +1058,16 @@ The actual Azure worker proof passed and Succeeded on image 8018ca9a (source b7b
 
 
 HealthNet continuation, owner date2026-11-26 / UTC2026-11-27: no permission or credit change requested now. HN-006 and HN-016?022 remain unadmitted because the monthly restoration allowance has13 requests while the next bounded restore needs17. Resume after the Dec1 ledger reset and confirmed Anthropic balance; preserve the$3 reserve plus$5 R27 protection. OpenAI grading credit expires Nov29, so December grading needs valid renewed funding. HN-009 must first be confirmed or ruled out by native execution evidence; never submit a duplicate. Before HN-006, correct/qualify the owner-only write client's Fabric TDS routing (the working .NET client can be reused), recheck native baseline hashes and model total, and fund its full restore. Do not change the frozen investigator. Part2 still requires both SQL allowances above40,000 and fresh injection admission. No defect or setting remains applied.
+
+
+## Demo kit rehearsal, 2026-12-01
+
+- Two actual cold laptop starts remain to be rehearsed by the owner. The completed runs used cold API and isolated browser processes; no Windows reboot was performed while the owner's open work was present. Start the API, submit the screenshot live ticket, show two labelled replays, then open the finished result and evidence.
+- OpenAI grading credit expired November 29. Demo qualification therefore compares with earlier graded outcomes, as authorized; it is not a new independent evaluation. Keep R27's remaining four tickets and unrun HealthNet tickets untouched.
+- Refresh the local platform cost observation before demo day using the existing read-only maintenance command in `docs/demo-runbook.md`. An observed HTTP 429 did not renew the receipt; use Replay if a required receipt expires. No billing setting, resource, role or identity was changed for this refresh.
+
+- December 1 afternoon: the older elevated demo listener on port 8787 could not be stopped with the session's permissions. Close its original terminal when convenient. The current rehearsal uses port 8788, the same UI/API and the same Azure runner, without elevation or permission changes. Start with `--port 8788` and use `-BaseUrl http://127.0.0.1:8788` for the shell launcher. Do not start a live run merely to test the port. The native cost observation was successfully renewed read-only at 18:24 UTC; the earlier 429 entry remains historical.
+
+## ServiceNow OAuth credential - 3 December 2026
+
+Rotate the ServiceNow DIA OAuth client secret that was pasted into chat, then store the replacement directly in Key Vault as `servicenow-dia-client-secret` using the hidden-prompt helper. No secret value is included in the repository. The integration tests use the owner-provided credential; rotation has not been performed or claimed.

@@ -79,7 +79,9 @@ class Fixes(TestCase):
     def test_corrected_delivery_after_three_different_rejections_still_delivers(self):
         from test_round23_reasoning import LoopTests,tool
         fixture=LoopTests()
-        validator=Mock(side_effect=[ValueError('TARGET_NOT_A_UNIQUE_OBSERVED_MATCH')]*3+
+        # These revisions change the cause, so the rejection must challenge
+        # the cause. Target-only repair now preserves causal content.
+        validator=Mock(side_effect=[ValueError('CAUSAL_EXPLANATION_NEEDS_REVISION')]*3+
                        [{'business':'The checked total is 7.'}])
         loop=fixture.assemble([],validator=validator)
         def draft(number):
@@ -103,6 +105,52 @@ class Fixes(TestCase):
     def test_discovery_cannot_pass_empty_or_missing_columns(self):
         result=completeness({},{});self.assertFalse(result['complete'])
         result=completeness({'assets':[dict(id='t',kind='SqlObject',metadata={})]},{});self.assertTrue(any('columns missing'in x for x in result['gaps']))
+
+    def test_discovery_directlake_binding_is_rederived_without_network_or_secrets(self):
+        from test_round23_native_catalog import asset
+        from investigator.adapters.ai_native_catalog import NativeCatalog
+        from unittest.mock import patch
+        model='fabric://workspace/model';table=model+'/table/Activity'
+        warehouse='fabric://workspace/warehouse';physical=warehouse+'/table/Rows'
+        assets=[asset(model,'SemanticModel','fabric://workspace','Model',{}),
+            asset(table,'SemanticTable',model,'Activity',{'partitions':[{'mode':'directLake','source':{
+                'type':'entity','schemaName':'dbo','entityName':'Rows','expressionSource':'Origin'}}]}),
+            asset(warehouse,'Warehouse','fabric://workspace','Warehouse',{}),
+            asset(physical,'WarehouseTable',warehouse,'Rows',{'name':'Rows','columns':[{'name':'units','data_type':'bigint'}]}),
+            asset(model+'/bim','DefinitionPart',model,'model.bim',{'content':json.dumps({'model':{'expressions':[
+                {'name':'Origin','expression':'let S = Sql.Database("fabric-server", "warehouse") in S'}]}})})]
+        nodes=[{'id':'semantic','properties':{'asset_id':table}},{'id':'physical','properties':{'asset_id':physical}}]
+        options={'fabric':{'sql_reader':{'server':'fabric-server'}}}
+        no_network=Mock(side_effect=AssertionError('Unexpected network'))
+        native=NativeCatalog(assets=assets,graph_nodes=nodes,configuration=options,
+            endpoint=no_network,sql_read=no_network,record=no_network)
+        bindings=native.declared_continuations({'nodes':nodes,'edges':[]})
+        self.assertEqual(len(bindings),1)
+        proof=dict(status='SUCCEEDED',read_only_verified=True,identity_reference='reader',
+            observed_at='2026-11-30T00:00:00Z',capture_sha256='b'*64,
+            rls_route=dict(status='VERIFIED',model_id=model,identity_reference='reader'))
+        bundle=dict(assets=assets,graph={'nodes':nodes,'edges':[]},source_bindings=bindings,model_readability={model:proof})
+        config={'installation':{'adapters':[{'implementation':'microsoft','options':options}]}}
+        with patch('investigator.adapters.estate_installation.configuration',side_effect=AssertionError('No credential resolution')):
+            self.assertTrue(completeness(bundle,config)['complete'])
+            changed=copy.deepcopy(bundle);changed['source_bindings'][0]['physical_table']='fabric://other/table/Rows'
+            self.assertFalse(completeness(changed,config)['complete'])
+            changed=copy.deepcopy(bundle);changed['assets'][-1]['metadata']['content']='{}'
+            self.assertFalse(completeness(changed,config)['complete'])
+        no_network.assert_not_called()
+
+    def test_calculated_partition_requires_exact_native_model_definition(self):
+        from investigator.adapters.discovery_bindings import model_defined_table as _model_defined_table
+        parts=[{'mode':'import','source':{'type':'calculated','expression':'DATATABLE("x", INTEGER, {{1}})'}}]
+        table=dict(id='table',kind='SemanticTable',parent_id='model',name='Constants',metadata={'partitions':parts})
+        definition=dict(id='bim',parent_id='model',kind='DefinitionPart',name='model.bim',metadata={
+            'content':json.dumps({'model':{'tables':[{'name':'Constants','partitions':parts}]}})})
+        self.assertTrue(_model_defined_table(table,{'bim':definition}))
+        self.assertFalse(_model_defined_table(table,{}))
+        changed=copy.deepcopy(table);changed['metadata']['partitions'][0]['source']['expression']='OTHER()'
+        self.assertFalse(_model_defined_table(changed,{'bim':definition}))
+        changed=copy.deepcopy(table);changed['metadata']['partitions'][0]['source']['type']='entity'
+        self.assertFalse(_model_defined_table(changed,{'bim':definition}))
     def test_model_requires_readability_and_rls_route_even_without_measures(self):
         b={'assets':[dict(id='model',kind='SemanticModel')]}
         result=completeness(b,{})

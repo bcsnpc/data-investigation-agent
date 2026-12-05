@@ -1,0 +1,26 @@
+{
+  "execution": {"per_ticket_microdollars": 3000000},
+  "budgets": {
+    "demo": {
+      "forecast_microdollars": 4000000,
+      "stop_microdollars": 70000000,
+      "cap_microdollars": 70000000,
+      "reserve_microdollars": 8000000,
+      "per_ticket_microdollars": 3000000
+    },
+    "servicenow": {
+      "forecast_microdollars": 4000000,
+      "stop_microdollars": 8000000,
+      "cap_microdollars": 10000000,
+      "reserve_microdollars": 0,
+      "per_ticket_microdollars": 3000000
+    },
+    "teams": {
+      "forecast_microdollars": 3250000,
+      "stop_microdollars": 8000000,
+      "cap_microdollars": 10000000,
+      "reserve_microdollars": 0,
+      "per_ticket_microdollars": 3000000
+    }
+  }
+}

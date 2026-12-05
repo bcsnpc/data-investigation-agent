@@ -281,6 +281,8 @@ class Factory:
         triage=self.triage_for(path,case['id']).run()
         context['phase_timings']={'route_schema_seconds':max(0,triage_started-route_started),'triage_seconds':max(0,monotonic()-triage_started)}
         model=self.model_for(case['id'])
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            save({'event':'DEMO_PATH','context':{k:deepcopy(context[k]) for k in ('path','layers','system_of_record') if k in context}})
         def registry():
             tools=read_tools.registry()
             if intake.get('screenshot') and self.screenshot_reader:
@@ -303,6 +305,7 @@ class Factory:
         engine=Investigator(queries=queries,model=model,read_tools=registry,
               evaluator_model=self.model_for_step(case['id'],'EVALUATOR') if self.model_for_step else model,
             checkpoint=self.checkpoint_for(case['id']),case_id=case['id'],context=context,triage=triage,initial_tools_used=len(initial_queries))
+        self.last_engine=engine
         if self.investigator_cascade:
             if not self.model_for_step:raise ValueError('INVESTIGATOR_FALLBACK_CONFIGURATION_REQUIRED')
             from .investigation_cascade import Cascade

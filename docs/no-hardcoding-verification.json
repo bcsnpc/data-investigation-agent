@@ -1,0 +1,43 @@
+{
+  "base_commit": "07217bc1a1c3561387b9228f7184e49ff2c15bb2",
+  "qualified_commit": "051164b0",
+  "runtime_source": "9523d680",
+  "ci": 47261334655,
+  "full_suite": {
+    "passed": 6508,
+    "skipped": 64
+  },
+  "image_shards_passed": 8,
+  "presentation_replays": 208,
+  "explicit_api_replays_unchanged": 208,
+  "native_outcomes_unchanged": 38,
+  "live": {
+    "portal": {
+      "verdict": "Unresolved",
+      "wall_seconds": 302.183401478,
+      "ai_calls": 6,
+      "charged_microdollars": 973386
+    },
+    "servicenow": {
+      "verdict": "Deviation",
+      "wall_seconds": 189.613942129,
+      "ai_calls": 6,
+      "charged_microdollars": 1076995
+    }
+  },
+  "total_live_microdollars": 2050381,
+  "web_revision": "dia-demo-web--no-hardcoding-1203",
+  "rollback_revision": "dia-demo-web--admission-report-1203b",
+  "images": {
+    "web": "sha256:951f26e47366fd1b7da3802dd38b9ed4fc1ef295a27d6592f0dd6c2da893c8f5",
+    "teams": "sha256:0b85439da9ebb281c8fe922dbd65a99ebb73e28979702c6a1ed261b7136247f1",
+    "servicenow": "sha256:94ba55373f33dd56adc146ca5d2d25b6539e849cc1a764658192a55c96ebd1b4"
+  },
+  "estate_reads_or_model_calls_in_replays": 0,
+  "frozen_evaluation_controllers_changed": false,
+  "evaluation_helper_frozen_controller_integration": "unverified",
+  "literal_inventory": {
+    "matches": 3310,
+    "runtime_violations": 0
+  }
+}

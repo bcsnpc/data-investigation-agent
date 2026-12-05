@@ -14,6 +14,15 @@ def check(bundle,configuration):
     bindings=bundle.get('source_bindings',[])
     nodes=bundle.get('graph',{}).get('nodes',[])
     edges=bundle.get('graph',{}).get('edges',[])
+    # Re-derive native item/partition bindings using the installed adapter.
+    # Never accept a name match or resolve credentials during an offline audit.
+    native_bindings=[]
+    if any('semantic_table' in b for b in bindings):
+        try:
+            from .adapters.discovery_bindings import declared
+            native_bindings=declared(configuration,assets,nodes,edges)
+        except (ValueError,KeyError,TypeError,RuntimeError):
+            gaps.append('native source bindings could not be verified offline')
     columns={}
     for a in assets:
         if a['kind']=='SemanticColumn':columns.setdefault(a['parent_id'],set()).add(a['name'])
@@ -44,7 +53,12 @@ def check(bundle,configuration):
         for column in native_columns:
             if column.get('name') not in columns.get(table_id,set()):gaps.append('semantic column missing: '+table_id+'/'+str(column.get('name')))
         matched=[b for b in bindings if b.get('table_asset')==table_id and b.get('model_id')==model]
-        if not matched:gaps.append('source binding missing: '+table_id)
+        native_matches=[b for b in bindings if b.get('semantic_table')==table_id]
+        from .adapters.discovery_bindings import model_defined_table
+        if not matched and not native_matches and not model_defined_table(table,index):gaps.append('source binding missing: '+table_id)
+        for binding in native_matches:
+            if binding not in native_bindings:
+                gaps.append('native source binding evidence differs: '+table_id)
         for binding in matched:
             source=index.get(binding.get('source_asset'),{})
             address='sql://'+str(binding.get('server'))+'/'+str(binding.get('sql_database'))

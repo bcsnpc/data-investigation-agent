@@ -1,0 +1,37 @@
+[
+  {
+    "text": "I am looking at the Movement Units visual on the Inventory Health page with no filters applied. The Handled Quantity shown there is 8765. When I independently sum the 360 original source movement units from ordersops the total comes out to 7661. That is a difference of 1104 units and I cannot account for it. There are no report-level restrictions in place. Could you help explain why the report figure and the source total do not match?",
+    "estate_id": "practice-fixture",
+    "date": "2026-12-01T05:46:30.065783+00:00"
+  },
+  {
+    "text": "I cannot find movement900099 from around 12 September in the movement report. Where did it go?",
+    "estate_id": "practice-fixture",
+    "date": "2026-12-01T06:00:40.892105+00:00"
+  },
+  {
+    "text": "I am looking at a row in the Movement records table on the Application Movements page of Application Load Support. The row shows warehouse_id=1, product_id=4, and units=17. I would like to understand exactly how the units value of 17 is derived for this specific record \u2014 can you trace it back to the source system and explain what contributes to that number? The movement ID is not displayed in the report so I cannot provide it, but the row is identifiable by the combination of warehouse_id=1 and product_id=4.",
+    "estate_id": "practice-fixture",
+    "date": "2026-12-01T06:14:57.341602+00:00"
+  },
+  {
+    "text": "Our cash export has three entries for account HNA-000000113. Did HealthNet duplicate this account in Collections?",
+    "estate_id": "healthnet",
+    "date": "2026-12-01T07:02:16.123076+00:00"
+  },
+  {
+    "text": "Why does Doctor Productivity show 57,764 Unique Patients when the patient list for those same visits contains 58,332 patient numbers? Are these counting different things?",
+    "estate_id": "healthnet",
+    "date": "2026-12-01T18:38:31.702438+00:00"
+  },
+  {
+    "text": "Movement 900099 is missing from Application Load Support. Could you check the stock app too and tell me whether it disappeared between the app and the report?",
+    "estate_id": "practice-fixture",
+    "date": "2026-12-01T18:43:07.936210+00:00"
+  },
+  {
+    "text": "Is the stock report late? Application Load Support still shows 7,661 units. Has the stock app moved on to a different total, or is that its current total too?",
+    "estate_id": "practice-fixture",
+    "date": "2026-12-01T18:47:33.411706+00:00"
+  }
+]

@@ -158,6 +158,18 @@ def toolbox(layers,read_tools,intake=None,*,conclusion_contract=False):
     return tools
 
 
+def read_attempt_status(queries):
+    result=[]
+    for i,q in enumerate(queries):
+        if q.get('status')!='ERROR':continue
+        later=[r for r in queries[i+1:] if r.get('status')=='SUCCEEDED' and r.get('layer')==q.get('layer') and r.get('purpose')==q.get('purpose')]
+        exact=[r['id'] for r in later if q.get('signature') and r.get('signature')==q['signature']]
+        result.append({'failed_query_id':q['id'],'status':'RECOVERED_SAME_QUERY' if exact else 'HISTORICAL_FAILED_ATTEMPT',
+                       'replacement_query_ids':exact,'later_successful_query_ids':[r['id'] for r in later],
+                       'instruction':'Keep the failure in history. Exact retries resolved it; other later reads resolve the task only when their target and requested scope are proved equivalent. Never infer a missing layer from an old timeout.'})
+    return result
+
+
 class Investigator:
     def __init__(self,*,queries,model,read_tools,validate_finding=None,validate_question=None,
                  checkpoint,case_id,context,triage,clock=monotonic,tool_limit=15,deadline_seconds=900,initial_tools_used=0,evaluator_model=None):
@@ -201,6 +213,8 @@ Submit all required conclusion fields, including routing and a single record-onl
 context_gap. No fix suggestions, no glossary request and no business context file.
 '''
         guidance+='\nContext-gap tagging is optional record-only metadata. Record a genuine gap when known; incomplete tagging must not suppress a supported answer or invent a missing business fact.'
+        guidance+='\nRead errors are historical attempts, not permanent layer unavailability. Before\nsubmitting, reconcile each claimed missing fact against later successful reads.\nIf a later read proves the same target, measure and requested scope, cite that\nreplacement and do not keep the earlier timeout as an undecided blocker. A read\nwith different filters or of another measure does not resolve the original gap.\nUse all rows of bounded breakdown results, not just the preview. Compare keyed\nbreakdowns between layers and include every contribution needed to account for\nthe stated gap, with query IDs and arithmetic. Fetch full evidence if needed.\n'
+
         guidance+='''
 Keep the primary comparison separate from incidental path observations. When no
 comparison was supplied and the cited native selected-measure recreation matches
@@ -252,12 +266,19 @@ that detailed timeline undecided rather than inventing a source-history cause.
         _safe(canonical(value).encode())
         identity='case-evidence:'+digest(value)
         self.state['evidence'][identity]=deepcopy(value)
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            source=value.get('result',{}).get('asset_id') if isinstance(value.get('result'),dict) else None
+            spans=[{'provenance':deepcopy(n['provenance'])} for n in self.context.get('path',{}).get('nodes',[])
+                   if source and n.get('provenance',{}).get('source_id')==source]
+            self.queries.save({'event':'DEMO_EVIDENCE_READ','evidence_id':identity,'evidence':deepcopy(value),'definition_spans':spans})
         return identity
 
     def dispatch(self,name,args):
         self.refresh_tools()
         if name not in self.schemas:raise ValueError('UNKNOWN_TOOL')
         if name=='submit_finding':
+            from .delivery_repair_context import protect_target_repair
+            protect_target_repair(args, self.state.get('rejected_delivery'))
             from .delivery_references import reformat,calculation_measure
             path=self.context.get('path',{})
             definition_measure=calculation_measure(self.context,args)
@@ -330,6 +351,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 return answer
             if not self.state['candidate_checks'] or not any(q['purpose'] in ('recreate','record','lookup') for q in self.queries.records):
                 raise ValueError('ASK_LAST_RESORT_REQUIRES_CANDIDATES_AND_RECREATION')
+            if self.state.get('demo_answer_received'):raise ValueError('DEMO_ONE_QUESTION_ALREADY_ANSWERED_USE_EVIDENCE_OR_HANDOFF')
             question=self.validate_question(deepcopy(args),self.case_view())
             if not isinstance(question,dict) or not question.get('question') or not question.get('choices'):
                 raise ValueError('VALIDATOR_MUST_RETURN_GROUNDED_NAMED_CHOICES')
@@ -366,7 +388,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
         from .delivery_evaluator import payload
         case=self.case_view()
         packet=payload(self.context['intake'],args,case)
-        packet.update(reason=reason,explicit_target=deepcopy(self.context.get('explicit_target',{})))
+        packet.update(reason=reason,explicit_target=deepcopy(self.context.get('explicit_target',{})),read_attempt_status=read_attempt_status(self.queries.records))
         self.state['pending']={'kind':'DELIVERY_REPAIR','repair_kind':kind};self.save()
         started=self.clock()
         try:
@@ -383,6 +405,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
         calls=[b for b in response.get('content',[]) if b.get('type')=='tool_use']
         if len(calls)!=1 or calls[0].get('name')!='repair_delivery':raise ValueError('DELIVERY_REPAIR_STRUCTURED_RESULT_REQUIRED')
         repaired=calls[0]['input']
+        from .delivery_repair_context import protect_target_repair, repair_context
+        protect_target_repair(repaired, repair_context(args, reason))
         self.schemas['submit_finding'].validate(repaired)
         from .conclusion_contract import validate
         if self.context.get('conclusion_contract')=='question-first-v1':validate(repaired,self.case_view())
@@ -595,6 +619,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 recitation={'case_id':self.case_id,'tools_used':self.state['tools_used'],
                             'evidence_ids':list(self.state['evidence']),
                             'query_ids':[q['id'] for q in self.queries.records],
+                            'read_attempt_status':read_attempt_status(self.queries.records),
                             'instruction':'Choose the next useful check, or submit a supported finding.'}
                 if self.state.get('physical_reads_closed'):
                     recitation['instruction']='The physical read allowance is exhausted. No more estate calls are allowed. Submit only a finding supported by saved evidence, with unchecked parts stated, or ask a validated question. You may inspect saved evidence locally.'
@@ -604,6 +629,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
                     self.refresh_tools()
                     self.state['messages'].append({'role':'user','content':canonical({'current_state':recitation})})
                     self.state['pending']={'kind':'MODEL','step':self.state['model_calls']+1};self.save()
+                    try:self.queries.save({'event':'WORKER_TURN','turn':self.state['model_calls']+1,'case_id':self.case_id})
+                    except Exception:pass # Observational console/capture metadata only.
                     model_started=self.clock()
                     try:response=self.presentation.complete(self.model,system=self.stable,messages=self.state['messages'],tools=self.tools)
                     finally:self.model_seconds+=max(0,self.clock()-model_started)
@@ -670,6 +697,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                         self.evidence(result);is_error=True
                         if name in ('submit_finding','ask_user_choice'):
                             self.record_delivery_rejection(message,draft=args)
+                            result['repair_context']=deepcopy(self.state['rejected_delivery'])
                     self.state['pending']=None
                     results.append({'type':'tool_result','tool_use_id':call['id'],
                                     'content':canonical(result),'is_error':is_error})
@@ -698,6 +726,11 @@ that detailed timeline undecided rather than inventing a source-history cause.
         native query. Count identical failed drafts separately from revisions;
         both the total submission and model-only repair bounds still apply.
         """
+        from .delivery_repair_context import repair_context
+        # A failed attempt to weaken a target repair must not replace the
+        # original draft we are protecting.
+        if reason != 'TARGET_REPAIR_MUST_PRESERVE_CAUSE_AND_CITATIONS' or not self.state.get('rejected_delivery'):
+            self.state['rejected_delivery']=repair_context(draft, reason)
         frontier=digest([q['id'] for q in self.queries.records])
         prior=self.state.get('delivery_rejection_frontier')
         attempts=self.state.get('delivery_rejection_attempts',0)+1 if prior==frontier else 1
@@ -718,8 +751,25 @@ that detailed timeline undecided rather than inventing a source-history cause.
         return (self.tool_limit==15 and self.state['tools_used']==14
                 and any(q['status']=='SUCCEEDED' for q in self.queries.records))
 
+    def resume_answer(self, answer):
+        """Demo continuation of a completed grounded ask; preserve evidence and all caps."""
+        if not isinstance(answer,str) or not 0 < len(answer) <= 4000:
+            raise ValueError('ANSWER_TEXT_BOUND')
+        if self.state.get('outcome',{}).get('status')!='NEEDS_INPUT' or self.state.get('pending'):
+            raise ValueError('CASE_NOT_AT_QUESTION_PAUSE')
+        self.state['messages'].append({'role':'user','content':answer})
+        self.state['outcome']=None
+        self.state['turn']=None
+        self.state['demo_answer_received']=True
+        if hasattr(self,'_started'):
+            self._elapsed_before=self.state.get('elapsed_seconds',0)
+            self._started=self.clock()  # user waiting time is not investigation work
+        self.save()
+        return self.run()
+
     def finish(self):
-        outcome=deepcopy(self.state['outcome'])
+        from .delivery_repair_context import pending_handoff
+        outcome=pending_handoff(self.state['outcome'], self.state.get('rejected_delivery'))
         from .terminal_findings import attach
         outcome=attach(outcome,queries=self.queries.records,context=self.context)
         if (self.context.get('conclusion_contract')=='question-first-v1'
@@ -745,12 +795,14 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 else:
                     outcome['status']='UNRESOLVED'
                     outcome['evaluator_unresolved']=str(error)
+        outcome=pending_handoff(outcome, self.state.get('rejected_delivery'))
         outcome['case']=self.case_view()
         if outcome['status']!='ANSWERED':
             measured={q['layer'] for q in self.queries.records if q['status']=='SUCCEEDED'}
             remaining=sorted(set(self.queries.layers)-measured)
             outcome['handoff']={**self.case_view(),'stopping_point':outcome.get('stop',outcome.get('question')),
                                 'investigation_report':deepcopy(outcome.get('investigation_report',{})),
+                                **({'rejected_delivery':deepcopy(outcome['rejected_delivery'])} if outcome.get('rejected_delivery') else {}),
                                 'ruled_out':deepcopy(outcome.get('ruled_out',[])),
                                 'next_checks':['Check the unread layer '+name+'.' for name in remaining]
                                               +['Review '+q['id']+': '+q['error'] for q in self.queries.records if q['status']=='ERROR']}

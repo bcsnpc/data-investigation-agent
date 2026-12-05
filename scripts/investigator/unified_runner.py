@@ -15,7 +15,7 @@ from .run_capture import DurableCapture,blob_sink
 
 VERSION='dia-runner-estate-v1'
 KINDS=frozenset({'investigation','legacy-baseline','verification','probe','scan','replay','prepare','smoke','authorization-check','value-verification','collect-facts','facts-dispatcher','ledger-investigation','guided-investigation','enrichment-batch','access-check'})
-PUBLIC_ENV=frozenset(('DIA_RUNTIME_ANTHROPIC_JSON','DIA_RUNTIME_AI_JSON','DIA_PLATFORM_GATEWAY_POLICY','DIA_CLOUD_SLIM_RECORDING_JSON',
+PUBLIC_ENV=frozenset(('DIA_RUNTIME_ANTHROPIC_JSON','DIA_RUNTIME_AI_JSON','DIA_PLATFORM_GATEWAY_POLICY','DIA_CLOUD_SLIM_RECORDING_JSON','DIA_DEMO_PROGRESS',
     'INVESTIGATOR_STATE_BACKEND','INVESTIGATOR_PG_HOST','INVESTIGATOR_PG_DATABASE','INVESTIGATOR_PG_USER',
     'AZURE_CLIENT_ID','DIA_GATEWAY_HTTP_IDENTITY','DIA_GATEWAY_SQL_IDENTITY','DIA_GATEWAY_MODEL_IDENTITY',
     'DIA_GATEWAY_STATE_IDENTITY','DIA_PLATFORM_CONTROL_RECEIPTS','DIA_GATEWAY_AUDIT_FILE','DIA_LIVE_ACCESS_DISABLED'))
@@ -313,7 +313,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
                 nonlocal attempt
                 attempt+=1
                 root=ctx.root/('attempt-'+str(attempt));root.mkdir()
-                view=SimpleNamespace(root=root,record=ctx.record,readback=ctx.readback,started_at=started_at,
+                view=SimpleNamespace(root=root,record=ctx.record,readback=ctx.readback,started_at=started_at,console=ctx.console,
                     access_result=getattr(ctx,'access_result',None),
                     step=lambda name,fn:retry(lambda:ctx.step(name,fn),record=ctx.record,sleep=sleep))
                 return ctx.step(check['kind'],lambda:registry[check['kind']](plan,view))
@@ -338,6 +338,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
             seal=ctx.seal()
             try:timing=ctx.publish_timing(seal)
             except Exception as error:timing={'status':'OBSERVATIONAL_TIMING_UNAVAILABLE','error_type':type(error).__name__}
+        ctx.console.observe('worker-completed',{'status':'COMPLETED'})
         return {'run_id':run_id,'status':'COMPLETED','result':result,'exit_code':exit_code,'exit_reason':exit_reason,'timing':timing}
     except BaseException as exc:
         # Intent is durable even if publication/finalization fails. A platform

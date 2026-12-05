@@ -114,9 +114,7 @@ SCHEMA=obj({
              'input_characters_per_request':integer(8000,150000),
              'agent_deployment':STRING,
              'fallback_scope':{'enum':['ANY_GAP','INTAKE_ONLY']}}, optional=('input_characters_per_request','fallback_scope','agent_deployment'))]},
-    'fixture_states':array(obj({'id':STRING,'description':STRING,
-        'arithmetic':{'type':'string','minLength':1,'maxLength':2000},
-        'evidence':array(STRING)}))}, optional=('scope_boundaries','fixture_states','lineage_proposer','assistant_proposer','retention','recording','intake','ownership','execution','investigation'))
+    }, optional=('scope_boundaries','lineage_proposer','assistant_proposer','retention','recording','intake','ownership','execution','investigation'))
 
 
 def validate(value):
@@ -156,7 +154,6 @@ def validate(value):
     for owner in value.get('ownership',{}).get('technical',[]):
         if owner['layer_or_pipeline'] not in set(layers)|set(pipelines):
             raise ValueError('manifest.ownership.technical: undeclared layer or pipeline')
-    if 'fixture_states' in value:indexed('fixture_states')
     from .layer_roles import declarations as roles
     roles([{k:l[k] for k in ('asset_id','role','business_name')} for l in value['layers']])
     if value['lineage']['source_delivery'] is not None:
