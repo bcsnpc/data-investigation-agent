@@ -23,3 +23,6 @@ jobs:
       - run: python -B learn/test_learn.py
       - run: python -m playwright install --with-deps chromium
       - run: python -B learn/test_browser.py
+      - run: node --test learn/vercel/test-auth.mjs
+      - run: python learn/vercel/prepare.py
+      - run: python learn/vercel/test-mobile.py
