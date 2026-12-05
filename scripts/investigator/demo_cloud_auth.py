@@ -68,10 +68,28 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
             target='/'
             import re
             query=env.get('QUERY_STRING','')
-            if re.fullmatch('investigation=[0-9a-f]{32}',query):target+='?'+query
+            if re.fullmatch('investigation=[0-9a-f]{32}',query):
+                target=('/behind-scenes.html' if path=='/behind-scenes.html' else '/')+'?'+query
             return reply(start, '302 Found', {}, [('Location', '/.auth/login/aad?' + urlencode({'post_login_redirect_uri': target}))])
         if env.get('HTTP_ORIGIN', '') not in ('', 'https://' + request_host):
             return reply(start, '403 Forbidden', {'error': 'SAME_ORIGIN_REQUIRED'})
+        import re
+        if (is_service or is_teams) and path in ('/behind-scenes.html','/inspector.js','/inspector.css'):
+            return reply(start, '403 Forbidden', {'error':'ACCOUNT_NOT_ALLOWED'})
+        inspector = re.fullmatch(r'/v1/investigations/([0-9a-f]{32})/inspector', path)
+        if inspector:
+            if is_service or is_teams:
+                return reply(start, '403 Forbidden', {'error':'ACCOUNT_NOT_ALLOWED'})
+            if env.get('REQUEST_METHOD') != 'GET':
+                return reply(start, '405 Method Not Allowed', {'error':'READ_ONLY'})
+            try:
+                return reply(start, '200 OK', service.inspect_saved(inspector[1]))
+            except PermissionError:
+                return reply(start, '403 Forbidden', {'error':'ACCOUNT_NOT_ALLOWED'})
+            except KeyError:
+                return reply(start, '404 Not Found', {'error':'SAVED_RUN_NOT_FOUND'})
+            except (ValueError, RuntimeError):
+                return reply(start, '409 Conflict', {'error':'SAVED_CAPTURE_UNAVAILABLE'})
         if env.get('REQUEST_METHOD') == 'POST' and path == '/v1/resolve-report':
             try:
                 size = int(env.get('CONTENT_LENGTH', '0'))

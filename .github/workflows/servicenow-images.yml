@@ -23,11 +23,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/sn/apps/demo-kit" "$RUNNER_TEMP/sn/apps/servicenow-connector" "$RUNNER_TEMP/sn/infra/servicenow/web-overlay"
           cp apps/servicenow-connector/*.py apps/servicenow-connector/*.cjs "$RUNNER_TEMP/sn/apps/servicenow-connector/"
-          cp apps/demo-kit/v4.js apps/demo-kit/demo.js apps/demo-kit/estate-routing.js "$RUNNER_TEMP/sn/apps/demo-kit/"
+          cp apps/demo-kit/behind-scenes.html apps/demo-kit/inspector.js apps/demo-kit/inspector.css apps/demo-kit/inspector-code.json apps/demo-kit/v4.js apps/demo-kit/demo.js apps/demo-kit/estate-routing.js "$RUNNER_TEMP/sn/apps/demo-kit/"
           cp infra/servicenow/Dockerfile infra/servicenow/requirements.txt "$RUNNER_TEMP/sn/infra/servicenow/"
           cp infra/servicenow/web-overlay/*.py infra/servicenow/web-overlay/Dockerfile "$RUNNER_TEMP/sn/infra/servicenow/web-overlay/"
           mkdir -p "$RUNNER_TEMP/sn/scripts/investigator/adapters" "$RUNNER_TEMP/sn/config/deployment"
-          cp scripts/investigator/{demo_teams_identity,demo_cloud_history,admission_policy,demo_runner,demo_service,demo_cloud_budget,demo_cloud_inputs,investigation_api}.py "$RUNNER_TEMP/sn/scripts/investigator/"
+          cp scripts/investigator/{demo_inspector,demo_teams_identity,demo_cloud_history,admission_policy,demo_runner,demo_service,demo_cloud_budget,demo_cloud_inputs,investigation_api}.py "$RUNNER_TEMP/sn/scripts/investigator/"
           cp scripts/investigator/adapters/demo_cloud_plan.py scripts/investigator/adapters/demo_cloud_captures.py scripts/investigator/adapters/estate_config_schema.py "$RUNNER_TEMP/sn/scripts/investigator/adapters/"
           cp scripts/{demo_cloud_installation,demo_native_installation}.py "$RUNNER_TEMP/sn/scripts/"
           cp config/deployment/admission.json "$RUNNER_TEMP/sn/config/deployment/"
