@@ -1,0 +1,26 @@
+[
+  {
+    "width": 1366,
+    "height": 768,
+    "nodes": 87,
+    "edges": 103,
+    "scenarios": 18,
+    "all_nodes_tabs": true,
+    "keyboard": true,
+    "network_requests": 0,
+    "page_errors": 0,
+    "horizontal_overflow": false
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "nodes": 87,
+    "edges": 103,
+    "scenarios": 18,
+    "all_nodes_tabs": true,
+    "keyboard": true,
+    "network_requests": 0,
+    "page_errors": 0,
+    "horizontal_overflow": false
+  }
+]
