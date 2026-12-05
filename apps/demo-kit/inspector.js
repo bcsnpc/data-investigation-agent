@@ -7,6 +7,7 @@ function metricValue(key,value){
 }
 function eventDirection(a,b){return a>b?'back':a===b?'self':'forward';}
 function evidenceLabels(data){const out=new Map();for(const e of data.events||[])for(const id of e.evidence_ids||[])if(!out.has(id))out.set(id,'E'+(out.size+1));for(const id of Object.keys(data.evidence||{}))if(!out.has(id))out.set(id,'E'+(out.size+1));return out;}
+function addedEvidence(s,data){const before=new Set(data.events.slice(0,data.events.indexOf(s.events[0])).flatMap(e=>e.evidence_ids||[]));return [...new Set([...s.events,...s.bookkeeping].flatMap(e=>e.evidence_ids||[]))].filter(id=>!before.has(id));}
 function groupCapture(data){
  const stages=['Understand','Find the visual','Investigate','Check','Answer'].map(name=>({name,steps:[]})),steps=[],unassigned=[],calls=new Map(),queries=new Map();let active=null,stage=0,turn=null;
  function add(e,kind,role){active={index:steps.length,stage,turn:stage===2?turn:null,kind,role,events:[e],bookkeeping:[]};steps.push(active);stages[stage].steps.push(active);return active;}
@@ -36,7 +37,7 @@ function describeStep(s){const e=s.events[0],d=e.detail||{},type=e.captured_even
  else if(s.stage===4){sentence='Prepared the final answer.';value=typeof d.status==='string'?d.status.replaceAll('_',' '):'';}
  return {sentence,value};
 }
-if(typeof module!=='undefined')module.exports={metricValue,eventDirection,groupCapture,evidenceLabels,describeStep};
+if(typeof module!=='undefined')module.exports={metricValue,eventDirection,groupCapture,evidenceLabels,describeStep,addedEvidence};
 (()=>{
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};let data,groups,labels,index=0,clock=null;
@@ -57,7 +58,7 @@ function tick(){if(index>=groups.steps.length-1){pause();return;}select(index+1)
 function render(v){data=v;groups=groupCapture(v);labels=evidenceLabels(v);$('state').textContent='Saved capture / no investigation is running in this view.';for(const [k,val]of Object.entries(v.summary||{})){if(k==='timing')continue;const box=node('div',undefined,'stat');box.append(node('span',k==='cost_microdollars'?'AI cost (USD)':k.replaceAll('_',' ')),node('b',metricValue(k,val)));$('summary').append(box);}
  groups.stages.forEach((stage,i)=>{const card=node('section',undefined,'stage'),head=node('div',undefined,'sh');head.append(node('span',i+1,'n'),node('h2',stage.name));card.append(head);const body=node('div',undefined,'sb flow');let turn=Symbol(),parent=body;
  const req=stage.steps.flatMap(s=>s.events).find(e=>e.captured_event==='REASONING_REQUEST');if(req){const d=req.detail;body.append(node('div',`Orchestrator → ${d.role}: ${d.ticket_fields_in_call?.length??'Not recorded'} recorded ticket field sets; ${d.context_references?.length??'Not recorded'} recorded context references.`,'handoff'));}
- for(const s of stage.steps){if(i===2&&s.turn!==turn){turn=s.turn;parent=node('div',undefined,'turn');parent.append(node('h3',turn===null?'Turn not recorded':'Investigator turn '+turn));body.append(parent);}const desc=describeStep(s),b=node('button',undefined,'st');b.dataset.index=s.index;b.append(node('span',s.kind==='data'?'Data source':s.role,'tag '+s.kind));const text=node('span',desc.sentence,'t');if(desc.value)text.append(node('small',desc.value,'v'));const ids=[...new Set([...s.events,...s.bookkeeping].flatMap(e=>e.evidence_ids||[]))];if(ids.length)text.append(node('small',ids.map(id=>labels.get(id)).join(' · ')));b.append(text);b.onclick=()=>{pause();select(s.index);};parent.append(b);}if(!stage.steps.length)body.append(node('p','No separate stage events recorded.'));card.append(body);$('steps').append(card);});
+ for(const s of stage.steps){if(i===2&&s.turn!==turn){turn=s.turn;parent=node('div',undefined,'turn');parent.append(node('h3',turn===null?'Turn not recorded':'Investigator turn '+turn));body.append(parent);}const desc=describeStep(s),b=node('button',undefined,'st');b.dataset.index=s.index;b.append(node('span',s.kind==='data'?'Data source':s.role,'tag '+s.kind));const text=node('span',desc.sentence,'t');if(desc.value)text.append(node('small',desc.value,'v'));const ids=addedEvidence(s,v);if(ids.length)text.append(node('small',ids.map(id=>labels.get(id)).join(' · ')));b.append(text);b.onclick=()=>{pause();select(s.index);};parent.append(b);}if(!stage.steps.length)body.append(node('p','No separate stage events recorded.'));card.append(body);$('steps').append(card);});
  show(v.limitations,$('limits'));if(groups.unassigned.length){const b=node('button',groups.unassigned.length+' records without an owning step');b.onclick=()=>{tab('happened');$('happened').replaceChildren();$('detail-title').textContent='Unassigned capture records';groups.unassigned.forEach(e=>show(e,$('happened')));};$('limits').append(b);}$('raw-result').textContent=JSON.stringify(v.answer,null,2);tab('happened');select(0);
 }
 for(const name of ['happened','why','code'])$('tab-'+name).onclick=()=>tab(name);

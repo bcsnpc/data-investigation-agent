@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class InspectorStages(unittest.TestCase):
  def run_js(self,events):
   if not shutil.which('node'):self.skipTest('Node not installed')
-  code="const m=require('./apps/demo-kit/inspector.js');let d=JSON.parse(process.argv[1]);let g=m.groupCapture(d);console.log(JSON.stringify({g,labels:[...m.evidenceLabels(d)],descriptions:g.steps.map(m.describeStep)}))"
+  code="const m=require('./apps/demo-kit/inspector.js');let d=JSON.parse(process.argv[1]);let g=m.groupCapture(d);console.log(JSON.stringify({g,labels:[...m.evidenceLabels(d)],descriptions:g.steps.map(m.describeStep),added:g.steps.map(s=>m.addedEvidence(s,d))}))"
   return json.loads(subprocess.check_output(['node','-e',code,json.dumps({'events':events,'evidence':{'extra':{}}})],cwd=ROOT,text=True))
  def e(self,t,**d):return {'captured_event':t,'detail':d,'evidence_ids':['e-'+t],'pointer':t}
  def test_actual_turns_query_pair_and_all_records_accounted(self):
@@ -19,6 +19,8 @@ class InspectorStages(unittest.TestCase):
   r=self.run_js([self.e('QUERY_RESULT',id='q',layer='native:abcd123456789',rows=[])]);self.assertNotIn('native:',r['descriptions'][0]['sentence'])
  def test_timeout_is_visible_without_exposing_engine_error(self):
   r=self.run_js([self.e('QUERY_RESULT',id='q',status='ERROR',error_type='TimeoutError',row_count=None,rows=[])]);self.assertEqual(r['descriptions'][0]['value'],'Timed out')
+ def test_steps_show_only_new_evidence_not_repeated_running_list(self):
+  a=self.e('REASONING_REQUEST',role='Investigator',turn=1);b=self.e('QUERY_RESULT',id='q');a['evidence_ids']=['first'];b['evidence_ids']=['first','second'];r=self.run_js([a,b]);self.assertEqual(r['added'],[['first'],['second']])
  def test_no_lanes_or_full_answer_in_main_template(self):
   html=(ROOT/'apps/demo-kit/behind-scenes.html').read_text(encoding='utf-8-sig');self.assertNotIn('id="sequence"',html);self.assertIn('View raw result',html);self.assertEqual(html.count('role="tab"'),3)
 if __name__=='__main__':unittest.main()
