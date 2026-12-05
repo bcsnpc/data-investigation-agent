@@ -130,3 +130,11 @@ The existing staging label and its previously approved callback remain for
 future staged verification. No new redirect URI, grant or credential was added.
 See `docs/behind-the-scenes-verification.json` for the compact check receipt.
 New AI spend, new investigations and estate reads for this task: **zero**.
+
+## Stage-view redesign (2026-12-04)
+
+The v2 display follows the owner's `behind-scenes-v2.html` reference. Five stages replace the lane table. AI request/response records pair by recorded role and turn; queries pair by query ID. Investigator sections retain the recorded turn numbers, including gaps. Definitions and tool rejections remain visible steps. Evidence bookkeeping attaches by query ID when available, otherwise by capture sequence; the detail panel discloses that sequence association does not establish a causal handoff. Unknown roles/ownerless records are retained in an explicit detail view, never assigned an invented turn.
+
+The main view uses templates, captured values and short sequential evidence labels. Only newly available evidence labels appear on a step; all available evidence remains in details. Actual request context counts provide dashed handoff lines. Missing fields remain unrecorded. Advisory evaluator findings are distinguished from blocking findings. The original answer is collapsed behind View raw result. Right-hand What happened / Why / Code tabs retain exact captured data and the existing image-commit source mapping.
+
+This change touches display assets and offline tests only. No engine, runner, API, prompts or evaluator changes. No model calls or estate queries. Qualification and staged deployment are in progress; the current live revision remains the previous inspector until all staging checks pass.
