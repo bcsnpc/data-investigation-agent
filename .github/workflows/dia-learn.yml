@@ -26,3 +26,4 @@ jobs:
       - run: node --test learn/vercel/test-auth.mjs
       - run: python learn/vercel/prepare.py
       - run: python learn/vercel/test-mobile.py
+      - run: python learn/test_deployment.py

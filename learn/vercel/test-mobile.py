@@ -28,7 +28,7 @@ try:
    page.locator('#content h2').first.scroll_into_view_if_needed();page.screenshot(path=str(out/'mobile'/f'unit-{w}.png'))
    page.evaluate("show('01_01')");page.locator('.source').scroll_into_view_if_needed();page.screenshot(path=str(out/'mobile'/f'code-{w}.png'))
    page.evaluate('quiz(1)');page.locator('input[name=q0]').first.check();page.locator('[data-answer="0"]').click();assert page.locator('#feedback-0').inner_text();page.screenshot(path=str(out/'vercel'/f'authenticated-{w}.png'))
-  assert context.cookies()[0]['httpOnly'] and context.cookies()[0]['secure']
+  page.locator('#deployment').click();assert page.locator('#content').inner_text().find('inspector-b5cb9e41')>=0;page.screenshot(path=str(out/'vercel/azure-deployment.png'));assert context.cookies()[0]['httpOnly'] and context.cookies()[0]['secure']
   page.goto('https://localhost:8769/logout');page.get_by_role('button',name='Sign out').click();assert page.url.endswith('/login')
   browser.close()
  print('PASS mobile widths, navigation, code, quizzes, login, secure cookie, logout')

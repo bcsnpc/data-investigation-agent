@@ -118,3 +118,7 @@ Total measured in-process lab execution: 3.817s normal; 3.958s exercises.
 - Screenshots: `.local/learn/screens/unit.png`, `lab.png`, `knowledge-check.png`, `progress.png`.
 
 No changes to production engine code, portal, Teams, ServiceNow, deployment configuration or cloud resources. No merge to demo-kit or main.
+
+## Azure deployment teaching update ? 4 December 2026
+
+Added a dated Azure deployment section, available from the header and all unit source-placement links. It contrasts the serving inspector revision with the newer staged view, distinguishes worker templates from execution overrides, records direct identity grants and resources, and separates native execution success from historical answer correctness. Recent execution-list reads returned BadGateway twice; direct known-execution readback succeeded. No AI calls, estate queries or Azure mutations. The generated unit estimate is now 569 minutes (9h29m), excluding time spent on the deployment reference.
