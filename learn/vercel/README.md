@@ -53,3 +53,7 @@ References: https://vercel.com/docs/routing-middleware/getting-started and https
 ## Dated Azure teaching update
 
 The course now has an Azure deployment entry and inline unit links to a read-only audit taken 4 December 2026 at 23:25 CT. It distinguishes main traffic, staged revisions, actual worker executions, direct RBAC and historical acceptance evidence. No Azure mutations or live investigations were performed. See `learn/deployment.md` and its sanitized JSON snapshot.
+
+### Plain-language course release
+
+Course commit `7a50349e` published after local tests and ten protected-path preview checks. Preview: `dpl_FcQfTn1k4UMW4hGRxeAn77DoVgwu`; production: `dpl_8Mp98pi1wKmdHeeJ88hR9mqygv4L`, aliased to https://dia-learn.vercel.app. All ten production anonymous-path checks passed (nine redirects to login, login 200). Authentication code and credentials are unchanged; authenticated behavior was tested locally with temporary test credentials. Downloads copy matches the offline generated course.
