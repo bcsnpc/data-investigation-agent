@@ -102,6 +102,14 @@ class Queries:
         return added
 
     def run(self,layer_id,text,*,kind,purpose):
+        try:return self._run(layer_id,text,kind=kind,purpose=purpose)
+        except BaseException as error:
+            try:self.save({'event':'WORKER_QUERY_REFUSAL','language':kind.upper() if isinstance(kind,str) else None,
+                           'layer':layer_id,'reason':type(error).__name__})
+            except Exception:pass
+            raise
+
+    def _run(self,layer_id,text,*,kind,purpose):
         layer=self.layers.get(layer_id)
         if layer is None:raise ValueError('LAYER_OUTSIDE_TICKET_PATH')
         if kind not in ('sql','dax') or (kind=='dax')!=(layer['dialect']=='DAX'):
