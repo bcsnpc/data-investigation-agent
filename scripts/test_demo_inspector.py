@@ -119,6 +119,10 @@ class InspectorTests(unittest.TestCase):
         self.assertEqual(len(selected),5);self.assertIn(rows[-1],selected);self.assertIn(8,positions)
         self.assertEqual(numeric_values('17.00'),numeric_values(17))
         self.assertEqual(numeric_values('There are 17 items'),set())
+        projection=project([event('QUERY_RESULT',query={'id':'q','layer':'source','result':{'rows':rows}}),
+                            {'pointer':'saved#answer','kind':'result','value':{'technical':{'numbers':[17]}}}])
+        self.assertEqual(projection['answer_map']['numbers'][0]['evidence_ids'],['q'])
+        self.assertIn(8,projection['events'][0]['detail']['preview_row_numbers'])
 
 
 if __name__=='__main__':unittest.main()

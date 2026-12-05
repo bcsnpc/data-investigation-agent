@@ -153,7 +153,10 @@ def project(records, *, run=None, code_pack=None, ticket=None):
             q = v.get('query', {}); source = layer_names.get(q.get('layer'),q.get('layer','Source not recorded')); finished=name=='QUERY_RESULT'
             detail = fields(q,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
             if finished:
-                detail['rows'] = safe((q.get('result') or {}).get('rows',[])[:5]); sources[source]+=1
+                rows=(q.get('result') or {}).get('rows',[]) or []
+                preview,indices=preview_rows(rows,cited_numbers)
+                detail['rows']=safe(preview);detail['preview_row_numbers']=indices;sources[source]+=1
+                if q.get('id'):numeric_index[q['id']]=numeric_values(rows)
                 if q.get('id'): evidence[q['id']] = {'id':q['id'],'layer':source,'query':detail}
             add(record,'Query result' if finished else 'Query dispatched',source if finished else 'Validator / gateway',
                 'Evidence store' if finished else source,detail,at=None if finished else q.get('time'),
