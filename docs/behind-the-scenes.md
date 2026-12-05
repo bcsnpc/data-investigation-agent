@@ -77,7 +77,7 @@ saved answer and explain that a model-call audit is unavailable.
 
 ## Qualification and deployment
 
-Offline checks: 33 focused tests passed; 208 saved result views rendered
+Offline checks: 56 focused and portal tests passed; 208 saved result views rendered
 in the browser without new calls (supporting JSON receipts are excluded); the retained final portal audit produced
 69 events, six AI calls, nine queries, 288.021710271 seconds and $0.898622
 of historical spend. New model spend and estate reads: zero.
