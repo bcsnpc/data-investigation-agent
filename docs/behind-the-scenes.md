@@ -48,6 +48,8 @@ only records dispatch. Channel and API lanes do not acquire invented arrows.
 The player steps through recorded events; its speed controls presentation
 cadence, not a claim about missing event durations.
 
+No total-write counter is retained in these captures, so the inspector does not invent a measured zero-write count. This inspector itself makes no writes or investigation calls.
+
 The final view retains the answer and evaluator findings. Numeric evidence
 links identify actual numeric occurrences in the retained evidence. Missing
 numeric support is labelled explicitly. Draft-level citations are not
@@ -59,7 +61,7 @@ presented as independently verified per-sentence causal attribution.
 from the image/commit association in
 `docs/saved-delivery-deployment-verification.json`. It reads the historical
 commit with `git show`; event emitters are found using Python syntax trees.
-Excerpts have at most 30 lines and link to those exact GitHub lines.
+Excerpts have at most 30 lines and link to those exact GitHub lines. Test files are excluded from emitter discovery. AI adapter mappings are selected by the recorded provider, never by filename order; an unknown provider stays unmapped.
 The initial association is the qualified worker digest beginning `d7801ada`,
 source `a1ad5fb00dcc7786cfd1a0d433ade6d4259fdd73`.
 
@@ -77,7 +79,7 @@ saved answer and explain that a model-call audit is unavailable.
 
 ## Qualification and deployment
 
-Offline checks: 56 focused and portal tests passed; 208 saved result views rendered
+Offline checks: 57 focused and portal tests passed; 208 saved result views rendered
 in the browser without new calls (supporting JSON receipts are excluded); the retained final portal audit produced
 69 events, six AI calls, nine queries, 288.021710271 seconds and $0.898622
 of historical spend. New model spend and estate reads: zero.
@@ -87,9 +89,44 @@ audit projections (portal and ServiceNow). Browser checks passed at 1366×768 an
 scroll or JavaScript errors. Screenshots are under
 `.local/behind-scenes/screens/` (swimlane, AI, query, check and answer map).
 
-Full suite, eight image shards and staged deployment are pending. The portal
-remains on `dia-demo-web--delivery-a1ad5fb0d`; no traffic change has occurred.
-The deployment must preserve that revision as rollback, check Microsoft
-sign-in/allow-list, a saved investigation, an explicit replay, channel service
-access and two saved inspectors at zero traffic, then repeat on the main URL.
-No promotion is authorized by a partial qualification result.
+Final code `b5cb9e411187900f2d41108a184bc1994d85871a` passed the complete
+repository suite: **6,538 passed, 65 skipped**, plus **8/8 offline image shards**
+(workflow `47459600620`). The 57 focused tests, all 208 saved browser views and
+the credential scan also passed on the final code. In the final portal audit,
+67 of 69 displayed events have runtime source mappings; final-result and
+progress-only records remain explicitly unmapped.
+
+Web image:
+`ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:12d8754d497417a3f5a0ad4981a48e83b6adc2078bc2f2710917ad677b31e7e6`
+(publish workflow `47459854755`).
+
+Deployed on 4 December 2026 CT as `dia-demo-web--inspector-b5cb9e41`, first at
+0% traffic under the existing `servicenow-staging` label, then promoted to
+100% after all checks passed. Readback shows Healthy / Provisioned. The
+revision template is identical to the rollback template except for the web
+image and revision suffix; worker configuration and all identity permissions
+are unchanged. Neither Teams nor ServiceNow was redeployed.
+
+Checks passed both on the staging label and main URL:
+- Existing Microsoft session for the allow-listed owner opens the portal.
+- Saved portal investigation `8f936d22d5d54bffb42d4d41ebf6d428` retains its
+  Deviation result and 8,765 / 7,661 / 1,104 values.
+- Existing replay `f081ab9c205645d9a720d8fc5fc87f22` opens with the Replay label;
+  no new investigation is submitted.
+- Portal and ServiceNow inspectors load 69 and 72 retained events respectively.
+- Anonymous session/inspector API requests return 401; the HTML entry redirects
+  to sign-in. Non-allow-listed access is additionally covered by unit tests.
+- Both deployed channel identities get 200 on session and history, and 403 on
+  the browser-only inspector endpoint. No incident, message or ticket is sent.
+
+Rollback revision: `dia-demo-web--delivery-a1ad5fb0d`. It was preserved.
+Immediate traffic rollback command (Azure CLI):
+
+```powershell
+az containerapp ingress traffic set --resource-group rg-dia-platform --name dia-demo-web --revision-weight dia-demo-web--delivery-a1ad5fb0d=100 dia-demo-web--inspector-b5cb9e41=0 dia-demo-web--teams-budget70=0
+```
+
+The existing staging label and its previously approved callback remain for
+future staged verification. No new redirect URI, grant or credential was added.
+See `docs/behind-the-scenes-verification.json` for the compact check receipt.
+New AI spend, new investigations and estate reads for this task: **zero**.

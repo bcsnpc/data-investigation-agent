@@ -1,0 +1,70 @@
+{
+  "revision": "dia-demo-web--inspector-b5cb9e41",
+  "code_commit": "b5cb9e411187900f2d41108a184bc1994d85871a",
+  "full_suite": {
+    "passed": 6538,
+    "skipped": 65,
+    "workflow": 47459600620
+  },
+  "image_shards": "8/8",
+  "focused_tests": 57,
+  "saved_views": 208,
+  "full_audit_security_checks": 3,
+  "model_calls": 0,
+  "estate_reads": 0,
+  "browser_staging": {
+    "signed_in_allowlisted": true,
+    "saved_answer": "8f936d22d5d54bffb42d4d41ebf6d428",
+    "replay": "f081ab9c205645d9a720d8fc5fc87f22",
+    "inspectors": {
+      "8f936d22d5d54bffb42d4d41ebf6d428": 69,
+      "36b3c187e2614c6ebc7732efb1d4eb59": 72
+    }
+  },
+  "anonymous_statuses": [
+    401,
+    401,
+    302
+  ],
+  "template_unchanged_except_image": true,
+  "service_checks": {
+    "teams": [
+      200,
+      200,
+      403
+    ],
+    "servicenow": [
+      200,
+      200,
+      403
+    ]
+  },
+  "all_passed": true,
+  "main_checks": {
+    "browser_saved_answer": true,
+    "browser_replay": true,
+    "browser_inspectors": [
+      69,
+      72
+    ],
+    "anonymous_statuses": [
+      401,
+      401,
+      302
+    ],
+    "teams": [
+      200,
+      200,
+      403
+    ],
+    "servicenow": [
+      200,
+      200,
+      403
+    ]
+  },
+  "traffic_percent": 100,
+  "health": "Healthy",
+  "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:12d8754d497417a3f5a0ad4981a48e83b6adc2078bc2f2710917ad677b31e7e6",
+  "rollback": "dia-demo-web--delivery-a1ad5fb0d"
+}
