@@ -17,6 +17,8 @@ class InspectorStages(unittest.TestCase):
   r=self.run_js([self.e('DELIVERY_EVALUATION_CLASSIFIED',approved=False,blocking_failures=[],advisory_failures=['claims']),self.e('QUERY_RESULT',id='q',row_count=None,rows=[])]);self.assertEqual(r['descriptions'][0]['value'],'Advisory findings only');self.assertEqual(r['descriptions'][1]['value'],'')
  def test_native_layer_ids_never_leak_into_step_sentence(self):
   r=self.run_js([self.e('QUERY_RESULT',id='q',layer='native:abcd123456789',rows=[])]);self.assertNotIn('native:',r['descriptions'][0]['sentence'])
+ def test_timeout_is_visible_without_exposing_engine_error(self):
+  r=self.run_js([self.e('QUERY_RESULT',id='q',status='ERROR',error_type='TimeoutError',row_count=None,rows=[])]);self.assertEqual(r['descriptions'][0]['value'],'Timed out')
  def test_no_lanes_or_full_answer_in_main_template(self):
   html=(ROOT/'apps/demo-kit/behind-scenes.html').read_text(encoding='utf-8-sig');self.assertNotIn('id="sequence"',html);self.assertIn('View raw result',html);self.assertEqual(html.count('role="tab"'),3)
 if __name__=='__main__':unittest.main()
