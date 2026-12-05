@@ -2,7 +2,7 @@
 
 No query text, rows, prompts, responses or arbitrary diagnostic prose are copied.
 Logging failures cannot affect an investigation. Sequence numbers order concurrent
-events; Azure's ContainerGroupName identifies the execution outside this payload.
+events; the platform replica name identifies the execution outside this payload.
 """
 import json
 import re
