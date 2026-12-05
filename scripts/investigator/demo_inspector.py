@@ -9,6 +9,7 @@ import logging
 import re
 from collections import Counter
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 
 LOG = logging.getLogger(__name__)
 BLOCKED = re.compile(r'(?i)(secret|password|authorization|credential|connection.?string|access.?token|api.?key|signature|thinking|system_prompt)')
@@ -38,6 +39,27 @@ def context_refs(body):
         text = content if isinstance(content, str) else json.dumps(content)
         ids.update(re.findall(r'(?:native|query|case-evidence|evidence):[\w:./-]+', text))
     return sorted(ids)
+
+
+def numeric_values(value):
+    """SQL decimal cells are often JSON strings; never parse numbers from prose."""
+    if isinstance(value,dict):return set().union(*(numeric_values(v) for v in value.values())) if value else set()
+    if isinstance(value,list):return set().union(*(numeric_values(v) for v in value)) if value else set()
+    if isinstance(value,bool) or value is None:return set()
+    if isinstance(value,(int,float)) or isinstance(value,str) and re.fullmatch(r'-?\d+(?:\.\d+)?',value):
+        try:
+            number=Decimal(str(value))
+            return {number} if number.is_finite() else set()
+        except InvalidOperation:pass
+    return set()
+
+
+def preview_rows(rows, cited):
+    matched=[i for i,row in enumerate(rows) if numeric_values(row)&cited]
+    selected=matched[:5]
+    selected += [i for i in range(len(rows)) if i not in selected][:5-len(selected)]
+    selected.sort()
+    return [rows[i] for i in selected], [i+1 for i in selected]
 
 
 def sealed_records(transport, run_id):
@@ -82,6 +104,8 @@ def project(records, *, run=None, code_pack=None, ticket=None):
         if record.get('kind') == result_kind: final = v
     if not timing:timing=final.get('timing',{}).get('timestamps',{})
     layer_names={k:v.get('label',k) for k,v in final.get('case',{}).get('context',{}).get('layers',{}).items()}
+    cited_numbers=numeric_values(final.get('technical',{}).get('numbers',[]))
+    numeric_index={}
     usage = {}
     reservation = None
     for record in records:
@@ -129,7 +153,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
             q = v.get('query', {}); source = layer_names.get(q.get('layer'),q.get('layer','Source not recorded')); finished=name=='QUERY_RESULT'
             detail = fields(q,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
             if finished:
-                detail['rows'] = safe(q.get('result',{}).get('rows',[])[:5]); sources[source]+=1
+                detail['rows'] = safe((q.get('result') or {}).get('rows',[])[:5]); sources[source]+=1
                 if q.get('id'): evidence[q['id']] = {'id':q['id'],'layer':source,'query':detail}
             add(record,'Query result' if finished else 'Query dispatched',source if finished else 'Validator / gateway',
                 'Evidence store' if finished else source,detail,at=None if finished else q.get('time'),
@@ -141,13 +165,19 @@ def project(records, *, run=None, code_pack=None, ticket=None):
             detail={'id':eid,'definitions':safe(defs),'tool':native.get('tool'),**fields(native,'kind name asset_id qualification rejected_tool error_type reason changes')}
             if native.get('tool') in ('run_sql','run_dax') and isinstance(result,dict):
                 detail['query']=fields(result,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
-                detail['query']['rows']=safe(result.get('result',{}).get('rows',[])[:5])
+                all_rows=(result.get('result') or {}).get('rows',[]) or []
+                preview,indices=preview_rows(all_rows,cited_numbers)
+                detail['query']['rows']=safe(preview)
+                detail['query']['preview_row_numbers']=indices
+                numeric_index[eid]=numeric_values(all_rows)
                 qid=result.get('id')
+                if qid:numeric_index[qid]=numeric_index[eid]
                 if qid in evidence:
                     evidence[qid]['query'].update(detail['query'])
                     for previous in events:
                         if previous['captured_event']=='QUERY_RESULT' and previous['detail'].get('id')==qid:
                             previous['detail']['rows']=detail['query']['rows']
+                            previous['detail']['preview_row_numbers']=indices
                             previous['detail']['rows_capture_pointer']=record['pointer']
             elif native.get('tool')=='contribution_analysis':
                 detail['result']=fields(result,'absolute_difference net_difference query_ids ranked_slices total_slices qualification')
@@ -181,11 +211,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
     number_map=[]
     for number in technical.get('numbers',[]):
         if not isinstance(number,(int,float)) or isinstance(number,bool):continue
-        def contains(value):
-            if isinstance(value,dict):return any(contains(v) for v in value.values())
-            if isinstance(value,list):return any(contains(v) for v in value)
-            return isinstance(value,(int,float)) and not isinstance(value,bool) and value==number
-        matched=[key for key,item in evidence.items() if contains(item)]
+        matched=[key for key in evidence if Decimal(str(number)) in numeric_index.get(key,set())]
         number_map.append({'number':number,'evidence_ids':matched,'status':'Present in retained evidence' if matched else 'Numeric support not retained in this projection'})
     return safe({'version':1,'lanes':lanes,'events':events,'evidence':evidence,
         'summary':{'calls_by_role':dict(turns),'duration_seconds':final.get('timing',{}).get('wall_seconds'),'input_tokens':sum(c.get('normalized_usage',{}).get('input_tokens',0) for c in calls) if calls else None,

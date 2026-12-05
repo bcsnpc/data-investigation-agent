@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
-from investigator.demo_inspector import project, safe, sealed_records, inspect_saved
+from investigator.demo_inspector import project, safe, sealed_records, inspect_saved, numeric_values, preview_rows
 from investigator.demo_cloud_auth import cloud_facade, EntraIdentity
 from investigator.process_tape import bytes_of
 
@@ -112,6 +112,13 @@ class InspectorTests(unittest.TestCase):
             result=project([{'pointer':'saved#result','kind':'result','value':{'cost':cost}}])
             self.assertIsNone(result['summary']['cost_microdollars'])
             self.assertIsNone(result['summary']['input_tokens'])
+
+    def test_sql_decimal_strings_and_cited_rows_beyond_preview(self):
+        rows=[{'value':str(n)} for n in range(10,18)]
+        selected,positions=preview_rows(rows,numeric_values(['17']))
+        self.assertEqual(len(selected),5);self.assertIn(rows[-1],selected);self.assertIn(8,positions)
+        self.assertEqual(numeric_values('17.00'),numeric_values(17))
+        self.assertEqual(numeric_values('There are 17 items'),set())
 
 
 if __name__=='__main__':unittest.main()
