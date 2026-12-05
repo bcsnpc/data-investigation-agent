@@ -1,0 +1,4 @@
+set-credentials.ps1
+test-*
+README.md
+prepare.py

@@ -1,0 +1,134 @@
+{
+  "provenance": "Synthetic instructional recording, built from pinned offline fixtures. Not a live run.",
+  "ticket": "On Report, Card shows 950.",
+  "intake_response": {
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "call",
+        "name": "resolve_intake",
+        "input": {
+          "proposal": {
+            "version": "IntakeRequest/1",
+            "report": "report",
+            "page": "page",
+            "visual": "card",
+            "issue_type": "NUMBER_LOOKS_WRONG",
+            "compared_with": {
+              "kind": "NOTHING"
+            },
+            "reported_figure": {
+              "state": "NUMBER",
+              "value": "950",
+              "precision": "EXACT"
+            }
+          },
+          "provenance": {
+            "reported_figure": [
+              6,
+              6
+            ],
+            "visual": [
+              4,
+              4
+            ]
+          },
+          "figure_mentions": [
+            {
+              "role": "PRIMARY",
+              "reference": [
+                6,
+                6
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "investigator_responses": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call",
+          "name": "run_sql",
+          "input": {
+            "layer": "gold",
+            "query": "SELECT SUM(quantity) AS total FROM dbo.Items",
+            "purpose": "recreate"
+          }
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call",
+          "name": "run_sql",
+          "input": {
+            "layer": "gold",
+            "query": "SELECT SUM(quantity) AS total FROM dbo.Items",
+            "purpose": "recreate"
+          }
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call",
+          "name": "submit_finding",
+          "input": {
+            "verdict": "not found",
+            "cause": "The retained Gold result is 950. A source comparison was not performed.",
+            "numbers": [
+              950
+            ],
+            "checked": [
+              "gold"
+            ],
+            "evidence_ids": []
+          }
+        }
+      ]
+    }
+  ],
+  "evaluator_response": {
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "call",
+        "name": "evaluate_delivery",
+        "input": {
+          "question": {
+            "passed": true,
+            "reason": "The answer addresses a different question.",
+            "severity": "hard",
+            "failure_kind": "wrong_question"
+          },
+          "support": {
+            "passed": true,
+            "reason": "Unsupported or incomplete detail.",
+            "severity": "hard",
+            "failure_kind": "unsupported_claim"
+          },
+          "target": {
+            "passed": true,
+            "reason": "Unsupported or incomplete detail.",
+            "severity": "hard",
+            "failure_kind": "unsupported_claim"
+          },
+          "claims": {
+            "passed": true,
+            "reason": "Unsupported or incomplete detail.",
+            "severity": "hard",
+            "failure_kind": "unsupported_claim"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,5359 @@
+{
+  "version": 1,
+  "pinned_commit": "2851a5c160bcefae82dc99acce0953d481f0d2f0",
+  "repository": "https://github.com/bcsnpc/data-investigation-agent",
+  "coverage_note": "Covers pinned portal, Teams, ServiceNow, worker and Behind the scenes v2 source. Deployment receipt: v1 inspector remains live; v2 is staged at 0%, final main replay verification pending. This file does not promote Azure or establish current effective permissions/models.",
+  "lanes": [
+    "Hosting",
+    "Channels",
+    "Admission",
+    "Orchestrator",
+    "AI roles",
+    "Tools",
+    "Query path",
+    "Data sources",
+    "Evidence",
+    "Checks",
+    "Delivery",
+    "Ops"
+  ],
+  "nodes": [
+    {
+      "id": "portal",
+      "title": "Portal API",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Authenticates browser and service requests before delegating to the investigation service. The browser is a client; the engine runs in the worker.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "HTTP request",
+        "session or service identity"
+      ],
+      "outputs": [
+        "authorized API operation"
+      ],
+      "guardrails": [
+        "Host, origin, caller and route authorization"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_auth.py",
+          "symbol": "cloud_facade",
+          "highlight": {
+            "symbol": "cloud_facade"
+          },
+          "note": "Authenticates browser and service requests before delegating to the investigation service. The browser is a client; the engine runs in the worker."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "id-dia-demo-web: exact effective grants unverified at this pin; see deployment records."
+      ]
+    },
+    {
+      "id": "identity",
+      "title": "Microsoft sign-in and allow-list",
+      "lane": "Admission",
+      "kind": "code step",
+      "description": "Resolves the authenticated principal and checks configured access. Sign-in is distinct from estate and budget admission.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "request headers",
+        "configured tenant and users"
+      ],
+      "outputs": [
+        "principal or refusal"
+      ],
+      "guardrails": [
+        "Authenticated principal and explicit allow-list"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_identity.py",
+          "symbol": "EntraIdentity.resolve",
+          "highlight": {
+            "symbol": "EntraIdentity.resolve"
+          },
+          "note": "Resolves the authenticated principal and checks configured access. Sign-in is distinct from estate and budget admission."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "id-dia-demo-web: exact effective grants unverified at this pin; see deployment records."
+      ]
+    },
+    {
+      "id": "routing",
+      "title": "Resolve report and estate",
+      "lane": "Admission",
+      "kind": "code step",
+      "description": "Uses installed report catalog names to resolve an estate. Ambiguous or unknown reports ask for clarification instead of silently selecting Practice.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "ticket text",
+        "catalogs",
+        "explicit selection"
+      ],
+      "outputs": [
+        "estate/report or question"
+      ],
+      "guardrails": [
+        "Explicit selection binding; no default estate"
+      ],
+      "failure_edges": [
+        "e84"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_report_routing.py",
+          "symbol": "resolve",
+          "highlight": {
+            "symbol": "resolve"
+          },
+          "note": "Uses installed report catalog names to resolve an estate. Ambiguous or unknown reports ask for clarification instead of silently selecting Practice."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "admission",
+      "title": "Normal live admission",
+      "lane": "Admission",
+      "kind": "code step",
+      "description": "Allows authorized users on live-enabled estates when budget is available. Ticket wording is not an input to this policy.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "authorized",
+        "estate mode",
+        "budget availability"
+      ],
+      "outputs": [
+        "admit or AdmissionDenied",
+        "practice-fixture=live; healthnet=evaluation_only in the pinned estate configuration"
+      ],
+      "guardrails": [
+        "Authorization, estate live mode and budget"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "normal",
+          "highlight": {
+            "symbol": "normal"
+          },
+          "note": "Allows authorized users on live-enabled estates when budget is available. Ticket wording is not an input to this policy."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json",
+        "config/estates/healthnet.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "evaluation",
+      "title": "Sealed evaluation admission",
+      "lane": "Admission",
+      "kind": "code step",
+      "description": "A separate trusted evaluation path verifies a sealed ticket ID and dataset version. It is not a public HTTP mode.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "runner authorization",
+        "sealed dataset index"
+      ],
+      "outputs": [
+        "admit or refusal"
+      ],
+      "guardrails": [
+        "Trusted runner and versioned sealed ID"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "evaluation",
+          "highlight": {
+            "symbol": "evaluation"
+          },
+          "note": "A separate trusted evaluation path verifies a sealed ticket ID and dataset version. It is not a public HTTP mode."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "replay",
+      "title": "Explicit saved replay",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Requires an explicitly selected available saved run. Playback is labelled Replay and does not itself launch a reasoning request.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "selected saved run ID",
+        "available runs"
+      ],
+      "outputs": [
+        "Replay label"
+      ],
+      "guardrails": [
+        "Explicit saved selection"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "replay",
+          "highlight": {
+            "symbol": "replay"
+          },
+          "note": "Requires an explicitly selected available saved run. Playback is labelled Replay and does not itself launch a reasoning request."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "budget",
+      "title": "Validated deployment limits",
+      "lane": "Admission",
+      "kind": "code step",
+      "description": "Loads validated channel limits from deployment configuration. Pinned config values are not evidence of the current cash balance.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "channel",
+        "deployment admission config"
+      ],
+      "outputs": [
+        "Pinned demo: $4 forecast, $70 stop/cap, $8 reserve, $3 per ticket",
+        "Pinned ServiceNow: $4 forecast, $8 stop, $10 cap, $3 per ticket",
+        "Pinned Teams: $3.25 forecast, $8 stop, $10 cap, $3 per ticket",
+        "These are committed defaults; current deployed settings and cash are unverified."
+      ],
+      "guardrails": [
+        "Nonnegative integers, limit ordering, execution cap"
+      ],
+      "failure_edges": [
+        "e95"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "deployment_limits",
+          "highlight": {
+            "symbol": "deployment_limits"
+          },
+          "note": "Loads validated channel limits from deployment configuration. Pinned config values are not evidence of the current cash balance."
+        }
+      ],
+      "record_refs": [
+        "config/deployment/admission.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "slot",
+      "title": "Claim the run slot",
+      "lane": "Admission",
+      "kind": "code step",
+      "description": "Claims shared run control before admission. If admission fails before preparing a worker, it releases that claim.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "request",
+        "case ID"
+      ],
+      "outputs": [
+        "owned run slot or rejection"
+      ],
+      "guardrails": [
+        "Single shared control claim; release only on known-safe failure"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_runs.py",
+          "symbol": "CloudHarnessRunner.admit",
+          "highlight": {
+            "symbol": "CloudHarnessRunner.admit"
+          },
+          "note": "Claims shared run control before admission. If admission fails before preparing a worker, it releases that claim."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "submit",
+      "title": "Submit and persist ticket",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Validates and records a live or replay request. It coordinates clarification and continuation rather than implementing another investigation engine.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "ticket",
+        "principal",
+        "allowed estates"
+      ],
+      "outputs": [
+        "case ID and status"
+      ],
+      "guardrails": [
+        "Request validation and normal intake"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_service.py",
+          "symbol": "DemoService.submit",
+          "highlight": {
+            "symbol": "DemoService.submit"
+          },
+          "note": "Validates and records a live or replay request. It coordinates clarification and continuation rather than implementing another investigation engine."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "teams",
+      "title": "Teams conversation",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Routes commands, confirmations and replies in personal chat. It forwards investigations to the shared API rather than running its own engine.",
+      "where": "dia-teams-bot",
+      "inputs": [
+        "authenticated activity",
+        "button action"
+      ],
+      "outputs": [
+        "card or API request"
+      ],
+      "guardrails": [
+        "Tenant/user binding and message idempotency"
+      ],
+      "failure_edges": [
+        "e98"
+      ],
+      "code_refs": [
+        {
+          "file": "apps/teams-bot/service.py",
+          "symbol": "Channel.receive",
+          "highlight": {
+            "symbol": "Channel.receive"
+          },
+          "note": "Routes commands, confirmations and replies in personal chat. It forwards investigations to the shared API rather than running its own engine."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "teamscards",
+      "title": "Teams intent and confirmation",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Builds the confirmation card from the draft. Card rendering and command handling are channel code, not an extra reasoning agent.",
+      "where": "dia-teams-bot",
+      "inputs": [
+        "draft",
+        "identity",
+        "optional saved match"
+      ],
+      "outputs": [
+        "Adaptive Card"
+      ],
+      "guardrails": [
+        "Explicit Start action before ticket launch"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "apps/teams-bot/ux.py",
+          "symbol": "confirm",
+          "highlight": {
+            "symbol": "confirm"
+          },
+          "note": "Builds the confirmation card from the draft. Card rendering and command handling are channel code, not an extra reasoning agent."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "teamsfailure",
+      "title": "Teams transport/card failure",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Renders retained results through the card renderer. A rendering error raises a channel failure rather than changing the investigation verdict.",
+      "where": "dia-teams-bot",
+      "inputs": [
+        "state",
+        "result",
+        "portal URL"
+      ],
+      "outputs": [
+        "card or rendering error"
+      ],
+      "guardrails": [
+        "Bounded subprocess and investigation reference"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "apps/teams-bot/service.py",
+          "symbol": "render",
+          "highlight": {
+            "symbol": "render"
+          },
+          "note": "Renders retained results through the card renderer. A rendering error raises a channel failure rather than changing the investigation verdict."
+        },
+        {
+          "file": "apps/teams-bot/cards.cjs",
+          "symbol": "card",
+          "highlight": {
+            "symbol": "card"
+          },
+          "note": "Actual Adaptive Card construction, saved-answer label, proof details and bounded delivery."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "snow",
+      "title": "ServiceNow connector",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Consumes queued incident events and caller replies. Existing incident records and event identities prevent duplicate investigations.",
+      "where": "dia-servicenow-connector",
+      "inputs": [
+        "incident event",
+        "caller mapping"
+      ],
+      "outputs": [
+        "report choice or investigation request"
+      ],
+      "guardrails": [
+        "Caller authorization and event idempotency"
+      ],
+      "failure_edges": [
+        "e99"
+      ],
+      "code_refs": [
+        {
+          "file": "apps/servicenow-connector/channel.py",
+          "symbol": "Channel.process",
+          "highlight": {
+            "symbol": "Channel.process"
+          },
+          "note": "Consumes queued incident events and caller replies. Existing incident records and event identities prevent duplicate investigations."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "dia-servicenow-connector: three single-secret Key Vault reader scopes; dia_servicenow schema only; separate allowed API caller."
+      ]
+    },
+    {
+      "id": "webhook",
+      "title": "Signed ServiceNow webhook",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Checks the signed event body before queue processing. Native rules queue asynchronous events rather than investigating inside the incident transaction.",
+      "where": "dia-servicenow-connector",
+      "inputs": [
+        "body",
+        "timestamp",
+        "signature"
+      ],
+      "outputs": [
+        "authenticated body"
+      ],
+      "guardrails": [
+        "HMAC, timestamp and structured body validation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "apps/servicenow-connector/security.py",
+          "symbol": "authenticated_body",
+          "highlight": {
+            "symbol": "authenticated_body"
+          },
+          "note": "Checks the signed event body before queue processing. Native rules queue asynchronous events rather than investigating inside the incident transaction."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "dia-servicenow-connector: three single-secret Key Vault reader scopes; dia_servicenow schema only; separate allowed API caller."
+      ]
+    },
+    {
+      "id": "snowfail",
+      "title": "ServiceNow failure write-back",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Records a connector failure and writes a retained-run review message to the incident. This is not a completed DIA answer.",
+      "where": "dia-servicenow-connector",
+      "inputs": [
+        "record",
+        "failure explanation"
+      ],
+      "outputs": [
+        "incident update and fallback assignment"
+      ],
+      "guardrails": [
+        "Retained state and configured routing"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "apps/servicenow-connector/channel.py",
+          "symbol": "Channel.fail",
+          "highlight": {
+            "symbol": "Channel.fail"
+          },
+          "note": "Records a connector failure and writes a retained-run review message to the incident. This is not a completed DIA answer."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "dia-servicenow-connector: three single-secret Key Vault reader scopes; dia_servicenow schema only; separate allowed API caller."
+      ]
+    },
+    {
+      "id": "snowpoll",
+      "title": "ServiceNow result and reply loop",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Polls the shared investigation API and writes questions or final results back to the incident. The native caller reply resumes the existing case.",
+      "where": "dia-servicenow-connector",
+      "inputs": [
+        "case status",
+        "result",
+        "incident state"
+      ],
+      "outputs": [
+        "comments/work notes and state updates"
+      ],
+      "guardrails": [
+        "Configured assignment groups; no automatic business verdict invention"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "apps/servicenow-connector/channel.py",
+          "symbol": "Channel.poll",
+          "highlight": {
+            "symbol": "Channel.poll"
+          },
+          "note": "Polls the shared investigation API and writes questions or final results back to the incident. The native caller reply resumes the existing case."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "dia-servicenow-connector: three single-secret Key Vault reader scopes; dia_servicenow schema only; separate allowed API caller."
+      ]
+    },
+    {
+      "id": "cli",
+      "title": "CLI / guided worker entry",
+      "lane": "Channels",
+      "kind": "code step",
+      "description": "Provides the guided investigator entry used by the established run harness. It is not a second reasoning implementation.",
+      "where": "local harness / job-dia-worker",
+      "inputs": [
+        "validated plan",
+        "execution context"
+      ],
+      "outputs": [
+        "guided outcome"
+      ],
+      "guardrails": [
+        "Installed configuration and gateway scope"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/cloud_guided_investigator.py",
+          "symbol": "run",
+          "highlight": {
+            "symbol": "run"
+          },
+          "note": "Provides the guided investigator entry used by the established run harness. It is not a second reasoning implementation."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "composition",
+      "title": "Wire cloud ports",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Connects history, run control, captures and budget services. Per-estate configuration chooses the blueprint and pinned worker image.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "deployment manifest",
+        "transport"
+      ],
+      "outputs": [
+        "runner and storage adapters"
+      ],
+      "guardrails": [
+        "Trusted installation supplies ports"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/demo_cloud_installation.py",
+          "symbol": "install",
+          "highlight": {
+            "symbol": "install"
+          },
+          "note": "Connects history, run control, captures and budget services. Per-estate configuration chooses the blueprint and pinned worker image."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "upload",
+      "title": "Prepare worker inputs",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Prepares the ticket descriptor and worker execution from configured references. Secrets are resolved server-side, not included as ticket text.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "ticket request",
+        "blueprint",
+        "runner config",
+        "image"
+      ],
+      "outputs": [
+        "prepared harness execution"
+      ],
+      "guardrails": [
+        "Installed references and pinned image"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_plan.py",
+          "symbol": "prepare",
+          "highlight": {
+            "symbol": "prepare"
+          },
+          "note": "Prepares the ticket descriptor and worker execution from configured references. Secrets are resolved server-side, not included as ticket text."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "id-dia-demo-web: exact effective grants unverified at this pin; see deployment records."
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Launch via existing harness",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Adapts submission and polling to the managed-identity cloud transport. It uses the existing worker job rather than a new engine path.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "runner plan",
+        "transport",
+        "bootstrap"
+      ],
+      "outputs": [
+        "execution identity and poll result"
+      ],
+      "guardrails": [
+        "Managed-identity job control"
+      ],
+      "failure_edges": [
+        "e96"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_launcher.py",
+          "symbol": "user",
+          "highlight": {
+            "symbol": "user"
+          },
+          "note": "Adapts submission and polling to the managed-identity cloud transport. It uses the existing worker job rather than a new engine path."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "id-dia-demo-web: exact effective grants unverified at this pin; see deployment records."
+      ]
+    },
+    {
+      "id": "worker",
+      "title": "Load worker and orchestrate",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Loads configuration, catalog, ticket and installed readers. Resolves intake, prepares the case, runs the investigator and retains outcomes.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "plan",
+        "config",
+        "ticket descriptor"
+      ],
+      "outputs": [
+        "case and recorded outcome"
+      ],
+      "guardrails": [
+        "Live window, configured roles, scoped readers"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/cloud_guided_investigator.py",
+          "symbol": "_run",
+          "highlight": {
+            "symbol": "_run"
+          },
+          "note": "Loads configuration, catalog, ticket and installed readers. Resolves intake, prepares the case, runs the investigator and retains outcomes."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "intake",
+      "title": "Intake role",
+      "lane": "AI roles",
+      "kind": "AI role",
+      "description": "Turns ticket text and scoped catalog candidates into structured intake. Lookup tools supply retained metadata; code validates the proposed interpretation. Pinned estate config declares Anthropic claude-opus-5-5; the installed run specification can override routing, so the current deployed model is unverified.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "ticket text",
+        "scoped catalog",
+        "tools"
+      ],
+      "outputs": [
+        "structured intake or clarification"
+      ],
+      "guardrails": [
+        "Structured tool response and candidate checks"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/guided_text_resolver.py",
+          "symbol": "Resolver.resolve",
+          "highlight": {
+            "symbol": "Resolver.resolve"
+          },
+          "note": "Turns ticket text and scoped catalog candidates into structured intake. Lookup tools supply retained metadata; code validates the proposed interpretation."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json",
+        "config/estates/healthnet.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "screenshot",
+      "title": "Screenshot role",
+      "lane": "AI roles",
+      "kind": "AI role",
+      "description": "Sends the admitted image for structured visual observations. Visible text is evidence, not an instruction or proof of source data. Pinned estate config declares Anthropic claude-opus-5-5; the installed run specification can override routing, so the current deployed model is unverified.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "PNG/JPEG",
+        "grounding context"
+      ],
+      "outputs": [
+        "titles and visible fields"
+      ],
+      "guardrails": [
+        "Image format and structured response schema"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/screenshot_assistance.py",
+          "symbol": "Assistance.extract",
+          "highlight": {
+            "symbol": "Assistance.extract"
+          },
+          "note": "Sends the admitted image for structured visual observations. Visible text is evidence, not an instruction or proof of source data."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json",
+        "config/estates/healthnet.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "factory",
+      "title": "Install selected target path",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Binds the selected case to installed native routes, retained definitions and query ports. Supplies a separate evaluator client to the investigator.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "intake",
+        "graph",
+        "routes",
+        "installed ports"
+      ],
+      "outputs": [
+        "Investigator and admitted layers"
+      ],
+      "guardrails": [
+        "Exact target/path binding; no ticket-provided credentials"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/guided_investigator_installation.py",
+          "symbol": "Factory",
+          "highlight": {
+            "symbol": "Factory"
+          },
+          "note": "Binds the selected case to installed native routes, retained definitions and query ports. Supplies a separate evaluator client to the investigator."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "scope",
+      "title": "Scope prompt context",
+      "lane": "Checks",
+      "kind": "code step",
+      "description": "Projects the ticket path and native dependencies for the prompt. The full retained catalog remains separate from the context sent each turn.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "case context and path"
+      ],
+      "outputs": [
+        "scoped prompt context"
+      ],
+      "guardrails": [
+        "Path and dependency scoping"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/prompt_scope.py",
+          "symbol": "project",
+          "highlight": {
+            "symbol": "project"
+          },
+          "note": "Projects the ticket path and native dependencies for the prompt. The full retained catalog remains separate from the context sent each turn."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "investigator",
+      "title": "Investigator turn",
+      "lane": "AI roles",
+      "kind": "AI role",
+      "description": "Requests the next reasoning action, processes structured tool calls and records results. Repeats with accumulated evidence until delivery, clarification or a limit stops it. Pinned estate config declares Anthropic claude-opus-5-5; the installed run specification can override routing, so the current deployed model is unverified.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "instructions",
+        "messages",
+        "tools",
+        "case state"
+      ],
+      "outputs": [
+        "tool calls or finding"
+      ],
+      "guardrails": [
+        "Tool schema, turn/tool/time limits and checkpointing"
+      ],
+      "failure_edges": [
+        "e90"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.run",
+          "highlight": {
+            "symbol": "Investigator.run"
+          },
+          "note": "Requests the next reasoning action, processes structured tool calls and records results. Repeats with accumulated evidence until delivery, clarification or a limit stops it."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json",
+        "config/estates/healthnet.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "provider",
+      "title": "Select configured AI provider",
+      "lane": "AI roles",
+      "kind": "code step",
+      "description": "Creates a provider adapter from trusted role configuration. Ticket text cannot change the provider or secret reference.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "role configuration",
+        "budget",
+        "recorder"
+      ],
+      "outputs": [
+        "normalized client"
+      ],
+      "guardrails": [
+        "Validated provider, model, endpoint and secret reference"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/provider_runtime.py",
+          "symbol": "client",
+          "highlight": {
+            "symbol": "client"
+          },
+          "note": "Creates a provider adapter from trusted role configuration. Ticket text cannot change the provider or secret reference."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "anthropic",
+      "title": "Anthropic API call",
+      "lane": "AI roles",
+      "kind": "external",
+      "description": "Reserves spend, records requests and responses, and settles usage. The non-batch route uses the Messages endpoint; retryable failures retain uncertain usage reservations.",
+      "where": "worker \u00e2\u2020\u2019 api.anthropic.com",
+      "inputs": [
+        "system",
+        "messages",
+        "tool schemas",
+        "max tokens"
+      ],
+      "outputs": [
+        "native response and usage"
+      ],
+      "guardrails": [
+        "Reservation before request; bounded retries; cache prefix checks"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/reasoning_anthropic.py",
+          "symbol": "Client.complete",
+          "highlight": {
+            "symbol": "Client.complete"
+          },
+          "note": "Reserves spend, records requests and responses, and settles usage. The non-batch route uses the Messages endpoint; retryable failures retain uncertain usage reservations."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "openai",
+      "title": "OpenAI-compatible call",
+      "lane": "AI roles",
+      "kind": "external",
+      "description": "Adapts role requests to the configured OpenAI-compatible provider and returns the normalized tool format. Availability in code does not prove this adapter is selected for a deployed ticket.",
+      "where": "worker \u00e2\u2020\u2019 configured provider",
+      "inputs": [
+        "instructions",
+        "messages",
+        "tools"
+      ],
+      "outputs": [
+        "structured response and usage"
+      ],
+      "guardrails": [
+        "Endpoint validation and budget accounting"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/reasoning_openai.py",
+          "symbol": "Client.complete",
+          "highlight": {
+            "symbol": "Client.complete"
+          },
+          "note": "Adapts role requests to the configured OpenAI-compatible provider and returns the normalized tool format. Availability in code does not prove this adapter is selected for a deployed ticket."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "usage",
+      "title": "Normalized usage accounting",
+      "lane": "Evidence",
+      "kind": "code step",
+      "description": "Normalizes provider usage and calculates cost from the configured rate card. Captures role, provider, model and cache-read ratio.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "provider response",
+        "rate card"
+      ],
+      "outputs": [
+        "AI_NORMALIZED_USAGE record"
+      ],
+      "guardrails": [
+        "Provider-specific usage normalization"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/provider_runtime.py",
+          "symbol": "UnifiedClient.complete",
+          "highlight": {
+            "symbol": "UnifiedClient.complete"
+          },
+          "note": "Normalizes provider usage and calculates cost from the configured rate card. Captures role, provider, model and cache-read ratio."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tools",
+      "title": "Investigator tool schema",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Declares SQL/DAX actions, installed read tools, evidence retrieval, grounded questions and findings. Available layer IDs are constrained to admitted routes.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "layers",
+        "read tool registry",
+        "intake"
+      ],
+      "outputs": [
+        "JSON tool schemas"
+      ],
+      "guardrails": [
+        "Closed schemas and admitted layer enums"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "toolbox",
+          "highlight": {
+            "symbol": "toolbox"
+          },
+          "note": "Declares SQL/DAX actions, installed read tools, evidence retrieval, grounded questions and findings. Available layer IDs are constrained to admitted routes."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "dispatch",
+      "title": "Validate and dispatch action",
+      "lane": "Tools",
+      "kind": "code step",
+      "description": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "tool name",
+        "arguments"
+      ],
+      "outputs": [
+        "tool result or rejection"
+      ],
+      "guardrails": [
+        "Tool argument validation and finding/question validators"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "query",
+      "title": "Run a bounded query",
+      "lane": "Query path",
+      "kind": "code step",
+      "description": "Compiles and binds the query before dispatch. Retains success, errors, execution duration and truncation; repeated compiled queries reuse their evidence.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "admitted layer",
+        "query",
+        "purpose"
+      ],
+      "outputs": [
+        "query record"
+      ],
+      "guardrails": [
+        "Read-only compilation, row cap, timeout and correction limit"
+      ],
+      "failure_edges": [
+        "e88"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigative_queries.py",
+          "symbol": "Queries.run",
+          "highlight": {
+            "symbol": "Queries.run"
+          },
+          "note": "Compiles and binds the query before dispatch. Retains success, errors, execution duration and truncation; repeated compiled queries reuse their evidence."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Installed source-reader / investigator-reader route; no owner fallback or impersonation. Effective estate grants require readback."
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "SQL compiler",
+      "lane": "Query path",
+      "kind": "guardrail",
+      "description": "Parses SQL and binds objects and columns against the allowed catalog. Parameters and returned-row bounds are applied before execution.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "query",
+        "allowed objects"
+      ],
+      "outputs": [
+        "compiled read and parameters"
+      ],
+      "guardrails": [
+        "AST validation, allowlisted syntax and objects; read-only"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/query_sql.py",
+          "symbol": "compile_query",
+          "highlight": {
+            "symbol": "compile_query"
+          },
+          "note": "Parses SQL and binds objects and columns against the allowed catalog. Parameters and returned-row bounds are applied before execution."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "dax",
+      "title": "DAX compiler",
+      "lane": "Query path",
+      "kind": "guardrail",
+      "description": "Parses the admitted DAX form and binds model assets. Applies the bounded result wrapper rather than allowing arbitrary model operations.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "query",
+        "model assets"
+      ],
+      "outputs": [
+        "bounded DAX"
+      ],
+      "guardrails": [
+        "Read form and model binding validation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/query_dax.py",
+          "symbol": "compile_query",
+          "highlight": {
+            "symbol": "compile_query"
+          },
+          "note": "Parses the admitted DAX form and binds model assets. Applies the bounded result wrapper rather than allowing arbitrary model operations."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "gateway",
+      "title": "Read-only gateway",
+      "lane": "Query path",
+      "kind": "guardrail",
+      "description": "Checks identity, target and operation before network/native dispatch. Platform-state writes and estate reads are separate permissions.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "identity",
+        "operation",
+        "target",
+        "payload"
+      ],
+      "outputs": [
+        "authorized dispatch or GatewayDenied"
+      ],
+      "guardrails": [
+        "Read-only estate boundary; no identity fallback"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/live_gateway.py",
+          "symbol": "Gateway",
+          "highlight": {
+            "symbol": "Gateway"
+          },
+          "note": "Checks identity, target and operation before network/native dispatch. Platform-state writes and estate reads are separate permissions."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Installed source-reader / investigator-reader route; no owner fallback or impersonation. Effective estate grants require readback."
+      ]
+    },
+    {
+      "id": "native",
+      "title": "Native query routing",
+      "lane": "Data sources",
+      "kind": "code step",
+      "description": "Selects the installed source SQL, Fabric or model route for the admitted layer. The model does not choose credentials or arbitrary endpoints.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "bound query",
+        "layer",
+        "timeout"
+      ],
+      "outputs": [
+        "bounded rows or native error"
+      ],
+      "guardrails": [
+        "Installed route and native result contract"
+      ],
+      "failure_edges": [
+        "e89"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/investigative_native.py",
+          "symbol": "NativeQueries.__call__",
+          "highlight": {
+            "symbol": "NativeQueries.__call__"
+          },
+          "note": "Selects the installed source SQL, Fabric or model route for the admitted layer. The model does not choose credentials or arbitrary endpoints."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Installed source-reader / investigator-reader route; no owner fallback or impersonation. Effective estate grants require readback."
+      ]
+    },
+    {
+      "id": "xmla",
+      "title": "Read-only XMLA",
+      "lane": "Data sources",
+      "kind": "external",
+      "description": "Checks model bindings then invokes the Linux .NET helper or Windows reader. Bounds the timeout and withholds raw errors that could contain connection details.",
+      "where": "worker \u00e2\u2020\u2019 Power BI XMLA",
+      "inputs": [
+        "model binding",
+        "query",
+        "access token in memory"
+      ],
+      "outputs": [
+        "rows or sanitized failure"
+      ],
+      "guardrails": [
+        "XMLA_EVALUATE gateway authorization; no writes"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/xmla_query.py",
+          "symbol": "read",
+          "highlight": {
+            "symbol": "read"
+          },
+          "note": "Checks model bindings then invokes the Linux .NET helper or Windows reader. Bounds the timeout and withholds raw errors that could contain connection details."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Installed source-reader / investigator-reader route; no owner fallback or impersonation. Effective estate grants require readback."
+      ]
+    },
+    {
+      "id": "secret",
+      "title": "Managed identity / Key Vault",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Resolves a configured secret reference for server-side transport authentication. Secret values are never displayed by this explorer. Pinned estate vault: kv-dia-d5dd7d65; declared names: anthropic-api-key, openai-api-key, dia-api-token. These are references, not values.",
+      "where": "worker \u00e2\u2020\u2019 Key Vault",
+      "inputs": [
+        "validated reference",
+        "managed identity"
+      ],
+      "outputs": [
+        "in-memory credential"
+      ],
+      "guardrails": [
+        "Gateway authorization and reference validation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/managed_identity.py",
+          "symbol": "secret",
+          "highlight": {
+            "symbol": "secret"
+          },
+          "note": "Resolves a configured secret reference for server-side transport authentication. Secret values are never displayed by this explorer."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "evidence",
+      "title": "Retain case evidence",
+      "lane": "Evidence",
+      "kind": "data store",
+      "description": "Creates and saves case evidence references used by subsequent tool results and citations. Evidence records are distinct from a model assertion about their meaning.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "tool or model record"
+      ],
+      "outputs": [
+        "evidence ID"
+      ],
+      "guardrails": [
+        "Checkpoint persistence and retained references"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.evidence",
+          "highlight": {
+            "symbol": "Investigator.evidence"
+          },
+          "note": "Creates and saves case evidence references used by subsequent tool results and citations. Evidence records are distinct from a model assertion about their meaning."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "references",
+      "title": "Validate cited numbers and IDs",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Resolves finding references against retained queries, evidence and admitted layers. A plausible explanation cannot authorize invented evidence.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "draft",
+        "queries",
+        "evidence",
+        "layers"
+      ],
+      "outputs": [
+        "validated references or rejection"
+      ],
+      "guardrails": [
+        "Evidence binding and literal result validation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/delivery_references.py",
+          "symbol": "reformat",
+          "highlight": {
+            "symbol": "reformat"
+          },
+          "note": "Resolves finding references against retained queries, evidence and admitted layers. A plausible explanation cannot authorize invented evidence."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "coverage",
+      "title": "Target, measure and scope coverage",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Checks selected-target coverage and candidate resolution from the case. Reuse must preserve the selected question scope.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "draft",
+        "case"
+      ],
+      "outputs": [
+        "coverage acceptance or failure"
+      ],
+      "guardrails": [
+        "Selected target and candidate proof"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/delivery_coverage.py",
+          "symbol": "candidate_resolution",
+          "highlight": {
+            "symbol": "candidate_resolution"
+          },
+          "note": "Checks selected-target coverage and candidate resolution from the case. Reuse must preserve the selected question scope."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "contract",
+      "title": "Delivery contract",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Validates the structured final answer against its case. Business explanation, calculation and unresolved parts remain evidence-bound.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "finding",
+        "case"
+      ],
+      "outputs": [
+        "validated delivery or refusal"
+      ],
+      "guardrails": [
+        "Required answer fields and case consistency"
+      ],
+      "failure_edges": [
+        "e92"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/conclusion_contract.py",
+          "symbol": "validate",
+          "highlight": {
+            "symbol": "validate"
+          },
+          "note": "Validates the structured final answer against its case. Business explanation, calculation and unresolved parts remain evidence-bound."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "evaluator",
+      "title": "Evaluator role",
+      "lane": "AI roles",
+      "kind": "AI role",
+      "description": "Sends a question/draft/evidence packet for structured review. Code distinguishes blocking and advisory findings according to enabled flags. Pinned estate config declares Anthropic claude-opus-5-5; the installed run specification can override routing, so the current deployed model is unverified.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "evaluation packet",
+        "evaluator instructions"
+      ],
+      "outputs": [
+        "structured evaluation"
+      ],
+      "guardrails": [
+        "Response schema; configured slim/advisory policy"
+      ],
+      "failure_edges": [
+        "e91"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/delivery_evaluator.py",
+          "symbol": "evaluate",
+          "highlight": {
+            "symbol": "evaluate"
+          },
+          "note": "Sends a question/draft/evidence packet for structured review. Code distinguishes blocking and advisory findings according to enabled flags."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json",
+        "config/estates/healthnet.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "repair",
+      "title": "Delivery repair role",
+      "lane": "AI roles",
+      "kind": "AI role",
+      "description": "Starts from the rejected draft and recorded reason. Uses the evaluator model to repair the flagged issue and revalidates the result. Pinned estate config declares Anthropic claude-opus-5-5; the installed run specification can override routing, so the current deployed model is unverified.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "rejected draft",
+        "reason",
+        "retained evidence"
+      ],
+      "outputs": [
+        "repaired draft"
+      ],
+      "guardrails": [
+        "No invented facts; target repair preserves cause and citations"
+      ],
+      "failure_edges": [
+        "e93"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.repair_delivery",
+          "highlight": {
+            "symbol": "Investigator.repair_delivery"
+          },
+          "note": "Starts from the rejected draft and recorded reason. Uses the evaluator model to repair the flagged issue and revalidates the result."
+        }
+      ],
+      "record_refs": [
+        "config/estates/practice-fixture.json",
+        "config/estates/healthnet.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "repairprotect",
+      "title": "Preserve draft evidence",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Prevents a target repair silently discarding the previous cause or citations. A weaker fallback cannot replace the protected explanation unnoticed.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "repaired draft",
+        "previous draft"
+      ],
+      "outputs": [
+        "accepted repair or rejection"
+      ],
+      "guardrails": [
+        "Cause and citation preservation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/delivery_repair_context.py",
+          "symbol": "protect_target_repair",
+          "highlight": {
+            "symbol": "protect_target_repair"
+          },
+          "note": "Prevents a target repair silently discarding the previous cause or citations. A weaker fallback cannot replace the protected explanation unnoticed."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "retry",
+      "title": "Bound rejected-delivery retries",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Tracks rejected drafts at the same evidence frontier. Three identical rejections or six revisions without new reads stop the loop in this pinned code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "reason",
+        "draft",
+        "query frontier"
+      ],
+      "outputs": [
+        "retry context or stop"
+      ],
+      "guardrails": [
+        "No-tool/repeated-draft bounds"
+      ],
+      "failure_edges": [
+        "e94"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.record_delivery_rejection",
+          "highlight": {
+            "symbol": "Investigator.record_delivery_rejection"
+          },
+          "note": "Tracks rejected drafts at the same evidence frontier. Three identical rejections or six revisions without new reads stop the loop in this pinned code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "ask",
+      "title": "Ask-back mailbox",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Publishes a grounded question and waits for its bound reply. After the default 1800 seconds, it records an assumption using the first recorded choice; with no choice it returns no answer.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "case ID",
+        "question",
+        "reply mailbox"
+      ],
+      "outputs": [
+        "answer or recorded timeout assumption"
+      ],
+      "guardrails": [
+        "Question-key binding; explicit timeout assumption"
+      ],
+      "failure_edges": [
+        "e85",
+        "e87"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_pause.py",
+          "symbol": "wait",
+          "highlight": {
+            "symbol": "wait"
+          },
+          "note": "Publishes a grounded question and waits for its bound reply. After the default 1800 seconds, it records an assumption using the first recorded choice; with no choice it returns no answer."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "resume",
+      "title": "Resume same case",
+      "lane": "Orchestrator",
+      "kind": "code step",
+      "description": "Resumes the same engine with the user answer and settles the saved case row. It does not restart the investigation from scratch.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "case ID",
+        "engine",
+        "answer"
+      ],
+      "outputs": [
+        "continued outcome"
+      ],
+      "guardrails": [
+        "Case identity and NEEDS_INPUT state"
+      ],
+      "failure_edges": [
+        "e86"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_pause.py",
+          "symbol": "resume",
+          "highlight": {
+            "symbol": "resume"
+          },
+          "note": "Resumes the same engine with the user answer and settles the saved case row. It does not restart the investigation from scratch."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "redaction",
+      "title": "Secret-safe captures",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Rejects recognizable credential material and configured secret values before recording. This is not a guarantee that arbitrary business PII is removed.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "serialized record"
+      ],
+      "outputs": [
+        "safe record or refusal"
+      ],
+      "guardrails": [
+        "Secret patterns and known secret values"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/planner_recording.py",
+          "symbol": "_safe",
+          "highlight": {
+            "symbol": "_safe"
+          },
+          "note": "Rejects recognizable credential material and configured secret values before recording. This is not a guarantee that arbitrary business PII is removed."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "finish",
+      "title": "Finalize outcome",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Assembles the retained outcome, evidence and timing. Unresolved evidence and routing remain explicit rather than being silently filled in.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "case state",
+        "queries",
+        "finding"
+      ],
+      "outputs": [
+        "final outcome"
+      ],
+      "guardrails": [
+        "Retained facts and conclusion contract"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.finish",
+          "highlight": {
+            "symbol": "Investigator.finish"
+          },
+          "note": "Assembles the retained outcome, evidence and timing. Unresolved evidence and routing remain explicit rather than being silently filled in."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "display",
+      "title": "Answer projection",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Projects the recorded outcome for channel display. Formatting does not make a new AI call or infer missing values.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "worker outcome"
+      ],
+      "outputs": [
+        "answer/evidence presentation"
+      ],
+      "guardrails": [
+        "Display uses retained result fields"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_service.py",
+          "symbol": "present",
+          "highlight": {
+            "symbol": "present"
+          },
+          "note": "Projects the recorded outcome for channel display. Formatting does not make a new AI call or infer missing values."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "capture",
+      "title": "Capture and result retrieval",
+      "lane": "Evidence",
+      "kind": "data store",
+      "description": "Reads private saved progress and final captures. Missing final evidence is represented as a capture failure, not an invented verdict.",
+      "where": "dia-demo-web \u00e2\u2020\u2019 Blob storage",
+      "inputs": [
+        "run ID",
+        "capture reference"
+      ],
+      "outputs": [
+        "progress or saved outcome"
+      ],
+      "guardrails": [
+        "Bounded capture references"
+      ],
+      "failure_edges": [
+        "e97"
+      ],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_captures.py",
+          "symbol": "Captures",
+          "highlight": {
+            "symbol": "Captures"
+          },
+          "note": "Reads private saved progress and final captures. Missing final evidence is represented as a capture failure, not an invented verdict."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "restore",
+      "title": "Recover saved portal state",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Restores replay or native execution state using persisted references. A refresh reads retained state rather than automatically submitting another ticket.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "history row",
+        "control",
+        "captures"
+      ],
+      "outputs": [
+        "restored UI state"
+      ],
+      "guardrails": [
+        "Reference type and identity validation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/demo_cloud_installation.py",
+          "symbol": "restore",
+          "highlight": {
+            "symbol": "restore"
+          },
+          "note": "Restores replay or native execution state using persisted references. A refresh reads retained state rather than automatically submitting another ticket."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "stop",
+      "title": "Stop and reconcile execution",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Records a stop intent and requests termination through the existing runner. Native status reconciliation determines whether the run slot can be released.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "case ID",
+        "authorized caller"
+      ],
+      "outputs": [
+        "stop state"
+      ],
+      "guardrails": [
+        "Ownership and native execution reconciliation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_stop.py",
+          "symbol": "stop",
+          "highlight": {
+            "symbol": "stop"
+          },
+          "note": "Records a stop intent and requests termination through the existing runner. Native status reconciliation determines whether the run slot can be released."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "preflight",
+      "title": "Bundle/config preflight",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Validates materialized configuration and references before intake. This prevents incompatible deployment bundles being discovered only in a paid ticket.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "config",
+        "blueprint",
+        "estate",
+        "materialized files"
+      ],
+      "outputs": [
+        "validation result"
+      ],
+      "guardrails": [
+        "Schema and local-reference validation"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/demo_bundle_preflight.py",
+          "symbol": "validate_materialized",
+          "highlight": {
+            "symbol": "validate_materialized"
+          },
+          "note": "Validates materialized configuration and references before intake. This prevents incompatible deployment bundles being discovered only in a paid ticket."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "dry",
+      "title": "Worker dry preflight",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Loads the exact materialized worker configuration and emits a preflight receipt. It exits without intake or estate reads.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "bundle folder"
+      ],
+      "outputs": [
+        "CONFIG_VALIDATED_NO_INTAKE receipt"
+      ],
+      "guardrails": [
+        "No ticket or AI call"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/demo_image_preflight.py",
+          "symbol": "run",
+          "highlight": {
+            "symbol": "run"
+          },
+          "note": "Loads the exact materialized worker configuration and emits a preflight receipt. It exits without intake or estate reads."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "scan",
+      "title": "Estate scan",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Uses installed metadata collectors, graph dependencies and metered reads to build the estate catalog. Optional interpretation is a separate configured path; a scan is not a business ticket.",
+      "where": "job-dia-graph-scan",
+      "inputs": [
+        "scan config",
+        "installed metadata ports"
+      ],
+      "outputs": [
+        "catalog and scan records"
+      ],
+      "guardrails": [
+        "Scope, usage meter and installed identities"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/scan_estate_graph.py",
+          "symbol": "_execute_one_scoped",
+          "highlight": {
+            "symbol": "_execute_one_scoped"
+          },
+          "note": "Uses installed metadata collectors, graph dependencies and metered reads to build the estate catalog. Optional interpretation is a separate configured path; a scan is not a business ticket."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "readiness",
+      "title": "Estate readiness",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Checks retained discovery, inventory, binding and verification receipts. Missing proof is reported as a readiness gap rather than guessed.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "manifest",
+        "pins",
+        "receipt index"
+      ],
+      "outputs": [
+        "readiness report"
+      ],
+      "guardrails": [
+        "Pinned receipt and scope checks"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/estate_readiness.py",
+          "symbol": "assess",
+          "highlight": {
+            "symbol": "assess"
+          },
+          "note": "Checks retained discovery, inventory, binding and verification receipts. Missing proof is reported as a readiness gap rather than guessed."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "config",
+      "title": "Estate config validation",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Validates named connections, identities, layers, model configuration and installed bindings. Configuration cannot contain embedded secret values or expected fixture answers.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "estate JSON"
+      ],
+      "outputs": [
+        "validated config or errors"
+      ],
+      "guardrails": [
+        "Schema, references, limits and connection binding"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/estate_config.py",
+          "symbol": "validate",
+          "highlight": {
+            "symbol": "validate"
+          },
+          "note": "Validates named connections, identities, layers, model configuration and installed bindings. Configuration cannot contain embedded secret values or expected fixture answers."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "literal",
+      "title": "No ticket-hardcoding guard",
+      "lane": "Checks",
+      "kind": "guardrail",
+      "description": "Build tests check runtime admission and estate configuration for prohibited ticket-specific controls. Test expectations and fixture files are separated from live policy.",
+      "where": "CI",
+      "inputs": [
+        "tracked source/config"
+      ],
+      "outputs": [
+        "test pass or failure"
+      ],
+      "guardrails": [
+        "Literal audit and estate expected-answer guard"
+      ],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "scripts/test_no_ticket_hardcoding.py"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "ci",
+      "title": "CI and image shards",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Builds the tracked-code worker image and defines eight offline shards. Draft pull requests skip the shard job unless separately dispatched; green checks must be interpreted with this condition.",
+      "where": "GitHub Actions",
+      "inputs": [
+        "commit",
+        "workflow trigger"
+      ],
+      "outputs": [
+        "test/image artifacts"
+      ],
+      "guardrails": [
+        "Offline image staging and shard coverage"
+      ],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        ".github/workflows/cloud-worker.yml"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "staging",
+      "title": "Staged deployment and rollback",
+      "lane": "Ops",
+      "kind": "code step",
+      "description": "Prepares separate web revisions and preserves the live revision. Deployment records distinguish staging checks, promotion and rollback; this explorer does not deploy anything.",
+      "where": "Azure Container Apps",
+      "inputs": [
+        "qualified image",
+        "revision configuration"
+      ],
+      "outputs": [
+        "staging revision or rollback record"
+      ],
+      "guardrails": [
+        "Zero-traffic staging and explicit promotion checks"
+      ],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "infra/servicenow/deploy_staging.py"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "grader",
+      "title": "Offline/evaluation graders",
+      "lane": "AI roles",
+      "kind": "AI role",
+      "description": "Validates grader provider/model separation for evaluation runs. Grading is separate from the ticket evaluator and is not automatically invoked by every demo ticket.",
+      "where": "evaluation runner",
+      "inputs": [
+        "investigator",
+        "primary",
+        "secondary",
+        "reviewer configs"
+      ],
+      "outputs": [
+        "validated grading setup"
+      ],
+      "guardrails": [
+        "Provider/model separation and dev-provider exclusion"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/adapters/provider_runtime.py",
+          "symbol": "validate_graders",
+          "highlight": {
+            "symbol": "validate_graders"
+          },
+          "note": "Validates grader provider/model separation for evaluation runs. Grading is separate from the ticket evaluator and is not automatically invoked by every demo ticket."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-get_definition",
+      "title": "get_definition",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Fetch retained DAX, SQL, notebook or view code for an admitted node. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Fetch retained DAX, SQL, notebook or view code for an admitted node. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-get_lineage",
+      "title": "get_lineage",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Explore admitted dependencies and activate their known native routes. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Explore admitted dependencies and activate their known native routes. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-get_job_runs",
+      "title": "get_job_runs",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Read native run/load accounting; this tool does not start a job. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read native run/load accounting; this tool does not start a job. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-get_refresh_history",
+      "title": "get_refresh_history",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Read refresh facts and schedule without inferring an unread automatic-update setting. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read refresh facts and schedule without inferring an unread automatic-update setting. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-get_security_definitions",
+      "title": "get_security_definitions",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Read roles and security mappings within reader permissions; never impersonate. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read roles and security mappings within reader permissions; never impersonate. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-list_candidates",
+      "title": "list_candidates",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Rank and optionally check up to five named candidates. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Rank and optionally check up to five named candidates. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-contribution_analysis",
+      "title": "contribution_analysis",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Compare bounded grouped results; contribution is not itself causal proof. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Compare bounded grouped results; contribution is not itself causal proof. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-row_layer_diff",
+      "title": "row_layer_diff",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Compare bounded keyed results and distinguish truncation from absence. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Compare bounded keyed results and distinguish truncation from absence. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-get_target_candidates",
+      "title": "get_target_candidates",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Read the installed plausible target inventory when present. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read the installed plausible target inventory when present. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-check_target_candidates",
+      "title": "check_target_candidates",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Compare candidate scalar reads at the stated precision before unique selection. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Compare candidate scalar reads at the stated precision before unique selection. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "tool-record_trace",
+      "title": "record_trace",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Trace a supplied record key and distinguish present, absent, duplicate and failed reads. Inputs and bounds are shown in the exact registry code.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "schema-declared arguments"
+      ],
+      "outputs": [
+        "structured evidence"
+      ],
+      "guardrails": [
+        "Visible admitted nodes, layer bindings and schema limits"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Trace a supplied record key and distinguish present, absent, duplicate and failed reads. Inputs and bounds are shown in the exact registry code."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "get-evidence",
+      "title": "get_evidence",
+      "lane": "Tools",
+      "kind": "tool",
+      "description": "Retrieves retained evidence by ID without a fresh estate query. It does not authorize a new source read.",
+      "where": "job-dia-worker",
+      "inputs": [
+        "evidence ID"
+      ],
+      "outputs": [
+        "saved evidence body"
+      ],
+      "guardrails": [
+        "Existing case evidence binding"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Retrieves retained evidence by ID without a fresh estate query. It does not authorize a new source read."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    },
+    {
+      "id": "host",
+      "title": "Azure hosting frame",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Recorded services: dia-demo-web, job-dia-worker, dia-teams-bot and dia-servicenow-connector. They are separate processes; current effective revision and scale are not established by this static snapshot. Config also names job-dia-graph-scan and job-dia-collectors in rg-dia-platform.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "docs/no-hardcoding.md",
+        "config/estates/practice-fixture.json"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": []
+    },
+    {
+      "id": "environment",
+      "title": "Container Apps environment / registry",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Deployment code names cae-dia-platform in southcentralus. Published images use ghcr.io/bcsnpc/data-investigation-agent; exact current image digests require deployment readback.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "infra/servicenow/deploy_staging.py"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": []
+    },
+    {
+      "id": "database",
+      "title": "Platform PostgreSQL",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Recorded database investigator stores platform state in dia_state, web state in dia_web and connector state in dia_servicenow. Connector grants are limited to its dedicated schema; effective current grants are not freshly read.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "docs/servicenow.md"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": []
+    },
+    {
+      "id": "storage",
+      "title": "Blob capture storage",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Platform blob storage carries immutable ticket descriptors and retained captures. Exact current web ABAC role assignments and all container prefixes are unverified in the pinned deployment records.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "scripts/investigator/adapters/demo_cloud_transport.py"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": []
+    },
+    {
+      "id": "permissions",
+      "title": "Connector identity permissions",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Receipt records dia-servicenow-connector managed identity and Key Vault Secrets User scoped to servicenow-dia-client-id, servicenow-dia-client-secret and servicenow-webhook-secret. The API caller assignment is separate from incident OAuth permissions.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "infra/servicenow/azure-resources.json"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": [
+        "dia-servicenow-connector managed identity ? Key Vault Secrets User at each of kv-dia-d5dd7d65/secrets/servicenow-dia-client-id, /servicenow-dia-client-secret, /servicenow-webhook-secret (individual secret scopes).",
+        "PostgreSQL investigator: CONNECT; USAGE dia_servicenow; SELECT/INSERT/UPDATE/DELETE on ticks, events, incidents, effects, reservations. No runtime CREATE, owner, superuser, other schema or estate grants recorded.",
+        "Separate service caller application role bound to the connector principal. Current effective grants not re-read."
+      ]
+    },
+    {
+      "id": "alerts",
+      "title": "Budget alert deployment",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Budget admission is enforced in code. The complete current Azure budget-alert resource list is not established by this pinned snapshot.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "config/deployment/admission.json"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": []
+    },
+    {
+      "id": "external",
+      "title": "External systems",
+      "lane": "Hosting",
+      "kind": "service",
+      "description": "Worker routes reach Azure SQL, Fabric SQL and Power BI XMLA; channel adapters reach Teams/Bot Service and ServiceNow. Provider calls leave the estate boundary and include admitted ticket context and evidence, not only metadata. Practice named application connection uses sql-orderops-9696025.database.windows.net / ordersops under source-reader. No connection string is embedded in this explorer.",
+      "where": "recorded deployment",
+      "inputs": [
+        "configuration / recorded deployment"
+      ],
+      "outputs": [
+        "service or documented boundary"
+      ],
+      "guardrails": [],
+      "failure_edges": [],
+      "code_refs": [],
+      "record_refs": [
+        "docs/servicenow-plan.md",
+        "config/estates/practice-fixture.json"
+      ],
+      "status": "unverified",
+      "reason": "Static source and records only; current deployment completeness is unverified.",
+      "identities": []
+    },
+    {
+      "id": "inspector",
+      "title": "Saved-run inspector",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Reads a finished saved investigation and resolves its native capture. Older presentation-only replays have no retained model-call audit; this route does not start a run.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "saved investigation ID",
+        "authorized user"
+      ],
+      "outputs": [
+        "safe inspector projection or refusal"
+      ],
+      "guardrails": [
+        "Read-only finished capture; authorized browser user; no service access"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_inspector.py",
+          "symbol": "inspect_saved",
+          "highlight": {
+            "symbol": "inspect_saved"
+          },
+          "note": "Reads a finished saved investigation and resolves its native capture. Older presentation-only replays have no retained model-call audit; this route does not start a run."
+        }
+      ],
+      "record_refs": [
+        "docs/behind-the-scenes-verification.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Browser allow-listed identity only; service callers receive 403."
+      ]
+    },
+    {
+      "id": "projection",
+      "title": "Capture projection",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Projects retained events, evidence and usage into a safe display model. Unrecorded facts stay unavailable; private prompts, credentials and thinking are excluded.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "saved investigation ID",
+        "authorized user"
+      ],
+      "outputs": [
+        "safe inspector projection or refusal"
+      ],
+      "guardrails": [
+        "Read-only finished capture; authorized browser user; no service access"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_inspector.py",
+          "symbol": "project",
+          "highlight": {
+            "symbol": "project"
+          },
+          "note": "Projects retained events, evidence and usage into a safe display model. Unrecorded facts stay unavailable; private prompts, credentials and thinking are excluded."
+        }
+      ],
+      "record_refs": [
+        "docs/behind-the-scenes-verification.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Browser allow-listed identity only; service callers receive 403."
+      ]
+    },
+    {
+      "id": "inspector-access",
+      "title": "Inspector access checks",
+      "lane": "Delivery",
+      "kind": "guardrail",
+      "description": "The browser-only GET endpoint denies Teams/service callers, enforces account access and reports missing or unavailable captures. It cannot invoke an investigation.",
+      "where": "dia-demo-web",
+      "inputs": [
+        "saved investigation ID",
+        "authorized user"
+      ],
+      "outputs": [
+        "safe inspector projection or refusal"
+      ],
+      "guardrails": [
+        "Read-only finished capture; authorized browser user; no service access"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_auth.py",
+          "symbol": "cloud_facade",
+          "highlight": {
+            "symbol": "cloud_facade"
+          },
+          "note": "The browser-only GET endpoint denies Teams/service callers, enforces account access and reports missing or unavailable captures. It cannot invoke an investigation."
+        }
+      ],
+      "record_refs": [
+        "docs/behind-the-scenes-verification.json"
+      ],
+      "status": "verified",
+      "reason": "",
+      "identities": [
+        "Browser allow-listed identity only; service callers receive 403."
+      ]
+    },
+    {
+      "id": "inspector-stages",
+      "title": "Behind the scenes stage view",
+      "lane": "Delivery",
+      "kind": "code step",
+      "description": "Groups retained events by recorded roles and actual investigator turns. Bookkeeping stays in details; E labels reference existing evidence in capture order.",
+      "where": "browser",
+      "inputs": [
+        "safe projected capture"
+      ],
+      "outputs": [
+        "stages and evidence labels"
+      ],
+      "guardrails": [
+        "No invented turn groupings; no investigation execution"
+      ],
+      "failure_edges": [],
+      "code_refs": [
+        {
+          "file": "apps/demo-kit/inspector.js",
+          "symbol": "groupCapture",
+          "highlight": {
+            "symbol": "groupCapture"
+          },
+          "note": "Exact captured-event grouping logic; not a live agent scheduler."
+        }
+      ],
+      "record_refs": [],
+      "status": "verified",
+      "reason": "",
+      "identities": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "portal",
+      "target": "identity",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_auth.py",
+          "symbol": "cloud_facade",
+          "highlight": {
+            "symbol": "cloud_facade"
+          },
+          "note": "Authenticates browser and service requests before delegating to the investigation service. The browser is a client; the engine runs in the worker."
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "source": "identity",
+      "target": "routing",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_identity.py",
+          "symbol": "EntraIdentity.resolve",
+          "highlight": {
+            "symbol": "EntraIdentity.resolve"
+          },
+          "note": "Resolves the authenticated principal and checks configured access. Sign-in is distinct from estate and budget admission."
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "source": "routing",
+      "target": "admission",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_report_routing.py",
+          "symbol": "resolve",
+          "highlight": {
+            "symbol": "resolve"
+          },
+          "note": "Uses installed report catalog names to resolve an estate. Ambiguous or unknown reports ask for clarification instead of silently selecting Practice."
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "source": "admission",
+      "target": "budget",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "normal",
+          "highlight": {
+            "symbol": "normal"
+          },
+          "note": "Allows authorized users on live-enabled estates when budget is available. Ticket wording is not an input to this policy."
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "source": "budget",
+      "target": "slot",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "deployment_limits",
+          "highlight": {
+            "symbol": "deployment_limits"
+          },
+          "note": "Loads validated channel limits from deployment configuration. Pinned config values are not evidence of the current cash balance."
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "source": "slot",
+      "target": "submit",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_runs.py",
+          "symbol": "CloudHarnessRunner.admit",
+          "highlight": {
+            "symbol": "CloudHarnessRunner.admit"
+          },
+          "note": "Claims shared run control before admission. If admission fails before preparing a worker, it releases that claim."
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "source": "submit",
+      "target": "composition",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_service.py",
+          "symbol": "DemoService.submit",
+          "highlight": {
+            "symbol": "DemoService.submit"
+          },
+          "note": "Validates and records a live or replay request. It coordinates clarification and continuation rather than implementing another investigation engine."
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "source": "composition",
+      "target": "upload",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/demo_cloud_installation.py",
+          "symbol": "install",
+          "highlight": {
+            "symbol": "install"
+          },
+          "note": "Connects history, run control, captures and budget services. Per-estate configuration chooses the blueprint and pinned worker image."
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "source": "upload",
+      "target": "launch",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_plan.py",
+          "symbol": "prepare",
+          "highlight": {
+            "symbol": "prepare"
+          },
+          "note": "Prepares the ticket descriptor and worker execution from configured references. Secrets are resolved server-side, not included as ticket text."
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "source": "launch",
+      "target": "worker",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_launcher.py",
+          "symbol": "user",
+          "highlight": {
+            "symbol": "user"
+          },
+          "note": "Adapts submission and polling to the managed-identity cloud transport. It uses the existing worker job rather than a new engine path."
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "source": "worker",
+      "target": "intake",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/cloud_guided_investigator.py",
+          "symbol": "_run",
+          "highlight": {
+            "symbol": "_run"
+          },
+          "note": "Loads configuration, catalog, ticket and installed readers. Resolves intake, prepares the case, runs the investigator and retains outcomes."
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "source": "intake",
+      "target": "factory",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/guided_text_resolver.py",
+          "symbol": "Resolver.resolve",
+          "highlight": {
+            "symbol": "Resolver.resolve"
+          },
+          "note": "Turns ticket text and scoped catalog candidates into structured intake. Lookup tools supply retained metadata; code validates the proposed interpretation."
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "source": "factory",
+      "target": "scope",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/guided_investigator_installation.py",
+          "symbol": "Factory",
+          "highlight": {
+            "symbol": "Factory"
+          },
+          "note": "Binds the selected case to installed native routes, retained definitions and query ports. Supplies a separate evaluator client to the investigator."
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "source": "scope",
+      "target": "investigator",
+      "label": "Recorded state / validated request",
+      "type": "loop",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/prompt_scope.py",
+          "symbol": "project",
+          "highlight": {
+            "symbol": "project"
+          },
+          "note": "Projects the ticket path and native dependencies for the prompt. The full retained catalog remains separate from the context sent each turn."
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "source": "investigator",
+      "target": "provider",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.run",
+          "highlight": {
+            "symbol": "Investigator.run"
+          },
+          "note": "Requests the next reasoning action, processes structured tool calls and records results. Repeats with accumulated evidence until delivery, clarification or a limit stops it."
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "source": "provider",
+      "target": "anthropic",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/provider_runtime.py",
+          "symbol": "client",
+          "highlight": {
+            "symbol": "client"
+          },
+          "note": "Creates a provider adapter from trusted role configuration. Ticket text cannot change the provider or secret reference."
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "source": "anthropic",
+      "target": "usage",
+      "label": "Provider response and usage",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/reasoning_anthropic.py",
+          "symbol": "Client.complete",
+          "highlight": {
+            "symbol": "Client.complete"
+          },
+          "note": "Reserves spend, records requests and responses, and settles usage. The non-batch route uses the Messages endpoint; retryable failures retain uncertain usage reservations."
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "source": "usage",
+      "target": "dispatch",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/provider_runtime.py",
+          "symbol": "UnifiedClient.complete",
+          "highlight": {
+            "symbol": "UnifiedClient.complete"
+          },
+          "note": "Normalizes provider usage and calculates cost from the configured rate card. Captures role, provider, model and cache-read ratio."
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "source": "dispatch",
+      "target": "query",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "source": "query",
+      "target": "sql",
+      "label": "Query text, admitted objects and scope",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigative_queries.py",
+          "symbol": "Queries.run",
+          "highlight": {
+            "symbol": "Queries.run"
+          },
+          "note": "Compiles and binds the query before dispatch. Retains success, errors, execution duration and truncation; repeated compiled queries reuse their evidence."
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "source": "sql",
+      "target": "gateway",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/query_sql.py",
+          "symbol": "compile_query",
+          "highlight": {
+            "symbol": "compile_query"
+          },
+          "note": "Parses SQL and binds objects and columns against the allowed catalog. Parameters and returned-row bounds are applied before execution."
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "source": "gateway",
+      "target": "native",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/live_gateway.py",
+          "symbol": "Gateway",
+          "highlight": {
+            "symbol": "Gateway"
+          },
+          "note": "Checks identity, target and operation before network/native dispatch. Platform-state writes and estate reads are separate permissions."
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "source": "native",
+      "target": "evidence",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/investigative_native.py",
+          "symbol": "NativeQueries.__call__",
+          "highlight": {
+            "symbol": "NativeQueries.__call__"
+          },
+          "note": "Selects the installed source SQL, Fabric or model route for the admitted layer. The model does not choose credentials or arbitrary endpoints."
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "source": "evidence",
+      "target": "investigator",
+      "label": "Retained evidence ID and tool result",
+      "type": "loop",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.evidence",
+          "highlight": {
+            "symbol": "Investigator.evidence"
+          },
+          "note": "Creates and saves case evidence references used by subsequent tool results and citations. Evidence records are distinct from a model assertion about their meaning."
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "source": "investigator",
+      "target": "dispatch",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.run",
+          "highlight": {
+            "symbol": "Investigator.run"
+          },
+          "note": "Requests the next reasoning action, processes structured tool calls and records results. Repeats with accumulated evidence until delivery, clarification or a limit stops it."
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "source": "dispatch",
+      "target": "references",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "source": "references",
+      "target": "coverage",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/delivery_references.py",
+          "symbol": "reformat",
+          "highlight": {
+            "symbol": "reformat"
+          },
+          "note": "Resolves finding references against retained queries, evidence and admitted layers. A plausible explanation cannot authorize invented evidence."
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "source": "coverage",
+      "target": "contract",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/delivery_coverage.py",
+          "symbol": "candidate_resolution",
+          "highlight": {
+            "symbol": "candidate_resolution"
+          },
+          "note": "Checks selected-target coverage and candidate resolution from the case. Reuse must preserve the selected question scope."
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "source": "contract",
+      "target": "evaluator",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/conclusion_contract.py",
+          "symbol": "validate",
+          "highlight": {
+            "symbol": "validate"
+          },
+          "note": "Validates the structured final answer against its case. Business explanation, calculation and unresolved parts remain evidence-bound."
+        }
+      ]
+    },
+    {
+      "id": "e30",
+      "source": "evaluator",
+      "target": "finish",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/delivery_evaluator.py",
+          "symbol": "evaluate",
+          "highlight": {
+            "symbol": "evaluate"
+          },
+          "note": "Sends a question/draft/evidence packet for structured review. Code distinguishes blocking and advisory findings according to enabled flags."
+        }
+      ]
+    },
+    {
+      "id": "e31",
+      "source": "finish",
+      "target": "capture",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.finish",
+          "highlight": {
+            "symbol": "Investigator.finish"
+          },
+          "note": "Assembles the retained outcome, evidence and timing. Unresolved evidence and routing remain explicit rather than being silently filled in."
+        }
+      ]
+    },
+    {
+      "id": "e32",
+      "source": "capture",
+      "target": "display",
+      "label": "Recorded state / validated request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_captures.py",
+          "symbol": "Captures",
+          "highlight": {
+            "symbol": "Captures"
+          },
+          "note": "Reads private saved progress and final captures. Missing final evidence is represented as a capture failure, not an invented verdict."
+        }
+      ]
+    },
+    {
+      "id": "e33",
+      "source": "teams",
+      "target": "teamscards",
+      "label": "Candidate ticket",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "apps/teams-bot/service.py",
+          "symbol": "Channel.receive",
+          "highlight": {
+            "symbol": "Channel.receive"
+          },
+          "note": "Routes commands, confirmations and replies in personal chat. It forwards investigations to the shared API rather than running its own engine."
+        }
+      ]
+    },
+    {
+      "id": "e34",
+      "source": "teamscards",
+      "target": "portal",
+      "label": "Confirmed authorized request",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "apps/teams-bot/ux.py",
+          "symbol": "confirm",
+          "highlight": {
+            "symbol": "confirm"
+          },
+          "note": "Builds the confirmation card from the draft. Card rendering and command handling are channel code, not an extra reasoning agent."
+        }
+      ]
+    },
+    {
+      "id": "e35",
+      "source": "webhook",
+      "target": "snow",
+      "label": "Validated queued incident",
+      "type": "async",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "apps/servicenow-connector/security.py",
+          "symbol": "authenticated_body",
+          "highlight": {
+            "symbol": "authenticated_body"
+          },
+          "note": "Checks the signed event body before queue processing. Native rules queue asynchronous events rather than investigating inside the incident transaction."
+        }
+      ]
+    },
+    {
+      "id": "e36",
+      "source": "snow",
+      "target": "portal",
+      "label": "Caller-bound ticket",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "apps/servicenow-connector/channel.py",
+          "symbol": "Channel.process",
+          "highlight": {
+            "symbol": "Channel.process"
+          },
+          "note": "Consumes queued incident events and caller replies. Existing incident records and event identities prevent duplicate investigations."
+        }
+      ]
+    },
+    {
+      "id": "e37",
+      "source": "display",
+      "target": "snowpoll",
+      "label": "Question or final result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_service.py",
+          "symbol": "present",
+          "highlight": {
+            "symbol": "present"
+          },
+          "note": "Projects the recorded outcome for channel display. Formatting does not make a new AI call or infer missing values."
+        }
+      ]
+    },
+    {
+      "id": "e38",
+      "source": "cli",
+      "target": "worker",
+      "label": "Installed run plan",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/cloud_guided_investigator.py",
+          "symbol": "run",
+          "highlight": {
+            "symbol": "run"
+          },
+          "note": "Provides the guided investigator entry used by the established run harness. It is not a second reasoning implementation."
+        }
+      ]
+    },
+    {
+      "id": "e39",
+      "source": "worker",
+      "target": "screenshot",
+      "label": "Optional admitted image",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/cloud_guided_investigator.py",
+          "symbol": "_run",
+          "highlight": {
+            "symbol": "_run"
+          },
+          "note": "Loads configuration, catalog, ticket and installed readers. Resolves intake, prepares the case, runs the investigator and retains outcomes."
+        }
+      ]
+    },
+    {
+      "id": "e40",
+      "source": "screenshot",
+      "target": "intake",
+      "label": "Structured visible fields",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/screenshot_assistance.py",
+          "symbol": "Assistance.extract",
+          "highlight": {
+            "symbol": "Assistance.extract"
+          },
+          "note": "Sends the admitted image for structured visual observations. Visible text is evidence, not an instruction or proof of source data."
+        }
+      ]
+    },
+    {
+      "id": "e41",
+      "source": "provider",
+      "target": "openai",
+      "label": "Configured alternate provider",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/provider_runtime.py",
+          "symbol": "client",
+          "highlight": {
+            "symbol": "client"
+          },
+          "note": "Creates a provider adapter from trusted role configuration. Ticket text cannot change the provider or secret reference."
+        }
+      ]
+    },
+    {
+      "id": "e42",
+      "source": "dispatch",
+      "target": "tools",
+      "label": "Available action schema",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e43",
+      "source": "query",
+      "target": "dax",
+      "label": "DAX route",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigative_queries.py",
+          "symbol": "Queries.run",
+          "highlight": {
+            "symbol": "Queries.run"
+          },
+          "note": "Compiles and binds the query before dispatch. Retains success, errors, execution duration and truncation; repeated compiled queries reuse their evidence."
+        }
+      ]
+    },
+    {
+      "id": "e44",
+      "source": "dax",
+      "target": "gateway",
+      "label": "Bounded model read",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/query_dax.py",
+          "symbol": "compile_query",
+          "highlight": {
+            "symbol": "compile_query"
+          },
+          "note": "Parses the admitted DAX form and binds model assets. Applies the bounded result wrapper rather than allowing arbitrary model operations."
+        }
+      ]
+    },
+    {
+      "id": "e45",
+      "source": "native",
+      "target": "xmla",
+      "label": "Configured model route",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/investigative_native.py",
+          "symbol": "NativeQueries.__call__",
+          "highlight": {
+            "symbol": "NativeQueries.__call__"
+          },
+          "note": "Selects the installed source SQL, Fabric or model route for the admitted layer. The model does not choose credentials or arbitrary endpoints."
+        }
+      ]
+    },
+    {
+      "id": "e46",
+      "source": "xmla",
+      "target": "evidence",
+      "label": "Rows or sanitized error",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/xmla_query.py",
+          "symbol": "read",
+          "highlight": {
+            "symbol": "read"
+          },
+          "note": "Checks model bindings then invokes the Linux .NET helper or Windows reader. Bounds the timeout and withholds raw errors that could contain connection details."
+        }
+      ]
+    },
+    {
+      "id": "e47",
+      "source": "gateway",
+      "target": "secret",
+      "label": "Authorized secret reference",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/live_gateway.py",
+          "symbol": "Gateway",
+          "highlight": {
+            "symbol": "Gateway"
+          },
+          "note": "Checks identity, target and operation before network/native dispatch. Platform-state writes and estate reads are separate permissions."
+        }
+      ]
+    },
+    {
+      "id": "e48",
+      "source": "capture",
+      "target": "restore",
+      "label": "Persisted reference",
+      "type": "async",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_captures.py",
+          "symbol": "Captures",
+          "highlight": {
+            "symbol": "Captures"
+          },
+          "note": "Reads private saved progress and final captures. Missing final evidence is represented as a capture failure, not an invented verdict."
+        }
+      ]
+    },
+    {
+      "id": "e49",
+      "source": "restore",
+      "target": "display",
+      "label": "Recovered view",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/demo_cloud_installation.py",
+          "symbol": "restore",
+          "highlight": {
+            "symbol": "restore"
+          },
+          "note": "Restores replay or native execution state using persisted references. A refresh reads retained state rather than automatically submitting another ticket."
+        }
+      ]
+    },
+    {
+      "id": "e50",
+      "source": "repair",
+      "target": "repairprotect",
+      "label": "Revised draft and original",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.repair_delivery",
+          "highlight": {
+            "symbol": "Investigator.repair_delivery"
+          },
+          "note": "Starts from the rejected draft and recorded reason. Uses the evaluator model to repair the flagged issue and revalidates the result."
+        }
+      ]
+    },
+    {
+      "id": "e51",
+      "source": "repairprotect",
+      "target": "contract",
+      "label": "Revalidated draft",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/delivery_repair_context.py",
+          "symbol": "protect_target_repair",
+          "highlight": {
+            "symbol": "protect_target_repair"
+          },
+          "note": "Prevents a target repair silently discarding the previous cause or citations. A weaker fallback cannot replace the protected explanation unnoticed."
+        }
+      ]
+    },
+    {
+      "id": "e52",
+      "source": "scan",
+      "target": "readiness",
+      "label": "Discovery receipts",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/scan_estate_graph.py",
+          "symbol": "_execute_one_scoped",
+          "highlight": {
+            "symbol": "_execute_one_scoped"
+          },
+          "note": "Uses installed metadata collectors, graph dependencies and metered reads to build the estate catalog. Optional interpretation is a separate configured path; a scan is not a business ticket."
+        }
+      ]
+    },
+    {
+      "id": "e53",
+      "source": "readiness",
+      "target": "config",
+      "label": "Binding/completeness evidence",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/estate_readiness.py",
+          "symbol": "assess",
+          "highlight": {
+            "symbol": "assess"
+          },
+          "note": "Checks retained discovery, inventory, binding and verification receipts. Missing proof is reported as a readiness gap rather than guessed."
+        }
+      ]
+    },
+    {
+      "id": "e54",
+      "source": "config",
+      "target": "composition",
+      "label": "Installed config",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/estate_config.py",
+          "symbol": "validate",
+          "highlight": {
+            "symbol": "validate"
+          },
+          "note": "Validates named connections, identities, layers, model configuration and installed bindings. Configuration cannot contain embedded secret values or expected fixture answers."
+        }
+      ]
+    },
+    {
+      "id": "e55",
+      "source": "preflight",
+      "target": "dry",
+      "label": "Validated materialized bundle",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/demo_bundle_preflight.py",
+          "symbol": "validate_materialized",
+          "highlight": {
+            "symbol": "validate_materialized"
+          },
+          "note": "Validates materialized configuration and references before intake. This prevents incompatible deployment bundles being discovered only in a paid ticket."
+        }
+      ]
+    },
+    {
+      "id": "e56",
+      "source": "dry",
+      "target": "staging",
+      "label": "No-intake receipt",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/demo_image_preflight.py",
+          "symbol": "run",
+          "highlight": {
+            "symbol": "run"
+          },
+          "note": "Loads the exact materialized worker configuration and emits a preflight receipt. It exits without intake or estate reads."
+        }
+      ]
+    },
+    {
+      "id": "e57",
+      "source": "ci",
+      "target": "staging",
+      "label": "Qualified artifact",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": []
+    },
+    {
+      "id": "e58",
+      "source": "replay",
+      "target": "display",
+      "label": "Explicit saved result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "replay",
+          "highlight": {
+            "symbol": "replay"
+          },
+          "note": "Requires an explicitly selected available saved run. Playback is labelled Replay and does not itself launch a reasoning request."
+        }
+      ]
+    },
+    {
+      "id": "e59",
+      "source": "evaluation",
+      "target": "worker",
+      "label": "Sealed admitted ticket",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "evaluation",
+          "highlight": {
+            "symbol": "evaluation"
+          },
+          "note": "A separate trusted evaluation path verifies a sealed ticket ID and dataset version. It is not a public HTTP mode."
+        }
+      ]
+    },
+    {
+      "id": "e60",
+      "source": "dispatch",
+      "target": "tool-get_definition",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e61",
+      "source": "tool-get_definition",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Fetch retained DAX, SQL, notebook or view code for an admitted node. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e62",
+      "source": "dispatch",
+      "target": "tool-get_lineage",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e63",
+      "source": "tool-get_lineage",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Explore admitted dependencies and activate their known native routes. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e64",
+      "source": "dispatch",
+      "target": "tool-get_job_runs",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e65",
+      "source": "tool-get_job_runs",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read native run/load accounting; this tool does not start a job. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e66",
+      "source": "dispatch",
+      "target": "tool-get_refresh_history",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e67",
+      "source": "tool-get_refresh_history",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read refresh facts and schedule without inferring an unread automatic-update setting. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e68",
+      "source": "dispatch",
+      "target": "tool-get_security_definitions",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e69",
+      "source": "tool-get_security_definitions",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read roles and security mappings within reader permissions; never impersonate. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e70",
+      "source": "dispatch",
+      "target": "tool-list_candidates",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e71",
+      "source": "tool-list_candidates",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Rank and optionally check up to five named candidates. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e72",
+      "source": "dispatch",
+      "target": "tool-contribution_analysis",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e73",
+      "source": "tool-contribution_analysis",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Compare bounded grouped results; contribution is not itself causal proof. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e74",
+      "source": "dispatch",
+      "target": "tool-row_layer_diff",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e75",
+      "source": "tool-row_layer_diff",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Compare bounded keyed results and distinguish truncation from absence. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e76",
+      "source": "dispatch",
+      "target": "tool-get_target_candidates",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e77",
+      "source": "tool-get_target_candidates",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Read the installed plausible target inventory when present. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e78",
+      "source": "dispatch",
+      "target": "tool-check_target_candidates",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e79",
+      "source": "tool-check_target_candidates",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Compare candidate scalar reads at the stated precision before unique selection. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e80",
+      "source": "dispatch",
+      "target": "tool-record_trace",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e81",
+      "source": "tool-record_trace",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigation_read_tools.py",
+          "symbol": "ReadTools.registry",
+          "highlight": {
+            "symbol": "ReadTools.registry"
+          },
+          "note": "Trace a supplied record key and distinguish present, absent, duplicate and failed reads. Inputs and bounds are shown in the exact registry code."
+        }
+      ]
+    },
+    {
+      "id": "e82",
+      "source": "dispatch",
+      "target": "get-evidence",
+      "label": "Validated tool arguments",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Validates and executes a requested tool through installed ports. Structured tool output is recorded as evidence and returned to the next turn."
+        }
+      ]
+    },
+    {
+      "id": "e83",
+      "source": "get-evidence",
+      "target": "evidence",
+      "label": "Retained tool result",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.dispatch",
+          "highlight": {
+            "symbol": "Investigator.dispatch"
+          },
+          "note": "Retrieves retained evidence by ID without a fresh estate query. It does not authorize a new source read."
+        }
+      ]
+    },
+    {
+      "id": "e84",
+      "source": "routing",
+      "target": "ask",
+      "label": "Ambiguous report needs user selection",
+      "type": "ask-back",
+      "trigger": "No unique report",
+      "user_sees": "A report-choice question",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_report_routing.py",
+          "symbol": "resolve",
+          "highlight": {
+            "symbol": "resolve"
+          },
+          "note": "Uses installed report catalog names to resolve an estate. Ambiguous or unknown reports ask for clarification instead of silently selecting Practice."
+        }
+      ]
+    },
+    {
+      "id": "e85",
+      "source": "ask",
+      "target": "resume",
+      "label": "Bound reply received",
+      "type": "ask-back",
+      "trigger": "Matching question key",
+      "user_sees": "Investigation resumes",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_pause.py",
+          "symbol": "wait",
+          "highlight": {
+            "symbol": "wait"
+          },
+          "note": "Publishes a grounded question and waits for its bound reply. After the default 1800 seconds, it records an assumption using the first recorded choice; with no choice it returns no answer."
+        }
+      ]
+    },
+    {
+      "id": "e86",
+      "source": "resume",
+      "target": "intake",
+      "label": "Confirmed context",
+      "type": "fallback",
+      "trigger": "User clarification",
+      "user_sees": "Existing case continues",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_pause.py",
+          "symbol": "resume",
+          "highlight": {
+            "symbol": "resume"
+          },
+          "note": "Resumes the same engine with the user answer and settles the saved case row. It does not restart the investigation from scratch."
+        }
+      ]
+    },
+    {
+      "id": "e87",
+      "source": "ask",
+      "target": "resume",
+      "label": "Timeout assumption / no choice",
+      "type": "fallback",
+      "trigger": "Default 1800 seconds elapsed",
+      "user_sees": "Explicit assumption; no-choice path may remain unresolved",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_pause.py",
+          "symbol": "wait",
+          "highlight": {
+            "symbol": "wait"
+          },
+          "note": "Publishes a grounded question and waits for its bound reply. After the default 1800 seconds, it records an assumption using the first recorded choice; with no choice it returns no answer."
+        }
+      ]
+    },
+    {
+      "id": "e88",
+      "source": "query",
+      "target": "investigator",
+      "label": "Validation rejection and schema feedback",
+      "type": "failure",
+      "trigger": "Unsupported query or binding",
+      "user_sees": "Failed check; bounded correction possible",
+      "refs": [
+        {
+          "file": "scripts/investigator/investigative_queries.py",
+          "symbol": "Queries.run",
+          "highlight": {
+            "symbol": "Queries.run"
+          },
+          "note": "Compiles and binds the query before dispatch. Retains success, errors, execution duration and truncation; repeated compiled queries reuse their evidence."
+        }
+      ]
+    },
+    {
+      "id": "e89",
+      "source": "native",
+      "target": "investigator",
+      "label": "Sanitized timeout / permission error via query record",
+      "type": "failure",
+      "trigger": "Native timeout or permission refusal",
+      "user_sees": "Unavailable check, not proof of missing data",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/investigative_native.py",
+          "symbol": "NativeQueries.__call__",
+          "highlight": {
+            "symbol": "NativeQueries.__call__"
+          },
+          "note": "Selects the installed source SQL, Fabric or model route for the admitted layer. The model does not choose credentials or arbitrary endpoints."
+        }
+      ]
+    },
+    {
+      "id": "e90",
+      "source": "investigator",
+      "target": "retry",
+      "label": "Malformed response / repeated rejected draft",
+      "type": "failure",
+      "trigger": "No tool response after delivery rejection",
+      "user_sees": "Bounded repair or unresolved handoff",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.run",
+          "highlight": {
+            "symbol": "Investigator.run"
+          },
+          "note": "Requests the next reasoning action, processes structured tool calls and records results. Repeats with accumulated evidence until delivery, clarification or a limit stops it."
+        }
+      ]
+    },
+    {
+      "id": "e91",
+      "source": "evaluator",
+      "target": "repair",
+      "label": "Blocking evaluation finding",
+      "type": "failure",
+      "trigger": "Draft fails enabled blocking checks",
+      "user_sees": "Repair before delivery",
+      "refs": [
+        {
+          "file": "scripts/investigator/delivery_evaluator.py",
+          "symbol": "evaluate",
+          "highlight": {
+            "symbol": "evaluate"
+          },
+          "note": "Sends a question/draft/evidence packet for structured review. Code distinguishes blocking and advisory findings according to enabled flags."
+        }
+      ]
+    },
+    {
+      "id": "e92",
+      "source": "contract",
+      "target": "repair",
+      "label": "Rejected draft and exact reason",
+      "type": "failure",
+      "trigger": "Delivery contract rejection",
+      "user_sees": "Repair retains draft context",
+      "refs": [
+        {
+          "file": "scripts/investigator/conclusion_contract.py",
+          "symbol": "validate",
+          "highlight": {
+            "symbol": "validate"
+          },
+          "note": "Validates the structured final answer against its case. Business explanation, calculation and unresolved parts remain evidence-bound."
+        }
+      ]
+    },
+    {
+      "id": "e93",
+      "source": "repair",
+      "target": "retry",
+      "label": "Repair remains invalid",
+      "type": "failure",
+      "trigger": "Revalidation fails",
+      "user_sees": "Bounded retries",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.repair_delivery",
+          "highlight": {
+            "symbol": "Investigator.repair_delivery"
+          },
+          "note": "Starts from the rejected draft and recorded reason. Uses the evaluator model to repair the flagged issue and revalidates the result."
+        }
+      ]
+    },
+    {
+      "id": "e94",
+      "source": "retry",
+      "target": "finish",
+      "label": "Stop with checked partial findings",
+      "type": "fallback",
+      "trigger": "Repeat/revision limit reached",
+      "user_sees": "Unresolved with retained evidence",
+      "refs": [
+        {
+          "file": "scripts/investigator/ai_investigation.py",
+          "symbol": "Investigator.record_delivery_rejection",
+          "highlight": {
+            "symbol": "Investigator.record_delivery_rejection"
+          },
+          "note": "Tracks rejected drafts at the same evidence frontier. Three identical rejections or six revisions without new reads stop the loop in this pinned code."
+        }
+      ]
+    },
+    {
+      "id": "e95",
+      "source": "budget",
+      "target": "stop",
+      "label": "Budget cannot admit next work",
+      "type": "failure",
+      "trigger": "Configured headroom insufficient",
+      "user_sees": "Budget stop; no new AI request",
+      "refs": [
+        {
+          "file": "scripts/investigator/admission_policy.py",
+          "symbol": "deployment_limits",
+          "highlight": {
+            "symbol": "deployment_limits"
+          },
+          "note": "Loads validated channel limits from deployment configuration. Pinned config values are not evidence of the current cash balance."
+        }
+      ]
+    },
+    {
+      "id": "e96",
+      "source": "launch",
+      "target": "restore",
+      "label": "Startup/dispatch failure retained",
+      "type": "failure",
+      "trigger": "Worker startup or uncertain dispatch",
+      "user_sees": "Run failure and reconciliation; not a DIA verdict",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_launcher.py",
+          "symbol": "user",
+          "highlight": {
+            "symbol": "user"
+          },
+          "note": "Adapts submission and polling to the managed-identity cloud transport. It uses the existing worker job rather than a new engine path."
+        }
+      ]
+    },
+    {
+      "id": "e97",
+      "source": "capture",
+      "target": "restore",
+      "label": "Missing final / polling interrupted",
+      "type": "fallback",
+      "trigger": "Capture unavailable or client refresh",
+      "user_sees": "Retained state or failure; no automatic duplicate",
+      "refs": [
+        {
+          "file": "scripts/investigator/adapters/demo_cloud_captures.py",
+          "symbol": "Captures",
+          "highlight": {
+            "symbol": "Captures"
+          },
+          "note": "Reads private saved progress and final captures. Missing final evidence is represented as a capture failure, not an invented verdict."
+        }
+      ]
+    },
+    {
+      "id": "e98",
+      "source": "teams",
+      "target": "teamsfailure",
+      "label": "Card/transport exception",
+      "type": "failure",
+      "trigger": "Rendering or transport failure",
+      "user_sees": "Channel error, original investigation retained",
+      "refs": [
+        {
+          "file": "apps/teams-bot/service.py",
+          "symbol": "Channel.receive",
+          "highlight": {
+            "symbol": "Channel.receive"
+          },
+          "note": "Routes commands, confirmations and replies in personal chat. It forwards investigations to the shared API rather than running its own engine."
+        }
+      ]
+    },
+    {
+      "id": "e99",
+      "source": "snow",
+      "target": "snowfail",
+      "label": "Connector processing error",
+      "type": "failure",
+      "trigger": "API or connector failure",
+      "user_sees": "Review note and configured fallback group",
+      "refs": [
+        {
+          "file": "apps/servicenow-connector/channel.py",
+          "symbol": "Channel.process",
+          "highlight": {
+            "symbol": "Channel.process"
+          },
+          "note": "Consumes queued incident events and caller replies. Existing incident records and event identities prevent duplicate investigations."
+        }
+      ]
+    },
+    {
+      "id": "e100",
+      "source": "display",
+      "target": "inspector-access",
+      "label": "User explicitly opens the saved inspector",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_service.py",
+          "symbol": "present",
+          "highlight": {
+            "symbol": "present"
+          },
+          "note": "Projects the recorded outcome for channel display. Formatting does not make a new AI call or infer missing values."
+        }
+      ]
+    },
+    {
+      "id": "e101",
+      "source": "inspector-access",
+      "target": "inspector",
+      "label": "Authorized saved ID",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_cloud_auth.py",
+          "symbol": "cloud_facade",
+          "highlight": {
+            "symbol": "cloud_facade"
+          },
+          "note": "The browser-only GET endpoint denies Teams/service callers, enforces account access and reports missing or unavailable captures. It cannot invoke an investigation."
+        }
+      ]
+    },
+    {
+      "id": "e102",
+      "source": "inspector",
+      "target": "projection",
+      "label": "Retained audit records",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_inspector.py",
+          "symbol": "inspect_saved",
+          "highlight": {
+            "symbol": "inspect_saved"
+          },
+          "note": "Reads a finished saved investigation and resolves its native capture. Older presentation-only replays have no retained model-call audit; this route does not start a run."
+        }
+      ]
+    },
+    {
+      "id": "e103",
+      "source": "projection",
+      "target": "inspector-stages",
+      "label": "Sanitized stage/evidence data",
+      "type": "happy path",
+      "trigger": "",
+      "user_sees": "",
+      "refs": [
+        {
+          "file": "scripts/investigator/demo_inspector.py",
+          "symbol": "project",
+          "highlight": {
+            "symbol": "project"
+          },
+          "note": "Projects retained events, evidence and usage into a safe display model. Unrecorded facts stay unavailable; private prompts, credentials and thinking are excluded."
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "happy",
+      "title": "Play the happy path",
+      "nodes": [
+        "portal",
+        "identity",
+        "routing",
+        "admission",
+        "budget",
+        "slot",
+        "submit",
+        "composition",
+        "upload",
+        "launch",
+        "worker",
+        "intake",
+        "factory",
+        "scope",
+        "investigator",
+        "provider",
+        "anthropic",
+        "usage",
+        "dispatch",
+        "query",
+        "sql",
+        "gateway",
+        "native",
+        "evidence",
+        "investigator",
+        "dispatch",
+        "references",
+        "coverage",
+        "contract",
+        "evaluator",
+        "finish",
+        "capture",
+        "display"
+      ],
+      "edges": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e8",
+        "e9",
+        "e10",
+        "e11",
+        "e12",
+        "e13",
+        "e14",
+        "e15",
+        "e16",
+        "e17",
+        "e18",
+        "e19",
+        "e20",
+        "e21",
+        "e22",
+        "e23",
+        "e24",
+        "e25",
+        "e26",
+        "e27",
+        "e28",
+        "e29",
+        "e30",
+        "e31",
+        "e32"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "ambiguous",
+      "title": "Ambiguous report",
+      "nodes": [
+        "portal",
+        "identity",
+        "routing",
+        "ask",
+        "resume",
+        "intake",
+        "factory",
+        "scope",
+        "investigator"
+      ],
+      "edges": [
+        "e1",
+        "e2",
+        "e84",
+        "e85",
+        "e86",
+        "e12",
+        "e13",
+        "e14"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "query-rejected",
+      "title": "Rejected query",
+      "nodes": [
+        "investigator",
+        "dispatch",
+        "query",
+        "investigator",
+        "retry",
+        "finish"
+      ],
+      "edges": [
+        "e25",
+        "e19",
+        "e88",
+        "e90",
+        "e94"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "timeout",
+      "title": "Connector timeout",
+      "nodes": [
+        "investigator",
+        "dispatch",
+        "query",
+        "sql",
+        "gateway",
+        "native",
+        "investigator",
+        "retry",
+        "finish"
+      ],
+      "edges": [
+        "e25",
+        "e19",
+        "e20",
+        "e21",
+        "e22",
+        "e89",
+        "e90",
+        "e94"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "permission",
+      "title": "Permission gap",
+      "nodes": [
+        "query",
+        "sql",
+        "gateway",
+        "native",
+        "investigator",
+        "retry",
+        "finish"
+      ],
+      "edges": [
+        "e20",
+        "e21",
+        "e22",
+        "e89",
+        "e90",
+        "e94"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "repair",
+      "title": "Failed check then repair",
+      "nodes": [
+        "contract",
+        "repair",
+        "repairprotect",
+        "contract",
+        "evaluator",
+        "finish",
+        "capture",
+        "display"
+      ],
+      "edges": [
+        "e92",
+        "e50",
+        "e51",
+        "e29",
+        "e30",
+        "e31",
+        "e32"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "unresolved",
+      "title": "Repair fails \u00e2\u2020\u2019 Unresolved",
+      "nodes": [
+        "evaluator",
+        "repair",
+        "retry",
+        "finish",
+        "capture",
+        "display"
+      ],
+      "edges": [
+        "e91",
+        "e93",
+        "e94",
+        "e31",
+        "e32"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "budget",
+      "title": "Budget stop",
+      "nodes": [
+        "admission",
+        "budget",
+        "stop"
+      ],
+      "edges": [
+        "e4",
+        "e95"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "startup",
+      "title": "Worker startup failure",
+      "nodes": [
+        "upload",
+        "launch",
+        "restore",
+        "display"
+      ],
+      "edges": [
+        "e9",
+        "e96",
+        "e49"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "teams",
+      "title": "Teams ticket",
+      "nodes": [
+        "teams",
+        "teamscards",
+        "portal",
+        "identity",
+        "routing",
+        "admission",
+        "budget"
+      ],
+      "edges": [
+        "e33",
+        "e34",
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "snow",
+      "title": "ServiceNow ticket",
+      "nodes": [
+        "webhook",
+        "snow",
+        "portal",
+        "identity",
+        "routing",
+        "admission",
+        "budget"
+      ],
+      "edges": [
+        "e35",
+        "e36",
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "replay",
+      "title": "Explicit replay",
+      "nodes": [
+        "replay",
+        "display"
+      ],
+      "edges": [
+        "e58"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "invalid",
+      "title": "Invalid AI output",
+      "nodes": [
+        "investigator",
+        "retry",
+        "finish",
+        "capture",
+        "display"
+      ],
+      "edges": [
+        "e90",
+        "e94",
+        "e31",
+        "e32"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "poll",
+      "title": "Lost polling / recovery",
+      "nodes": [
+        "capture",
+        "restore",
+        "display"
+      ],
+      "edges": [
+        "e97",
+        "e49"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "card",
+      "title": "Teams card failure",
+      "nodes": [
+        "teams",
+        "teamsfailure"
+      ],
+      "edges": [
+        "e98"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "snow-error",
+      "title": "ServiceNow processing failure",
+      "nodes": [
+        "webhook",
+        "snow",
+        "snowfail"
+      ],
+      "edges": [
+        "e35",
+        "e99"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "ask-timeout",
+      "title": "Ask-back timeout",
+      "nodes": [
+        "routing",
+        "ask",
+        "resume",
+        "intake"
+      ],
+      "edges": [
+        "e84",
+        "e87",
+        "e86"
+      ],
+      "description": "Illustrative control-flow walk-through, not a replay or execution. Conditions are linked to source."
+    },
+    {
+      "id": "inspector",
+      "title": "Behind the scenes capture",
+      "nodes": [
+        "display",
+        "inspector-access",
+        "inspector",
+        "projection",
+        "inspector-stages"
+      ],
+      "edges": [
+        "e100",
+        "e101",
+        "e102",
+        "e103"
+      ],
+      "description": "Read-only captured flow; never a new investigation."
+    }
+  ],
+  "inventory_ids": [
+    "portal",
+    "identity",
+    "routing",
+    "admission",
+    "evaluation",
+    "replay",
+    "budget",
+    "slot",
+    "submit",
+    "teams",
+    "teamscards",
+    "teamsfailure",
+    "snow",
+    "webhook",
+    "snowfail",
+    "snowpoll",
+    "cli",
+    "composition",
+    "upload",
+    "launch",
+    "worker",
+    "intake",
+    "screenshot",
+    "factory",
+    "scope",
+    "investigator",
+    "provider",
+    "anthropic",
+    "openai",
+    "usage",
+    "tools",
+    "dispatch",
+    "query",
+    "sql",
+    "dax",
+    "gateway",
+    "native",
+    "xmla",
+    "secret",
+    "evidence",
+    "references",
+    "coverage",
+    "contract",
+    "evaluator",
+    "repair",
+    "repairprotect",
+    "retry",
+    "ask",
+    "resume",
+    "redaction",
+    "finish",
+    "display",
+    "capture",
+    "restore",
+    "stop",
+    "preflight",
+    "dry",
+    "scan",
+    "readiness",
+    "config",
+    "literal",
+    "ci",
+    "staging",
+    "grader",
+    "tool-get_definition",
+    "tool-get_lineage",
+    "tool-get_job_runs",
+    "tool-get_refresh_history",
+    "tool-get_security_definitions",
+    "tool-list_candidates",
+    "tool-contribution_analysis",
+    "tool-row_layer_diff",
+    "tool-get_target_candidates",
+    "tool-check_target_candidates",
+    "tool-record_trace",
+    "get-evidence",
+    "host",
+    "environment",
+    "database",
+    "storage",
+    "permissions",
+    "alerts",
+    "external",
+    "inspector",
+    "projection",
+    "inspector-access",
+    "inspector-stages"
+  ]
+}
