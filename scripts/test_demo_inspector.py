@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
-from investigator.demo_inspector import project, safe, sealed_records, inspect_saved, numeric_values, preview_rows
+from investigator.demo_inspector import project, safe, sealed_records, inspect_saved, numeric_values, preview_rows, arithmetic_checks
 from investigator.demo_cloud_auth import cloud_facade, EntraIdentity
 from investigator.process_tape import bytes_of
 
@@ -123,6 +123,12 @@ class InspectorTests(unittest.TestCase):
                             {'pointer':'saved#answer','kind':'result','value':{'technical':{'numbers':[17]}}}])
         self.assertEqual(projection['answer_map']['numbers'][0]['evidence_ids'],['q'])
         self.assertIn(8,projection['events'][0]['detail']['preview_row_numbers'])
+
+    def test_arithmetic_requires_recorded_expression_and_support(self):
+        index={'q':numeric_values(['17','12','5'])}
+        self.assertEqual(arithmetic_checks('17 - 12 = 5',index)[0]['status'],'Verified from retained values')
+        self.assertEqual(arithmetic_checks('17 - 12 = 4',index)[0]['status'],'Not verified')
+        self.assertEqual(arithmetic_checks('The difference is five',index),[])
 
 
 if __name__=='__main__':unittest.main()

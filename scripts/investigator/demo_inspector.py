@@ -62,6 +62,20 @@ def preview_rows(rows, cited):
     return [rows[i] for i in selected], [i+1 for i in selected]
 
 
+def arithmetic_checks(text, numeric_index):
+    """Verify only equalities already written in the retained explanation."""
+    number=r'-?\d[\d,]*(?:\.\d+)?'
+    result=[]
+    for match in re.finditer(rf'({number})\s*([+\-−])\s*({number})\s*=\s*({number})',text or ''):
+        a,b,c=(Decimal(match[i].replace(',','')) for i in (1,3,4))
+        ids={str(n):[key for key,values in numeric_index.items() if n in values] for n in (a,b,c)}
+        supported=all(ids.values());correct=(a+b if match[2]=='+' else a-b)==c
+        result.append({'expression':match[0],'arithmetic_correct':correct,'numbers_in_evidence':supported,
+                       'evidence_ids':sorted({key for keys in ids.values() for key in keys}),
+                       'status':'Verified from retained values' if supported and correct else 'Not verified'})
+    return result
+
+
 def sealed_records(transport, run_id):
     from .process_tape import bytes_of
     from .run_capture import record_value
@@ -223,6 +237,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
                    'checks':dict(checks),'definitions_read':sum(len(e.get('definitions',[])) for e in evidence.values()),'timing':timing},
         'answer':fields(final,'conclusion business explanation delivery_evaluations delivery_repairs'),
         'answer_map':{'citations_as_recorded':citations,'numbers':number_map,
+                      'arithmetic_checks':arithmetic_checks(final.get('conclusion',{}).get('calculation_explanation',''),numeric_index),
                       'qualification':'These are the draft’s recorded citations. Per-sentence attribution is not inferred.'},
         'image':run.get('image'),'commit':mapping.get('commit'),
         'source_reference_library':mapping.get('references',[]),

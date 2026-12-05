@@ -35,7 +35,11 @@ retained questions/retries and final delivery have separate events. Each event
 also shows the evidence IDs available by that point. Source names come from
 the captured layer catalog, never a ticket-specific name map. Query rows can
 be retained in later tool evidence; these are joined by query ID, with the
-additional capture pointer displayed. At most five rows are displayed.
+additional capture pointer displayed. At most five rows are displayed. The preview prioritises rows containing the
+answer's cited numeric values, records their original row positions, and fills
+remaining slots from the beginning. SQL decimal strings are compared exactly,
+without extracting numbers from prose. Arithmetic is verified only for literal
+equalities already present in the captured calculation explanation.
 
 Missing timings are marked as unrecorded. Capture sequence is preserved;
 timestamps are not invented from the time a batch was uploaded. Likewise,
@@ -73,12 +77,13 @@ saved answer and explain that a model-call audit is unavailable.
 
 ## Qualification and deployment
 
-Initial offline checks: 26 focused tests passed; 384 saved presentation
-records projected without new calls; the retained final portal audit produced
+Offline checks: 33 focused tests passed; 208 saved result views rendered
+in the browser without new calls (supporting JSON receipts are excluded); the retained final portal audit produced
 69 events, six AI calls, nine queries, 288.021710271 seconds and $0.898622
 of historical spend. New model spend and estate reads: zero.
 
-Browser checks passed at 1366×768 and 1920×1080 with no page-level sideways
+The capture credential scanner passed all 208 result views and three complete
+audit projections (portal and ServiceNow). Browser checks passed at 1366×768 and 1920×1080 with no page-level sideways
 scroll or JavaScript errors. Screenshots are under
 `.local/behind-scenes/screens/` (swimlane, AI, query, check and answer map).
 
