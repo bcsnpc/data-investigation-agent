@@ -1,0 +1,40 @@
+{
+  "inventory_items": 87,
+  "mapped": 87,
+  "omitted": [],
+  "percent": 100.0,
+  "failure_paths": 16,
+  "failure_paths_in_scenarios": 16,
+  "guardrails": 80,
+  "code_references": 78,
+  "unverified": [
+    {
+      "id": "host",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    },
+    {
+      "id": "environment",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    },
+    {
+      "id": "database",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    },
+    {
+      "id": "storage",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    },
+    {
+      "id": "permissions",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    },
+    {
+      "id": "alerts",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    },
+    {
+      "id": "external",
+      "reason": "Static source and records only; current deployment completeness is unverified."
+    }
+  ]
+}
