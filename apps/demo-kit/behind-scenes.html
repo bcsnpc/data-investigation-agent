@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DIA · Behind the scenes</title><link rel="stylesheet" href="/inspector.css"></head>
+<body><header><strong>DIA</strong><a id="back" href="/">Investigation</a><span>Behind the scenes</span></header>
+<main><h1>How this investigation worked</h1><p id="state" role="status">Loading the saved capture…</p><section id="summary" aria-label="Run summary"></section>
+<section class="panel"><div class="toolbar"><button id="previous" aria-label="Previous captured event">← Back</button><button id="play">Play</button><button id="next">Next →</button><label>Speed <select id="speed"><option value="1">1×</option><option value="5">5×</option></select></label><span id="position"></span><a href="#answer">Evidence → answer</a></div><div id="sequence" tabindex="0" aria-label="Captured sequence"></div></section>
+<section class="details"><article class="panel"><h2>What happened</h2><div id="happened"></div></article><article class="panel"><h2>Code that ran</h2><div id="code"></div></article><article class="panel"><h2>Why the next step happened</h2><div id="why"></div><h3>Evidence available so far</h3><div id="evidence"></div></article></section>
+<section class="panel" id="answer"><h2>Evidence → answer</h2><div id="answer-content"></div></section><section class="panel"><h2>Capture limits</h2><div id="limits"></div></section></main><script src="/inspector.js"></script></body></html>

@@ -49,6 +49,10 @@ def build(settings, *, transport=None):
             except ValueError as error: result['admission_error']=str(error)
         return result
     service.resolve_report=resolve_report
+    from investigator.demo_inspector import inspect_saved
+    code_pack=json.loads((base/'apps/demo-kit/inspector-code.json').read_text(encoding='utf8'))
+    from functools import lru_cache
+    service.inspect_saved=lru_cache(maxsize=32)(lambda key: inspect_saved(key,history=history,controls=controls,captures=captures,estates=estates,code_pack=code_pack))
     service.stop_transport=transport
     identity=EntraIdentity(tenant_id=settings['tenant_id'],client_id=settings['application_client_id'],allowed_object_ids=settings['allowed_object_ids'],platform_auth=True)
     from investigator.demo_service_identity import ServiceIdentity

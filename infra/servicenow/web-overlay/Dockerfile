@@ -26,3 +26,6 @@ RUN python /tmp/patch_report_ui.py
 COPY --chown=10001:10001 scripts/investigator/demo_teams_identity.py scripts/investigator/demo_cloud_history.py /app/scripts/investigator/
 
 COPY --chown=10001:10001 scripts/investigator/adapters/estate_config_schema.py /app/scripts/investigator/adapters/estate_config_schema.py
+
+COPY --chown=10001:10001 scripts/investigator/demo_inspector.py /app/scripts/investigator/demo_inspector.py
+COPY --chown=10001:10001 apps/demo-kit/behind-scenes.html apps/demo-kit/inspector.js apps/demo-kit/inspector.css apps/demo-kit/inspector-code.json /app/apps/demo-kit/

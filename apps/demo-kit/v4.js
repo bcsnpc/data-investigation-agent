@@ -118,7 +118,7 @@ function stopPolling(){$('run-actions').hidden=true;pollGeneration++;clearInterv
 function remember(path){lastCasePath=path;try{localStorage.setItem(RUN_KEY,path);}catch(_){}}
 function retainedPath(){try{return lastCasePath||localStorage.getItem(RUN_KEY);}catch(_){return lastCasePath;}}
 function showCase(){ $('case-list').hidden=true;$('composeview').hidden=true;$('estate-list').hidden=true;$('caseview').hidden=false; }
-function openCase(path){if(!/^\/v1\/investigations\/[0-9a-f]{32}$/.test(path||''))return;const id=path.split('/').pop();if(activeCase?.case_id!==id||lastResult)reset();showCase();$('reference').textContent='DIA-'+id.slice(0,8);remember(path);history.replaceState(null,'','#'+id);return follow(path);}
+function openCase(path){if(!/^\/v1\/investigations\/[0-9a-f]{32}$/.test(path||''))return;const id=path.split('/').pop();if(activeCase?.case_id!==id||lastResult)reset();showCase();$('reference').textContent='DIA-'+id.slice(0,8);let inspector=document.getElementById('behind-scenes-link');if(!inspector){inspector=document.createElement('a');inspector.id='behind-scenes-link';inspector.textContent='Behind the scenes';inspector.style.marginInlineStart='16px';$('reference').parentElement.append(inspector);}inspector.href='/behind-scenes.html?investigation='+encodeURIComponent(id);remember(path);history.replaceState(null,'','#'+id);return follow(path);}
 const stamp=at=>at?new Date(at).toLocaleTimeString('en-US',{hour12:false}):'';
 const post=(name,text,cls='')=>{const row=el('div','post '+cls),body=el('div');body.append(el('div','who',clean(name)),el('p','',prose(text)));row.append(body);$('posts').append(row);return body;};
 let following=true;

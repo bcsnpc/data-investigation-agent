@@ -1,0 +1,212 @@
+"""Read-only projection of retained audit events. Never executes an investigation.
+
+The allow-list is deliberately independent of the capture schema: bootstrap,
+system prompts, thinking, credentials and arbitrary metadata never leave here.
+"""
+import hashlib
+import json
+import logging
+import re
+from collections import Counter
+from datetime import datetime
+
+LOG = logging.getLogger(__name__)
+BLOCKED = re.compile(r'(?i)(secret|password|authorization|credential|connection.?string|access.?token|api.?key|signature|thinking|system_prompt)')
+SENSITIVE = re.compile(r'(?i)(?:Bearer\s+\S+|(?:password|pwd|client_secret|api_key|AccountKey|SharedAccessSignature)\s*[=:]\s*[^\s;,]+|https?://[^\s]*[?][^\s]*|(?:Server|Data Source)\s*=\s*[^\n]+|\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)')
+
+
+def safe(value):
+    if isinstance(value, str):
+        if value.lstrip().startswith(('{','[')):
+            try:return json.dumps(safe(json.loads(value)),ensure_ascii=False)
+            except (ValueError,RecursionError):pass
+        return SENSITIVE.sub('[redacted]', value)
+    if isinstance(value, list): return [safe(v) for v in value]
+    if isinstance(value, dict): return {str(k): safe(v[:5] if k=='rows' and isinstance(v,list) else v) for k, v in value.items() if not BLOCKED.search(str(k))}
+    return value if isinstance(value, (int, float, bool, type(None))) else None
+
+
+def fields(value, names):
+    return safe({k: value[k] for k in names.split() if k in value}) if isinstance(value, dict) else {}
+
+
+def context_refs(body):
+    """Extract references, not arbitrary prompt values or instructions."""
+    ids = set()
+    for message in body.get('messages', []):
+        content = message.get('content', '')
+        text = content if isinstance(content, str) else json.dumps(content)
+        ids.update(re.findall(r'(?:native|query|case-evidence|evidence):[\w:./-]+', text))
+    return sorted(ids)
+
+
+def sealed_records(transport, run_id):
+    from .process_tape import bytes_of
+    from .run_capture import record_value
+    if not re.fullmatch(r'[A-Za-z0-9-]{1,100}', run_id): raise ValueError('RUN_ID_INVALID')
+    prefix = 'demo-kit/runner/'
+    manifest = json.loads(transport.capture(prefix + run_id + '/run-record.json'))
+    if manifest.get('run_id') != run_id or hashlib.sha256(bytes_of({k:v for k,v in manifest.items() if k != 'seal'})).hexdigest() != manifest.get('seal'):
+        raise ValueError('CAPTURE_SEAL_INVALID')
+    refs = manifest.get('records', [])
+    if len(refs) > 20000: raise ValueError('CAPTURE_TOO_LARGE')
+    records = []
+    has_batches=any(r.get('key','').endswith('-normal-audit-batch.json') for r in refs)
+    for ref in refs:
+        key = ref['key']
+        if not re.fullmatch(re.escape(run_id) + r'/\d{8}-[a-z-]+\.json', key): raise ValueError('CAPTURE_PATH_INVALID')
+        if has_batches and not key.endswith('-normal-audit-batch.json'): continue
+        # Bootstrap and physical results are never needed by the inspector.
+        if not any(key.endswith('-' + kind + '.json') for kind in ('normal-audit-batch','guided-case-event','guided-investigator-result','guided-observational-timestamps','result','progress')): continue
+        raw = transport.capture(prefix + key)
+        if len(raw) > 32 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != ref['sha256']: raise ValueError('CAPTURE_HASH_INVALID')
+        value = record_value(raw, ref.get('encoding'))
+        if key.endswith('-normal-audit-batch.json'):
+            for n, entry in enumerate(value.get('records', [])):
+                records.append({'pointer':key + '#records/' + str(n), 'kind':entry.get('kind'), 'value':entry.get('value', {})})
+        else: records.append({'pointer':key,'kind':key.split('-',1)[1].removesuffix('.json'),'value':value})
+    return records
+
+
+def project(records, *, run=None, code_pack=None, ticket=None):
+    run = run or {}; code_pack = code_pack or {}
+    mapping = code_pack.get(run.get('image'), {})
+    events = []; evidence = {}; calls = []; pending = []; turns = Counter(); checks = Counter(); sources = Counter()
+    timing = {}; final = {}; unhandled = Counter()
+    # Normal audit preserves call order; match usage to the immediately preceding
+    # response, not to a later guess about the model's role.
+    for record in records:
+        v = record['value']
+        if record.get('kind') == 'guided-observational-timestamps': timing = v
+        if record.get('kind') == 'guided-investigator-result': final = v
+    layer_names={k:v.get('label',k) for k,v in final.get('case',{}).get('context',{}).get('layers',{}).items()}
+    usage = {}
+    reservation = None
+    for record in records:
+        v = record['value']; name = v.get('event')
+        if name == 'REASONING_RESPONSE': reservation = v.get('reservation')
+        if name == 'AI_NORMALIZED_USAGE' and reservation is not None: usage[str(reservation)] = v
+    start = timing.get('worker_started_at_utc')
+    def add(record, label, origin, destination, detail, reason=None, at=None, style='normal'):
+        name = record['value'].get('event', record['kind'])
+        code = mapping.get('events', {}).get(name)
+        if not code: LOG.info('inspector_code_unmapped event=%s', name)
+        offset = None
+        if start and at:
+            try: offset = (datetime.fromisoformat(at.replace('Z','+00:00'))-datetime.fromisoformat(start.replace('Z','+00:00'))).total_seconds()
+            except (ValueError,TypeError): pass
+        events.append(dict(id=len(events), pointer=record['pointer'], captured_event=name, label=label,
+                           origin=origin,destination=destination,detail=safe(detail),reason=safe(reason),
+                           offset_seconds=offset,style=style,evidence_ids=list(evidence),code=code))
+    for record in records:
+        v = record['value']; name = v.get('event')
+        if name in ('REASONING_REQUEST','REASONING_RESPONSE'):
+            key = str(v.get('reservation')); u = usage.get(key, {}); role = u.get('step','Role not recorded').title()
+            body = v.get('body', {}); request = name == 'REASONING_REQUEST'
+            if request:
+                turns[role] += 1
+                detail = {'role':role,'turn':turns[role],'model':body.get('model'), 'ticket':safe(ticket),
+                          'context_references':context_refs(body),'tools':[t.get('name') for t in body.get('tools',[])],
+                          **fields(u,'provider cost_microdollars normalized_usage')}
+                calls.append(detail); pending.append(key)
+            else:
+                # Never return thinking/signature blocks, including provider diagnostics.
+                output = []
+                for block in body.get('content', []):
+                    if block.get('type') == 'tool_use': output.append(fields(block,'type name input'))
+                    elif block.get('type') == 'text': output.append(fields(block,'type text'))
+                detail = {'role':role,'turn':turns[role],'reply':output,'stop_reason':body.get('stop_reason')}
+            add(record, ('Context sent to ' if request else 'Reply from ') + role + ' · Turn ' + str(turns[role]),
+                'Orchestrator' if request else role, role if request else 'Orchestrator', detail)
+        elif name in ('QUERY_DISPATCH','QUERY_RESULT'):
+            q = v.get('query', {}); source = layer_names.get(q.get('layer'),q.get('layer','Source not recorded')); finished=name=='QUERY_RESULT'
+            detail = fields(q,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
+            if finished:
+                detail['rows'] = safe(q.get('result',{}).get('rows',[])[:5]); sources[source]+=1
+                if q.get('id'): evidence[q['id']] = {'id':q['id'],'layer':source,'query':detail}
+            add(record,'Query result' if finished else 'Query dispatched',source if finished else 'Validator / gateway',
+                'Evidence store' if finished else source,detail,at=None if finished else q.get('time'),
+                style='attention' if q.get('error_type') else 'normal')
+        elif name == 'DEMO_EVIDENCE_READ':
+            from .demo_projection import definitions
+            eid=v.get('evidence_id'); defs=definitions({'evidence':{eid:v.get('evidence',{})},'context':{'path':{'nodes':v.get('definition_spans',[])}}})
+            native=v.get('evidence',{}); result=native.get('result',{})
+            detail={'id':eid,'definitions':safe(defs),'tool':native.get('tool')}
+            if native.get('tool') in ('run_sql','run_dax') and isinstance(result,dict):
+                detail['query']=fields(result,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
+                detail['query']['rows']=safe(result.get('result',{}).get('rows',[])[:5])
+                qid=result.get('id')
+                if qid in evidence:
+                    evidence[qid]['query'].update(detail['query'])
+                    for previous in events:
+                        if previous['captured_event']=='QUERY_RESULT' and previous['detail'].get('id')==qid:
+                            previous['detail']['rows']=detail['query']['rows']
+                            previous['detail']['rows_capture_pointer']=record['pointer']
+            elif native.get('tool')=='contribution_analysis':
+                detail['result']=fields(result,'absolute_difference net_difference query_ids ranked_slices total_slices qualification')
+            evidence[eid]=detail
+            add(record,'Evidence read','Evidence store','Orchestrator',detail)
+        elif name == 'DELIVERY_EVALUATION_CLASSIFIED':
+            detail=fields(v,'mode approved blocking_failures advisory_failures checks')
+            for check in v.get('checks',{}).values(): checks['passed' if check.get('passed') else 'failed']+=1
+            add(record,'Evaluator findings classified','Orchestrator','Delivery',detail,
+                reason=detail,style='attention' if v.get('advisory_failures') or v.get('blocking_failures') else 'normal')
+        elif name in ('DEMO_INTAKE','GUIDED_INTAKE_ADMISSION','GUIDED_TEXT_CHECKED','GUIDED_TEXT_RESPONSE'):
+            add(record,name.replace('_',' ').title(),'Orchestrator','Orchestrator',fields(v,'intake result target_names text status reason'))
+        elif record.get('kind') == 'guided-investigator-result':
+            add(record,'Investigation result','Orchestrator','Delivery',fields(v,'conclusion status explanation business delivery_evaluations delivery_repairs'))
+        elif record.get('kind')=='progress' and isinstance(v.get('demo_event'),dict):
+            progress=v['demo_event'];phase=progress.get('phase','')
+            if phase in ('Question','Retry','Repair','Timeout','Checks'):
+                add(record,phase,'Orchestrator','Delivery' if phase=='Question' else 'Orchestrator',
+                    fields(progress,'phase label value reason'),style='attention')
+        elif name: unhandled[name]+=1
+    lanes=['Channel (origin not recorded)','DIA API','Orchestrator']
+    lanes += list(turns) + ['Validator / gateway'] + list(sources) + ['Evidence store','Delivery']
+    for e in events:
+        for lane in (e['origin'],e['destination']):
+            if lane not in lanes: lanes.append(lane)
+    technical=final.get('technical',{})
+    citations=technical.get('evidence_ids',[])
+    number_map=[]
+    for number in technical.get('numbers',[]):
+        if not isinstance(number,(int,float)) or isinstance(number,bool):continue
+        def contains(value):
+            if isinstance(value,dict):return any(contains(v) for v in value.values())
+            if isinstance(value,list):return any(contains(v) for v in value)
+            return isinstance(value,(int,float)) and not isinstance(value,bool) and value==number
+        matched=[key for key,item in evidence.items() if contains(item)]
+        number_map.append({'number':number,'evidence_ids':matched,'status':'Present in retained evidence' if matched else 'Numeric support not retained in this projection'})
+    return safe({'version':1,'lanes':lanes,'events':events,'evidence':evidence,
+        'summary':{'calls_by_role':dict(turns),'duration_seconds':final.get('timing',{}).get('wall_seconds'),'input_tokens':sum(c.get('normalized_usage',{}).get('input_tokens',0) for c in calls),
+                   'output_tokens':sum(c.get('normalized_usage',{}).get('output_tokens',0) for c in calls),
+                   'cost_microdollars':sum(c.get('cost_microdollars',0) for c in calls),'queries_by_source':dict(sources),
+                   'checks':dict(checks),'definitions_read':sum(len(e.get('definitions',[])) for e in evidence.values()),'timing':timing},
+        'answer':fields(final,'conclusion business explanation delivery_evaluations delivery_repairs'),
+        'answer_map':{'citations_as_recorded':citations,'numbers':number_map,
+                      'qualification':'These are the draft’s recorded citations. Per-sentence attribution is not inferred.'},
+        'image':run.get('image'),'commit':mapping.get('commit'),
+        'source_reference_library':mapping.get('references',[]),
+        'limitations':['Capture order is preserved. Missing timestamps are not estimated.',
+                      'No direct role-to-role communication is inferred. Unrecorded gateway hops are not drawn.',
+                      'Prompt bodies, thinking and configuration are excluded.'],
+        'unrendered_event_counts':dict(unhandled)})
+
+
+def inspect_saved(case_id, *, history, controls, captures, estates, code_pack):
+    """History/control/blob reads only; no restore(), status polling or release()."""
+    row=history.get(case_id)
+    if row['estate'] not in estates: raise PermissionError('ACCOUNT_NOT_ALLOWED')
+    if row.get('status') in ('RUNNING','RESUMING','CLARIFYING','STOPPING','PENDING','QUEUED'): raise ValueError('FINISHED_RUN_REQUIRED')
+    ref=row.get('result_reference') or ''
+    if ref.startswith('native:'):
+        identity=ref.removeprefix('native:')
+        if not re.fullmatch('[0-9a-f]{32}',identity): raise ValueError('CAPTURE_REFERENCE_INVALID')
+        run=controls.get(identity)
+        return project(sealed_records(captures.transport,run['run_id']),run=run,code_pack=code_pack,ticket=row.get('ticket_text'))
+    saved=captures.saved_case(ref.removeprefix('replay:'))
+    # Older presentation-only recordings must not masquerade as an AI audit.
+    result=project([],code_pack=code_pack)
+    result['limitations'].append('This saved recording has no retained model-call audit attached.')
+    result['answer']=fields(saved.get('result',{}),'explanation conclusion business technical')
+    return result
