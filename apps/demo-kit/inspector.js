@@ -1,5 +1,13 @@
 'use strict';
+function metricValue(key,value){
+ if(value===null||value===undefined)return 'Not recorded';
+ if(typeof value==='object')return Object.entries(value).map(([k,n])=>`${k}: ${n}`).join(' / ')||'Not recorded';
+ if(key==='cost_microdollars')return '$'+(value/1000000).toFixed(6);
+ return typeof value==='number'?value.toLocaleString('en-US',{maximumFractionDigits:3}):String(value);
+}
+if(typeof module!=='undefined')module.exports={metricValue};
 (()=>{
+if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;};
 let data,index=0,clock=null;
 function show(value,parent){
@@ -19,7 +27,7 @@ function select(n){if(!data.events.length)return;index=Math.max(0,Math.min(n,dat
 }
 function pause(){clearTimeout(clock);clock=null;$('play').textContent='Play';}
 function tick(){if(index>=data.events.length-1){pause();return;}select(index+1);clock=setTimeout(tick,1000/Number($('speed').value));}
-function render(v){data=v;$('state').textContent='Saved capture · no investigation is running in this view.';for(const [key,val]of Object.entries(v.summary||{})){if(key==='timing')continue;const box=node('div');box.className='metric';box.append(node('strong',(key==='cost_microdollars'?'AI cost (USD)':key.replaceAll('_',' '))),node('div',typeof val==='object'?Object.entries(val).map(([k,n])=>`${k}: ${n}`).join(' · '):val??'Not recorded'));$('summary').append(box);}
+function render(v){data=v;$('state').textContent='Saved capture · no investigation is running in this view.';for(const [key,val]of Object.entries(v.summary||{})){if(key==='timing')continue;const box=node('div');box.className='metric';box.append(node('strong',(key==='cost_microdollars'?'AI cost (USD)':key.replaceAll('_',' '))),node('div',metricValue(key,val)));$('summary').append(box);}
  const seq=$('sequence');seq.style.setProperty('--lanes',v.lanes.length);const head=node('div');head.className='lane-head';v.lanes.forEach(x=>head.append(node('span',x)));seq.append(head);
  v.events.forEach((e,i)=>{const row=node('div');row.className='event-row '+e.style;row.dataset.index=i;const button=node('button',(e.offset_seconds===null?'—':e.offset_seconds.toFixed(1)+'s')+' · '+e.label);const a=v.lanes.indexOf(e.origin),b=v.lanes.indexOf(e.destination);button.style.gridColumn=`${Math.min(a,b)+1} / ${Math.max(a,b)+2}`;button.onclick=()=>{pause();select(i);};row.append(button);seq.append(row);});
  const answer=$('answer-content');if(v.answer?.business)answer.append(node('p',v.answer.business));

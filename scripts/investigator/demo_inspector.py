@@ -123,7 +123,8 @@ def project(records, *, run=None, code_pack=None, ticket=None):
                 reasons=[fields(b.get('input',{}),'reason plan purpose') for b in body.get('content',[]) if b.get('type')=='tool_use']
                 reason=[r for r in reasons if r] or None
             add(record, ('Context sent to ' if request else 'Reply from ') + role + ' · Turn ' + str(turns[role]),
-                'Orchestrator' if request else role, role if request else 'Orchestrator', detail,reason=reason)
+                'Orchestrator' if request else role, role if request else 'Orchestrator', detail,reason=reason,
+                at=timing.get('first_model_dispatch_at_utc') if request and len(calls)==1 else None)
         elif name in ('QUERY_DISPATCH','QUERY_RESULT'):
             q = v.get('query', {}); source = layer_names.get(q.get('layer'),q.get('layer','Source not recorded')); finished=name=='QUERY_RESULT'
             detail = fields(q,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
@@ -161,7 +162,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
         elif name in ('DEMO_INTAKE','GUIDED_INTAKE_ADMISSION','GUIDED_TEXT_CHECKED','GUIDED_TEXT_RESPONSE'):
             add(record,name.replace('_',' ').title(),'Orchestrator','Orchestrator',fields(v,'intake result target_names text status reason'))
         elif record.get('kind') == result_kind:
-            add(record,'Investigation result','Orchestrator','Delivery',fields(v,'conclusion status explanation business delivery_evaluations delivery_repairs'))
+            add(record,'Investigation result','Orchestrator','Delivery',fields(v,'conclusion status explanation business delivery_evaluations delivery_repairs'),at=timing.get('answer_completed_at_utc'))
         elif record.get('kind')=='progress' and isinstance(v.get('demo_event'),dict):
             progress=v['demo_event'];phase=progress.get('phase','')
             if phase in ('Question','Retry','Repair','Timeout','Checks'):
@@ -173,6 +174,8 @@ def project(records, *, run=None, code_pack=None, ticket=None):
     for e in events:
         for lane in (e['origin'],e['destination']):
             if lane not in lanes: lanes.append(lane)
+    retained_cost=final.get('cost')
+    retained_charge=retained_cost.get('charged_microdollars') if isinstance(retained_cost,dict) else None
     technical=final.get('technical',{})
     citations=technical.get('evidence_ids',[])
     number_map=[]
@@ -185,9 +188,9 @@ def project(records, *, run=None, code_pack=None, ticket=None):
         matched=[key for key,item in evidence.items() if contains(item)]
         number_map.append({'number':number,'evidence_ids':matched,'status':'Present in retained evidence' if matched else 'Numeric support not retained in this projection'})
     return safe({'version':1,'lanes':lanes,'events':events,'evidence':evidence,
-        'summary':{'calls_by_role':dict(turns),'duration_seconds':final.get('timing',{}).get('wall_seconds'),'input_tokens':sum(c.get('normalized_usage',{}).get('input_tokens',0) for c in calls),
-                   'output_tokens':sum(c.get('normalized_usage',{}).get('output_tokens',0) for c in calls),
-                   'cost_microdollars':sum(c.get('cost_microdollars',0) for c in calls),'queries_by_source':dict(sources),
+        'summary':{'calls_by_role':dict(turns),'duration_seconds':final.get('timing',{}).get('wall_seconds'),'input_tokens':sum(c.get('normalized_usage',{}).get('input_tokens',0) for c in calls) if calls else None,
+                   'output_tokens':sum(c.get('normalized_usage',{}).get('output_tokens',0) for c in calls) if calls else None,
+                   'cost_microdollars':sum(c.get('cost_microdollars',0) for c in calls) if calls else retained_charge,'queries_by_source':dict(sources),
                    'checks':dict(checks),'definitions_read':sum(len(e.get('definitions',[])) for e in evidence.values()),'timing':timing},
         'answer':fields(final,'conclusion business explanation delivery_evaluations delivery_repairs'),
         'answer_map':{'citations_as_recorded':citations,'numbers':number_map,

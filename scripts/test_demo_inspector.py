@@ -69,7 +69,7 @@ class InspectorTests(unittest.TestCase):
         for image,mapping in pack.items():
             self.assertIn('@sha256:',image)
             if subprocess.run(['git','cat-file','-e',mapping['commit']],cwd=root,capture_output=True).returncode:self.skipTest('Historical commit absent from shallow checkout; verified during package generation')
-            for entry in mapping['events'].values():
+            for entry in [*mapping['events'].values(),*mapping.get('references',[])]:
                 source=subprocess.check_output(['git','show',entry['commit']+':'+entry['file']],cwd=root).decode('utf-8-sig').splitlines()
                 self.assertEqual(entry['source'],'\n'.join(source[entry['start']-1:entry['end']]))
                 self.assertLessEqual(entry['end']-entry['start']+1,30)
@@ -99,6 +99,19 @@ class InspectorTests(unittest.TestCase):
     def test_json_embedded_secret_and_rows_are_bounded(self):
         result=safe({'text':'{"api_key":"hidden-value","result":"visible"}', 'rows':list(range(20))})
         self.assertNotIn('hidden-value',str(result));self.assertEqual(len(result['rows']),5)
+
+    def test_browser_metrics_handle_missing_legacy_values(self):
+        import shutil
+        if not shutil.which('node'):self.skipTest('Node unavailable in Python-only shard')
+        root=Path(__file__).resolve().parents[1]
+        result=subprocess.check_output(['node','-e',"const m=require('./apps/demo-kit/inspector.js');console.log(JSON.stringify([m.metricValue('duration_seconds',null),m.metricValue('cost_microdollars',125000),m.metricValue('input_tokens',12000)]))"],cwd=root,text=True)
+        self.assertEqual(json.loads(result),['Not recorded','$0.125000','12,000'])
+
+    def test_unknown_historical_cost_is_not_reported_as_zero(self):
+        for cost in (None,0.2,{}):
+            result=project([{'pointer':'saved#result','kind':'result','value':{'cost':cost}}])
+            self.assertIsNone(result['summary']['cost_microdollars'])
+            self.assertIsNone(result['summary']['input_tokens'])
 
 
 if __name__=='__main__':unittest.main()
