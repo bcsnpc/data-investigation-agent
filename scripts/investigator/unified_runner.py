@@ -313,7 +313,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
                 nonlocal attempt
                 attempt+=1
                 root=ctx.root/('attempt-'+str(attempt));root.mkdir()
-                view=SimpleNamespace(root=root,record=ctx.record,readback=ctx.readback,started_at=started_at,
+                view=SimpleNamespace(root=root,record=ctx.record,readback=ctx.readback,started_at=started_at,console=ctx.console,
                     access_result=getattr(ctx,'access_result',None),
                     step=lambda name,fn:retry(lambda:ctx.step(name,fn),record=ctx.record,sleep=sleep))
                 return ctx.step(check['kind'],lambda:registry[check['kind']](plan,view))
@@ -338,6 +338,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
             seal=ctx.seal()
             try:timing=ctx.publish_timing(seal)
             except Exception as error:timing={'status':'OBSERVATIONAL_TIMING_UNAVAILABLE','error_type':type(error).__name__}
+        ctx.console.observe('worker-completed',{'status':'COMPLETED'})
         return {'run_id':run_id,'status':'COMPLETED','result':result,'exit_code':exit_code,'exit_reason':exit_reason,'timing':timing}
     except BaseException as exc:
         # Intent is durable even if publication/finalization fails. A platform

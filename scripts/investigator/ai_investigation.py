@@ -629,6 +629,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
                     self.refresh_tools()
                     self.state['messages'].append({'role':'user','content':canonical({'current_state':recitation})})
                     self.state['pending']={'kind':'MODEL','step':self.state['model_calls']+1};self.save()
+                    try:self.queries.save({'event':'WORKER_TURN','turn':self.state['model_calls']+1,'case_id':self.case_id})
+                    except Exception:pass # Observational console/capture metadata only.
                     model_started=self.clock()
                     try:response=self.presentation.complete(self.model,system=self.stable,messages=self.state['messages'],tools=self.tools)
                     finally:self.model_seconds+=max(0,self.clock()-model_started)

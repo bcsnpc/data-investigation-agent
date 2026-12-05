@@ -27,6 +27,8 @@ class AuditContext:
     def record(self,kind,value):
         with self._lock:
             raw=bytes_of(value);_safe(raw)
+            console=getattr(self.parent,'console',None)
+            if console is not None:console.observe(kind,value)
             identity='audit:'+self.run_id+':'+str(len(self.rows)+1)
             entry={'id':identity,'kind':kind,'sha256':hashlib.sha256(raw).hexdigest(),'value':json.loads(raw)}
             encoded=bytes_of(entry);_safe(encoded)

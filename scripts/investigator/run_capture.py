@@ -46,6 +46,8 @@ class DurableCapture:
         from threading import RLock
         self._lock=RLock()
         self.root=Path(root);self.put=put;self.run_id=run_id;self.sequence=0;self.records=[]
+        from .worker_console import ConsoleSteps
+        self.console=ConsoleSteps(run_id)
         from .run_timing import RunTiming
         self.timing=RunTiming(clock)
         self._pending_publications=[]
@@ -59,6 +61,7 @@ class DurableCapture:
         with self._lock:
             started=self.timing.clock()
             raw=bytes_of(value);_safe(raw)
+            self.console.observe(kind,value)
             encoding=None
             if len(raw)>MAX_BLOB_BYTES:
                 if len(raw)>MAX_DECODED_BYTES:raise ValueError('CAPTURE_RECORD_DECODED_BOUND')
