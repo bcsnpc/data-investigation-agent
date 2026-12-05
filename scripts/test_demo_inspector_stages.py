@@ -1,4 +1,4 @@
-﻿import json,subprocess,unittest,shutil
+import json,subprocess,unittest,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 class InspectorStages(unittest.TestCase):
@@ -15,6 +15,8 @@ class InspectorStages(unittest.TestCase):
   r=self.run_js([self.e('REASONING_REQUEST',role='Unknown',turn=1),self.e('STATE_WRITE')]);self.assertEqual(len(r['g']['steps']),0);self.assertEqual(len(r['g']['unassigned']),2);self.assertEqual([x[1] for x in r['labels']],['E1','E2','E3'])
  def test_advisory_is_not_blocking_and_null_rows_not_zero(self):
   r=self.run_js([self.e('DELIVERY_EVALUATION_CLASSIFIED',approved=False,blocking_failures=[],advisory_failures=['claims']),self.e('QUERY_RESULT',id='q',row_count=None,rows=[])]);self.assertEqual(r['descriptions'][0]['value'],'Advisory findings only');self.assertEqual(r['descriptions'][1]['value'],'')
+ def test_native_layer_ids_never_leak_into_step_sentence(self):
+  r=self.run_js([self.e('QUERY_RESULT',id='q',layer='native:abcd123456789',rows=[])]);self.assertNotIn('native:',r['descriptions'][0]['sentence'])
  def test_no_lanes_or_full_answer_in_main_template(self):
   html=(ROOT/'apps/demo-kit/behind-scenes.html').read_text(encoding='utf-8-sig');self.assertNotIn('id="sequence"',html);self.assertIn('View raw result',html);self.assertEqual(html.count('role="tab"'),3)
 if __name__=='__main__':unittest.main()
