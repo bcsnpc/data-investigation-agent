@@ -1,0 +1,233 @@
+[
+  {
+    "id": "w",
+    "kind": "Workspace",
+    "name": "Scope",
+    "parent_id": null,
+    "metadata": {}
+  },
+  {
+    "id": "w/00000000-0000-0000-0000-000000000001",
+    "kind": "SemanticModel",
+    "name": "Model",
+    "parent_id": "w",
+    "metadata": {}
+  },
+  {
+    "id": "w/00000000-0000-0000-0000-000000000001/t",
+    "kind": "SemanticTable",
+    "name": "Data",
+    "parent_id": "w/00000000-0000-0000-0000-000000000001",
+    "metadata": {}
+  },
+  {
+    "id": "w/00000000-0000-0000-0000-000000000001/t/c",
+    "kind": "SemanticColumn",
+    "name": "Region",
+    "parent_id": "w/00000000-0000-0000-0000-000000000001/t",
+    "metadata": {}
+  },
+  {
+    "id": "w/00000000-0000-0000-0000-000000000001/t/m",
+    "kind": "Measure",
+    "name": "Amount",
+    "parent_id": "w/00000000-0000-0000-0000-000000000001/t",
+    "metadata": {
+      "expression": "SUM(Data[Value])"
+    }
+  },
+  {
+    "id": "r",
+    "kind": "Report",
+    "name": "Report",
+    "parent_id": "w",
+    "metadata": {}
+  },
+  {
+    "id": "binding",
+    "kind": "DefinitionPart",
+    "name": "definition.pbir",
+    "parent_id": "r",
+    "metadata": {
+      "content": "{\"datasetReference\": {\"byConnection\": {\"connectionString\": \"semanticmodelid=00000000-0000-0000-0000-000000000001\"}}}",
+      "path": "definition.pbir"
+    }
+  },
+  {
+    "id": "p",
+    "kind": "ReportPage",
+    "name": "Overview",
+    "parent_id": "r",
+    "metadata": {
+      "name": "p",
+      "displayName": "Overview",
+      "filterConfig": {
+        "filters": [
+          {
+            "name": "hidden-page",
+            "isHidden": true,
+            "filter": {
+              "Version": 2,
+              "Where": [
+                {
+                  "Condition": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Data"
+                              }
+                            },
+                            "Property": "Region"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'West'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "visualInteractions": [
+        {
+          "source": "s",
+          "target": "v",
+          "type": "DataFilter"
+        }
+      ]
+    }
+  },
+  {
+    "id": "page-def",
+    "kind": "DefinitionPart",
+    "name": "definition/pages/p/page.json",
+    "parent_id": "r",
+    "metadata": {
+      "content": "{\"name\": \"p\", \"displayName\": \"Overview\", \"filterConfig\": {\"filters\": [{\"name\": \"hidden-page\", \"isHidden\": true, \"filter\": {\"Version\": 2, \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"Data\"}}, \"Property\": \"Region\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'West'\"}}]]}}}]}}]}, \"visualInteractions\": [{\"source\": \"s\", \"target\": \"v\", \"type\": \"DataFilter\"}]}",
+      "path": "definition/pages/p/page.json"
+    }
+  },
+  {
+    "id": "v",
+    "kind": "ReportVisual",
+    "name": "Card",
+    "parent_id": "p",
+    "metadata": {
+      "name": "v",
+      "visual": {
+        "visualType": "card",
+        "query": {
+          "field": {
+            "Measure": {
+              "Expression": {
+                "SourceRef": {
+                  "Entity": "Data"
+                }
+              },
+              "Property": "Amount"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "visual-def",
+    "kind": "DefinitionPart",
+    "name": "definition/pages/p/visuals/v/visual.json",
+    "parent_id": "r",
+    "metadata": {
+      "content": "{\"name\": \"v\", \"visual\": {\"visualType\": \"card\", \"query\": {\"field\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"Data\"}}, \"Property\": \"Amount\"}}}}}",
+      "path": "definition/pages/p/visuals/v/visual.json"
+    }
+  },
+  {
+    "id": "s",
+    "kind": "ReportVisual",
+    "name": "Region choice",
+    "parent_id": "p",
+    "metadata": {
+      "name": "s",
+      "visual": {
+        "visualType": "slicer",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "filter": {
+                  "filter": {
+                    "Version": 2,
+                    "Where": [
+                      {
+                        "Condition": {
+                          "In": {
+                            "Expressions": [
+                              {
+                                "Column": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Entity": "Data"
+                                    }
+                                  },
+                                  "Property": "Region"
+                                }
+                              }
+                            ],
+                            "Values": [
+                              [
+                                {
+                                  "Literal": {
+                                    "Value": "'West'"
+                                  }
+                                }
+                              ]
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "query": {
+          "field": {
+            "Column": {
+              "Expression": {
+                "SourceRef": {
+                  "Entity": "Data"
+                }
+              },
+              "Property": "Region"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "slicer-def",
+    "kind": "DefinitionPart",
+    "name": "definition/pages/p/visuals/s/visual.json",
+    "parent_id": "r",
+    "metadata": {
+      "content": "{\"name\": \"s\", \"visual\": {\"visualType\": \"slicer\", \"objects\": {\"general\": [{\"properties\": {\"filter\": {\"filter\": {\"Version\": 2, \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"Data\"}}, \"Property\": \"Region\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"'West'\"}}]]}}}]}}}}]}, \"query\": {\"field\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"Data\"}}, \"Property\": \"Region\"}}}}}",
+      "path": "definition/pages/p/visuals/s/visual.json"
+    }
+  }
+]

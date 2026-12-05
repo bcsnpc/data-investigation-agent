@@ -1,0 +1,1794 @@
+# Coverage and limits
+
+55/1843 files (2.98%) have an exact unit source or lab-assertion reference. All files are indexed. Indexing is not a claim that every file is taught.
+
+## Not directly walked through
+
+- `apps/business-demo/app.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/business-demo/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/business-demo/style.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/categorical-replay/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/categorical-replay/replay.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/behind-scenes.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/demo.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/demo.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/estate-routing.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/instrument-sans-0.ttf`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/instrument-sans-1.ttf`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/instrument-sans-2.ttf`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/instrument-sans-3.ttf`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/instrumentsans-license.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/jetbrains-mono-0.ttf`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/fonts/jetbrainsmono-license.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/inspector-code.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/inspector.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/inspector.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/demo-kit/v4.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigation-review/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigation-review/review.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigation-review/review.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/claims.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/essentials.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/essentials.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/form.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/questionnaire.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/screenshots.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/style.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/investigator-workspace/workspace.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/model-admin/admin.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/model-admin/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/model-admin/style.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/index.html`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/package-lock.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/package.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/actions.browser.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/actions.integration.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/actions.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/actions.test.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/app.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/app.test.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/db.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/filters.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/index.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/server/order-action.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/src/OrderActions.tsx`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/src/main.tsx`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/src/styles.css`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/src/vite-env.d.ts`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/order-portal/tsconfig.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/README.md`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/receiver.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/render.cjs`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/renderer.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/runtime.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/service_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/snow.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/store.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/servicenow-connector/worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/Dockerfile`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/cards.cjs`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/local_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/main.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/package.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/preview_cards.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/replay_cards.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/requirements.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/saved-questions.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/service.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `apps/teams-bot/test_sdk.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `infra/cloud-worker/Dockerfile`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/demo-web/Dockerfile`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/demo-web/file-bootstrap.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/demo-web/proposed-reply-mailbox.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/demo-web/requirements.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/estates/databricks.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/estates/fixture-code-git.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/estates/fixture-lineage-proposer.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/estates/fixture.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/bronze_to_silver.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/environment.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/gold_models.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/prepare_reporting_dimensions.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/publish_source_snapshot.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/read_pinned_bronze.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/fabric/silver_to_gold.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/lab/baseline.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/lab/evaluation_expected.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/llm/development.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/llm/quality-evaluation.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/llm/quality-gpt54-high.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/llm/quality-gpt54-input-control.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/llm/quality-gpt54-reasoning.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/llm/quality-gpt54.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/metadata/development.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/platform/main.bicep`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/platform/platform.bicep`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/platform/sql/grant-worker-state.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition.pbir`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/page.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/141967074bca57c6860f/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/4bbf44171b7253f8a00b/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/5f262e11ff1e5df0a651/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/609972c8254e56f2985c/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/99808b1acc5f5129bb89/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/aa64f8b0c3cf5721b66e/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/b2bf9c87253d5344b252/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/bf321aad2af9521186fa/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/d245146108b95aa1b11f/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/db0eecd80dd35ab78888/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/ead310d7385050f1a662/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/f25f44bd1d70503e8e91/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/e3290173be0154d19bb8/visuals/f6a3c198558b5ddd87a3/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/pages/pages.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/report.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ExecutiveSales.Report/definition/version.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition.pbir`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/page.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/07ad1e5123e95f739b58/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/233dc845b26d502899d5/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/3da75148d31d5d96a650/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/766a6384b6dd556c87cc/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/86650c73c92253cb9318/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/872cef31480558a8baac/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/b7c036513c475567adc4/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/bf51a64f99e65eceba6f/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/53658f326e3e5e8790b3/visuals/cc035bf913465e479935/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/page.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/12e00fe84c5553bb9c82/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/36630a7a23b55d6597e7/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/39a4ecd1d913511288fd/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/5ebe1b9db2f6582e9a04/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/8d2c17c469255244a0f5/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/9e112da4199d50049903/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/b00e0074c0e854c2a5ab/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/cf8ee1d3ef575cb2872d/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/d3e0e6040e265551ad79/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/e28416208db35bd5ac25/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/d0b13f218ad654b78073/visuals/ffc4fa1b97145e77a366/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/pages/pages.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/report.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOperations.Report/definition/version.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOps.SemanticModel/definition.pbism`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/OrderOps.SemanticModel/model.bim`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition.pbir`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/page.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/22906dbceb6a5e97a29e/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/2a39cf29aece592e8f7d/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/2b7a4038f6e45659b3e5/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/2f45d4c79f595075b9f2/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/3b53161481265eb29aa0/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/5b50b7a42de658a3b112/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/76919d97ee7f59d0a9af/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/a02426e24b705e218623/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/cff2408ffde95e8cb796/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/df8cd306b5275810a49d/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/eb4f9566857354239e5f/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/db21414cd48c5af6a39b/visuals/ff5e486defb5567e9c97/visual.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/pages/pages.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/report.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/powerbi/ProductPerformance.Report/definition/version.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/routing/ownership.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/runtime/autonomous-round-limits.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `infra/runtime/development-usage-policy.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/runtime/round-five-limits.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `infra/runtime/round-four-limits.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `infra/runtime/round-two-part-b-limits.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `infra/scripts/Copy-PortalPassword.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Deploy-OrderPortal.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Export-SourceSnapshot.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Get-BaselineReport.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Get-GoldSourceTotals.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Get-SqlMetadata.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Initialize-AzureSql.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Initialize-RuntimeIdentities.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Load-OrderBaseline.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-CatalogAggregate.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-FabricSqlAggregate.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-FabricSqlSurface.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-InvestigationMetric.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-PrivacyProjectionKey.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-SnapshotMetadata.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-XmlaFailure.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Read-XmlaQuery.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/RuntimeSql.Common.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Start-OrderPortal.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Test-HostedOrderActions.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Test-OrderActions.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Test-OrderPortal.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/Test-RuntimeIdentities.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/scripts/WorkerResponseBounds.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/DIAChannelOutbound.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/Dockerfile`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/azure-resources.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/created-objects.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/deploy_staging.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/fix-journal-write.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/generate_teardown.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/provision_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/provision_secrets.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/provision_state.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/requirements.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/routing.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/set-approved-admin-email.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/set-processing.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-access-probes.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-acls.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-dedicated-scopes.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-machine-boundary.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-outbound.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-restricted-api.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/setup-routing-and-choices.js`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/state.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/teardown_cloud.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/teardown_web.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/web-overlay/Dockerfile`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/web-overlay/demo_admission_reporting.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/web-overlay/demo_cloud_auth.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/web-overlay/demo_cloud_web.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/web-overlay/demo_report_routing.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/servicenow/web-overlay/patch_report_ui.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/sql/001_application_schema.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/sql/002_order_lifecycle.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/sql/003_validate_baseline.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/sql/004_runtime_roles.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/sql/005_gold_source_totals.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/xmla-reader/Dia.XmlaReader.csproj`: supporting artifact indexed; detailed behavior and current use unverified
+- `infra/xmla-reader/Program.cs`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/anthropic_budget_report.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/application_sql_surface.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/approved_categorical_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/archive_background.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/archive_finished_rounds.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/archive_runtime_references.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/archive_source_exports.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/archive_streaming_bundle.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/assess_comparison.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/audit_directlake_bridge.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/audit_intake_ground_truth.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/audit_lineage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/audit_lineage_tape.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/audit_recording_content.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/audit_round_twelve_gate.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/audit_ticket_literals.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/background_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/bronze_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/build_cloud_image_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/build_demo_web_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/build_inspector_code.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/build_powerbi_model.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/build_powerbi_reports.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/business_demo.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/categorical_filter_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/challenge_freeze.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_api_saved_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_demo_display_replays.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_demo_portal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_demo_v4.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_demo_v5.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_model_freshness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/check_model_scores.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_binding_verifier.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_context_prepare.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_context_publish.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_dax_authorization.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_enrichment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_facts_collector.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_facts_dispatcher.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_form_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_graph_interpreter.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_investigator.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_job_admission.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_offline_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_readiness_build.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_replay_bootstrap.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_runner_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_stage_environment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_stage_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_value_execution.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_value_mapping.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_value_verifier.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_verification_capture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_verification_proof.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cloud_verification_run.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/collect_lineage_evidence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/collect_report_metadata.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/collect_snapshot_lineage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/compare_bronze_order.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/compare_gold_source.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/compare_metadata_scans.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/connect_fabric_sql.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/connect_fixture_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/cross_layer_investigation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/defect_lab.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/delivery_transports.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/demo-cloud-teardown.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/demo.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/demo_cloud_web.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/demo_kit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/demo_native_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/demo_saved_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/deploy_gold_notebook.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/deploy_platform.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/deploy_powerbi.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/deploy_reporting_dimensions.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/deploy_silver_notebook.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/deploy_snapshot_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/dia.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/email_delivery_adapter.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/enrich_estate.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/envelope_review_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/envelope_workflow.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/estate_readiness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_acceptance.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_lab_matrix.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_model_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_model_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_model_translation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_multilayer_matrix.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evaluate_ticket_planner.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/evidence_summary.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/expected_behavior.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/explanation_request.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/export_ai_prompts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/export_shared_state.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/export_synthesis_eval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/export_tape_trace.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fabric_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fabric_sql_auth.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fabric_sql_surface.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/apply.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/control.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/definitions.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/guided_report.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/model_autosync.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/pipeline_runtime.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/pipeline_schedule.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/rebuild.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/seed.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/source_access.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/source_history.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/source_latency.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/source_scopes.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/source_temporal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/application-model.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/audit-pipeline.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/audit-table.sql`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/copy-job.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/inventory-report.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/original-model.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/predicate-report.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture/templates/warehouse-report.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixture_load_audit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/fixtures/archived_ticket_planner.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/cloud-owner-demo-form.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/context_pin_a_failure.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/demo-fixes-filtered-trace.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/intake-nine-families.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/planner-view/directory-coverage.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/planner-view/expected.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/planner-view/inputs.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/planner-view/ownership-shapes.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/r21-billing-empty-refresh-history.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/r28-confirmation-shapes.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round-six-declared-copy-verification.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/obsolete-local-generators.zip`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/registry.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_conclusion_contract.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_declared_source_comparison.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_delivery_evaluator.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_delivery_references.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_future_job_schedule.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_native_column_target.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_nvidia_free_provider.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_primary_verification.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_record_arrival_history.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_record_key_alignment.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_regression_features.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round24_calculation_explanation.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round26_catalog_resolution.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round26_terminal_findings.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_analysis_projection.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_candidate_native_pruning.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_consistency_feedback.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_dax_ordering.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_native_table_reference.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_scope_verdict.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_round27_triage_refresh_observations.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round27-retired-ablations/test_unicode_query_literals.py.txt`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round_fourteen/false-duplicate-report-questions.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round_six_i_empty_same_referent.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round_ten/business-intent-sealed-excerpt.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/round_ten/wrong-cell-sealed-excerpt.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/saved-delivery-target-traces.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/smoke-rejected-catalog-request.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/sql_group_binding.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/fixtures/synthesis_failures_226.json`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/gateway_test_support.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/generate_orders.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/github_issue_adapter.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/gold_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/gold_snapshot_input.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/grading_packet_transport.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/graph_coverage_report.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/graph_health.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/graph_job_schedule.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/graph_scan_bootstrap.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/graph_scan_schedule_plan.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/import_fixture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/ingestion_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/installation_secrets.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/intake_regression_fixture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/inventory_archive_inputs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigation_checks.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigation_evidence_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigation_explanation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigation_query_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/__init__.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/acceptance_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/access_check.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/action_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/__init__.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/access_probes.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/ai_native_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/analysis_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/anthropic_prompt_cache.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/anthropic_runtime_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/assistant_stub.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/binding_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/binding_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/blob_artifacts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/claim_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/cloud_prerequisites.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/cloud_replay_transport.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/code_approval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/code_definition.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/code_lineage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/code_model.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/code_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/collector_schedule.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/configured_ai_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/connection_rotation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/control_failure.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/copy_quantity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/declared_chain.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/demo_cloud_database.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/demo_cloud_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/demo_cloud_plan.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/demo_cloud_transport.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/direct_source.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/discovery_bindings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/enrichment_anthropic.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/enrichment_stub.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/estate_config_bindings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/estate_config_schema.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/estate_graph_static.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/estate_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/evaluation_anthropic.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/explain_history.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/federated_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/form_candidate_values.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/free_dev_defaults.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/git_code.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_binding_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_change_collector.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_code_columns.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_container_schema.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_copy_bindings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_dax_http.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_dependencies.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_health_native.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_interpreter_model.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_script_procedures.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_script_sql.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_sql_changes.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/graph_sql_citation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/guarded_transport.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/guided_security.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/guided_smoke_configuration.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/intake_candidate_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/investigative_native.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/investigator_harness_user.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/item_metadata_history.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/job_history.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/known-platform-limits.md`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/ledger_investigator_ports.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/legacy_report.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/adapters/load_audit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/local_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/local_process.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/metadata_error.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_context_evidence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_copy_mapping.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_load_declarations.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_process.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_readiness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_self_report.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/microsoft_string_semantics.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/model_price.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/native_catalog_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/native_literal_visual.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/native_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/notebook_quantities.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/page_observations.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/platform_archive.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/platform_archive_client.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/platform_cas.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/platform_credentials.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/platform_lineage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/platform_preflight_receipts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/provider_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/provider_failures.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/readiness_registry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/reasoning_anthropic_batch.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/reasoning_bedrock.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/reasoning_nvidia.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/reasoning_openai.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/reasoning_openrouter.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/record_presence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_cells.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_display.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_layout.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_link.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_list_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_listing.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/report_predicates.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/retained_endpoints.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/retained_graph_continuation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/rotation_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runner_blobs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runner_deployment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runner_graph_schedule.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runner_prepare.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runner_schedule.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runtime_anthropic.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/runtime_facts_microsoft.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/saved_target_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/scanner_admin.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/scanner_http.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/scanner_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/scanner_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/scanner_refresh.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/screenshot_blobs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/screenshot_fingerprints.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/source_comparison.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/source_delivery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/sql_connections.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/sql_principal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/structured_output_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/surface_display_limits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_filter_definition.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_filter_forms.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_measure.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_model.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_native.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_ranking.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/translation_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/vault_user_cache.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/warehouse_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/windows_privacy_secrets.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adapters/xmla_query.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adaptive_candidates.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adaptive_planner.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adaptive_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/adaptive_runtime.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/admin_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/admission_deadline.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_catalog_guard.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_dollar_guard.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_handoff.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_intake_settlement.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_intake_tools.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_journal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_loop.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_phase_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_process.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_prompt_view.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_provider.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_response.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_screenshot_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_shared_input.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_ticket.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_tool_support.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_wait_time.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/agent_wire.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/aggregate_semantics.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ai_cost_report.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ai_steps.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/anthropic_credit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/archive_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/artifact_identity_cache.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/artifact_store.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/assessment_support.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/assistant_proposer.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/atomic_tape_publish.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/binding_keys.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/binding_sample.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/binding_view.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/bounded_analysis.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/budget_checkpoint.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/budget_connection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/budget_delta.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/budget_delta_v2.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/budget_replay_transaction.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/budget_tape_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/build_phase.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/build_phase_policy.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/business_vocabulary.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/calculation_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/candidate_read_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/capabilities.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/checksum_archive.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_candidate_checks.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_clarification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_facts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_glossary.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_glossary_evidence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_handoff.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_investigations.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_provider.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_reference.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/claim_screenshots.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/clarification_grounding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/cloud_preflight.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/code_proposal_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/code_sources.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/code_static.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/comparisons.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/configured_ai_job.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/connection_registry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/connection_rotation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/context_search.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/continuation_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/contract_vocabulary.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/control_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/conversational_oracle.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/daily_smoke.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/database_audit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/declaration_inventory.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/declared_pointer.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/declared_reproduction.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/definition_target.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_admission_reporting.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_cloud_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_cloud_history.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_cloud_inputs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_cloud_replies.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_cloud_service.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_conversation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_runner.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_service_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/demo_teams_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/dependency_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/diagnostic_evidence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/discovery_collect.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/discovery_completeness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/disk_hygiene.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/domain_profile.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/dynamic_reasoning.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/enrichment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/enrichment_job.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/enrichment_queue.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/enterprise_discovery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/essentials_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_graph_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_graph_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_graph_incremental.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_graph_repository.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_limits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_lineage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/estate_manifest.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/evaluation_job.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/evidence_prose.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/evidence_synthesis.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/evidence_verdicts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/explain_questions.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/facts_collectors.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/facts_ledger.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/facts_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/facts_worker_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/failure_backtrack.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/failure_detail.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/filter_effects.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/filter_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/flexible_tools.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_candidate_admission.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_candidates.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_controller.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_description.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_eval_inputs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/form_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/free_dev_grading.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/freshness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/generation_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_asset_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_definitions.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_health.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_interpreter.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_scan_health.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_value_bridge.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_value_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/graph_value_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/graph_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/grounded_answers.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/guided_cases.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_intake_candidates.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_intake_service.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_investigator_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_live_facts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_runtime_reads.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/guided_scope_candidates.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/history_comparison.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/hybrid_ticket.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/input_reference.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_candidates.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_cascade.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_confirmation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_extraction.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_field_scores.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_name_resolution.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_prompt_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_questionnaire.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_rules.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_span_references.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_statement_registry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_triage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/intake_vocabulary.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigation_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigation_cascade.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigation_metadata.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigation_tools.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigator_case.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigator_checkpoint.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigator_harness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigator_heavy_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/investigator_playbook.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/joint_native_capture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/key_profile.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/layer_display.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/layer_roles.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ledger_investigator.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ledger_investigator_tools.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/lineage_binding.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/lineage_limits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/lineage_proposer.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/lineage_runtime.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/load_accounting.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/load_audits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/local_accounting.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/local_bundle.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/local_execution_approval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/local_screenshot_ocr.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/mechanism_revision.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/metric_visual_checks.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_case_presentation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_eval_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_eval_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_eval_translation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_spend.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_step_scores.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/model_transport_retry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/name_kind.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/narrative_form.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/native_diagnostics.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/native_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/native_verdict_support.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/normal_audit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/numeral_roles.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/nvidia_dev_profile.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/nvidia_free_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/observation_journal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/onboarding.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/openrouter_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/openrouter_dev_profile.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/operational_delivery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/operational_fastpath.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/operational_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/operational_run_selection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/output_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/package_completeness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/page_investigations.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/parallel_run.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/path_narrative.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/path_triage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/physical_binding.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/physical_reads.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/physical_transport_retry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/planner_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/postgres_connection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/primary_verification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/privacy_capture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/privacy_identities.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/privacy_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/privacy_projection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/privacy_storage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/privacy_tape.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_debugging.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_failure.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_outcomes.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_quantity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_read_receipts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_receipts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_stages.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/process_tape.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/progress_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/proof_preflight.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/proof_requirements.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/proposal_limits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/proposal_repairs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/provider_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/provider_dev_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/provider_selection.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/provider_tape_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/provider_terms.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/query_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/query_feedback.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/question_account.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/question_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/question_kind.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/questionnaire_eval_inputs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/raw_surface_report.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/read_address.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/read_allowance.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/read_redundancy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/reasoning_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/receipt_integrity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/record_aggregate.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/record_bindings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/record_comparison.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/record_presence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/record_readback.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/refresh_comparison.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/refusal_synthesis.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/regression_baseline_prompts.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/regression_features.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/regression_features.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/report_cell.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/report_resolution.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/report_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/reported_figure.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/reproduction_composition.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/resumable_archive.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/retained_definition_evidence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/retention.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/round23_calendar.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/route_readiness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/run_capture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/run_database_audits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/run_history.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/run_recording.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/run_timing.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/runner_prepare.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/runner_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/runtime.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/scans.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/screenshot_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/screenshot_record_lookup.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/selection_descriptor.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/semantic_graph.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_accounting.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_application.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_application_capture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_case_file.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_document_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/shared_screenshots.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_spend.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_state.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_ticket_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/investigator/shared_tickets.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_usage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_usage_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/shared_writer_lease.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/slim_recording.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/smart_intake.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/smart_intake_eval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/snapshot_attestation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_availability.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_bindings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_delivery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_diagnostics.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_export_archive.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_revision.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/source_scope.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/streaming_archive_bundle.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/streaming_tape.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/string_semantics.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/surface_difference.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/synthesis_digest.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/synthesis_narrative.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/synthesis_scores.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/synthesis_spine.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/synthesis_wire.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/system_of_record.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/tape_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/tape_bundle.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/tape_trace.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/tape_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/terminal_findings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_clarification.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_comments.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_findings.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_inputs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_protocol.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_question_gate.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_route.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/ticket_state.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/tool_registry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/transformation_approval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/transformation_ast.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/transformation_judgment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/transformation_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/transformation_service.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/transformation_sql.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/translation_address.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/translation_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/translation_eval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/translation_proposer.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/translation_service.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/triage_hints.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/unified_runner.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/usage_governance.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/usage_limits.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/value_roles.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/verification_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/visual_target.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/windows_ocr.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/worker_launch.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/workspace.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/workspace_admission.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/investigator/workspace_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lab_filter_cause.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lab_freshness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lab_investigator.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lab_refund_arithmetic.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lineage_gap_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lineage_graph.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/lineage_notebook.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/managed_sql_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/metadata_auth.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/metadata_config.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/metadata_connectors.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/metadata_inventory.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/metadata_protocol.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/metadata_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/migrate_shared_application.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/migrate_shared_documents.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/migrate_shared_state.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/multilayer_lab.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/native_filter_parity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/native_plan_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/onelake_metadata.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/owner_demo.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/owner_verified_cleanup.ps1.template`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/package_portal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/plan_archive_batches.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/plan_review_api.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/planning_request.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/platform-literal-debt-ceiling.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/platform-literal-debt.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/platform_auth_preflight.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/platform_blob_transfer.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/platform_federated_preflight.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/platform_health.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/preflight_installation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prepare_checksum_cleanup.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prepare_live_enrichment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prepare_retained_enrichment.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prepare_runner_probe.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prepare_runner_retry_inputs.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prepare_verified_cleanup.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/probe_execution_surfaces.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/probe_fabric_sql_surface.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/probe_native_dax.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/prove_ledger_verdicts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/provision_model_month.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/provision_round24.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/publication_lineage_contract.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/publish_import_fixture.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/purge_screenshots.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/read_budget.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/read_onelake_commit.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/read_onelake_header.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/read_xmla_failure.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/record_bronze_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/record_gold_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/record_silver_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/refresh_powerbi.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/refresh_timing_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/renew_platform_cost_observation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/replay_confirmation_coverage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/replay_demo_fixes.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/replay_saved_target_delivery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/report_definition_evidence.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/report_drillthrough_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/report_list_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/report_round25_cohort.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/report_scope_lab.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/report_slicer_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-cloud-auth.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-cloud-worker.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-fabric-tests.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-lineage.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-llm.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-publication.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-replay.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-shared-state.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-tracing.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/requirements-workspace.txt`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/resynthesize_mechanisms.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/review_freshness_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/review_round25_disagreements.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/review_ticket_plan.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/review_ui.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/revise_conversational_oracle.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/round25_cohort_report.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/round25_grader_pool.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/round25_independent_review.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/round25_quality.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/routing_delivery_rehearsal.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/routing_destination.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/routing_drafts.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/routing_review.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_adaptive_investigation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_azure_ticket_planner.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_catalog_scan.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_current_intake_eval.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_delivery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_demo_fixes_ui.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_enterprise_discovery.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_estate_investigation.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_investigation_v2.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_investigator_harness.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_native_diagnostic.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_proof_preflight.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/run_source_diagnostic.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/score_model_steps.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/score_retained_essentials.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/screenshot_retention_plan.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/seal_intake_split.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/seed_graph_asset_catalog.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/semantic_snapshot.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_categorical_replay.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_investigations.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_investigator_workspace.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_lab_review.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_model_admin.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_multilayer_review.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serve_report_scope_review.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/serverless_control.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/servicenow-teardown.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/setup_bedrock_identity.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/silver_publication.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/silver_snapshot_input.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/snapshot_identity_reader.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/snapshot_provenance.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/source_snapshot.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/sql_connect_retry.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/sql_layer_policy.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/store_openai_key.ps1`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/store_servicenow_oauth.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/test_acceptance_baseline.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_acceptance_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_acceptance_environment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_access_budget_policy.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_access_check.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_action_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_adaptive_investigation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_boundaries.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_catalog_guard.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_dollar_guard.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_handoff.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_intake_settlement.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_intake_tools.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_loop.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_prompt_view.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_response.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_resume_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_resume_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_shared_input.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_ticket.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_tool_descriptions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_wait_time.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_agent_wire.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_aggregate_semantics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_application_quantity.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_approved_categorical_replay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_archive_background.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_archive_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_archive_privacy_scan.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_archive_runtime_references.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_arithmetic_routing.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_artifact_identity_cache.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_artifact_store.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_assessment_support.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_atomic_tape_publish.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_audit_recording_content.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_autonomous_round_limits.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_background_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_batched_database_audit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_billing_expectation_seal.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_billing_figure_occurrences.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_billing_shared_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_binding_catalog.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_binding_sample.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_binding_view.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_bounded_analysis.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_bronze_publication.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_budget_connection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_budget_delta.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_budget_delta_v2.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_budget_replay_transaction.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_budget_tape_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_build_phase.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_build_phase_run_caps.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_business_demo.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_business_vocabulary.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_calculation_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_candidate_investigation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_capability_evidence.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_capture_publication_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_capture_transaction_publication.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_catalog_scans.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_catalog_semantics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_catalog_transaction.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_categorical_filter_replay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_categorical_replay_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_causal_question_coverage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_checksum_archive.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_extraction_repair.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_glossary.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_glossary_evidence.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_glossary_integration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_handoff.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_investigations.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_legacy_execution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_location_scope.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_policy_repair.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_projection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_provider.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_reference.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_replay_envelope.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_screenshot_integration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_screenshot_ui.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_screenshots.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_tape.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_claim_workspace_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_clarification_grounding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_binding_verifier.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_context_prepare.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_dax_authorization.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_enrichment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_form_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_graph_interpreter.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_job_admission.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_ledger_investigator.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_offline_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_readiness_build.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_replay_bootstrap.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_runner_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_runtime_storage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_stage_environment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_stage_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_value_execution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_value_mapping.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_value_verifier.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_verification_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_verification_first_error.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_verification_prewarm.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_verification_proof.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cloud_verification_window.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_code_approval_controller.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_code_definition.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_code_proposal_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_code_sources.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_code_verification.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_collected_refresh_consumer.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_collector_schedule.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_comparison_gates.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_conclusion_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_connection_registry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_connection_rotation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_context_navigation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_context_runtime.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_continuation_catalog.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_contract_vocabulary.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_control_failure.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_control_meter_reporting.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_conversational_oracle.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_conversational_oracle_draft.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_copy_route_readiness.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_cross_layer_investigation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_daily_input_configuration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_dax_self_report_composition.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declaration_inventory.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_chain_depth.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_lineage_round_trip.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_load_audit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_pointer.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_predicate_adapter.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_reproduction.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_declared_source_comparison.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_defect_lab.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_delivery_evaluator.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_delivery_transports.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_admission.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_admission_reporting.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_bundle_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_auth.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_captures.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_history.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_inputs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_launcher.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_plan.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_replies.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_restore.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_runs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_service.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_stop.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_cloud_transport.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_conversation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_display.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_estate_routing.cjs`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_frozen_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_image_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_inspector_stages.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_kit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_launcher.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_demo_report_routing.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_dependency_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_deploy_powerbi.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_dia_commands.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_directlake_bridge.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_discovered_source_connection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_disk_hygiene.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_domain_profile.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_draft_intake_ci.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_email_delivery_adapter.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_engine_fingerprint.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_enrichment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_enterprise_discovery.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_envelope_review_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_envelope_workflow.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_essentials_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_estate_graph.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_estate_graph_static.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_estate_neutrality.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_estate_readiness.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_estate_readiness_retained.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_estate_readiness_scope.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_evidence_prose.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_evidence_synthesis.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_expected_behavior.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_explain_questions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_explanation_request.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_explicit_absence_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_export_ai_prompts.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_facts_ledger.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_federated_reader.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_federated_sql_principal.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_figure_same_referent.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_filter_effects.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_filter_translation_forms.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_apply.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_code_sources.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_control.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_definitions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_failure_scenarios.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_load_audit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_model_autosync.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_pipeline_schedule.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_reader.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_rebuild.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_seed.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_source_access.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_source_latency.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_source_scopes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_fixture_source_temporal.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_flexible_investigation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_form_candidates.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_form_controller.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_form_description.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_form_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_free_dev_grading.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_freshness_all_boundaries.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_freshness_evidence.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_freshness_fact_conservation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_future_job_schedule.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_generate_orders.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_git_code.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_github_issue_adapter.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_gold_models.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_gold_publication.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graded_surface_attestation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_grading_packet_transport.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_asset_catalog.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_binding_verification.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_code_columns.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_container_schema.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_coverage_report.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_dax_http.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_dependency_integration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_first_scan.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_incremental.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_interpreter_spans.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_part_b.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_partitions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_safe_failures.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_scan_multi.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_scan_schedule_plan.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_sql_changes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_sql_citation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_value_bridge.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_graph_value_verification.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_guarded_blob_transport.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_hybrid_ticket.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_import_fixture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_independent_evaluation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_independent_lower_read.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_input_reference.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_installation_secrets.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_candidates.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_confirmation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_explicit_statement.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_extraction.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_families.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_field_scores.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_ground_truth.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_inventory_resolution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_matrix_address.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_model_routing.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_name_resolution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_numeral_roles.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_questionnaire.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_quote_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_rules.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_snapshot_reads.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_span_references.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_split.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_value_roles.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_intake_vocabulary.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigation_checks.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigation_evidence_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigation_explanation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigation_selection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigation_tools.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigator_case.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigator_checkpoint.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigator_frontier.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigator_heavy_reader.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigator_playbook.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_investigator_workspace.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_item_metadata_history.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_joint_native_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_judge_composition_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_keyed_readback.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lab_filter_cause.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lab_freshness.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lab_investigator.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lab_matrix.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lab_review.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_layer_roles.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ledger_investigator_ports.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ledger_verdict_proof.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_legacy_report_structure.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lineage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lineage_audit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lineage_binding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lineage_gap_policy.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lineage_limits.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_lineage_runtime.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_live_gateway.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_live_report_lists.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_load_accounting_rows.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_local_accounting.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_local_execution_approval.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_local_exported_process.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_local_hospital_generator.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_managed_identity_auth.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_managed_sql_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_managed_worker_replay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_mechanism_revision.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_mechanism_subject_grammar.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_mechanism_supersession.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_metadata_connectors.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_metadata_inventory.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_metric_visual_checks.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_microsoft_copy_mapping.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_microsoft_readiness.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_eval_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_eval_reader.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_eval_translation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_onboarding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_only_installation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_score_gate.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_spend.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_step_scores.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_subject_input.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_transport_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_model_usage_reconciliation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_multilayer_execution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_multilayer_lab.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_multilayer_matrix.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_multilayer_review.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_narrative_form.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_column_target.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_context_planning.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_diagnostics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_filter_parity.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_page_ui.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_rejection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_native_tenant_identity_warning.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_normal_audit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_nvidia_free_provider.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_observed_string_semantics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_openrouter_provider.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_operational_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_operational_run_selection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_owner_demo.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_page_investigations.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_parallel_run.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_parallel_usage_reservations.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_partial_self_report.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_path_narrative.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_physical_binding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_physical_transport_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_pipeline_adapter_owned.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_plan_archive_batches.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_plan_review_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_planner_projection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_planner_recording.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_planning_request.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_auth_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_blob_transfer.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_cas.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_deployment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_health.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_literal_sweep.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_preflight_receipts.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_platform_proposers.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_portal_ticket_navigation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_powerbi_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_prepare_checksum_cleanup.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_prepare_live_enrichment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_prepare_runner_retry_inputs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_prepare_verified_cleanup.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_primary_verification.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_privacy_end_to_end.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_privacy_projection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_privacy_storage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_private_replay_bundle.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_probe_execution_surfaces.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_adapter_factory.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_debugging.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_failure_address.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_read_receipts.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_receipt_registry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_sqlite_diagnostics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_stages.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_process_tape.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_producer_consumer_bounds.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_profile_lineage_activation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_proof_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_proposal_repairs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_provider_selection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_provider_tape_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_provider_terms.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_publication_lineage_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_quality_evaluation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_question_account.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_question_first_probes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_question_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_question_kind_budgets.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_quote_provenance.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_r28_offline_repairs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_read_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_read_cell_address.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_read_onelake_commit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_read_redundancy.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reader_execution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reader_runtime.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reader_scores.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_record_aggregate.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_record_arrival_history.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_record_discovery.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_record_key_alignment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_record_presence.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_recorded_engine_image.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_refresh_comparison.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_refund_arithmetic.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_regression_features.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_replay_candidate_port.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_cells.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_definition_evidence.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_drillthrough_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_layout.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_link.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_list_worker.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_metadata.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_scope_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_scope_execution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_scope_lab.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_scoped_cells.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_report_slicer_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reported_figure_punctuation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reproduction_composition.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_resolver_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_resumable_archive.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retained_endpoints.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retained_enrichment_examples.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retained_graph_continuation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retained_graph_versions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retained_job_history.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retention.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_retry_owners.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_review_ui.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reviewed_handoff.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reviewed_slicer_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_reviewed_source_scopes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round22_scored_seal.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_answers_native.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_case_presentation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_credit_and_cache.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_fixture_control.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_guided_cases.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_live_facts.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_native_catalog.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_owner_accounting.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_platform.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_provider_schema.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_runtime_reads.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_text_resolver.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round23_triage_tools.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_actual_cost.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_backtrack.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_backtrack_routes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_calculation_explanation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_control_errors.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_copy_bindings.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_gateway_components.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_health_smoke.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_legacy_native.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_native_index.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_operational_answer.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_parallel.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_parallel_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_paths.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_physical_aggregation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_policy.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_postgres.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_query_context.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_query_feedback.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_query_patterns.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_retained_schema.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_runtime_anthropic.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_script_procedures.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round24_smoke_configuration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round25_budget_extension.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round25_cohort_report.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round25_cost_maintenance.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round25_grader_pool.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round25_independent_review.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round25_quality.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_access_first.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_ai_steps.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_bedrock.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_bedrock_setup.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_candidate_reports_tables.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_catalog_resolution.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_closing_action.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_configured_ai_job.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_configured_anthropic.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_history_comparison.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_history_queries.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_intake_candidates.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_intake_cascade.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_intake_fallbacks.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_investigation_cascade.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_job_pagination.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_metadata_reads.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_model_reservation_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_operational_fastpath.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_postgres_transactions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_prestart_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_provider_budget.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_provider_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_provider_runtime.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_provider_transport.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_request_increase.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_reserved_credit.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_scope_candidates.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_stale_setting.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_step_costs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_terminal_findings.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round26_text_question_binding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_analysis_projection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_candidate_native_pruning.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_confirmation_repairs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_consistency_feedback.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_dax_ordering.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_dev_backtrack_fixes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_grading_profile.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_metadata_projection.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_metadata_transport.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_native_table_reference.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_provider_policy.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_scope_verdict.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_smoke_purpose.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_static_batch.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round27_triage_refresh_observations.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round28_api.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round28_configuration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round28_connections.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round28_fixes.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round28_xmla.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round_four_acceptance.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round_thirteen_questionnaire_coverage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_round_twenty_state.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_route_readiness.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_route_readiness_cli.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_route_verification_replay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_routing_delivery_rehearsal.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_routing_destination.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_routing_drafts.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_routing_review.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_run_capture_encoding.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_run_context_pin.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_run_database_audits.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_run_history.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_run_timing.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runner_graph_schedule.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runner_input_policy.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runner_nested_meter.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runner_prepare.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runner_replay_materialize.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runner_schedule.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runtime_facts_microsoft.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runtime_governance.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_runtime_transport.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_scan_budget_reallocation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_scanner_admin.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_scanner_dependency_wiring.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_scanner_guardrails.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_scanner_http.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_scoped_inventory_only.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_screenshot_fingerprints.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_screenshot_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_screenshot_partial_labels.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_screenshot_retention_plan.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_selection_descriptor.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_semantic_snapshot.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_semantics_control.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_serverless_source_controls.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_servicenow_outbound.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_servicenow_teardown.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_servicenow_web_overlay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_session_replay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_accounting.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_application.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_application_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_catalog.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_catalog_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_read_transactions.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_screenshots.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_spend.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_spend_replay_ordering.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_state.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_ticket_migration.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_ticket_mirror.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_usage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_usage_replay.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_shared_writer_lease.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_silver_publication.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_silver_snapshot_input.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_slim_recording.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_smart_intake.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_smart_intake_eval.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_smoke_demo_expectation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_smoke_gold_payload.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_smoke_run_bound_capture.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_snapshot_attestation.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_snapshot_provenance.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_snapshot_upload.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_source_availability.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_source_delivery.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_source_diagnostics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_source_export_archive.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_source_revision.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_source_snapshot.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_specific_failure.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_sql_connect_retry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_streaming_archive_bundle.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_streaming_tape.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_streaming_verification_snapshot.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_string_semantics.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_substantive_business_output.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_surface_self_report.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_synthesis_narrative.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_synthesis_registry.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_synthesis_scores.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_synthesis_spine.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_synthesis_wire_preflight.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_system_of_record.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_tape_bundle.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_tape_decoders.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_tape_trace.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_target_figure_contract.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_autostart.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_clarification.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_comment_clock.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_findings.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_inputs.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_planner.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_protocol.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_question_gate.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_read_stage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_request_route.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_route.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_scope_adoption.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_state.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_ticket_workflow.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_trace_footer.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_transformation_approval.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_transformation_ast.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_transformation_judgment.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_transformation_reader.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_transformation_service.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_transformation_service_tape.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translation_eval.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translation_filter_definition.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translation_measure.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translation_native.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translation_proposer.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translation_scope.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_translator_gaps.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_two_column_replay_gate.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_typed_scope.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_unicode_query_literals.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_unified_runner.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_usage_optional_config.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_usage_snapshot_history.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_v2_runtime.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_vault_user_cache.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_visual_display_names.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_visual_target.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_warehouse_audit_catalog.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_warehouse_copy_lineage.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_worker_capture_publication.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_worker_launch.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_worker_lifecycle.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_worker_replay_paths.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/test_workspace_admission.py`: historical/fixture/test support; not a separate current-runtime lesson
+- `scripts/testdata/graph-interpreter-citation-proposals.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/testdata/graph-interpreter-span-failure.json`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/ticket_planner.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/ticket_worker.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/ticket_workflow.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/upload_source_snapshot.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/validate_lineage.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/validate_metadata_inventory.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/validate_powerbi.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/validate_retained_graph_versions.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/verify_dependency_context.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/verify_dynamic_workspace.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/verify_fixture_code_sources.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/verify_investigator_workspace.py`: supporting artifact indexed; detailed behavior and current use unverified
+- `scripts/verify_reader_runtime.py`: supporting artifact indexed; detailed behavior and current use unverified
