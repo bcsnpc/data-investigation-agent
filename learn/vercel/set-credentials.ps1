@@ -27,7 +27,7 @@ $start.UseShellExecute=$false;$start.CreateNoWindow=$true
 $start.RedirectStandardInput=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
 $process=[Diagnostics.Process]::Start($start)
 $outputTask=$process.StandardOutput.ReadToEndAsync();$errorTask=$process.StandardError.ReadToEndAsync()
-$process.StandardInput.WriteLine($inputValue);$process.StandardInput.Close();$process.WaitForExit()
+$process.StandardInput.Write($inputValue);$process.StandardInput.Close();$process.WaitForExit()
 $exitCode=$process.ExitCode;$output=$outputTask.GetAwaiter().GetResult();$null=$errorTask.GetAwaiter().GetResult();$process.Dispose()
 if($exitCode -ne 0){throw "Credential CLI failed (exit $exitCode)"}
 return $output
