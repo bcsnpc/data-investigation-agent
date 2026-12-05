@@ -338,6 +338,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
             seal=ctx.seal()
             try:timing=ctx.publish_timing(seal)
             except Exception as error:timing={'status':'OBSERVATIONAL_TIMING_UNAVAILABLE','error_type':type(error).__name__}
+        ctx.console.observe('worker-completed',{'status':'COMPLETED'})
         return {'run_id':run_id,'status':'COMPLETED','result':result,'exit_code':exit_code,'exit_reason':exit_reason,'timing':timing}
     except BaseException as exc:
         # Intent is durable even if publication/finalization fails. A platform

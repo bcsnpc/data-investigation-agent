@@ -45,6 +45,8 @@ class WorkerConsoleTests(unittest.TestCase):
         log.observe('guided-case-event',{'event':'DELIVERY_EVALUATION_CLASSIFIED','checks':{'target':{'passed':False,'failure_kind':'completeness','reason':'private model response'}}})
         log.observe('guided-investigator-result',{'conclusion':{'verdict_class':'DEVIATION'},'business':'private answer'})
         log.observe('status',{'status':'COMPLETED'})
+        self.assertFalse(log.ended) # Capture completion is before final seal.
+        log.observe('worker-completed',{'status':'COMPLETED'})
         text=out.getvalue();rows=[json.loads(x) for x in text.splitlines()]
         self.assertEqual([x['sequence'] for x in rows],list(range(1,len(rows)+1)))
         self.assertEqual(rows[0]['event'],'run_start');self.assertEqual(rows[-1]['event'],'run_end')

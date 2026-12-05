@@ -43,6 +43,7 @@ class ConsoleSteps:
         self.ticket_id = label(run_id)
         self.channel = 'not_recorded'
         self.ended = False
+        self.verdict_logged = False
 
     def emit(self, event, **fields):
         try:
@@ -70,7 +71,7 @@ class ConsoleSteps:
             return
         if kind == 'status' and v.get('status') == 'STARTED':
             self.emit('run_start')
-        elif kind == 'status' and v.get('status') in ('COMPLETED', 'FAILED') and not self.ended:
+        elif ((kind == 'status' and v.get('status') == 'FAILED') or kind == 'worker-completed') and not self.ended:
             self.ended = True
             self.emit('run_end', status=v['status'], duration_seconds=max(0, self.clock()-self.started),
                       error_class=label(v.get('error_type')))
@@ -81,7 +82,8 @@ class ConsoleSteps:
             report = v.get('investigation_report') or {}
             conclusion = v.get('conclusion') or {}
             verdict = v.get('verdict') or (conclusion.get('verdict_class') if isinstance(conclusion, dict) else None) or report.get('verdict')
-            if verdict in ('DEVIATION', 'AS_DESIGNED', 'AS DESIGNED', 'UNRESOLVED'):
+            if verdict in ('DEVIATION', 'AS_DESIGNED', 'AS DESIGNED', 'UNRESOLVED') and not self.verdict_logged:
+                self.verdict_logged = True
                 self.emit('verdict', verdict=verdict)
         elif kind == 'guided-case-event':
             event = v.get('event')
