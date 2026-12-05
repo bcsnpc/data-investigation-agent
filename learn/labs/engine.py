@@ -90,8 +90,14 @@ def special(name,exercise=False):
         print('Real partition() -> learning shard '+str(1 if exercise else 0)+' of 2 -> '+str(len(chosen))+' tests passed')
         print('This bounded learning shard is not the full eight-shard image gate')
     elif name=='safety':
-        import socket,subprocess
-        from safety import LabDenied
+        import socket,subprocess,shutil
+        from safety import LabDenied,renderer_command,audit
+        command=[shutil.which('node'),str(ROOT/'learn/labs/render.cjs')]
+        assert renderer_command(command) and renderer_command(subprocess.list2cmdline(command))
+        assert not renderer_command(command+['extra'])
+        assert not renderer_command([command[0],str(ROOT/'another.cjs')])
+        # Exercise the Linux launch event without spawning a process.
+        audit('os.posix_spawn',(command[0],command,{}))
         for operation in (lambda:socket.getaddrinfo('example.invalid',443),lambda:open(ROOT/'learn/forbidden.tmp','w'),lambda:subprocess.run(['not-a-real-command'])):
             try:operation()
             except LabDenied:pass

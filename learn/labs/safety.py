@@ -6,16 +6,22 @@ counts={'network_denied':0,'writes_denied':0,'processes_denied':0}
 active=False
 class LabDenied(PermissionError):pass
 
+def renderer_command(command):
+    executable=shutil.which('node')
+    if not executable:return False
+    expected=[executable,str(ROOT/'learn/labs/render.cjs')]
+    return list(command)==expected if isinstance(command,(list,tuple)) else command==subprocess.list2cmdline(expected)
+
 def audit(event,args):
     if not active:return
     if event in ('socket.connect','socket.connect_ex','socket.getaddrinfo','socket.sendto','socket.bind','urllib.Request'):
         counts['network_denied']+=1;raise LabDenied('LAB_NETWORK_FORBIDDEN')
     if event=='subprocess.Popen':
-        cmd=args[1]
-        allowed=isinstance(cmd,(list,tuple)) and len(cmd)==2 and str(cmd[0]).lower().endswith(('node','node.exe')) and Path(cmd[1]).resolve()==ROOT/'learn/labs/render.cjs'
-        allowed = allowed or (isinstance(cmd,str) and cmd == subprocess.list2cmdline([shutil.which('node'),str(ROOT/'learn/labs/render.cjs')]))
-        if not allowed:counts['processes_denied']+=1;raise LabDenied('LAB_PROCESS_FORBIDDEN')
-    if event in ('os.system','os.exec','os.posix_spawn','os.spawn'):
+        if not renderer_command(args[1]):counts['processes_denied']+=1;raise LabDenied('LAB_PROCESS_FORBIDDEN')
+    if event=='os.posix_spawn':
+        if args[0]!=shutil.which('node') or not renderer_command(args[1]):
+            counts['processes_denied']+=1;raise LabDenied('LAB_PROCESS_FORBIDDEN')
+    if event in ('os.system','os.exec','os.spawn'):
         counts['processes_denied']+=1;raise LabDenied('LAB_PROCESS_FORBIDDEN')
     if event=='open':
         mode=args[1];flags=args[2]
