@@ -64,7 +64,7 @@ def sealed_records(transport, run_id):
         if key.endswith('-normal-audit-batch.json'):
             for n, entry in enumerate(value.get('records', [])):
                 records.append({'pointer':key + '#records/' + str(n), 'kind':entry.get('kind'), 'value':entry.get('value', {})})
-        else: records.append({'pointer':key,'kind':key.split('-',1)[1].removesuffix('.json'),'value':value})
+        else: records.append({'pointer':key,'kind':key.rsplit('/',1)[1].split('-',1)[1].removesuffix('.json'),'value':value})
     return records
 
 
@@ -75,10 +75,12 @@ def project(records, *, run=None, code_pack=None, ticket=None):
     timing = {}; final = {}; unhandled = Counter()
     # Normal audit preserves call order; match usage to the immediately preceding
     # response, not to a later guess about the model's role.
+    result_kind='guided-investigator-result' if any(r.get('kind')=='guided-investigator-result' for r in records) else 'result'
     for record in records:
         v = record['value']
         if record.get('kind') == 'guided-observational-timestamps': timing = v
-        if record.get('kind') == 'guided-investigator-result': final = v
+        if record.get('kind') == result_kind: final = v
+    if not timing:timing=final.get('timing',{}).get('timestamps',{})
     layer_names={k:v.get('label',k) for k,v in final.get('case',{}).get('context',{}).get('layers',{}).items()}
     usage = {}
     reservation = None
@@ -116,8 +118,12 @@ def project(records, *, run=None, code_pack=None, ticket=None):
                     if block.get('type') == 'tool_use': output.append(fields(block,'type name input'))
                     elif block.get('type') == 'text': output.append(fields(block,'type text'))
                 detail = {'role':role,'turn':turns[role],'reply':output,'stop_reason':body.get('stop_reason')}
+            reason=None
+            if not request:
+                reasons=[fields(b.get('input',{}),'reason plan purpose') for b in body.get('content',[]) if b.get('type')=='tool_use']
+                reason=[r for r in reasons if r] or None
             add(record, ('Context sent to ' if request else 'Reply from ') + role + ' · Turn ' + str(turns[role]),
-                'Orchestrator' if request else role, role if request else 'Orchestrator', detail)
+                'Orchestrator' if request else role, role if request else 'Orchestrator', detail,reason=reason)
         elif name in ('QUERY_DISPATCH','QUERY_RESULT'):
             q = v.get('query', {}); source = layer_names.get(q.get('layer'),q.get('layer','Source not recorded')); finished=name=='QUERY_RESULT'
             detail = fields(q,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
@@ -131,7 +137,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
             from .demo_projection import definitions
             eid=v.get('evidence_id'); defs=definitions({'evidence':{eid:v.get('evidence',{})},'context':{'path':{'nodes':v.get('definition_spans',[])}}})
             native=v.get('evidence',{}); result=native.get('result',{})
-            detail={'id':eid,'definitions':safe(defs),'tool':native.get('tool')}
+            detail={'id':eid,'definitions':safe(defs),'tool':native.get('tool'),**fields(native,'kind name asset_id qualification rejected_tool error_type reason changes')}
             if native.get('tool') in ('run_sql','run_dax') and isinstance(result,dict):
                 detail['query']=fields(result,'id layer asset_ids executed_text text parameters purpose duration_seconds row_count status error_type failure_class')
                 detail['query']['rows']=safe(result.get('result',{}).get('rows',[])[:5])
@@ -145,7 +151,8 @@ def project(records, *, run=None, code_pack=None, ticket=None):
             elif native.get('tool')=='contribution_analysis':
                 detail['result']=fields(result,'absolute_difference net_difference query_ids ranked_slices total_slices qualification')
             evidence[eid]=detail
-            add(record,'Evidence read','Evidence store','Orchestrator',detail)
+            add(record,'Tool rejected' if native.get('rejected_tool') else 'Evidence read','Evidence store','Orchestrator',detail,
+                reason=native.get('reason'),style='attention' if native.get('rejected_tool') else 'normal')
         elif name == 'DELIVERY_EVALUATION_CLASSIFIED':
             detail=fields(v,'mode approved blocking_failures advisory_failures checks')
             for check in v.get('checks',{}).values(): checks['passed' if check.get('passed') else 'failed']+=1
@@ -153,7 +160,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
                 reason=detail,style='attention' if v.get('advisory_failures') or v.get('blocking_failures') else 'normal')
         elif name in ('DEMO_INTAKE','GUIDED_INTAKE_ADMISSION','GUIDED_TEXT_CHECKED','GUIDED_TEXT_RESPONSE'):
             add(record,name.replace('_',' ').title(),'Orchestrator','Orchestrator',fields(v,'intake result target_names text status reason'))
-        elif record.get('kind') == 'guided-investigator-result':
+        elif record.get('kind') == result_kind:
             add(record,'Investigation result','Orchestrator','Delivery',fields(v,'conclusion status explanation business delivery_evaluations delivery_repairs'))
         elif record.get('kind')=='progress' and isinstance(v.get('demo_event'),dict):
             progress=v['demo_event'];phase=progress.get('phase','')

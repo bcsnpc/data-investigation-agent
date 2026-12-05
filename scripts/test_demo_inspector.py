@@ -81,5 +81,24 @@ class InspectorTests(unittest.TestCase):
         result=inspect_saved('a'*32,history=history,controls=Mock(),captures=captures,estates={'x':{}},code_pack={})
         self.assertEqual(result['events'],[]);self.assertEqual(result['answer']['explanation'],'Retained answer')
 
+    def test_legacy_hyphenated_run_id_preserves_record_kind(self):
+        raw=bytes_of({'business':'Saved answer','conclusion':{'verdict_class':'UNRESOLVED'}})
+        manifest={'run_id':'old-run','records':[{'key':'old-run/00000001-result.json','sha256':hashlib.sha256(raw).hexdigest()}]}
+        manifest['seal']=hashlib.sha256(bytes_of(manifest)).hexdigest()
+        transport=Mock();transport.capture.side_effect=[bytes_of(manifest),raw]
+        records=sealed_records(transport,'old-run')
+        self.assertEqual(records[0]['kind'],'result')
+        self.assertEqual(project(records)['answer']['business'],'Saved answer')
+
+    def test_rejection_preserves_recorded_reason(self):
+        result=project([event('DEMO_EVIDENCE_READ',evidence_id='e',evidence={'rejected_tool':'submit_finding','reason':'Scope differs','error_type':'ValueError'})])
+        self.assertEqual(result['events'][0]['label'],'Tool rejected')
+        self.assertEqual(result['events'][0]['reason'],'Scope differs')
+        self.assertEqual(result['events'][0]['style'],'attention')
+
+    def test_json_embedded_secret_and_rows_are_bounded(self):
+        result=safe({'text':'{"api_key":"hidden-value","result":"visible"}', 'rows':list(range(20))})
+        self.assertNotIn('hidden-value',str(result));self.assertEqual(len(result['rows']),5)
+
 
 if __name__=='__main__':unittest.main()
