@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
-from investigator.demo_inspector import project, safe, sealed_records, inspect_saved, numeric_values, preview_rows, arithmetic_checks
+from investigator.demo_inspector import project, safe, sealed_records, inspect_saved, numeric_values, preview_rows, arithmetic_checks, ticket_inputs, context_refs
 from investigator.demo_cloud_auth import cloud_facade, EntraIdentity
 from investigator.process_tape import bytes_of
 
@@ -129,6 +129,13 @@ class InspectorTests(unittest.TestCase):
         self.assertEqual(arithmetic_checks('17 - 12 = 5',index)[0]['status'],'Verified from retained values')
         self.assertEqual(arithmetic_checks('17 - 12 = 4',index)[0]['status'],'Not verified')
         self.assertEqual(arithmetic_checks('The difference is five',index),[])
+
+    def test_ticket_input_comes_from_call_not_later_history(self):
+        body={'model':'m','messages':[{'role':'user','content':json.dumps({'ticket':{'text':'Original question','report':'addr8'}})}]}
+        result=project([event('REASONING_REQUEST',reservation='r',body=body)],ticket='Later edited question')
+        self.assertEqual(result['events'][0]['detail']['ticket_fields_in_call'],[{'text':'Original question','report':'addr8'}])
+        self.assertNotIn('Later edited question',json.dumps(result['events']))
+        self.assertIn('addr8',context_refs(body))
 
 
 if __name__=='__main__':unittest.main()

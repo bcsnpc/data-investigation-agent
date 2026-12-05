@@ -34,11 +34,33 @@ def fields(value, names):
 def context_refs(body):
     """Extract references, not arbitrary prompt values or instructions."""
     ids = set()
-    for message in body.get('messages', []):
+    for message in [*body.get('messages', []),{'content':body.get('system',[])}]:
         content = message.get('content', '')
         text = content if isinstance(content, str) else json.dumps(content)
         ids.update(re.findall(r'(?:native|query|case-evidence|evidence):[\w:./-]+', text))
+        ids.update(re.findall(r'\b(?:addr\d+|native_text_\d+)\b',text))
     return sorted(ids)
+
+
+def ticket_inputs(body):
+    """Extract ticket fields from the actual call, not from later history rows."""
+    found=[]
+    blocks=[*body.get('messages',[]),{'content':body.get('system',[])}]
+    for block in blocks:
+        content=block.get('content',[])
+        texts=[content] if isinstance(content,str) else [v.get('text','') for v in content if isinstance(v,dict) and v.get('type')=='text']
+        for text in texts:
+            for line in text.splitlines():
+                if not line.lstrip().startswith('{'):continue
+                try:packet=json.loads(line)
+                except ValueError:continue
+                if not isinstance(packet,dict):continue
+                if 'ticket_tokens' in packet:found.append({'ticket_tokens':safe(packet['ticket_tokens'])})
+                for candidate in (packet.get('ticket'),packet.get('context',{}).get('intake') if isinstance(packet.get('context'),dict) else None):
+                    if isinstance(candidate,dict):
+                        projected=fields(candidate,'text description details report page visual reported_figure compared_with issue_type filters date_range')
+                        if projected:found.append(projected)
+    return found
 
 
 def numeric_values(value):
@@ -145,7 +167,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
             body = v.get('body', {}); request = name == 'REASONING_REQUEST'
             if request:
                 turns[role] += 1
-                detail = {'role':role,'turn':turns[role],'model':body.get('model'), 'ticket':safe(ticket),
+                detail = {'role':role,'turn':turns[role],'model':body.get('model'), 'ticket_fields_in_call':ticket_inputs(body),
                           'context_references':context_refs(body),'tools':[t.get('name') for t in body.get('tools',[])],
                           **fields(u,'provider cost_microdollars normalized_usage')}
                 calls.append(detail); pending.append(key)
@@ -230,7 +252,7 @@ def project(records, *, run=None, code_pack=None, ticket=None):
         if not isinstance(number,(int,float)) or isinstance(number,bool):continue
         matched=[key for key in evidence if Decimal(str(number)) in numeric_index.get(key,set())]
         number_map.append({'number':number,'evidence_ids':matched,'status':'Present in retained evidence' if matched else 'Numeric support not retained in this projection'})
-    return safe({'version':1,'lanes':lanes,'events':events,'evidence':evidence,
+    return safe({'version':1,'submitted_ticket':ticket,'lanes':lanes,'events':events,'evidence':evidence,
         'summary':{'calls_by_role':dict(turns),'duration_seconds':final.get('timing',{}).get('wall_seconds'),'input_tokens':sum(c.get('normalized_usage',{}).get('input_tokens',0) for c in calls) if calls else None,
                    'output_tokens':sum(c.get('normalized_usage',{}).get('output_tokens',0) for c in calls) if calls else None,
                    'cost_microdollars':sum(c.get('cost_microdollars',0) for c in calls) if calls else retained_charge,'queries_by_source':dict(sources),
