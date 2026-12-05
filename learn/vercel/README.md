@@ -38,8 +38,8 @@ HTML and responses have private/no-store, noindex/nofollow and no-referrer heade
 - Local auth suite: 5 groups pass (all routes, invalid login/delay, valid login/cookie/sign-out, expired/future/tampered cookies, missing config, origin restrictions).
 - HTTPS browser checks: 375x812, 414x896, 1366x768 pass with temporary local credentials. Mobile menu, outline, code containment, quizzes, login, secure cookie and logout checked.
 - Existing 68-unit / 85-question browser suite passes; 4 course test groups pass, including all 68 labs and 68 exercises.
-- Preview 2fknfyM1frF3FhzcaQuFY7BgczQ9: ten path checks pass using authenticated CLI access through platform protection, but without an application session.
-- Production 75mpWS3z8LD3pPSqkV55S3W6148g: anonymous `/`, `/index.html`, `/dia-learn.html`, `/unit/01_01`, `/assets/app.js`, `/private/course.html`, `/api/site`, `/robots.txt`, `/random` return 303 to `/login`; `/login` returns only the login form. No course code/text appears. Invalid credentials return generic 401 after the delay.
+- Preview BBQmEKauU7RUxXspWLo3QYdrocPB: ten path checks pass using authenticated CLI access through platform protection, but without an application session.
+- Production AVU9zbwUTauEvJGh2ftYjcg8DYiz: anonymous `/`, `/index.html`, `/dia-learn.html`, `/unit/01_01`, `/assets/app.js`, `/private/course.html`, `/api/site`, `/robots.txt`, `/random` return 303 to `/login`; `/login` returns only the login form. No course code/text appears. Invalid credentials return generic 401 after the delay.
 - The first owner login was refused; a Windows stdin line-ending regression was identified and fixed (config only, never password trimming). Owner retest remains pending; the password was never read by the implementation agent. Authenticated screenshots are from the identical local HTTPS handler, not a claimed production login.
 - Initial CLI deployments unexpectedly targeted production on the new project. They had no credentials and failed closed; both were removed. The final production deployment occurred only after the owner confirmed credentials and the explicit preview passed.
 
@@ -47,4 +47,5 @@ Screenshots: `.local/learn/screens/mobile/` and `.local/learn/screens/vercel/`. 
 
 Optional domain: no domain added. If approved later, add only the chosen `learn` subdomain to this project and use the exact DNS target Vercel reports at that time. Existing blog/domain records must remain untouched.
 
-References: https://vercel.com/docs/routing-middleware/getting-started and https://vercel.com/docs/cli/env . Runtime/API readback and installed CLI help were used to validate deployment behavior.
+References: https://vercel.com/docs/routing-middleware/getting-started and https://vercel.com/docs/cli/env . Runtime/API readback and installed CLI help were used to validate deployment behavior.
+
