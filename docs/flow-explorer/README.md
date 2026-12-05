@@ -2,7 +2,9 @@
 
 Open `dia-flow-explorer.html` directly in Edge. It is a self-contained, offline teaching artifact, not an investigation runner. No sign-in, server, API key or live connection is required.
 
-Start with **Play the happy path**, then **Next**. Click a node to inspect its explanation, full source symbol, enforcement rules or alternative paths. Search for `Investigator.run`, `Resolver.resolve`, `repair_delivery`, `job-dia-worker` or a channel. Use the scenario selector for ask-back, errors, repair, replay and the inspector. Empty canvas space pans; + / − zoom; Fit canvas shows the whole map. GitHub source links navigate only when explicitly clicked.
+The default overview has nine blocks and ten non-crossing connections. Select a block to drill into six-step pages, with outgoing connections shown as destination labels. **Overview** returns to the system view. Hosting records are available from the frame label.
+
+Choose a scenario, then **Next** or **Play**. Each step switches to the correct page, centres the active node and opens its Code tab; only scenario edges remain visible. The numbered step strip can jump directly to any step. Search supports Enter and Up/Down keys. Guardrail shield badges open enforcement details; Hosting shows resource pills; AI/code colours use left borders only. **Show every connection** is available only outside walkthroughs in drill-ins. Source code, provenance, failures and the pinned commit are unchanged. This is an offline teaching view, not a live execution.
 
 ## Source and deployment boundary
 
@@ -46,6 +48,6 @@ python scripts/check_flow_explorer_browser.py
 
 The browser check requires Python Playwright and installed Edge; it launches a fresh headless profile with networking offline. It does not use the owner's browser profile. No runtime/engine modules are imported or executed by the generator.
 
-Validation: 8 provenance/security/coverage tests passed. Offline Edge checks passed at 1366×768 and 1920×1080 for every node/tab and every scenario, playback/back/pause, overlays, search and keyboard activation. No page errors, external requests or page-level horizontal overflow were observed. Screenshots: `.local/flow-explorer/screens/`. Browser receipts: `browser-verification.json`. The dedicated CI workflow installs the parser and checks both committed and regenerated artifacts; general suites skip these artifact tests when that optional documentation dependency is absent.
+Validation: 8 provenance/security/coverage tests passed. Offline Edge checks passed at 1366×768 and 1920×1080 for all 87 nodes/tabs and all 123 steps across 18 scenarios, playback/back/pause, overlays, search and keyboard activation. Geometry checks confirm ten overview connections with zero crossings, at most six nodes per drill-in page, and the active node fully inside the viewport after every Next transition. No page errors, external requests or page-level horizontal overflow were observed. Screenshots: `.local/flow-explorer/screens/v2/`. Browser receipts: `browser-verification.json`. The dedicated CI workflow installs the parser and checks both committed and regenerated artifacts; general suites skip these artifact tests when that optional documentation dependency is absent.
 
 No AI calls, estate reads, investigations, secret-value reads, permission changes or engine behavior changes were made. Only the authorized PR merge changed the shared `demo-kit` branch.
