@@ -151,7 +151,11 @@ def project(records, *, run=None, code_pack=None, ticket=None):
     start = timing.get('worker_started_at_utc')
     def add(record, label, origin, destination, detail, reason=None, at=None, style='normal'):
         name = record['value'].get('event', record['kind'])
-        code = mapping.get('events', {}).get(name)
+        code_key=name
+        if name in ('REASONING_REQUEST','REASONING_RESPONSE'):
+            provider=record['value'].get('provider') or usage.get(str(record['value'].get('reservation')),{}).get('provider')
+            code_key+=':'+str(provider)
+        code = mapping.get('events', {}).get(code_key)
         if not code: LOG.info('inspector_code_unmapped event=%s', name)
         offset = None
         if start and at:

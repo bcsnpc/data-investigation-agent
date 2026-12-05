@@ -137,5 +137,18 @@ class InspectorTests(unittest.TestCase):
         self.assertNotIn('Later edited question',json.dumps(result['events']))
         self.assertIn('addr8',context_refs(body))
 
+    def test_code_mapping_is_runtime_and_provider_specific(self):
+        root=Path(__file__).resolve().parents[1]
+        pack=json.loads((root/'apps/demo-kit/inspector-code.json').read_text())
+        for image,mapping in pack.items():
+            for entry in mapping['events'].values():
+                self.assertFalse(Path(entry['file']).name.startswith('test_'))
+            self.assertIn('reasoning_anthropic.py',mapping['events']['REASONING_REQUEST:anthropic']['file'])
+            records=[event('REASONING_REQUEST',provider='anthropic',reservation='r',body={})]
+            value=project(records,run={'image':image},code_pack=pack)
+            self.assertEqual(value['events'][0]['code']['file'],'scripts/investigator/adapters/reasoning_anthropic.py')
+            records[0]['value']['provider']='unknown'
+            self.assertIsNone(project(records,run={'image':image},code_pack=pack)['events'][0]['code'])
+
 
 if __name__=='__main__':unittest.main()

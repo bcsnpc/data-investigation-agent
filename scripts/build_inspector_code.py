@@ -14,7 +14,7 @@ def build(record_path, output):
     files=subprocess.check_output(['git','grep','-l','-E','|'.join(names),commit,'--','scripts/*.py','scripts/**/*.py'],text=True).splitlines()
     for file in files:
         file=file.removeprefix(commit+':')
-        if not file.endswith('.py'):continue
+        if not file.endswith('.py') or Path(file).name.startswith('test_'):continue
         source=subprocess.check_output(['git','show',commit+':'+file]).decode('utf-8-sig');lines=source.splitlines()
         if not any(n in source for n in names):continue
         tree=ast.parse(source)
@@ -28,7 +28,14 @@ def build(record_path, output):
             if not funcs:continue
             fn=min(funcs,key=lambda n:n.end_lineno-n.lineno)
             start=max(fn.lineno,node.lineno-12);end=min(fn.end_lineno,start+29)
-            events[node.value]={'file':file,'function':fn.name,'start':start,'end':end,
+            event_key=node.value
+            if node.value in ('REASONING_REQUEST','REASONING_RESPONSE'):
+                # Multiple adapters emit these names. Never select an adapter
+                # merely because its filename sorted last.
+                provider=Path(file).stem.removeprefix('reasoning_')
+                if provider not in ('anthropic','bedrock','nvidia','openai'):continue
+                event_key+=':'+provider
+            events[event_key]={'file':file,'function':fn.name,'start':start,'end':end,
                  'source':'\n'.join(lines[start-1:end]),'commit':commit,
                  'url':f'https://github.com/bcsnpc/data-investigation-agent/blob/{commit}/{file}#L{start}-L{end}'}
     references=[]
