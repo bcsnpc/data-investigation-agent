@@ -137,4 +137,23 @@ The v2 display follows the owner's `behind-scenes-v2.html` reference. Five stage
 
 The main view uses templates, captured values and short sequential evidence labels. Only newly available evidence labels appear on a step; all available evidence remains in details. Actual request context counts provide dashed handoff lines. Missing fields remain unrecorded. Advisory evaluator findings are distinguished from blocking findings. The original answer is collapsed behind View raw result. Right-hand What happened / Why / Code tabs retain exact captured data and the existing image-commit source mapping.
 
-This change touches display assets and offline tests only. No engine, runner, API, prompts or evaluator changes. No model calls or estate queries. Qualification and staged deployment are in progress; the current live revision remains the previous inspector until all staging checks pass.
+This change touches display assets and offline tests only. No engine, runner, API, prompts or evaluator changes. No model calls or estate queries. Qualification is complete; the deployment outcome is recorded below.
+
+
+### V2 qualification and deployment outcome
+
+Final display code `2d00f3eccb2014210e21b976c722d2a21d743471`: **6,545 passed / 65 skipped**, **8/8 image shards**, workflow `47463757596`. Seven stage-specific tests and 16 existing inspector tests pass locally. All 208 saved result views render without page errors or horizontal overflow. Three full captures preserve every event exactly once: 69 events / 22 steps, 75 / 25, and 72 / 23. Credential scanning passes all 208 views plus these three captures. Screenshots (desktop 1366?768 and 1920?1080, mobile 390?844, AI/query/check/answer/code panels) are in `.local/behind-scenes/screens-v2/`.
+
+Image `ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:fe9ef09f1f1e0feb0a71ed9416f8264746eaa39aac66dd8cb8c4c564d084936e`, publish workflow `47463761175`, revision `dia-demo-web--stages-2d00f3ec`.
+
+Staging at 0% passed: signed-in allow-listed owner, saved answer, existing labelled replay, two full inspectors, exact-code tab, anonymous rejection, Teams and ServiceNow session/history access with inspector refusal. The older capture required one refresh after loading. Template readback confirmed only the image and revision suffix changed.
+
+After promotion, both inspectors, step/code interactions, saved answer, anonymous checks and both channel checks passed on the main URL. The saved answer required one refresh. **The final main-URL replay check remains unverified:** Computer Use stopped because it could not determine the current browser URL confidently enough to enforce policy. This was a browser-control stop, not an observed failed DIA response. Because the final promotion gate was incomplete, traffic was rolled back to `dia-demo-web--inspector-b5cb9e41`. V2 remains available at 0% for the remaining verification; do not claim the main-URL gate complete.
+
+V2 rollback command:
+
+```powershell
+az containerapp ingress traffic set --resource-group rg-dia-platform --name dia-demo-web --revision-weight dia-demo-web--inspector-b5cb9e41=100 dia-demo-web--stages-2d00f3ec=0 dia-demo-web--teams-budget70=0
+```
+
+No worker, Teams, ServiceNow, identity, permission or engine changes. No new model calls, investigations or estate reads. PR #447 remains draft and unmerged. Next step: complete authenticated main replay verification under working browser control before leaving v2 promoted.

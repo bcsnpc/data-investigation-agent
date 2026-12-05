@@ -1,25 +1,52 @@
 {
-  "revision": "dia-demo-web--inspector-b5cb9e41",
-  "code_commit": "b5cb9e411187900f2d41108a184bc1994d85871a",
-  "full_suite": {
-    "passed": 6538,
-    "skipped": 65,
-    "workflow": 47459600620
-  },
-  "image_shards": "8/8",
-  "focused_tests": 57,
+  "code_commit": "2d00f3eccb2014210e21b976c722d2a21d743471",
+  "display_only": true,
+  "full_suite_workflow": 47463757596,
+  "web_image_workflow": 47463761175,
+  "stage_unit_tests": 7,
+  "existing_inspector_tests": 16,
   "saved_views": 208,
-  "full_audit_security_checks": 3,
+  "full_capture_event_step_counts": [
+    [
+      69,
+      22
+    ],
+    [
+      75,
+      25
+    ],
+    [
+      72,
+      23
+    ]
+  ],
+  "security_scan": {
+    "saved_views": 208,
+    "full_audits": 3,
+    "credential_scan": "PASS",
+    "model_calls": 0
+  },
+  "screenshots": ".local/behind-scenes/screens-v2/",
   "model_calls": 0,
   "estate_reads": 0,
+  "deployment": "rolled back: final main-URL replay browser verification incomplete",
+  "revision": "dia-demo-web--stages-2d00f3ec",
+  "full_suite": {
+    "passed": 6545,
+    "skipped": 65,
+    "workflow": 47463757596
+  },
+  "image_shards": "8/8",
   "browser_staging": {
     "signed_in_allowlisted": true,
     "saved_answer": "8f936d22d5d54bffb42d4d41ebf6d428",
     "replay": "f081ab9c205645d9a720d8fc5fc87f22",
     "inspectors": {
-      "8f936d22d5d54bffb42d4d41ebf6d428": 69,
-      "36b3c187e2614c6ebc7732efb1d4eb59": 72
-    }
+      "8f936d22d5d54bffb42d4d41ebf6d428": 22,
+      "36b3c187e2614c6ebc7732efb1d4eb59": 23
+    },
+    "older_capture_refresh_retry": 1,
+    "code_tab_exact_commit": "a1ad5fb00dcc7786cfd1a0d433ade6d4259fdd73"
   },
   "anonymous_statuses": [
     401,
@@ -39,32 +66,17 @@
       403
     ]
   },
-  "all_passed": true,
+  "all_passed": false,
+  "rollback_revision": "dia-demo-web--inspector-b5cb9e41",
+  "web_image": "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:fe9ef09f1f1e0feb0a71ed9416f8264746eaa39aac66dd8cb8c4c564d084936e",
   "main_checks": {
-    "browser_saved_answer": true,
-    "browser_replay": true,
-    "browser_inspectors": [
-      69,
-      72
-    ],
-    "anonymous_statuses": [
-      401,
-      401,
-      302
-    ],
-    "teams": [
-      200,
-      200,
-      403
-    ],
-    "servicenow": [
-      200,
-      200,
-      403
-    ]
-  },
-  "traffic_percent": 100,
-  "health": "Healthy",
-  "image": "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:12d8754d497417a3f5a0ad4981a48e83b6adc2078bc2f2710917ad677b31e7e6",
-  "rollback": "dia-demo-web--delivery-a1ad5fb0d"
+    "inspectors": true,
+    "step_and_code_tabs": true,
+    "saved_answer": true,
+    "saved_answer_refresh_retry": 1,
+    "anonymous_access": true,
+    "teams_service": true,
+    "servicenow_service": true,
+    "replay": "unverified: Computer Use stopped because current browser URL could not be verified"
+  }
 }
