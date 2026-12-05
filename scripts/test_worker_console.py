@@ -6,6 +6,21 @@ from investigator.worker_console import ConsoleSteps
 
 
 class WorkerConsoleTests(unittest.TestCase):
+    def test_each_provider_retry_is_a_separate_call_without_response_content(self):
+        out=io.StringIO();log=ConsoleSteps('run-test',stream=out)
+        def event(name,**values):log.observe('guided-case-event',{'event':name,**values})
+        event('WORKER_MODEL_START',role='INVESTIGATOR',provider='anthropic',model='model-test')
+        event('REASONING_REQUEST',reservation='call-one',body={'system':'private prompt'})
+        event('REASONING_TRANSIENT',error='private diagnostic')
+        event('REASONING_REQUEST',reservation='call-two',body={'system':'private prompt'})
+        event('REASONING_RESPONSE',reservation='call-two',body={'content':'private answer','usage':{'input_tokens':5,'cache_read_input_tokens':7,'output_tokens':3}})
+        event('WORKER_MODEL_END',role='INVESTIGATOR',status='COMPLETED',duration_seconds=4)
+        rows=[json.loads(x) for x in out.getvalue().splitlines()]
+        calls=[r for r in rows if r['event']=='model_end']
+        self.assertEqual(len(calls),2);self.assertEqual(calls[0]['status'],'FAILED_OR_USAGE_UNKNOWN')
+        self.assertEqual(calls[1]['input_tokens'],12);self.assertEqual(calls[1]['output_tokens'],3)
+        self.assertNotIn('private',out.getvalue())
+
     def test_existing_capture_hook_projects_normal_audit_once(self):
         import tempfile
         from pathlib import Path

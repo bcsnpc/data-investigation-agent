@@ -9,7 +9,7 @@ import re
 import sys
 import time
 from datetime import datetime, timezone
-from threading import RLock
+from threading import RLock, get_ident
 
 
 def label(value):
@@ -44,6 +44,8 @@ class ConsoleSteps:
         self.channel = 'not_recorded'
         self.ended = False
         self.verdict_logged = False
+        self.roles = {}
+        self.calls = {}
 
     def emit(self, event, **fields):
         try:
@@ -62,7 +64,7 @@ class ConsoleSteps:
 
     def observe(self, kind, value):
         try:
-            self._observe(kind, value)
+            with self.lock:self._observe(kind, value)
         except Exception:
             pass
 
@@ -88,14 +90,35 @@ class ConsoleSteps:
         elif kind == 'guided-case-event':
             event = v.get('event')
             if event == 'WORKER_MODEL_START':
-                self.emit('role_start', role=role(v.get('role')))
-                self.emit('model_start', role=role(v.get('role')), provider=label(v.get('provider')), model=label(v.get('model')))
+                self.roles[get_ident()] = dict(role=role(v.get('role')), provider=label(v.get('provider')), model=label(v.get('model')))
+                self.emit('role_start', **self.roles[get_ident()])
+            elif event == 'REASONING_REQUEST':
+                identity=label(str(v.get('reservation')))
+                meta=dict(self.roles.get(get_ident(),{'role':'unknown','provider':None,'model':None}))
+                self.calls[identity]=(self.clock(),meta,get_ident())
+                self.emit('model_start',call_id=identity,**meta)
+            elif event == 'REASONING_RESPONSE':
+                identity=label(str(v.get('reservation')))
+                call=self.calls.pop(identity,None)
+                if call:
+                    started,meta,_=call
+                    usage=v.get('usage') or (v.get('body') or {}).get('usage') or {}
+                    # Only counters are copied from the private provider event.
+                    input_tokens=number(usage.get('input_tokens',usage.get('prompt_tokens')))
+                    if input_tokens is not None and meta.get('provider')=='anthropic':
+                        input_tokens+=sum(number(usage.get(k)) or 0 for k in ('cache_read_input_tokens','cache_creation_input_tokens'))
+                    self.emit('model_end',call_id=identity,**meta,status='COMPLETED',
+                              duration_seconds=max(0,self.clock()-started),input_tokens=input_tokens,
+                              output_tokens=number(usage.get('output_tokens',usage.get('completion_tokens'))))
+            elif event == 'REASONING_TRANSIENT':
+                self._failed_calls(get_ident())
             elif event == 'WORKER_MODEL_END':
                 fields = dict(role=role(v.get('role')), provider=label(v.get('provider')), model=label(v.get('model')),
                               duration_seconds=number(v.get('duration_seconds')), status=label(v.get('status')),
                               input_tokens=number(v.get('input_tokens')), output_tokens=number(v.get('output_tokens')))
-                self.emit('model_end', **fields)
+                self._failed_calls(get_ident())
                 self.emit('role_end', role=fields['role'], duration_seconds=fields['duration_seconds'], status=fields['status'])
+                self.roles.pop(get_ident(),None)
             elif event == 'WORKER_TURN':
                 self.emit('investigator_turn', turn=number(v.get('turn')), case_id=label(v.get('case_id')))
             elif event == 'WORKER_QUERY_REFUSAL':
@@ -119,3 +142,10 @@ class ConsoleSteps:
                         self.emit('evaluator_check', check=label(name), passed=check.get('passed') if type(check.get('passed')) is bool else None,
                                   reason=label(check.get('failure_kind')) or ('check_passed' if check.get('passed') is True else 'check_not_satisfied'),
                                   severity=label(check.get('severity')))
+
+    def _failed_calls(self, thread):
+        for identity,(started,meta,owner) in list(self.calls.items()):
+            if owner==thread:
+                self.calls.pop(identity)
+                self.emit('model_end',call_id=identity,**meta,status='FAILED_OR_USAGE_UNKNOWN',
+                          duration_seconds=max(0,self.clock()-started),input_tokens=None,output_tokens=None)
