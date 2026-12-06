@@ -125,6 +125,8 @@ class ConsoleSteps:
                 raw = json.dumps(row, allow_nan=False, separators=(',', ':'))
                 _safe(raw.encode())
                 print(raw, file=self.stream or sys.stdout, flush=True)
+                from .step_mode import panel
+                panel(row, stream=self.stream)
         except Exception:
             # Never print the rejected content or replace a business exception.
             pass

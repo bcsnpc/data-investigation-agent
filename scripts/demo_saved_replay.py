@@ -32,7 +32,7 @@ def saved_error(record):
  if not isinstance(kind,type) or not issubclass(kind,Exception):
   kind=type(name if re.fullmatch(r'[A-Za-z_]\w*',name)else'SavedNativeError',(RuntimeError,),{})
  return kind(record.get('error','Saved native error'))
-def replay(indexfile, *, outcome_override=None, records_override=None, catalog_override=None, observe=None):
+def replay(indexfile, *, outcome_override=None, records_override=None, catalog_override=None, observe=None, event_observer=None):
  root=Path('.local/round-twenty-seven');index=json.loads(indexfile.read_bytes()) if records_override is None else {};records=[]
  if records_override is None:
   for ref in index['source_batches']:
@@ -57,6 +57,7 @@ def replay(indexfile, *, outcome_override=None, records_override=None, catalog_o
   if q['status']!='SUCCEEDED':raise saved_error(q)
   return copy.deepcopy(q['result'])
  def save_query(event):
+  if event_observer:event_observer(event)
   if event.get('event')=='QUERY_DISPATCH':pending_query.set(copy.deepcopy(event['query']))
  queries=Queries(layers,execute=execute,reserve=lambda *a:None,save=save_query)
  toolsaved=[v for v in evidence if v.get('tool')]
@@ -166,6 +167,9 @@ def replay(indexfile, *, outcome_override=None, records_override=None, catalog_o
   if os.environ.get('DIA_R27_REPLAY_DEBUG') and (offered <= {'evaluate_delivery','repair_delivery'} or any(b.get('name')=='submit_finding'for b in responses[position[0]].get('content',[])if b.get('type')=='tool_use')):
    with Path(os.environ['DIA_R27_REPLAY_DEBUG']).open('a',encoding='utf-8')as stream:
     stream.write(json.dumps({'case':indexfile.name,'packet':json.loads(kwargs['messages'][0]['content']),'reply_tools':[b for b in mapped.get('content',[])if b.get('type')=='tool_use']})+'\n')
+  if event_observer:
+   replay_role='evaluator' if offered=={'evaluate_delivery'} else 'repair' if offered=={'repair_delivery'} else 'investigator'
+   event_observer({'event':'WORKER_MODEL_END','role':replay_role,'status':'SAVED_RESPONSE_RETURNED'})
   return mapped
  checkpoint=Checkpoint()
  try:
