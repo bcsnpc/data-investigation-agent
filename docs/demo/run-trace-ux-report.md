@@ -58,3 +58,5 @@ The previous full-suite attempt exposed a completion-marker ordering regression.
 ## Rollout
 
 The live revision before this task is `dia-demo-web--investigation-logs-1206`. It remains the rollback revision during staging. Final CI, immutable image digests and authenticated rollout results will be recorded in the PR after qualification; this document does not claim a deployment before those checks pass.
+
+The final failed-draft screenshot review found nested repair-context descriptions becoming too narrow. Nested fields now stack, check names/status/reasons are immediately visible, and a captured schema check is consumed once rather than repeated in the grouped draft checklist. A regression test covers that grouping. Requested evidence screenshots are in `requested-screens/`.

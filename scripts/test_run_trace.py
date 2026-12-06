@@ -140,3 +140,12 @@ def test_retry_requests_with_same_reservation_are_distinct():
  assert result['stats']['ai_calls']==2
  assert [s['detail']['request']['model'] for s in calls]==['first','second']
  assert not calls[0]['detail']['response'] and calls[1]['detail']['response']['content']
+
+
+def test_schema_check_is_consumed_once_in_draft_group():
+ events=[{'event':'check','sequence':1,'check':'tool_schema','status':'PASS'},
+         {'event':'check','sequence':2,'check':'conclusion_contract','status':'PASS'},
+         {'event':'check','sequence':3,'check':'delivery_finding','status':'FAIL'}]
+ result=project([{'kind':'worker-step-events','value':{'events':events}}])
+ checks=[c for s in result['steps'] for c in s['detail'].get('checks',[])]
+ assert [c['check'] for c in checks]==['tool_schema','conclusion_contract','delivery_finding']

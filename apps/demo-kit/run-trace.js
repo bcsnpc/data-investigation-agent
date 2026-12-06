@@ -50,7 +50,10 @@ function renderPanel(){const s=data.steps.find(s=>s.id===selected);if(!s)return;
   const p=pre('');(d.diff||[]).forEach(x=>{if(x.kind==='equal')p.append(document.createTextNode(x.after));else{if(x.before)p.append(node('del',x.before));if(x.after)p.append(node('ins',x.after));}});c.append(p);
  }else if(name==='Result')c.append(fields(d.metadata),rows(d.query?.result));
  else if(name==='Tool call')c.append(fields(d.call?.input),detail('Tool result',fields(parseContent(d.tool_result?.content)),true));
- else if(name==='Checks')c.append(fields(d.checks),d.tool_result?detail('Rejected tool result',fields(d.tool_result),true):node('p','Tool result pairing not recorded for this check.','trace-note'));
+ else if(name==='Checks'){
+ (d.checks||[]).forEach(check=>{const card=node('section',undefined,'trace-card');card.append(node('h3',(check.name||check.check||'Check')+' - '+(check.status||'Not recorded')));if(check.reason)card.append(node('p',check.reason));if(typeof check.blocking==='boolean')card.append(node('p',check.blocking?'Blocking check':'Advisory check','trace-note'));if(check.details)card.append(detail('Check details',fields(check.details)));c.append(card);});
+ if(d.metadata)c.append(fields(d.metadata));c.append(d.tool_result?detail('Rejected tool result',fields(d.tool_result),true):node('p','Tool result pairing not recorded for this check.','trace-note'));
+ }
  else{c.append(fields(d.metadata||d.message));if(s.id==='run')c.append(detail('View raw result',pre(JSON.stringify(data.raw_result??{},null,2))));}
  history.replaceState(null,'',location.pathname+location.search+'#step-'+encodeURIComponent(selected)+'/'+tab);
 }

@@ -175,6 +175,7 @@ def project(records, *, run=None, ticket=None, code_index=None, error_map=None):
     pending_checks.append(e);continue
    add('check-'+seq,'checks',e.get('name') or e.get('check') or 'Check',active if e.get('role')=='evaluator' else turns.get(turn,{}).get('id',active),e,
        checks=[*pending_checks,e],excerpts=excerpt(['evaluator','evaluator_policy'] if e.get('role')=='evaluator' else ['draft','repair']))
+   pending_checks.clear()
   elif name in ('stage_start','stage_end','evidence','lineage','repair','verdict'):
    if name.endswith('_start'):continue
    add('event-'+seq,'checks' if name=='repair' else 'stage',(e.get('step') or e.get('event')).replace('_',' ').capitalize(),active,e,metadata=e)
