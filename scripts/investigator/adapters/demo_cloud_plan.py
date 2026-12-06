@@ -54,7 +54,10 @@ def prepare(request, identity, *, blueprint, runner_config, transport, root,
     uploaded=transport.create_input(identity, **descriptor)
     grants.append({**deepcopy(original[0]),'url':uploaded['url']})
     env['DIA_PLATFORM_GATEWAY_POLICY']=json.dumps(policy,sort_keys=True)
-    env['DIA_DEMO_PROGRESS']='1';cfg['environment']=env
+    env['DIA_DEMO_PROGRESS']='1'
+    if request.get('_log_channel') in ('portal','teams','servicenow'):
+        env['DIA_LOG_CHANNEL']=request['_log_channel']
+    cfg['environment']=env
     cfg['checks']={'demo':{'kind':'guided-investigation','options':{'spec':{'path':'/inputs/demo-spec.json','sha256':hashlib.sha256(files['demo-spec.json']).hexdigest()}}}}
     # This declares the exact download for preflight. The file transport consumes
     # the descriptor before the unchanged engine runs, without treating it as ZIP.

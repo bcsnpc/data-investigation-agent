@@ -48,7 +48,11 @@ class AuditContext:
         started=time.monotonic();self.record('step-start',{'name':name})
         try:value=call()
         except BaseException:
-            self.timings.append({'phase':name,'wall_seconds':max(0,time.monotonic()-started),'status':'FAILED'});raise
+            elapsed=max(0,time.monotonic()-started)
+            self.timings.append({'phase':name,'wall_seconds':elapsed,'status':'FAILED'})
+            try:self.record('step-result',{'name':name,'wall_seconds':elapsed,'status':'FAILED'})
+            except Exception:pass
+            raise
         else:
             elapsed=max(0,time.monotonic()-started);self.timings.append({'phase':name,'wall_seconds':elapsed,'status':'COMPLETED'})
             self.record('step-result',{'name':name,'wall_seconds':elapsed});return value

@@ -34,7 +34,7 @@ class PlanTests(unittest.TestCase):
         cfg={'run_id':'old','capture':capture,'environment':{'DIA_PLATFORM_GATEWAY_POLICY':json.dumps(policy)},'input':{'url':archive},'checks':{},'deployment':{'cli':[r'C:\tools\python.exe','-m','azure.cli']}}
         transport=Mock();transport.create_input.return_value={'url':account+'/captures/demo-kit/inputs/'+'a'*32+'.json','sha256':'c'*64,'size':100}
         with tempfile.TemporaryDirectory() as folder, patch('investigator.adapters.demo_cloud_plan.user',return_value='same-runner') as user:
-            native,ticket=prepare({'text':'Why is this blank?'},'a'*32,blueprint=blueprint,runner_config=cfg,transport=transport,root=folder,
+            native,ticket=prepare({'text':'Why is this blank?','_log_channel':'teams'},'a'*32,blueprint=blueprint,runner_config=cfg,transport=transport,root=folder,
                 bootstrap="try:result=run(config,next(iter(config['checks'])))\nexcept Exception:raise", materializer_source='',image='registry/image@sha256:'+'d'*64)
             self.assertEqual(native,'same-runner')
             self.assertEqual(ticket['text'],'Why is this blank?')
@@ -47,6 +47,8 @@ class PlanTests(unittest.TestCase):
             self.assertEqual(cfg['run_id'],'old')
             self.assertEqual(saved['image'],'registry/image@sha256:'+'d'*64)
             self.assertEqual(saved['deployment']['cli'],['az'])
+            self.assertEqual(saved['environment']['DIA_LOG_CHANNEL'],'teams')
+            self.assertNotIn('_log_channel',ticket)
             self.assertEqual(cfg['deployment']['cli'],[r'C:\tools\python.exe','-m','azure.cli'])
 
     def test_portal_metadata_projection_preserves_layers_without_connectors(self):

@@ -71,7 +71,8 @@ def descriptor_bootstrap(base, blueprint, descriptor, materializer_source):
         'materializer["materialize"](descriptor_raw,json.loads(blueprint_raw),descriptor_sha256='+repr(descriptor['sha256'])+',download=download,extract=extract,root="/inputs")\n'
         'config.pop("input",None)\n'
     )
-    return base.replace(original, prelude+original)
+    instrumented='\nfrom investigator.worker_console import bootstrap_stage\nwith bootstrap_stage(config):\n'+''.join('    '+line+'\n' for line in prelude.splitlines() if line.strip())
+    return base.replace(original, instrumented+original)
 
 
 class BeforeStartError(RuntimeError):

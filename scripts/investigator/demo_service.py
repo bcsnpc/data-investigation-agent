@@ -296,6 +296,7 @@ class DemoService(Service):
         Thread(target=heartbeat, daemon=True).start()
         try:
             run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', deployment_limits('demo').per_ticket_microdollars)}
+            run_request['_log_channel']=case.get('log_channel','not_recorded')
             raw = self.live_runner.run(run_request, case_id=execution_id or case['id'], emit=emit)
             body = raw.get('result', raw)
             if body.get('status') == 'NEEDS_INPUT':

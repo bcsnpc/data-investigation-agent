@@ -101,15 +101,57 @@ class Queries:
         self.layers.update(added)
         return added
 
+    def observe_cached(self,record):
+        """A model requested an already retained query; no native call occurred."""
+        from .worker_observation import record as emit
+        try:
+            payload=record.get('result') or {}
+            columns=payload.get('columns',[])
+            if not columns and payload.get('rows') and isinstance(payload['rows'][0],dict):columns=list(payload['rows'][0])
+            emit(self.save,'WORKER_QUERY',language='DAX' if self.layers.get(record.get('layer'),{}).get('dialect')=='DAX' else 'SQL',
+                 layer=record.get('layer'),validation='allowed',target_objects=record.get('asset_ids',[]),
+                 query_text=record.get('executed_text'),row_cap=None,rows=record.get('row_count'),
+                 columns=columns,evidence_id=record.get('id'),status='SUCCEEDED',cached=True,duration_seconds=0)
+        except Exception:pass
+
     def run(self,layer_id,text,*,kind,purpose):
-        try:return self._run(layer_id,text,kind=kind,purpose=purpose)
+        from .worker_observation import record, reason
+        started=self.clock();observed={}
+        try:
+            result=self._run(layer_id,text,kind=kind,purpose=purpose,_observed=observed)
+            observed['result']=result.get('record',result)
+            observed['cached']=bool(result.get('already_have'))
+            return result
         except BaseException as error:
+            observed['reason']=reason(error)
             try:self.save({'event':'WORKER_QUERY_REFUSAL','language':kind.upper() if isinstance(kind,str) else None,
                            'layer':layer_id,'reason':type(error).__name__})
             except Exception:pass
             raise
+        finally:
+            try:
+                bound=observed.get('bound') or {};result=observed.get('result') or {}
+                payload=result.get('result') or {}
+                columns=payload.get('columns',[])
+                if not columns and payload.get('rows') and isinstance(payload['rows'][0],dict):
+                    columns=list(payload['rows'][0])
+                names=[]
+                for obj in self.layers.get(layer_id,{}).get('objects',[]):
+                    if obj.get('id') in bound.get('asset_ids',[]):
+                        meta=obj.get('metadata',{})
+                        names.append('.'.join(x for x in (meta.get('schema_name'),meta.get('name') or obj.get('name')) if isinstance(x,str)))
+                record(self.save,'WORKER_QUERY',language=kind.upper() if isinstance(kind,str) else 'other',
+                       layer=layer_id,validation='allowed' if bound else 'rejected',
+                       query_text=bound.get('query'),target_objects=bound.get('asset_ids',[]),
+                       target_names=names,
+                       row_cap=bound.get('max_rows'),rows=result.get('row_count'),columns=columns,
+                       evidence_id=result.get('id'),status=result.get('status','ERROR'),
+                       reason=observed.get('reason') or result.get('failure_class') or result.get('error_type'),
+                       cached=observed.get('cached',False),
+                       duration_seconds=max(0,self.clock()-started))
+            except Exception:pass # Observability must not replace a query result or error.
 
-    def _run(self,layer_id,text,*,kind,purpose):
+    def _run(self,layer_id,text,*,kind,purpose,_observed=None):
         layer=self.layers.get(layer_id)
         if layer is None:raise ValueError('LAYER_OUTSIDE_TICKET_PATH')
         if kind not in ('sql','dax') or (kind=='dax')!=(layer['dialect']=='DAX'):
@@ -135,6 +177,7 @@ class Queries:
             self.attempts[key]=self.attempts.get(key,0)+1;self.records.append(record)
             self.save({'event':'QUERY_RESULT','query':deepcopy(record)})
             return deepcopy(record)
+        if _observed is not None:_observed['bound']=bound
         signature=digest([layer_id,bound.get('compiled_read') or bound['query'],bound.get('parameters',[])])
         if signature in self.cache:
             prior=deepcopy(self.cache[signature])

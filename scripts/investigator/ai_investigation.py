@@ -274,6 +274,13 @@ that detailed timeline undecided rather than inventing a source-history cause.
         return identity
 
     def dispatch(self,name,args):
+        from .worker_observation import checked
+        if name in ('submit_finding','ask_user_choice'):
+            return checked(getattr(self.queries,'save',lambda event:None),name,lambda:self._dispatch(name,args))
+        return self._dispatch(name,args)
+
+    def _dispatch(self,name,args):
+        from .worker_observation import checked
         self.refresh_tools()
         if name not in self.schemas:raise ValueError('UNKNOWN_TOOL')
         if name=='submit_finding':
@@ -296,7 +303,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 # Target overrides are substantive, never a formatting repair.
                 if 'EXPLICIT_TARGET_CHANGED' in str(error):raise
                 args=self.repair_delivery(args,str(error),kind='contract')
-        self.schemas[name].validate(args)
+        from .worker_observation import checked
+        checked(getattr(self.queries,'save',lambda event:None),'tool_schema',lambda:self.schemas[name].validate(args))
         known=set(self.state['evidence'])|{q['id'] for q in self.queries.records}
         if name in ('submit_finding','ask_user_choice'):
             if not set(args['evidence_ids'])<=known:raise ValueError('UNKNOWN_EVIDENCE_REFERENCE')
@@ -312,8 +320,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 conclusion=None
                 if self.context.get('conclusion_contract')=='question-first-v1':
                     from .conclusion_contract import validate
-                    conclusion=validate(args,self.case_view())
-                answer=self.validate_finding(deepcopy(args),self.case_view())
+                    conclusion=checked(getattr(self.queries,'save',lambda event:None),'conclusion_contract',lambda:validate(args,self.case_view()))
+                answer=checked(getattr(self.queries,'save',lambda event:None),'delivery_finding',lambda:self.validate_finding(deepcopy(args),self.case_view()))
                 if not isinstance(answer,dict) or not answer.get('business'):
                     raise ValueError('VALIDATOR_MUST_RETURN_BUSINESS_ANSWER')
                 if conclusion is not None:
@@ -331,8 +339,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
                         args=review['repaired_draft']
                         args,selection=canonical_selected_target(args,self.case_view())
                         resolution=candidate_resolution(args,self.case_view())
-                        conclusion=validate(args,self.case_view())
-                        answer=self.validate_finding(deepcopy(args),self.case_view())
+                        conclusion=checked(getattr(self.queries,'save',lambda event:None),'conclusion_contract',lambda:validate(args,self.case_view()))
+                        answer=checked(getattr(self.queries,'save',lambda event:None),'delivery_finding',lambda:self.validate_finding(deepcopy(args),self.case_view()))
                         answer['business']=render(conclusion)+'\n'+answer['business']
                         answer['conclusion']=conclusion
                         answer['context_gap']=deepcopy(conclusion['context_gap'])
@@ -381,6 +389,8 @@ that detailed timeline undecided rather than inventing a source-history cause.
         attempts=self.state.get('delivery_repair_attempts',0)
         if attempts>=2:raise ValueError('DELIVERY_REPAIR_ATTEMPTS_EXHAUSTED')
         self.state['delivery_repair_attempts']=attempts+1
+        from .worker_observation import record
+        record(self.queries.save,'WORKER_REPAIR',attempt=attempts+1,action=kind)
         repairs=self.state.setdefault('delivery_repairs',[])
         if kind=='contract' and any(r['kind']=='contract' for r in repairs):
             raise ValueError('DELIVERY_CONTRACT_REPAIR_EXHAUSTED')
@@ -616,96 +626,101 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 self.prime_operational_run()
             while self.state['tools_used']<self.tool_limit and self.state['model_calls']<self.tool_limit+3:
                 if self._elapsed_before+self.clock()-started>=self.deadline_seconds:break
-                recitation={'case_id':self.case_id,'tools_used':self.state['tools_used'],
-                            'evidence_ids':list(self.state['evidence']),
-                            'query_ids':[q['id'] for q in self.queries.records],
-                            'read_attempt_status':read_attempt_status(self.queries.records),
-                            'instruction':'Choose the next useful check, or submit a supported finding.'}
-                if self.state.get('physical_reads_closed'):
-                    recitation['instruction']='The physical read allowance is exhausted. No more estate calls are allowed. Submit only a finding supported by saved evidence, with unchecked parts stated, or ask a validated question. You may inspect saved evidence locally.'
-                if self.closing_action_reserved():
-                    recitation['instruction']='The last action is reserved for delivery. Submit the finding supported by the saved evidence, including its limits, or ask a validated last-resort question. No additional investigation read is available. A supported partial finding is preferable to silently dropping established evidence.'
-                if not self.state.get('turn'):
-                    self.refresh_tools()
-                    self.state['messages'].append({'role':'user','content':canonical({'current_state':recitation})})
-                    self.state['pending']={'kind':'MODEL','step':self.state['model_calls']+1};self.save()
-                    try:self.queries.save({'event':'WORKER_TURN','turn':self.state['model_calls']+1,'case_id':self.case_id})
-                    except Exception:pass # Observational console/capture metadata only.
-                    model_started=self.clock()
-                    try:response=self.presentation.complete(self.model,system=self.stable,messages=self.state['messages'],tools=self.tools)
-                    finally:self.model_seconds+=max(0,self.clock()-model_started)
-                    self.state['model_calls']+=1;self.state['pending']=None
-                    self.evidence({'kind':'MODEL_RESPONSE','response':response})
-                    content=response.get('content',[])
-                    if not isinstance(content,list):content=[]
-                    calls=[b for b in content if isinstance(b,dict) and b.get('type')=='tool_use']
-                    if not calls or any(not isinstance(b.get('id'),str) or not b.get('id') for b in calls):
-                        if self.state.get('delivery_rejections'):
-                            self.stop_delivery_loop('DELIVERY_REJECTION_NO_NEW_READS_OR_TOOL_CALL')
-                            break
-                        self.state['messages'].append({'role':'user','content':'Format warning: use the supplied tools; your response is retained but no unchecked finding is delivered.'})
-                        self.save();continue
-                    self.state['messages'].append({'role':'assistant','content':content})
-                    self.state['turn']={'calls':calls,'results':[]}
-                    self.save()
-                turn=self.state['turn'];results=turn['results']
-                calls=turn['calls'][len(results):]
-                parallel=self.parallel_queries(calls)
-                for call in calls:
-                    if self.state['tools_used']>=self.tool_limit:break
-                    name,args=call.get('name'),call.get('input');key=digest([name,args])
-                    if self.state.get('physical_reads_closed') and name not in ('submit_finding','ask_user_choice','get_evidence'):
-                        results.append({'type':'tool_result','tool_use_id':call['id'],'content':canonical({'rejected_tool':name,'reason':'PHYSICAL_READS_CLOSED_USE_SAVED_EVIDENCE','available':['submit_finding','ask_user_choice','get_evidence']}),'is_error':True})
-                        self.save();continue
-                    if self.closing_action_reserved() and name not in ('submit_finding','ask_user_choice'):
-                        # Reject without a read or consuming the delivery slot. The
-                        # unchanged model-call, time and dollar caps still apply.
+                from .worker_observation import turn as observed_turn
+                with observed_turn(self.queries.save,self.state['model_calls'] if self.state.get('turn') else self.state['model_calls']+1,clock=self.clock) as turn_metadata:
+                    recitation={'case_id':self.case_id,'tools_used':self.state['tools_used'],
+                                'evidence_ids':list(self.state['evidence']),
+                                'query_ids':[q['id'] for q in self.queries.records],
+                                'read_attempt_status':read_attempt_status(self.queries.records),
+                                'instruction':'Choose the next useful check, or submit a supported finding.'}
+                    if self.state.get('physical_reads_closed'):
+                        recitation['instruction']='The physical read allowance is exhausted. No more estate calls are allowed. Submit only a finding supported by saved evidence, with unchecked parts stated, or ask a validated question. You may inspect saved evidence locally.'
+                    if self.closing_action_reserved():
+                        recitation['instruction']='The last action is reserved for delivery. Submit the finding supported by the saved evidence, including its limits, or ask a validated last-resort question. No additional investigation read is available. A supported partial finding is preferable to silently dropping established evidence.'
+                    if not self.state.get('turn'):
+                        self.refresh_tools()
+                        self.state['messages'].append({'role':'user','content':canonical({'current_state':recitation})})
+                        self.state['pending']={'kind':'MODEL','step':self.state['model_calls']+1};self.save()
+                        try:self.queries.save({'event':'WORKER_TURN','turn':self.state['model_calls']+1,'case_id':self.case_id})
+                        except Exception:pass # Observational console/capture metadata only.
+                        model_started=self.clock()
+                        try:response=self.presentation.complete(self.model,system=self.stable,messages=self.state['messages'],tools=self.tools)
+                        finally:self.model_seconds+=max(0,self.clock()-model_started)
+                        self.state['model_calls']+=1;self.state['pending']=None
+                        self.evidence({'kind':'MODEL_RESPONSE','response':response})
+                        content=response.get('content',[])
+                        if not isinstance(content,list):content=[]
+                        calls=[b for b in content if isinstance(b,dict) and b.get('type')=='tool_use']
+                        if not calls or any(not isinstance(b.get('id'),str) or not b.get('id') for b in calls):
+                            if self.state.get('delivery_rejections'):
+                                self.stop_delivery_loop('DELIVERY_REJECTION_NO_NEW_READS_OR_TOOL_CALL')
+                                break
+                            self.state['messages'].append({'role':'user','content':'Format warning: use the supplied tools; your response is retained but no unchecked finding is delivered.'})
+                            self.save();continue
+                        self.state['messages'].append({'role':'assistant','content':content})
+                        self.state['turn']={'calls':calls,'results':[]}
+                        self.save()
+                    turn_metadata['tools']=[c.get('name') for c in self.state['turn']['calls']]
+                    turn=self.state['turn'];results=turn['results']
+                    calls=turn['calls'][len(results):]
+                    parallel=self.parallel_queries(calls)
+                    for call in calls:
+                        if self.state['tools_used']>=self.tool_limit:break
+                        name,args=call.get('name'),call.get('input');key=digest([name,args])
+                        if self.state.get('physical_reads_closed') and name not in ('submit_finding','ask_user_choice','get_evidence'):
+                            results.append({'type':'tool_result','tool_use_id':call['id'],'content':canonical({'rejected_tool':name,'reason':'PHYSICAL_READS_CLOSED_USE_SAVED_EVIDENCE','available':['submit_finding','ask_user_choice','get_evidence']}),'is_error':True})
+                            self.save();continue
+                        if self.closing_action_reserved() and name not in ('submit_finding','ask_user_choice'):
+                            # Reject without a read or consuming the delivery slot. The
+                            # unchanged model-call, time and dollar caps still apply.
+                            results.append({'type':'tool_result','tool_use_id':call['id'],
+                                'content':canonical({'rejected_tool':name,'reason':'FINAL_ACTION_RESERVED_FOR_VALIDATED_DELIVERY','available':['submit_finding','ask_user_choice']}),'is_error':True})
+                            self.save();continue
+                        self.state['tools_used']+=1
+                        self.state['pending']={'kind':'TOOL','name':name,'signature':key};self.save()
+                        try:
+                            if key in self.state['cache']:
+                                previous=self.state['cache'][key]
+                                if name in ('run_sql','run_dax'):
+                                    self.queries.observe_cached(previous.get('result',{}))
+                                result={'already_have':previous['evidence_id'],'note':'Already have this as evidence '+previous['evidence_id']+'. Use get_evidence if full details are needed.'}
+                            else:
+                                if key in parallel:
+                                    success,result=parallel[key]
+                                    if not success:raise result
+                                else:result=self.dispatch(name,args)
+                                evidence_id=self.evidence({'tool':name,'arguments':args,'result':result})
+                                result={'evidence_id':evidence_id,'result':result}
+                                failed=isinstance(result['result'],dict) and result['result'].get('status')=='ERROR'
+                                if name not in ('submit_finding','ask_user_choice') and not failed:
+                                    self.state['cache'][key]=deepcopy(result)
+                            is_error=(isinstance(result.get('result'),dict) and result['result'].get('status')=='ERROR')
+                        except UsageHold as error:
+                            if str(error)!='GUIDED_PHYSICAL_CAP_REACHED' or not any(q['status']=='SUCCEEDED'for q in self.queries.records):raise
+                            # Close physical work permanently for this case. Model/delivery
+                            # can use saved evidence only, within their unchanged budgets.
+                            self.state['physical_reads_closed']=True
+                            result={'rejected_tool':name,'reason':'PHYSICAL_READS_CLOSED_USE_SAVED_EVIDENCE','available':['submit_finding','ask_user_choice','get_evidence']}
+                            self.evidence(result);is_error=True
+                        except (SpendHold,GatewayDenied):raise
+                        except Exception as error:
+                            from .planner_recording import _safe
+                            message=str(error)
+                            try:_safe(message.encode())
+                            except ValueError:message=type(error).__name__
+                            result={'rejected_tool':name,'reason':message,'error_type':type(error).__name__}
+                            self.evidence(result);is_error=True
+                            if name in ('submit_finding','ask_user_choice'):
+                                self.record_delivery_rejection(message,draft=args)
+                                result['repair_context']=deepcopy(self.state['rejected_delivery'])
+                        self.state['pending']=None
                         results.append({'type':'tool_result','tool_use_id':call['id'],
-                            'content':canonical({'rejected_tool':name,'reason':'FINAL_ACTION_RESERVED_FOR_VALIDATED_DELIVERY','available':['submit_finding','ask_user_choice']}),'is_error':True})
-                        self.save();continue
-                    self.state['tools_used']+=1
-                    self.state['pending']={'kind':'TOOL','name':name,'signature':key};self.save()
-                    try:
-                        if key in self.state['cache']:
-                            previous=self.state['cache'][key]
-                            result={'already_have':previous['evidence_id'],'note':'Already have this as evidence '+previous['evidence_id']+'. Use get_evidence if full details are needed.'}
-                        else:
-                            if key in parallel:
-                                success,result=parallel[key]
-                                if not success:raise result
-                            else:result=self.dispatch(name,args)
-                            evidence_id=self.evidence({'tool':name,'arguments':args,'result':result})
-                            result={'evidence_id':evidence_id,'result':result}
-                            failed=isinstance(result['result'],dict) and result['result'].get('status')=='ERROR'
-                            if name not in ('submit_finding','ask_user_choice') and not failed:
-                                self.state['cache'][key]=deepcopy(result)
-                        is_error=(isinstance(result.get('result'),dict) and result['result'].get('status')=='ERROR')
-                    except UsageHold as error:
-                        if str(error)!='GUIDED_PHYSICAL_CAP_REACHED' or not any(q['status']=='SUCCEEDED'for q in self.queries.records):raise
-                        # Close physical work permanently for this case. Model/delivery
-                        # can use saved evidence only, within their unchanged budgets.
-                        self.state['physical_reads_closed']=True
-                        result={'rejected_tool':name,'reason':'PHYSICAL_READS_CLOSED_USE_SAVED_EVIDENCE','available':['submit_finding','ask_user_choice','get_evidence']}
-                        self.evidence(result);is_error=True
-                    except (SpendHold,GatewayDenied):raise
-                    except Exception as error:
-                        from .planner_recording import _safe
-                        message=str(error)
-                        try:_safe(message.encode())
-                        except ValueError:message=type(error).__name__
-                        result={'rejected_tool':name,'reason':message,'error_type':type(error).__name__}
-                        self.evidence(result);is_error=True
-                        if name in ('submit_finding','ask_user_choice'):
-                            self.record_delivery_rejection(message,draft=args)
-                            result['repair_context']=deepcopy(self.state['rejected_delivery'])
-                    self.state['pending']=None
-                    results.append({'type':'tool_result','tool_use_id':call['id'],
-                                    'content':canonical(result),'is_error':is_error})
-                    self.save()
+                                        'content':canonical(result),'is_error':is_error})
+                        self.save()
+                        if self.state['outcome']:break
+                    self.state['messages'].append({'role':'user','content':deepcopy(results)})
+                    self.state['turn']=None;self.save()
                     if self.state['outcome']:break
-                self.state['messages'].append({'role':'user','content':deepcopy(results)})
-                self.state['turn']=None;self.save()
-                if self.state['outcome']:break
         except (SpendHold,UsageHold,GatewayDenied) as error:
             self.state['outcome']={'status':'BLOCKED','business':'The investigation stopped at a safety or budget boundary.',
                                    'stop':type(error).__name__+': '+str(error)}

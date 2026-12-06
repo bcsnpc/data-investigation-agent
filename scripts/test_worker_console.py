@@ -64,6 +64,7 @@ class WorkerConsoleTests(unittest.TestCase):
         log.observe('worker-completed',{'status':'COMPLETED'})
         text=out.getvalue();rows=[json.loads(x) for x in text.splitlines()]
         self.assertEqual([x['sequence'] for x in rows],list(range(1,len(rows)+1)))
+        self.assertTrue(all(x['code'].startswith('scripts/') and len(x['code'].split(':'))==2 for x in rows))
         self.assertEqual(rows[0]['event'],'run_start');self.assertEqual(rows[-1]['event'],'run_end')
         self.assertTrue(any(x['event']=='verdict' for x in rows))
         self.assertNotIn('private',text);self.assertNotIn('SELECT',text)

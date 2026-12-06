@@ -35,6 +35,7 @@ class CloudService(DemoService):
         caller=_request_identity.get()
         if caller and re.fullmatch('[0-9a-f]{32}', name) and not (self.root / (name + '.json')).exists() and not value.get('requester_object_id'):
             value['requester_object_id']=caller['object_id']
+            value['log_channel']=caller.get('log_channel','not_recorded')
         if re.fullmatch('[0-9a-f]{32}',name) and value.get('mode')=='LIVE' and getattr(self,'live_runner',None):
             execution_id=(value.get('attempts') or [{}])[-1].get('execution_id')
             try:run=self.live_runner.controls.get(execution_id) if execution_id else None
