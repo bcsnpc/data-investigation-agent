@@ -7,14 +7,47 @@ events; the platform replica name identifies the execution outside this payload.
 """
 import json
 import os
+import inspect
 import re
 import sys
 import time
 from contextlib import contextmanager
+from pathlib import Path
 from datetime import datetime, timezone
 from threading import RLock, get_ident
 
 _active_console = None
+
+
+def source_site():
+    """Find the emitting application frame, without exporting its local path.
+
+    Walk frames rather than inspect.stack(): do not load source or retain frame
+    locals (which can contain credentials). Capture/callback plumbing is skipped.
+    """
+    root=Path(__file__).resolve().parents[2]
+    frame=inspect.currentframe()
+    fallback=None
+    try:
+        frame=frame.f_back
+        while frame is not None:
+            name=frame.f_code.co_name
+            filename=frame.f_code.co_filename
+            if not filename.startswith('<'):
+                path=Path(filename).resolve()
+                if path.is_relative_to(root):
+                    relative=path.relative_to(root).as_posix()
+                    if relative.startswith('scripts/'):
+                        candidate=relative+':'+name
+                        if fallback is None:fallback=candidate
+                        plumbing=(name in ('record','save','observe','<lambda>','__enter__','__exit__') or
+                                  relative.endswith('/worker_observation.py') or
+                                  relative.endswith('/worker_console.py') and name in ('emit','_observe','_failed_calls'))
+                        if not plumbing:return candidate
+            frame=frame.f_back
+        return fallback
+    finally:
+        del frame
 
 
 def console_for_run(run_id):
@@ -88,7 +121,7 @@ class ConsoleSteps:
                 self.sequence += 1
                 row = dict(schema='dia-worker-step-v1', timestamp=datetime.now(timezone.utc).isoformat(),
                            sequence=self.sequence, run_id=self.run_id, ticket_id=self.ticket_id,
-                           channel=self.channel, event=event, **fields)
+                           channel=self.channel, event=event, code=source_site(), **fields)
                 raw = json.dumps(row, allow_nan=False, separators=(',', ':'))
                 _safe(raw.encode())
                 print(raw, file=self.stream or sys.stdout, flush=True)

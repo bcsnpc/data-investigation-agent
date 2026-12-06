@@ -39,6 +39,16 @@ class InvestigationLoggingTests(unittest.TestCase):
         self.assertEqual(evidence['query_id'],queries[1]['evidence_id'])
         self.assertNotIn('PRIVATE_RESULT_CELL',output.getvalue())
         self.assertEqual([r['sequence'] for r in rows],list(range(1,len(rows)+1)))
+        from pathlib import PurePosixPath
+        for row in rows:
+            path,function=row['code'].split(':')
+            self.assertTrue(path.startswith('scripts/'))
+            self.assertFalse(PurePosixPath(path).is_absolute())
+            self.assertNotIn('..',PurePosixPath(path).parts)
+            self.assertNotIn('\\',path)
+            self.assertTrue(function)
+        self.assertTrue(all(q['code']=='scripts/investigator/investigative_queries.py:run' for q in queries))
+        self.assertTrue(all(r['code']=='scripts/investigator/ai_investigation.py:run' for r in starts+ends))
 
     def test_cached_query_still_has_one_request_event_without_another_read(self):
         fixture=LoopTests();engine=fixture.assemble([]);events=[];engine.queries.save=events.append
@@ -87,6 +97,7 @@ class InvestigationLoggingTests(unittest.TestCase):
             rows=[json.loads(x) for x in output.getvalue().splitlines()]
         self.assertEqual([r['event'] for r in rows],['run_start','stage_start','stage_end'])
         self.assertTrue(all(r['channel']=='servicenow' for r in rows))
+        self.assertTrue(all(r['code'] for r in rows))
 
     def test_observation_failure_does_not_change_exception_or_return(self):
         broken=lambda e:(_ for _ in ()).throw(RuntimeError('logging unavailable'))

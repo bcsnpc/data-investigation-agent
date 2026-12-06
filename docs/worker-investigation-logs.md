@@ -4,6 +4,8 @@ Branch `worker-investigation-logs` starts at demo-kit commit `2beb92b79cddb08355
 
 The existing `dia-worker-step-v1` stdout projection now includes investigator turn boundaries, requested tools, query outcomes, evidence metadata, lineage loading, setup spans, delivery checks and repair attempts. Existing sequence, run ID and ticket ID meanings are unchanged. `turn_end.tools` records the tools requested by that turn; these are not known when `turn_start` is emitted.
 
+Every event includes `code` as `scripts/.../file.py:function`, obtained by walking the caller frames inside the logging hook. Capture/callback plumbing is skipped. Absolute filenames, frame locals and source text are never copied. The additive field does not change existing field meanings, so the schema remains v1.
+
 `query` is emitted once for each query request reaching the query port, including cached reads and validation refusals. The investigator's own retained-query cache is also observed. Legacy `query_start`/`query_end` events remain available; filter `event == "query"` to count requests without double counting. An allowed query can still fail in native execution: `validation` and `status` are separate fields. The row cap includes the existing overflow sentinel. A cached tool result has no newly applied row cap.
 
 Only validated executed query text is eligible for logging, after secret screening, and is limited to 2,000 characters. Rejected queries have no `query_text`. Parameters, result cells, prompts, responses and arbitrary native/model error prose are excluded. Check reasons are machine classifications, not copies of evaluator prose. Evidence records contain column names and row counts only.
@@ -34,7 +36,7 @@ ContainerAppConsoleLogs_CL
 | where ContainerGroupName_s startswith "<execution>"
 | extend j = parse_json(Log_s)
 | where tostring(j.schema) == "dia-worker-step-v1"
-| project seq = toint(j.sequence), event = tostring(j.event), role = tostring(j.role), turn = tostring(j.turn),
+| project seq = toint(j.sequence), event = tostring(j.event), code = tostring(j.code), role = tostring(j.role), turn = tostring(j.turn),
           target = tostring(j.target), layer = tostring(j.layer), status = tostring(j.status),
           rows = toint(j.rows), evidence = tostring(j.evidence_id), secs = round(todouble(j.duration_seconds), 1)
 | order by seq asc
