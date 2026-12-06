@@ -130,3 +130,13 @@ def test_historical_code_index_is_allowlisted_and_commit_bound():
   assert all(e['commit']==index['commit'] and e['file'] in index['files'] for e in index['excerpts'].values())
   result=project([],run={'image_source':'different'},code_index=index)
   assert result['commit'] is None
+
+def test_retry_requests_with_same_reservation_are_distinct():
+ records=[{'kind':'guided-case-event','value':{'event':'REASONING_REQUEST','reservation':'same','body':{'model':'first','messages':[]}}},
+ {'kind':'guided-case-event','value':{'event':'REASONING_REQUEST','reservation':'same','body':{'model':'second','messages':[]}}},
+ {'kind':'guided-case-event','value':{'event':'REASONING_RESPONSE','reservation':'same','body':{'content':[{'type':'text','text':'done'}]}}}]
+ result=project(records)
+ calls=[s for s in result['steps'] if s['kind']=='ai']
+ assert result['stats']['ai_calls']==2
+ assert [s['detail']['request']['model'] for s in calls]==['first','second']
+ assert not calls[0]['detail']['response'] and calls[1]['detail']['response']['content']

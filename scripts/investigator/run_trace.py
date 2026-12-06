@@ -86,15 +86,19 @@ def audit_steps(records):
 
 def project(records, *, run=None, ticket=None, code_index=None, error_map=None):
  run=run or {};code_index=code_index or {};error_map=error_map or {}
- steps=[];events=[];requests={};responses={};queries={};final={};all_messages=[];evaluations=[]
+ steps=[];events=[];requests={};responses={};queries={};final={};all_messages=[];evaluations=[];packets=[];pending_packet={}
  for record in records:
   v=record.get('value',{})
   if record.get('kind')=='worker-step-events':events.extend(v.get('events',[]))
   if record.get('kind')=='worker-code-index':code_index=v
   if record.get('kind') in ('guided-investigator-result','result'):final=v
   event=v.get('event')
-  if event=='REASONING_REQUEST':requests[str(v.get('reservation'))]=v.get('body',{});all_messages.extend(v.get('body',{}).get('messages',[]))
-  if event=='REASONING_RESPONSE':responses[str(v.get('reservation'))]=v.get('response',v.get('body',{}))
+  if event=='REASONING_REQUEST':
+   key=str(v.get('reservation'));body=v.get('body',{});requests[key]=body;all_messages.extend(body.get('messages',[]))
+   packet={'key':key,'request':body,'response':{}};packets.append(packet);pending_packet[key]=packet
+  if event=='REASONING_RESPONSE':
+   key=str(v.get('reservation'));response=v.get('response',v.get('body',{}));responses[key]=response
+   if key in pending_packet:pending_packet[key]['response']=response
   if event=='DELIVERY_EVALUATION_CLASSIFIED':
    evaluations.extend({'name':k,'value':v,'blocking':k in record['value'].get('blocking_failures',[])} for k,v in record['value'].get('checks',{}).items() if isinstance(v,dict))
   if event=='QUERY_RESULT':queries[v.get('query',{}).get('id')]=v.get('query',{})
@@ -128,6 +132,7 @@ def project(records, *, run=None, ticket=None, code_index=None, error_map=None):
         'duration':duration,'status':e.get('status'),'detail':detail}
   steps.append(step);return step
  root=add('run','stage','Run',event=next((e for e in events if e.get('event')=='run_end'),None))
+ remaining_packets=list(packets)
  active='run';turns={};calls={};previous={};systems={};paired_queries=set();pending_checks=[]
  for e in events:
   name=e.get('event');seq=str(e.get('sequence'));turn=e.get('turn')
@@ -142,7 +147,9 @@ def project(records, *, run=None, ticket=None, code_index=None, error_map=None):
   elif name=='role_start' and e.get('role') not in ('investigator',):
    active='role-'+seq;add(active,'stage',str(e.get('role','Role')).title(),'run',e)
   elif name=='model_start':
-   key=str(e.get('call_id'));body=requests.get(key,{});response=responses.get(key,{})
+   key=str(e.get('call_id'));packet=next((p for p in remaining_packets if p['key']==key),{})
+   if packet:remaining_packets.remove(packet)
+   body=packet.get('request',{});response=packet.get('response',{})
    role=e.get('role');diff=message_diff(previous.get(role,[]),body.get('messages',[]));previous[role]=body.get('messages',[])
    calls[key]=add('call-'+seq,'ai','AI plan' if role=='investigator' else str(role or 'AI').title()+' call',active,e,
       request=body or None,response=response or None,delta=diff,system_same=systems.get(role)==body.get('system'),plans=pairs(all_messages,response),
@@ -187,10 +194,15 @@ def project(records, *, run=None, ticket=None, code_index=None, error_map=None):
  # Legacy captures have the real call order, but no retained step timestamps.
  # Never manufacture turn numbers, timing, or a hierarchy from ordinal guesses.
  if not calls:
-  for key,body in requests.items():
-   response=responses.get(key,{})
+  for packet in packets:
+   key=packet['key'];body=packet['request'];response=packet['response']
    add('call-'+str(len(steps)),'ai','Recorded AI call','run',request=body,response=response,
        delta=message_diff([],body.get('messages',[])),plans=pairs(all_messages,response),excerpts=[])
+ if not packets:
+  for value in case.get('evidence',{}).values():
+   if isinstance(value,dict) and value.get('kind')=='MODEL_RESPONSE':
+    response=value.get('response',{})
+    add('response-'+str(len(steps)),'ai','Recorded model response','run',request=None,response=response,delta={},plans=pairs(all_messages,response),excerpts=[],request_origin='Request body not recorded')
  for key,q in queries.items():
   if key not in paired_queries:
    add('query-'+str(len(steps)),'query','Recorded query','run',query=q,gates=gates(q,error_map),diff=query_diff(q.get('text',''),q.get('executed_text','')),excerpts=[])
@@ -200,9 +212,9 @@ def project(records, *, run=None, ticket=None, code_index=None, error_map=None):
  for i,key in enumerate(queries,1):labels[key]='E'+str(i)
  return scrub({'labels':labels,'ticket':ticket,'run_id':run.get('run_id'),'commit':commit,'steps':steps,'verdict':verdict,
      'in_progress':not end and run.get('status') in ('RUNNING','STARTED','PENDING','CLARIFYING','QUEUED','RESUMING','STOPPING'),
-     'stats':{'total_seconds':end.get('duration_seconds',final.get('timing',{}).get('wall_seconds')),'ai_calls':len(requests),'queries':len(queries),
-              'allowed':sum(bool(q.get('executed_text')) for q in queries.values()),
-              'drafts':sum(b.get('name')=='submit_finding' for r in responses.values() for b in r.get('content',[]) if isinstance(b,dict)),
+     'stats':{'total_seconds':end.get('duration_seconds',final.get('timing',{}).get('wall_seconds')),'ai_calls':len(packets) or sum(s['kind']=='ai' for s in steps),'queries':sum(e.get('event')=='query' for e in events) or len(queries),
+              'allowed':sum(e.get('event')=='query' and e.get('validation')=='allowed' for e in events) if any(e.get('event')=='query' for e in events) else sum(bool(q.get('executed_text')) for q in queries.values()),
+              'drafts':sum(b.get('name')=='submit_finding' for p in packets for b in p['response'].get('content',[]) if isinstance(b,dict)),
               'input_tokens':sum(e.get('input_tokens') or 0 for e in events if e.get('event')=='model_end') or None,
               'channel':run.get('channel') or next((e.get('channel') for e in events if e.get('channel') not in (None,'not_recorded')),None)},
      'limitations':[] if retained_steps else ['Console step events were not retained for this older run. Available WORKER hooks supply order and turn boundaries; missing timestamps are not estimated.'],
