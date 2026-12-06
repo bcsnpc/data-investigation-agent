@@ -1,4 +1,4 @@
-﻿# Run trace: implementation and qualification
+ï»¿# Run trace: implementation and qualification
 
 The read-only page is `/run-trace.html?investigation=<saved investigation ID>`, linked from the investigation header. Its API is `GET /v1/investigations/<id>/trace`. It uses the existing Entra allow-list and estate access boundary. Teams and ServiceNow service identities cannot read this page or endpoint. No model, query, runner-control or estate-write endpoint is called.
 
@@ -49,7 +49,7 @@ Qualification and rollout results are appended after the final tests and staged 
 - All 32 authorized saved captures projected and rendered without model calls or estate reads. The seven-size, two-theme pass covers the latest three captures and a 46-step retained-event fixture (56 finished screenshots). The browser report records zero serious/critical axe issues.
 - `comparison/` contains 14 side-by-side reference/actual viewport comparisons. Deliberate differences: actual ticket text is longer; the mock's sample narrative is absent; recorded setup stages remain visible; missing historical timing/source is labelled rather than invented; theme control and keyboard focus are explicit. Spacing, typography, colours and stacked narrow layout follow the reference. SQL/DAX keywords are highlighted using text nodes, not interpreted HTML.
 - `content-checks.json` records ten query/result-value comparisons against each of three real captures (30 checks). Source values match; no mock values are used.
-- `performance-states.json`: 46 steps rendered in 39 ms after data load; four AI-tab transitions took 6.2–23.7 ms. Signed-out, forbidden, missing/unavailable capture and in-progress states passed.
+- `performance-states.json`: 46 steps rendered in 39 ms after data load; four AI-tab transitions took 6.2â€“23.7 ms. Signed-out, forbidden, missing/unavailable capture and in-progress states passed.
 - Rejected/cached queries, DAX, intake-only/partial records, source anchors, tool pairing, request retries and secret/row filtering have unit coverage. The historical saved-run set supplies completed/Unresolved and ask-back cases. No historical timestamps are fabricated.
 - `screens-final/` contains the final repeated visual/accessibility checks, including AI planned/raw/code, query checks/diff/code and phone views. `all-saved-screens/` holds the 32-run pass.
 
@@ -60,3 +60,12 @@ The previous full-suite attempt exposed a completion-marker ordering regression.
 The live revision before this task is `dia-demo-web--investigation-logs-1206`. It remains the rollback revision during staging. Final CI, immutable image digests and authenticated rollout results will be recorded in the PR after qualification; this document does not claim a deployment before those checks pass.
 
 The final failed-draft screenshot review found nested repair-context descriptions becoming too narrow. Nested fields now stack, check names/status/reasons are immediately visible, and a captured schema check is consumed once rather than repeated in the grouped draft checklist. A regression test covers that grouping. Requested evidence screenshots are in `requested-screens/`.
+
+
+## Staging packaging correction
+
+PR #453 merged after all checks passed (6,592 passed, 65 skipped; eight shards green). Staging rendered the latest three completed runs, including rejected steps, and denied anonymous access. An initial history HTTP 500 cleared on repeat; no investigation was started. The first main-URL check returned 404 immediately after a traffic switch and traffic was rolled back.
+
+Rollout review also found that the ServiceNow overlay Dockerfile still inherited an older portal base predating the deployed channel-logging change. The follow-up pins the exact pre-trace live portal digest and adds an image self-test that rejects a base without channel propagation. This is packaging only. Worker code, prompts, decisions, admission and routing are unchanged. Traffic remains on `dia-demo-web--investigation-logs-1206` while the replacement portal image qualifies.
+
+The follow-up also fixes two final display issues: filtering keeps one visible tree row keyboard-focusable, and failed steps use a red hatched failure icon even when historical timing is unavailable. The browser regression now checks keyboard entry/navigation after every filter.

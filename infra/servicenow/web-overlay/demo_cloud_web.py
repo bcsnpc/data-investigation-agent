@@ -81,5 +81,6 @@ if __name__=='__main__':
         # merely in a checkout where omitted modules remain importable.
         from investigator.adapters.demo_cloud_plan import packaging_selftest
         packaging_selftest()
+        assert "log_channel" in CloudService._write.__code__.co_consts, "PORTAL_BASE_MISSING_CHANNEL_LOGGING"
         print('Web imports passed; non-root; engine implementation absent; no network calls.')
     else:main()

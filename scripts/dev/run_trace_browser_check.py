@@ -44,7 +44,10 @@ def main():
         report['violations'].extend(audit)
         page.screenshot(path=str(out/f'{step["kind"]}-tab-{tab}.png'),full_page=True)
        page.locator('[role=treeitem]').first.focus();page.keyboard.press('ArrowDown');assert page.locator('[role=treeitem]:focus').count()==1
-      for label in ('AI plans','Code checks','Everything'):page.get_by_role('button',name=label,exact=True).click()
+      for label in ('AI plans','Code checks','Everything'):
+       page.get_by_role('button',name=label,exact=True).click()
+       selected_row=page.locator('[role=treeitem][tabindex="0"]');assert selected_row.count()==1
+       selected_row.focus();page.keyboard.press('ArrowDown');assert page.locator('[role=treeitem]:focus').count()==1
       before=page.locator('[aria-selected=true][role=treeitem]').get_attribute('data-id');page.reload();page.wait_for_selector('#layout:visible');assert page.locator('[aria-selected=true][role=treeitem]').get_attribute('data-id')==before
    report['runs'].append({'fixture':file.name,'steps':len(current['steps']),'tabs':visited})
   assert not errors,errors

@@ -125,3 +125,5 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--brand);font-weight:60
 .trace-keyword{color:var(--brand);font-weight:600}.trace-string{color:var(--code)}
 
 .trace-fields .trace-fields{display:block}.trace-fields .trace-fields dt{margin:12px 0 4px}.trace-fields .trace-fields dd{margin:0;min-width:0}.trace-fields dd>details{width:100%}
+
+.trace-icon.failed{color:#fff;background:repeating-linear-gradient(135deg,#a30d1a 0,#a30d1a 3px,#c50f1f 3px,#c50f1f 6px)}

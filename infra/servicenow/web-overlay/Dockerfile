@@ -1,6 +1,6 @@
-# Exact live portal base: workflow47179346487, source06e5a8b6.
+# Exact pre-trace live portal base: workflow47600796317, sourcec2aa5676.
 # No engine, runner, or existing Teams staging image replacement.
-FROM ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:20f249563d681d07ac9a27778bee97b16c95776218e94dac6ff60acd928e97c8
+FROM ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:d79d216537cc736081c78a4cd9ecd4bc2b8eadd28ca0b7eabcc935675fdf1787
 LABEL org.opencontainers.image.source="https://github.com/bcsnpc/data-investigation-agent"
 COPY --chown=10001:10001 infra/servicenow/web-overlay/demo_cloud_auth.py /app/scripts/investigator/demo_cloud_auth.py
 COPY --chown=10001:10001 apps/servicenow-connector/service_identity.py /app/scripts/investigator/demo_service_identity.py
