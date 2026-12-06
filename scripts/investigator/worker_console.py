@@ -113,6 +113,7 @@ class ConsoleSteps:
         self.verdict_logged = False
         self.roles = {}
         self.calls = {}
+        self.retained = []
 
     def emit(self, event, **fields):
         try:
@@ -124,6 +125,7 @@ class ConsoleSteps:
                            channel=self.channel, event=event, code=source_site(), **fields)
                 raw = json.dumps(row, allow_nan=False, separators=(',', ':'))
                 _safe(raw.encode())
+                self.retained.append(row)
                 print(raw, file=self.stream or sys.stdout, flush=True)
                 from .step_mode import panel
                 panel(row, stream=self.stream)
@@ -143,7 +145,11 @@ class ConsoleSteps:
         if kind == 'status' and v.get('status') == 'STARTED':
             if not self.start_logged:
                 self.start_logged=True
-                self.emit('run_start')
+                try:
+                    from .source_revision import committed_revision
+                    commit=committed_revision()
+                except Exception:commit=None
+                self.emit('run_start',commit=commit)
         elif ((kind == 'status' and v.get('status') == 'FAILED') or kind == 'worker-completed') and not self.ended:
             self.ended = True
             self.emit('run_end', status=v['status'], duration_seconds=max(0, self.clock()-self.started),
@@ -183,7 +189,7 @@ class ConsoleSteps:
             elif event == 'WORKER_REPAIR':
                 self.emit('repair',role='repair',turn=self.turn,attempt=number(v.get('attempt')),action=label(v.get('action')))
             elif event == 'WORKER_CHECK':
-                self.emit('check',role='delivery',turn=self.turn,check=label(v.get('check')),
+                self.emit('check',role=role(v.get('role')) if v.get('role') else 'delivery',turn=self.turn,check=label(v.get('check')),name=label(v.get('check')),
                           status='PASS' if v.get('passed') is True else 'FAIL',reason=label(v.get('reason')))
             elif event == 'WORKER_QUERY':
                 allowed=v.get('validation')=='allowed'
@@ -263,7 +269,7 @@ class ConsoleSteps:
             elif event == 'DELIVERY_EVALUATION_CLASSIFIED':
                 for name, check in (v.get('checks') or {}).items():
                     if isinstance(check, dict):
-                        self.emit('check', role='evaluator',turn=self.turn,check=label(name),status='PASS' if check.get('passed') is True else 'FAIL', passed=check.get('passed') if type(check.get('passed')) is bool else None,
+                        self.emit('check', role='evaluator',turn=self.turn,check=label(name),name=label(name),status='PASS' if check.get('passed') is True else 'FAIL', passed=check.get('passed') if type(check.get('passed')) is bool else None,
                                   reason=label(check.get('failure_kind')) or ('check_passed' if check.get('passed') is True else 'check_not_satisfied'),
                                   severity=label(check.get('severity')))
 

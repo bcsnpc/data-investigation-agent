@@ -144,7 +144,7 @@ class Queries:
                        layer=layer_id,validation='allowed' if bound else 'rejected',
                        query_text=bound.get('query'),target_objects=bound.get('asset_ids',[]),
                        target_names=names,
-                       row_cap=bound.get('max_rows'),rows=result.get('row_count'),columns=columns,
+                       row_cap=bound.get('max_rows'),rows=result.get('row_count') if result.get('row_count') is not None else (len(payload['rows']) if isinstance(payload.get('rows'),list) else None),columns=columns,
                        evidence_id=result.get('id'),status=result.get('status','ERROR'),
                        reason=observed.get('reason') or result.get('failure_class') or result.get('error_type'),
                        cached=observed.get('cached',False),

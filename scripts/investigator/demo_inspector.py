@@ -113,9 +113,9 @@ def sealed_records(transport, run_id):
     for ref in refs:
         key = ref['key']
         if not re.fullmatch(re.escape(run_id) + r'/\d{8}-[a-z-]+\.json', key): raise ValueError('CAPTURE_PATH_INVALID')
-        if has_batches and not key.endswith('-normal-audit-batch.json'): continue
+        if has_batches and not key.endswith(('-normal-audit-batch.json','-worker-step-events.json','-worker-code-index.json')): continue
         # Bootstrap and physical results are never needed by the inspector.
-        if not any(key.endswith('-' + kind + '.json') for kind in ('normal-audit-batch','guided-case-event','guided-investigator-result','guided-observational-timestamps','result','progress')): continue
+        if not any(key.endswith('-' + kind + '.json') for kind in ('worker-step-events','worker-code-index','normal-audit-batch','guided-case-event','guided-investigator-result','guided-observational-timestamps','result','progress')): continue
         raw = transport.capture(prefix + key)
         if len(raw) > 32 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != ref['sha256']: raise ValueError('CAPTURE_HASH_INVALID')
         value = record_value(raw, ref.get('encoding'))

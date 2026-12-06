@@ -304,7 +304,7 @@ that detailed timeline undecided rather than inventing a source-history cause.
                 if 'EXPLICIT_TARGET_CHANGED' in str(error):raise
                 args=self.repair_delivery(args,str(error),kind='contract')
         from .worker_observation import checked
-        checked(getattr(self.queries,'save',lambda event:None),'tool_schema',lambda:self.schemas[name].validate(args))
+        checked(getattr(self.queries,'save',lambda event:None),'tool_schema',lambda:self.schemas[name].validate(args),role='investigator')
         known=set(self.state['evidence'])|{q['id'] for q in self.queries.records}
         if name in ('submit_finding','ask_user_choice'):
             if not set(args['evidence_ids'])<=known:raise ValueError('UNKNOWN_EVIDENCE_REFERENCE')

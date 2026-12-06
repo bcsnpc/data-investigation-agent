@@ -29,6 +29,7 @@ COPY apps/investigator-workspace/ /app/apps/investigator-workspace/
 COPY apps/demo-kit/ /app/apps/demo-kit/
 COPY apps/servicenow-connector/ /app/apps/servicenow-connector/
 COPY image-source-manifest.json /app/image-source-manifest.json
+RUN python scripts/build_run_trace_code.py
 RUN groupadd --gid 10001 dia && useradd --uid 10001 --gid dia --no-create-home dia \
     && mkdir /results /work /inputs /app/.local && chown dia:dia /results /work /inputs /app/.local
 USER 10001:10001

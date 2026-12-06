@@ -29,3 +29,6 @@ COPY --chown=10001:10001 scripts/investigator/adapters/estate_config_schema.py /
 
 COPY --chown=10001:10001 scripts/investigator/demo_inspector.py /app/scripts/investigator/demo_inspector.py
 COPY --chown=10001:10001 apps/demo-kit/behind-scenes.html apps/demo-kit/inspector.js apps/demo-kit/inspector.css apps/demo-kit/inspector-code.json /app/apps/demo-kit/
+
+COPY --chown=10001:10001 scripts/investigator/run_trace.py scripts/investigator/trace_error_gates.json /app/scripts/investigator/
+COPY --chown=10001:10001 apps/demo-kit/run-trace-code-history.json apps/demo-kit/run-trace.html apps/demo-kit/run-trace.js apps/demo-kit/run-trace.css /app/apps/demo-kit/

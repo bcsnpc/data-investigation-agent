@@ -53,6 +53,8 @@ def build(settings, *, transport=None):
     code_pack=json.loads((base/'apps/demo-kit/inspector-code.json').read_text(encoding='utf8'))
     from functools import lru_cache
     service.inspect_saved=lru_cache(maxsize=32)(lambda key: inspect_saved(key,history=history,controls=controls,captures=captures,estates=estates,code_pack=code_pack))
+    from investigator.run_trace import inspect_saved as trace_saved
+    service.trace_saved=lambda key: trace_saved(key,history=history,controls=controls,captures=captures,estates=estates)
     service.stop_transport=transport
     identity=EntraIdentity(tenant_id=settings['tenant_id'],client_id=settings['application_client_id'],allowed_object_ids=settings['allowed_object_ids'],platform_auth=True)
     from investigator.demo_service_identity import ServiceIdentity
