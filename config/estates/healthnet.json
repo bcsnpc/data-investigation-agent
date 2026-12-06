@@ -424,5 +424,5 @@
       "secret_refs": []
     }
   },
-  "mode": "evaluation_only"
+  "mode": "live"
 }
