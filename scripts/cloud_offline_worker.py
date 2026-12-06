@@ -12,6 +12,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_MODULES = (
+    'test_worker_console.py',
+    'test_worker_investigation_logs.py',
     'test_servicenow_channel.py',
     'test_demo_saved_replay.py',
     'test_demo_v4.py',

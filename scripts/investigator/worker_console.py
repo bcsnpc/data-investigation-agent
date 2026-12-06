@@ -1,15 +1,43 @@
 """Allowlisted stdout projection of existing capture events, never an evidence sink.
 
-No query text, rows, prompts, responses or arbitrary diagnostic prose are copied.
+Only validated query text and allowlisted metadata are copied; never result rows,
+prompts, responses or arbitrary diagnostic prose.
 Logging failures cannot affect an investigation. Sequence numbers order concurrent
 events; the platform replica name identifies the execution outside this payload.
 """
 import json
+import os
 import re
 import sys
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from threading import RLock, get_ident
+
+_active_console = None
+
+
+def console_for_run(run_id):
+    """Bootstrap and durable capture share one sequence and one stdout hook."""
+    global _active_console
+    if _active_console is None or _active_console.run_id != run_id:
+        _active_console=ConsoleSteps(run_id)
+    return _active_console
+
+
+@contextmanager
+def bootstrap_stage(config):
+    from .worker_observation import span
+    console=console_for_run(config['run_id'])
+    channel=config.get('environment',{}).get('DIA_LOG_CHANNEL')
+    if channel in ('portal','teams','servicenow'):console.channel=channel
+    console.observe('status',{'status':'STARTED'})
+    try:
+        with span(lambda event:console.observe('guided-case-event',event),'bundle_materialization_preflight'):
+            yield
+    except BaseException as error:
+        console.observe('status',{'status':'FAILED','error_type':type(error).__name__})
+        raise
 
 
 def label(value):
@@ -42,7 +70,13 @@ class ConsoleSteps:
         self.lock = RLock()
         self.ticket_id = label(run_id)
         self.channel = 'not_recorded'
+        channel=os.environ.get('DIA_LOG_CHANNEL')
+        if channel in ('portal','teams','servicenow'):self.channel=channel
+        self.estate=None
+        self.layer_roots={}
+        self.turn=None
         self.ended = False
+        self.start_logged = False
         self.verdict_logged = False
         self.roles = {}
         self.calls = {}
@@ -72,13 +106,16 @@ class ConsoleSteps:
         if not isinstance(v, dict):
             return
         if kind == 'status' and v.get('status') == 'STARTED':
-            self.emit('run_start')
+            if not self.start_logged:
+                self.start_logged=True
+                self.emit('run_start')
         elif ((kind == 'status' and v.get('status') == 'FAILED') or kind == 'worker-completed') and not self.ended:
             self.ended = True
             self.emit('run_end', status=v['status'], duration_seconds=max(0, self.clock()-self.started),
                       error_class=label(v.get('error_type')))
         elif kind in ('step-start', 'step-result'):
             self.emit('step_start' if kind == 'step-start' else 'step_end', step=label(v.get('name')),
+                      status=label(v.get('status')),
                       duration_seconds=number(v.get('wall_seconds', v.get('observed_wall_seconds'))))
         elif kind in ('guided-investigator-result', 'result'):
             report = v.get('investigation_report') or {}
@@ -89,7 +126,59 @@ class ConsoleSteps:
                 self.emit('verdict', verdict=verdict)
         elif kind == 'guided-case-event':
             event = v.get('event')
-            if event == 'WORKER_MODEL_START':
+            if event == 'WORKER_CONTEXT':
+                self.estate=label(v.get('estate'))
+                roles=dict(PRESENTATION='report',SEMANTIC='semantic',SERVING='gold',REFINED='silver',LANDING='bronze',APPLICATION='source')
+                for layer in v.get('layers',[]):
+                    asset=layer.get('asset_id','')
+                    root=asset.split('/table/')[0].split('/object/')[0]
+                    if root and layer.get('role') in roles:self.layer_roots[root]=roles[layer['role']]
+            elif event in ('WORKER_STAGE_START','WORKER_STAGE_END'):
+                self.emit('stage_start' if event.endswith('START') else 'stage_end',
+                          step=label(v.get('step')),estate=label(v.get('estate')) or self.estate,
+                          status=label(v.get('status')),duration_seconds=number(v.get('duration_seconds')))
+            elif event in ('WORKER_TURN_START','WORKER_TURN_END'):
+                self.turn=number(v.get('turn'))
+                self.emit('turn_start' if event.endswith('START') else 'turn_end',role='investigator',turn=self.turn,
+                          tools=[label(x) for x in v.get('tools',[]) if label(x)],
+                          status=label(v.get('status')),duration_seconds=number(v.get('duration_seconds')))
+            elif event == 'WORKER_LINEAGE':
+                self.emit('lineage',estate=label(v.get('estate')) or self.estate,
+                          objects=number(v.get('objects')),duration_seconds=number(v.get('duration_seconds')))
+            elif event == 'WORKER_REPAIR':
+                self.emit('repair',role='repair',turn=self.turn,attempt=number(v.get('attempt')),action=label(v.get('action')))
+            elif event == 'WORKER_CHECK':
+                self.emit('check',role='delivery',turn=self.turn,check=label(v.get('check')),
+                          status='PASS' if v.get('passed') is True else 'FAIL',reason=label(v.get('reason')))
+            elif event == 'WORKER_QUERY':
+                allowed=v.get('validation')=='allowed'
+                targets=[label(x) for x in v.get('target_objects',[]) if label(x)]
+                layers={value for root,value in self.layer_roots.items() if any(t==root or t.startswith(root+'/') for t in targets)}
+                layer=next(iter(layers)) if len(layers)==1 else None
+                names=[label(x) for x in v.get('target_names',[]) if label(x)]
+                fields=dict(role='investigator',turn=self.turn,estate=self.estate,
+                    language=v.get('language') if v.get('language') in ('SQL','DAX') else 'other',
+                    target=', '.join(names or targets) or None,target_objects=targets,layer=layer,route=label(v.get('layer')),
+                    validation='allowed' if allowed else 'rejected',reason=label(v.get('reason')),
+                    status=label(v.get('status')),row_cap=number(v.get('row_cap')),rows=number(v.get('rows')),
+                    evidence_id=label(v.get('evidence_id')),duration_seconds=number(v.get('duration_seconds')),
+                    cached=v.get('cached') is True)
+                text=v.get('query_text')
+                if allowed and isinstance(text,str):
+                    from .planner_recording import _safe
+                    # Inspect the entire text before truncation; withhold unsafe
+                    # text without losing the query metadata event.
+                    try:
+                        _safe(text.encode())
+                        if not re.search(r'(?i)(https?://|password|pwd\s*=|secret|bearer|accountkey|sk-ant-|eyJ|connection\s*string)',text):
+                            fields['query_text']=text[:2000]
+                    except Exception:pass
+                self.emit('query',**fields)
+                if fields['evidence_id'] and fields['rows'] is not None:
+                    columns=[c.get('name') if isinstance(c,dict) else c for c in v.get('columns',[])]
+                    self.emit('evidence',turn=self.turn,evidence_id=fields['evidence_id'],query_id=fields['evidence_id'],
+                              rows=fields['rows'],columns=[label(c) for c in columns if label(c)])
+            elif event == 'WORKER_MODEL_START':
                 self.roles[get_ident()] = dict(role=role(v.get('role')), provider=label(v.get('provider')), model=label(v.get('model')))
                 self.emit('role_start', **self.roles[get_ident()])
             elif event == 'REASONING_REQUEST':
@@ -139,7 +228,7 @@ class ConsoleSteps:
             elif event == 'DELIVERY_EVALUATION_CLASSIFIED':
                 for name, check in (v.get('checks') or {}).items():
                     if isinstance(check, dict):
-                        self.emit('evaluator_check', check=label(name), passed=check.get('passed') if type(check.get('passed')) is bool else None,
+                        self.emit('check', role='evaluator',turn=self.turn,check=label(name),status='PASS' if check.get('passed') is True else 'FAIL', passed=check.get('passed') if type(check.get('passed')) is bool else None,
                                   reason=label(check.get('failure_kind')) or ('check_passed' if check.get('passed') is True else 'check_not_satisfied'),
                                   severity=label(check.get('severity')))
 

@@ -154,7 +154,7 @@ def cloud_facade(service, identity, *, hostname, assets, tickets, ready=lambda: 
         # Trusted principal crosses the same API boundary as local mode. No
         # provider, query, or investigation path is introduced here.
         from contextlib import nullcontext
-        context=service.request_identity(user) if hasattr(service, 'request_identity') else nullcontext()
+        context=service.request_identity({**user,'log_channel':'teams' if is_teams else 'servicenow' if is_service else 'portal'}) if hasattr(service, 'request_identity') else nullcontext()
         with context:
             return browser_app(service, auth, port=8080, assets=assets, tickets=tickets)(proxy, start)
     return app

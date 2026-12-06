@@ -46,8 +46,8 @@ class DurableCapture:
         from threading import RLock
         self._lock=RLock()
         self.root=Path(root);self.put=put;self.run_id=run_id;self.sequence=0;self.records=[]
-        from .worker_console import ConsoleSteps
-        self.console=ConsoleSteps(run_id)
+        from .worker_console import console_for_run
+        self.console=console_for_run(run_id)
         from .run_timing import RunTiming
         self.timing=RunTiming(clock)
         self._pending_publications=[]
