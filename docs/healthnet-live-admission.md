@@ -34,4 +34,4 @@ Rollback (restore the previous main traffic, leaving staging at zero):
 az containerapp ingress traffic set --resource-group rg-dia-platform --name dia-demo-web --revision-weight dia-demo-web--inspector-b5cb9e41=100 dia-demo-web--healthnet-live-1205=0 dia-demo-web--teams-budget70=0
 ```
 
-Persistent Log Analytics collection applies to existing channel runs. This admission change does not update their pinned worker images to the newer structured-step logging image.
+Persistent Log Analytics collection applies to existing channel runs. This admission change did not update their pinned worker images; the subsequent [worker logging rollout](portal-worker-step-logs.md) does so for new channel runs.

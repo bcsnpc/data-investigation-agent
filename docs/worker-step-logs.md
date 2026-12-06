@@ -1,5 +1,7 @@
 # Persistent worker logs
 
+Update: the subsequent [channel worker rollout](portal-worker-step-logs.md) updates the portal's worker pin for new portal, Teams and ServiceNow runs. The older-pin limitation documented below describes the original job-only rollout.
+
 ## Infrastructure
 
 Owner-approved change on 5 December 2026 (America/Chicago): one workspace,
