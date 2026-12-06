@@ -43,3 +43,18 @@ Private artifacts stay in `.local/run-trace/` and are not committed:
 The step-event-format fixture joins the already-saved Log Analytics events to their matching saved capture for offline qualification only. The deployed page does not query Log Analytics or backfill historical capture seals. New executions will retain these events directly in their existing capture store.
 
 Qualification and rollout results are appended after the final tests and staged checks. No live investigations are authorized or needed for this page task.
+
+## Offline qualification results
+
+- All 32 authorized saved captures projected and rendered without model calls or estate reads. The seven-size, two-theme pass covers the latest three captures and a 46-step retained-event fixture (56 finished screenshots). The browser report records zero serious/critical axe issues.
+- `comparison/` contains 14 side-by-side reference/actual viewport comparisons. Deliberate differences: actual ticket text is longer; the mock's sample narrative is absent; recorded setup stages remain visible; missing historical timing/source is labelled rather than invented; theme control and keyboard focus are explicit. Spacing, typography, colours and stacked narrow layout follow the reference. SQL/DAX keywords are highlighted using text nodes, not interpreted HTML.
+- `content-checks.json` records ten query/result-value comparisons against each of three real captures (30 checks). Source values match; no mock values are used.
+- `performance-states.json`: 46 steps rendered in 39 ms after data load; four AI-tab transitions took 6.2–23.7 ms. Signed-out, forbidden, missing/unavailable capture and in-progress states passed.
+- Rejected/cached queries, DAX, intake-only/partial records, source anchors, tool pairing, request retries and secret/row filtering have unit coverage. The historical saved-run set supplies completed/Unresolved and ask-back cases. No historical timestamps are fabricated.
+- `screens-final/` contains the final repeated visual/accessibility checks, including AI planned/raw/code, query checks/diff/code and phone views. `all-saved-screens/` holds the 32-run pass.
+
+The previous full-suite attempt exposed a completion-marker ordering regression. The final COMPLETED capture marker now remains last; retained step events are flushed before it. Its existing sealed replay regression test passes without weakening the assertion. Repeated reservation IDs also retain each individual model request instead of replacing an earlier failed attempt.
+
+## Rollout
+
+The live revision before this task is `dia-demo-web--investigation-logs-1206`. It remains the rollback revision during staging. Final CI, immutable image digests and authenticated rollout results will be recorded in the PR after qualification; this document does not claim a deployment before those checks pass.

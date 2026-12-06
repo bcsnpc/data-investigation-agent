@@ -121,3 +121,5 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--brand);font-weight:60
 .trace-code-line.marked b{color:var(--ink)}
 
 .trace-key{margin-left:auto;color:var(--mut);font-size:12px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.trace-keyword{color:var(--brand);font-weight:600}.trace-string{color:var(--code)}

@@ -5,6 +5,11 @@ let data, selected, tab=0, filter='all';const folded=new Set();
 const tabs={ai:['What it planned','What it was sent','Raw API call','Code that ran'],query:['Code checks','Code that ran','AI query vs executed','Result'],checks:['Checks','Code that ran'],tool:['Tool call','Code that ran'],stage:['Summary','Code that ran']};
 const fmt=n=>typeof n==='number'?n.toLocaleString('en-US',{maximumFractionDigits:2}):'Not recorded';
 function pre(text){const p=node('pre',typeof text==='string'?text:'Not recorded');p.tabIndex=0;return p;}
+function queryCode(text){
+ const p=pre('');if(typeof text!=='string')return pre(text);
+ const pattern=/('(?:''|[^'])*'|\b(?:SELECT|FROM|WHERE|AND|OR|AS|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|HAVING|TOP|DISTINCT|SUM|COUNT|AVG|CAST|BETWEEN|IN|IS|NULL|EVALUATE|ROW|CALCULATE|FILTER|ALL|SUMMARIZECOLUMNS|TOPN|VAR|RETURN|DIVIDE)\b)/gi;
+ let offset=0;for(const m of text.matchAll(pattern)){p.append(document.createTextNode(text.slice(offset,m.index)),node('span',m[0],m[0].startsWith("'")?'trace-string':'trace-keyword'));offset=m.index+m[0].length;}p.append(document.createTextNode(text.slice(offset)));return p;
+}
 function detail(label,child,open=false){const d=node('details');d.open=open;d.append(node('summary',label),child);return d;}
 function fields(value,depth=0){
  if(value==null)return node('p','Not recorded','trace-note');
@@ -12,7 +17,7 @@ function fields(value,depth=0){
  if(typeof value!=='object')return node('span',data?.labels?.[value]||value);
  if(Array.isArray(value)){const list=node('div');value.forEach((v,i)=>list.append(detail('Item '+(i+1),fields(v,depth+1),value.length<4)));return list;}
  const dl=node('dl',undefined,'trace-fields');
- Object.entries(value).forEach(([k,v])=>{const dd=node('dd');if(['query','query_text','text','executed_text','sql','dax'].includes(k)&&typeof v==='string')dd.append(pre(v));else dd.append(fields(v,depth+1));dl.append(node('dt',k.replaceAll('_',' ')),dd);});return dl;
+ Object.entries(value).forEach(([k,v])=>{const dd=node('dd');if(['query','query_text','text','executed_text','sql','dax'].includes(k)&&typeof v==='string')dd.append(queryCode(v));else dd.append(fields(v,depth+1));dl.append(node('dt',k.replaceAll('_',' ')),dd);});return dl;
 }
 function rows(result){
  if(!result||!Array.isArray(result.rows))return node('p','Result rows not recorded','trace-note');
@@ -41,7 +46,7 @@ function renderPanel(){const s=data.steps.find(s=>s.id===selected);if(!s)return;
   c.append(node('p','Gate order is inferred from the recorded outcome; unknown failures remain not recorded.','trace-note'));
   (d.gates||[]).forEach((g,i)=>{const card=node('section',undefined,'trace-card');card.append(node('h3',`${i+1}. ${g.name} — ${g.status}`));if(g.reason)card.append(node('p',g.reason));c.append(card);});
  }else if(name==='AI query vs executed'){
-  c.append(node('h3','AI query'),pre(d.query?.text),node('h3','Executed query'));
+  c.append(node('h3','AI query'),queryCode(d.query?.text),node('h3','Executed query'));
   const p=pre('');(d.diff||[]).forEach(x=>{if(x.kind==='equal')p.append(document.createTextNode(x.after));else{if(x.before)p.append(node('del',x.before));if(x.after)p.append(node('ins',x.after));}});c.append(p);
  }else if(name==='Result')c.append(fields(d.metadata),rows(d.query?.result));
  else if(name==='Tool call')c.append(fields(d.call?.input),detail('Tool result',fields(parseContent(d.tool_result?.content)),true));
