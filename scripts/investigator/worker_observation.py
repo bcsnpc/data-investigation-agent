@@ -46,11 +46,11 @@ def turn(save, number, *, clock=monotonic):
                duration_seconds=max(0,clock()-started))
 
 
-def checked(save, name, call):
+def checked(save, name, call, *, role="delivery"):
     try:
         result=call()
     except BaseException as error:
-        record(save,'WORKER_CHECK',check=name,passed=False,reason=reason(error))
+        record(save,'WORKER_CHECK',check=name,role=role,passed=False,reason=reason(error))
         raise
-    record(save,'WORKER_CHECK',check=name,passed=True,reason='check_passed')
+    record(save,'WORKER_CHECK',check=name,role=role,passed=True,reason='check_passed')
     return result
