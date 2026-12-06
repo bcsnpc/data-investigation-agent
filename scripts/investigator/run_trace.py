@@ -50,7 +50,7 @@ GATES=('Shape','Ticket path, dialect and purpose','Grammar','Objects in estate g
 
 def gates(query,error_map):
  successful=query.get('status')=='SUCCEEDED'
- reasons=[query.get(k) for k in ('reason_code','error','reason','failure_class','error_type')]
+ reasons=[query.get(k) for k in ('error','reason','failure_class','error_type')]
  match=next(((reason,gate) for reason in reasons if reason for error,gate in error_map.items() if str(reason).startswith(error)),None)
  reason=match[0] if match else next((r for r in reasons if r),None)
  failure=match[1] if match else None
