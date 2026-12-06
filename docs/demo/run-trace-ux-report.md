@@ -49,7 +49,7 @@ Qualification and rollout results are appended after the final tests and staged 
 - All 32 authorized saved captures projected and rendered without model calls or estate reads. The seven-size, two-theme pass covers the latest three captures and a 46-step retained-event fixture (56 finished screenshots). The browser report records zero serious/critical axe issues.
 - `comparison/` contains 14 side-by-side reference/actual viewport comparisons. Deliberate differences: actual ticket text is longer; the mock's sample narrative is absent; recorded setup stages remain visible; missing historical timing/source is labelled rather than invented; theme control and keyboard focus are explicit. Spacing, typography, colours and stacked narrow layout follow the reference. SQL/DAX keywords are highlighted using text nodes, not interpreted HTML.
 - `content-checks.json` records ten query/result-value comparisons against each of three real captures (30 checks). Source values match; no mock values are used.
-- `performance-states.json`: 46 steps rendered in 39 ms after data load; four AI-tab transitions took 6.2â€“23.7 ms. Signed-out, forbidden, missing/unavailable capture and in-progress states passed.
+- `performance-states.json`: the initial 46-step pass rendered in 39 ms after data load; four AI-tab transitions took 6.2?23.7 ms. Signed-out, forbidden, missing/unavailable capture and in-progress states passed.
 - Rejected/cached queries, DAX, intake-only/partial records, source anchors, tool pairing, request retries and secret/row filtering have unit coverage. The historical saved-run set supplies completed/Unresolved and ask-back cases. No historical timestamps are fabricated.
 - `screens-final/` contains the final repeated visual/accessibility checks, including AI planned/raw/code, query checks/diff/code and phone views. `all-saved-screens/` holds the 32-run pass.
 
@@ -69,3 +69,29 @@ PR #453 merged after all checks passed (6,592 passed, 65 skipped; eight shards g
 Rollout review also found that the ServiceNow overlay Dockerfile still inherited an older portal base predating the deployed channel-logging change. The follow-up pins the exact pre-trace live portal digest and adds an image self-test that rejects a base without channel propagation. This is packaging only. Worker code, prompts, decisions, admission and routing are unchanged. Traffic remains on `dia-demo-web--investigation-logs-1206` while the replacement portal image qualifies.
 
 The follow-up also fixes two final display issues: filtering keeps one visible tree row keyboard-focusable, and failed steps use a red hatched failure icon even when historical timing is unavailable. The browser regression now checks keyboard entry/navigation after every filter.
+
+## Final release — 6 December 2026
+
+This section supersedes the pending rollout notes above. PRs #453 and #454 merged into `demo-kit` after their final commits passed CI, including the full repository suite and all eight shards. No changes were merged into `main`.
+
+- Portal: `dia-demo-web--run-trace-final-1206`, healthy, provisioning succeeded, 100% traffic. Immutable image: `ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:51defc4f37d11ed5e8e01513659e3e8fa008f9fff2ec7045ce426ce0babdfbf0`.
+- Worker: `ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:f6dc81edd3dc071e4d54e6d88a49dde739e078d896560015fc04e792ff14d29d`. Job identity and configuration were verified unchanged; only the template image changed. The portal deployment manifest also pins this qualified worker image.
+- Portal rollback: `dia-demo-web--investigation-logs-1206`; previous image `ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:d79d216537cc736081c78a4cd9ecd4bc2b8eadd28ca0b7eabcc935675fdf1787`.
+- Worker rollback: `ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:1dde601472b4adf1551e0f59ec0ac2d30027cac16f8b31e41de2e520c26338c4`.
+
+Both the staging URL at 0% traffic and the main URL after promotion passed authenticated allow-list/history checks, rendering of the latest three completed captures (35, 17 and 24 steps, including 3, 1 and 1 failed steps), and anonymous access denial. The main URL served the exact qualified JavaScript asset. Receipts: `.local/run-trace/staging-final-browser-checks.json`, `main-final-browser-checks.json`, and `job-deployment.json`.
+
+Open [a verified saved run](https://dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/run-trace.html?investigation=7f095d3031de40b78390158296824bfa), or use **Run trace** from an investigation. These IDs document smoke-test receipts only; they do not control application behavior.
+
+Final screenshots are in `.local/run-trace/requested-screens/`: `investigator-tab-0.png` (planned), `investigator-tab-2.png` (raw), `investigator-tab-3.png` (code), `query-tab-0.png` (checks), `query-tab-2.png` (diff), `query-tab-1.png` (code), `failed-draft-tab-0.png` and `phone.png`. The repeated seven-viewport/light-and-dark pass is in `screens-release/`; all 32 saved-capture screenshots are in `all-saved-screens-release/`. Both reports have zero serious/critical axe findings. Reference comparisons are in `comparison/`.
+
+Final performance receipt: 46 steps rendered in 25.3 ms after data load; tab changes took 6–25.6 ms. Thirty sampled query/result values matched the three source captures. The full suite reported 6,592 passed and 65 skipped; all eight shards passed.
+
+No live investigations or model calls were started: AI spend was $0. Historical captures remain unchanged; missing historical timing/channel data is shown as not recorded. New worker executions retain the existing step events and build-time source index in the capture store. No new permissions, identities or resources were created.
+
+Rollback commands (run only if needed):
+
+```powershell
+az containerapp ingress traffic set --resource-group rg-dia-platform --name dia-demo-web --revision-weight dia-demo-web--investigation-logs-1206=100
+az containerapp job update --resource-group rg-dia-platform --name job-dia-worker --image ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:1dde601472b4adf1551e0f59ec0ac2d30027cac16f8b31e41de2e520c26338c4
+```
