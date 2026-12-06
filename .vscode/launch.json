@@ -1,0 +1,197 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "justMyCode": true,
+      "python": "${workspaceFolder}/.local/llm-env/Scripts/python.exe",
+      "program": "${workspaceFolder}/scripts/dev/step_through.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "DIA_STEP_MODE": "1",
+        "DIA_LIVE_ACCESS_DISABLED": "1"
+      },
+      "name": "DIA: debug live ticket",
+      "args": [
+        "live",
+        "--estate",
+        "${input:estate}",
+        "--ticket-text",
+        "${input:ticketText}"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "justMyCode": true,
+      "python": "${workspaceFolder}/.local/llm-env/Scripts/python.exe",
+      "program": "${workspaceFolder}/scripts/dev/step_through.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "DIA_STEP_MODE": "1",
+        "DIA_LIVE_ACCESS_DISABLED": "1"
+      },
+      "name": "DIA: debug replay (no model calls)",
+      "args": [
+        "replay",
+        "--inputs",
+        ".local/demo-kit/fixes/engine-replay-inputs",
+        "--run-id",
+        "${input:runId}"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "estate",
+      "type": "pickString",
+      "description": "Normal admission permits these estates; LOCAL LIVE IS BLOCKED pending approved authentication.",
+      "options": [
+        "practice-fixture"
+      ]
+    },
+    {
+      "id": "ticketText",
+      "type": "promptString",
+      "description": "Ticket text (local live remains blocked; no submission occurs)"
+    },
+    {
+      "id": "runId",
+      "type": "pickString",
+      "description": "Saved response replay: no live model or estate calls",
+      "options": [
+        {
+          "label": "practice-fixture / 0473659fd52241879b4402364d541eca",
+          "value": "0473659fd52241879b4402364d541eca"
+        },
+        {
+          "label": "practice-fixture / 0756597c2bdd47e6bde89f36f0c8d740",
+          "value": "0756597c2bdd47e6bde89f36f0c8d740"
+        },
+        {
+          "label": "practice-fixture / 094d865e6aeb4efa821edc3096725ccc",
+          "value": "094d865e6aeb4efa821edc3096725ccc"
+        },
+        {
+          "label": "practice-fixture / 0a42e4e459d042b8a4cb813019cd7cb4",
+          "value": "0a42e4e459d042b8a4cb813019cd7cb4"
+        },
+        {
+          "label": "practice-fixture / 257aa0571cb34c2684ae147c07f274aa",
+          "value": "257aa0571cb34c2684ae147c07f274aa"
+        },
+        {
+          "label": "practice-fixture / 344e73c0caf74e9fba146096e232bf09",
+          "value": "344e73c0caf74e9fba146096e232bf09"
+        },
+        {
+          "label": "practice-fixture / 3715b041fe65461983f3a3c579ce2aa9",
+          "value": "3715b041fe65461983f3a3c579ce2aa9"
+        },
+        {
+          "label": "healthnet / 53207535926e45c4807126761eec530f",
+          "value": "53207535926e45c4807126761eec530f"
+        },
+        {
+          "label": "practice-fixture / 5572de59f3044c06aa2e782a7091b66e",
+          "value": "5572de59f3044c06aa2e782a7091b66e"
+        },
+        {
+          "label": "practice-fixture / 61349a920d75427790695f492fad9bb7",
+          "value": "61349a920d75427790695f492fad9bb7"
+        },
+        {
+          "label": "practice-fixture / 688355ae31054cc6874fad7bd8b61ac7",
+          "value": "688355ae31054cc6874fad7bd8b61ac7"
+        },
+        {
+          "label": "healthnet / 6a1497db404540938dc99f570d9d7cc7",
+          "value": "6a1497db404540938dc99f570d9d7cc7"
+        },
+        {
+          "label": "practice-fixture / 74571afd66ef4415b0f1cf1c995b6601",
+          "value": "74571afd66ef4415b0f1cf1c995b6601"
+        },
+        {
+          "label": "practice-fixture / 7d39a4d63b6142ef8ee2fdd8c1250ba0",
+          "value": "7d39a4d63b6142ef8ee2fdd8c1250ba0"
+        },
+        {
+          "label": "healthnet / 855dce2f2af84646bdd7c16978980542",
+          "value": "855dce2f2af84646bdd7c16978980542"
+        },
+        {
+          "label": "healthnet / 89c1984c72c5498dbbe4d17fb3957b98",
+          "value": "89c1984c72c5498dbbe4d17fb3957b98"
+        },
+        {
+          "label": "practice-fixture / ac6e9d0839e14482a72ced177dcca26b",
+          "value": "ac6e9d0839e14482a72ced177dcca26b"
+        },
+        {
+          "label": "practice-fixture / aec5867db750412da53a6f0ce704e979",
+          "value": "aec5867db750412da53a6f0ce704e979"
+        },
+        {
+          "label": "healthnet / bb58e60c4d854292a95b6c53eb3c18dc",
+          "value": "bb58e60c4d854292a95b6c53eb3c18dc"
+        },
+        {
+          "label": "practice-fixture / bd214970ed6f4d1da6218eab79b14fad",
+          "value": "bd214970ed6f4d1da6218eab79b14fad"
+        },
+        {
+          "label": "practice-fixture / bed7c2fcfabd4fcd879fc4dcfcac2188",
+          "value": "bed7c2fcfabd4fcd879fc4dcfcac2188"
+        },
+        {
+          "label": "healthnet / bf062b941f374bdd851763925dee264f",
+          "value": "bf062b941f374bdd851763925dee264f"
+        },
+        {
+          "label": "practice-fixture / bf903ffce11b4680ac95dc71da1a25b0",
+          "value": "bf903ffce11b4680ac95dc71da1a25b0"
+        },
+        {
+          "label": "healthnet / c525cdcebec542bf93edf9ed4c71a01e",
+          "value": "c525cdcebec542bf93edf9ed4c71a01e"
+        },
+        {
+          "label": "practice-fixture / cabfdf0da3c6416ca8b73a108348687c",
+          "value": "cabfdf0da3c6416ca8b73a108348687c"
+        },
+        {
+          "label": "practice-fixture / d14010eae41641179bcdc9ace57e09ce",
+          "value": "d14010eae41641179bcdc9ace57e09ce"
+        },
+        {
+          "label": "healthnet / d91903b16ac44785b77efb0b2c8621cb",
+          "value": "d91903b16ac44785b77efb0b2c8621cb"
+        },
+        {
+          "label": "practice-fixture / da673a83194f44ce8f154dba9d4b476a",
+          "value": "da673a83194f44ce8f154dba9d4b476a"
+        },
+        {
+          "label": "healthnet / e0b8a51e3c5a43babb6700e97dabc9e0",
+          "value": "e0b8a51e3c5a43babb6700e97dabc9e0"
+        },
+        {
+          "label": "practice-fixture / e43d3c5fe77e423bb3f63f00738e6549",
+          "value": "e43d3c5fe77e423bb3f63f00738e6549"
+        },
+        {
+          "label": "practice-fixture / f87c05123d5544c88bc50e240e61ae6b",
+          "value": "f87c05123d5544c88bc50e240e61ae6b"
+        },
+        {
+          "label": "practice-fixture / fb7b88419b044d02b18a081cc30417df",
+          "value": "fb7b88419b044d02b18a081cc30417df"
+        }
+      ]
+    }
+  ]
+}
