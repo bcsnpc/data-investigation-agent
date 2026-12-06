@@ -32,7 +32,7 @@ class ReservationRetryTests(unittest.TestCase):
                 rate=RateCard(model='synthetic',input_rate=1,output_rate=1,
                     source='https://example.test',observed_at='2026-11-01')
                 budget=TicketBudget(state,case_id='one',owner='owner',rate=rate,
-                                    provider='openai',actual_usage_limit=3000000)
+                                    provider='openai',actual_usage_limit=3000000,clock=lambda:1793491200)
                 account=ensure_account(state,'openai',budget.clock())
                 transaction=state.transaction;failed=[]
                 @contextmanager

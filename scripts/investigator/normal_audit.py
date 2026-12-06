@@ -27,6 +27,8 @@ class AuditContext:
     def record(self,kind,value):
         with self._lock:
             raw=bytes_of(value);_safe(raw)
+            console=getattr(self.parent,'console',None)
+            if console is not None:console.observe(kind,value)
             identity='audit:'+self.run_id+':'+str(len(self.rows)+1)
             entry={'id':identity,'kind':kind,'sha256':hashlib.sha256(raw).hexdigest(),'value':json.loads(raw)}
             encoded=bytes_of(entry);_safe(encoded)
@@ -46,7 +48,11 @@ class AuditContext:
         started=time.monotonic();self.record('step-start',{'name':name})
         try:value=call()
         except BaseException:
-            self.timings.append({'phase':name,'wall_seconds':max(0,time.monotonic()-started),'status':'FAILED'});raise
+            elapsed=max(0,time.monotonic()-started)
+            self.timings.append({'phase':name,'wall_seconds':elapsed,'status':'FAILED'})
+            try:self.record('step-result',{'name':name,'wall_seconds':elapsed,'status':'FAILED'})
+            except Exception:pass
+            raise
         else:
             elapsed=max(0,time.monotonic()-started);self.timings.append({'phase':name,'wall_seconds':elapsed,'status':'COMPLETED'})
             self.record('step-result',{'name':name,'wall_seconds':elapsed});return value

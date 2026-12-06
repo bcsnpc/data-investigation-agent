@@ -1,94 +1,31 @@
-# Investigator demo: ticket to evidence to defect draft
+# DIA demo portal
 
-For a business audience, use the [business-user demo](business-user-demo.md):
-Orders -> report screenshot -> plain-language question -> investigation -> result.
-The operator review flow below remains available for a technical audience.
-
-## What this demonstration proves
-
-This is a repeatable, isolated demonstration of the existing investigator review
-UI, ticket API, approval, worker, record comparison, local cause verification and
-defect-draft preparation. The scenario subtracts a refund twice in Gold.
-It uses three coherent fixture orders and the shared Gold transformation logic.
-It does not modify the live 100,000-order SQL/Fabric estate.
-
-The lab planner uses a fixed USD / Net Cash / all-orders scope, not an LLM.
-Narrative text does not change that scope. The UI identifies this explicitly.
-The verified cause is local replay evidence, not a production root-cause claim.
-
-## Start a fresh presentation
-
-In PowerShell, from the existing configured project environment:
+Start from C:\temp\dia-r26-build on demo-kit:
 
 ```powershell
-Set-Location D:\data_investigation_agent
-$demoFolder = '.local/demo-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python scripts/demo.py prepare --folder $demoFolder
-python scripts/demo.py inject --folder $demoFolder
-$env:INVESTIGATOR_API_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-Set-Clipboard -Value $env:INVESTIGATOR_API_TOKEN
-python scripts/demo.py serve --folder $demoFolder --port 8772
+.local\llm-env\Scripts\python.exe scripts\demo_kit.py --manifest .local\demo-kit\manifest.json --port 8788
 ```
 
-Open http://127.0.0.1:8772 and paste the token into Connect. Keep PowerShell
-running. If port 8772 is occupied, stop the earlier demo or select another port.
-Injection reports NOT_READY because the fixture intentionally differs from its
-baseline. This is expected. No cloud credentials are required for the lab.
+Open http://127.0.0.1:8788/ in Edge at 1366x768 or larger. The local manifest pins the qualified image by digest; it is not selected by the browser. The authenticated local API principal is shown as the caller; no user is impersonated when DIA reads the estates.
 
-## Eight-minute presentation
+Use Details and Submit; Summary and Screenshot are optional. Use an example cycles through the saved examples and only fills the fields. The qualified examples retain their existing server-side admitted intake and screenshot attachment where applicable. A new free-text Practice question uses the configured default estate; HealthNet still admits only the already-graded examples. A grounded question pauses the same issue; a reply or the recorded 30-minute assumption continues it. Budget and read-only stops remain enforced.
 
-1. **Context (one minute).** Explain that the live estate has 100,000 related
-   orders, SQL ingestion, Fabric layers, a semantic model and reports. You may
-   show the existing [orders portal](https://orderops-portal-9696025.azurewebsites.net)
-   and [Fabric workspace](https://app.powerbi.com/groups/09cea7db-63ec-41f0-9cf0-872a6dc5c61d/list).
-   These require their existing logins and are optional context; their current
-   availability is not part of the isolated rehearsal acceptance.
-2. **State the boundary.** Say: "I will now reproduce a controlled defect in an
-   isolated dataset so we can demonstrate evidence and approval safely."
-3. **Submit (one minute).** Expand Start a new investigation. Title: `Net cash
-   is USD 99 too low`. Report: `Lab Net Cash`. Leave page and order blank.
-   Description: `Compare Silver and Gold net cash in USD and explain affected
-   orders.` Click Submit ticket, then Generate draft.
-4. **Review (one minute).** Open the draft. Verify Net Cash, USD, all orders.
-   Check the confirmation box and click Approve and queue. The UI opens the
-   approved child ticket. Refresh status after a few seconds if needed.
-5. **Evidence (two minutes).** Show COMPLETED / TECHNICAL_DEFECT. Silver total
-   is 154.0000; Gold is 55.0000; difference is -99.0000 USD. ORD-000001 is
-   affected. The local replay verifies that the refund was subtracted twice.
-   Explain that a mismatch alone would not prove a cause; replay supplies the
-   additional evidence for this supported scenario.
-6. **Draft (one minute).** Click Prepare routing review. Show the proposed
-   defect, affected order, impact and simulated Demo Data Team owner. Leave it
-   awaiting review. No GitHub issue or email is sent by this demo.
-7. **Close (one minute).** State the remaining production gaps from
-   [demo-pending.md](demo-pending.md). Do not present the fixed lab planner as
-   autonomous LLM reasoning or this local replay as live Power BI verification.
+Open a saved issue using http://127.0.0.1:8788/# followed by its API case ID. For a labelled replay, open http://127.0.0.1:8788/#replay, choose an example and start. Replay makes no live estate/model calls. The original raw replay result is unchanged; hash-pinned presentation metadata supplies its scanned lineage and native definitions.
 
-## Reset and repeat
+Investigations reopens the retained issue rather than starting a new one. Reloading or reopening the portal preserves the last case reference. The breadcrumb opens the browser-local investigations list. Only New investigation opens a blank composer. After updating the frontend, use Ctrl+Shift+R once. A stopped issue remains Interrupted; it is not silently submitted again.
 
-Press Ctrl+C in the server PowerShell, then:
+Report choices highlight immediately and show Sending your answer while the reply is in flight. Duplicate clicks are ignored. If the reply is refused, the reason stays beside the question and the controls re-enable; do not create another ticket to refresh an active one. The existing one-run budget guard still applies. See demo-ui-navigation-fix.md for the owner stop and the navigation/reply race regression tests.
 
-```powershell
-python scripts/demo.py reset --folder $demoFolder
-Remove-Item Env:INVESTIGATOR_API_TOKEN
-Set-Clipboard -Value ''
-```
+Click the blue SQL, DAX or definition tags to inspect captured text, object, duration, rows or error. For developers contains the observed path, code excerpts, proof, limitations and run details. Copy handoff includes the recorded queries. Missing data is omitted; unknown relationships are labelled not traced. HealthNet's shared physical warehouse is one Silver / Gold node, not two claimed reads. A Report value labelled recreated via model is a measure recreation, not a screenshot read.
 
-Reset must return READY. Saved tickets, findings and drafts remain available in
-the folder for review. Use a fresh timestamped folder for the next presentation.
-The server processes one approved investigation per session; it stops processing
-after that job or after 15 minutes. Restart for another session.
+The demo cap is unchanged: stop new live admissions at $35, with the existing $8 cash protection and shared dollar/physical ledgers. Every live ticket has a durable intent, execution ID and measured cost; never resubmit just because a browser closed. Reopen the existing case and reconcile its execution first. SQL inactivity auto-pause is normal; a read wakes it. Error 42119 or any paid-continuation prompt stops live admissions. Never enable paid SQL.
 
-## Automated rehearsal / fallback evidence
+Only stop/restart the API after the active run completes and native/admissions.json is empty. Captures stay in Blob and the private demo-kit folder. The shell launcher dia-demo.ps1 uses the same submit/status/result API and existing runner; no separate engine path is introduced.
 
-```powershell
-$rehearsalFolder = '.local/rehearsal-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-python scripts/demo.py rehearse --folder $rehearsalFolder
-Get-Content "$rehearsalFolder/rehearsal.json"
-```
+Use **dia-demo-2026-12d**, pinned in the local manifest to `ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a38bbe90efc6a0f07a462122017613e1897a17429ab4455b8867486bb1a9bebc` (source 973bbf53; full suite and eight shards passed). The five v4 UI rehearsals completed on that digest. The unchanged fallback is `ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55`. See demo-ui-v4.md for results and Part D limitations. Fallback dia-demo-2026-12 remains tagged and untouched. If a qualified ticket regresses, restore that pinned fallback in the local manifest before restarting the API. Frozen R27/HealthNet images and their controls are not changed by this demo.
 
-This drives the real review API and worker in-process, checks the classification
-and impact, prepares the draft and resets even on failure. PASSED is printed
-only after the complete path succeeds. The saved JSON includes ticket, plan,
-investigation, draft and reset evidence. Existing folders are never overwritten.
-It is a fallback evidence record, not a substitute for the browser presentation.
+The v5 display is qualified: 39 saved replay records, 6,316 full-suite tests, all eight image shards, and two live UI checks (Coastal and unfiltered quantity) matched their earlier Deviation verdicts. See demo-ui-v5.md and demo-ui-v5-results.json. Use Activity, Evidence and For developers tabs; report selection needs explicit Send. Screenshot evidence is in .local/demo-kit/ui-screens-v5/. The frontend changed only; keep the existing 12d worker and pinned fallback.
+
+### Full lineage drawer
+
+Above the Answer number trail, choose **View full lineage**, or click a trail box to jump to its layer. The right-side drawer lists the captured path and expandable SQL/DAX/results. Close it with **×** or **Esc**; the answer remains visible without dimming. The full graph is no longer in For developers. Missing native links are explicitly marked **not traced**. Screenshots: `.local/demo-kit/ui-screens-v5/drawer/coastal.png` and `8765.png`.

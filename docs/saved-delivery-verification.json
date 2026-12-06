@@ -1,0 +1,50 @@
+{
+  "source_commit": "04ce3aca3d67aa5696ca190dd6214bdee6858bdc",
+  "workflow": "https://github.com/bcsnpc/data-investigation-agent/actions/runs/47268939493",
+  "conclusion": "success",
+  "passed": 6517,
+  "skipped": 64,
+  "failures": 0,
+  "errors": 0,
+  "shards": [
+    {
+      "name": "offline-shards (2)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (3)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (0)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (1)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (5)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (4)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (6)",
+      "conclusion": "success"
+    },
+    {
+      "name": "offline-shards (7)",
+      "conclusion": "success"
+    }
+  ],
+  "focused_passed": 118,
+  "focused_subtests": 35,
+  "saved_outcomes_unchanged": 38,
+  "new_model_calls": 0,
+  "new_live_runs": 0,
+  "estate_reads": 0,
+  "deployed": false
+}

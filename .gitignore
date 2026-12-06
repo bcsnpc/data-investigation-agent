@@ -7,3 +7,8 @@ __pycache__/
 node_modules/
 dist/
 *.zip
+
+# Local demo captures can contain private synthetic estate evidence.
+demo/recording/*.mp4
+demo/recording/*.mkv
+demo/recording/*.webm

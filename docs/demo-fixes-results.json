@@ -1,0 +1,749 @@
+{
+  "source": "ae0e625bc552e7b95d71c0eba3368acf95399674",
+  "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+  "qualified": {
+    "status": "SUCCESS",
+    "workflow": 46767669297,
+    "source": "ae0e625bc552e7b95d71c0eba3368acf95399674",
+    "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+    "tag": "dia-demo-2026-12b",
+    "full": {
+      "tests": 6355,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 54,
+      "passed": 6301
+    },
+    "shards": 8,
+    "fallback_digest": "sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+    "fallback_unchanged": true
+  },
+  "runs": [
+    {
+      "ticket": "filtered-comparison",
+      "before": {
+        "case": "599f82df96c84639bda95e7c117b7f01",
+        "verdict": "Unresolved",
+        "seconds": 399.99,
+        "cost": 1304690
+      },
+      "after": {
+        "case_id": "a352bf53e32a4f4885223be58369f6d3",
+        "verdict": "Deviation",
+        "api_elapsed_seconds": 384.8,
+        "ui_wall_seconds": 394.28,
+        "engine_seconds": 277.599551065,
+        "cost_microdollars": 974199,
+        "queries": 9,
+        "model_calls": 5
+      },
+      "expected_verdict": "Deviation",
+      "match": true,
+      "capture_seal": "14e359b41c4faa3d0ee7eaf54c6cd9e37816f52fa521a6946eaf6d2075b99a21",
+      "execution_name": "job-dia-worker-b8p8oag",
+      "execution_status": "Succeeded",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+      "physical_requests": 35,
+      "delivery_repairs": 0,
+      "delivery_evaluations": [
+        {
+          "mode": "SLIM_QUESTION_ONLY",
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ],
+          "checks": {
+            "claims": {
+              "failure_kind": "unsupported_claim",
+              "passed": false,
+              "reason": "No cited evidence shows the claim that the Activity table reads gold dbo.movement_values in Direct Lake mode; there is no model partition or source definition. The 'undecided' claim that the last refresh succeeded on 2026-10-07 with the schedule disabled also has no cited refresh-history or schedule evidence. Other claims match the cited results.",
+              "severity": "hard"
+            },
+            "question": {
+              "passed": true,
+              "reason": "The ticket asks where the extra 239 units came from. The direct answer assigns all 239 to product 7, which is duplicated in gold movement_values by its two rate versions. It names the North, receipts, 10\u201314 Sep 2026 scope and compares it with the stock app's 1,420. This is the requested sum-of-units question for this card."
+            },
+            "support": {
+              "passed": true,
+              "reason": "The notebook left-joins movements to product_rates on product_id only. The rate lookup shows 2 rows for product 7. The contribution analysis puts all 239 in product 7 (478 in gold vs 239 in silver), with every other product equal. The model's DAX result of 1659 matches gold, and source, bronze and silver each return 1420. Together these support the transformation-logic verdict and the named cause."
+            },
+            "target": {
+              "passed": true,
+              "reason": "The user-confirmed report is kept. The cited page.json is 'Inventory Health'. The card visual titled 'Movement Units' projects Activity.Handled Quantity, the only measure candidate. The DAX recreation keeps the stated North, RECEIPT and 2026-09-10..14 filters with all products. No explicit choice was overridden."
+            }
+          }
+        }
+      ],
+      "ai_step_costs": [
+        {
+          "actual_microdollars": 270649,
+          "cache_read_ratio": 0.0,
+          "cached_input_tokens": 0,
+          "calls": 1,
+          "calls_detail": [
+            {
+              "actual_microdollars": 270649,
+              "usage": {
+                "cache_write_tokens": 37677,
+                "cached_input_tokens": 0,
+                "input_tokens": 51928,
+                "output_tokens": 1263
+              }
+            }
+          ],
+          "input_tokens": 51928,
+          "mean_microdollars_per_call": 270649.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "EVALUATOR"
+        },
+        {
+          "actual_microdollars": 153782,
+          "cache_read_ratio": 0.0,
+          "cached_input_tokens": 0,
+          "calls": 1,
+          "calls_detail": [
+            {
+              "actual_microdollars": 153782,
+              "usage": {
+                "cache_write_tokens": 15198,
+                "cached_input_tokens": 0,
+                "input_tokens": 27566,
+                "output_tokens": 1416
+              }
+            }
+          ],
+          "input_tokens": 27566,
+          "mean_microdollars_per_call": 153782.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "INTAKE"
+        },
+        {
+          "actual_microdollars": 549768,
+          "cache_read_ratio": 0.482437823125333,
+          "cached_input_tokens": 100500,
+          "calls": 4,
+          "calls_detail": [
+            {
+              "actual_microdollars": 177992,
+              "usage": {
+                "cache_write_tokens": 33500,
+                "cached_input_tokens": 0,
+                "input_tokens": 34808,
+                "output_tokens": 263
+              }
+            },
+            {
+              "actual_microdollars": 107768,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 33500,
+                "input_tokens": 53557,
+                "output_tokens": 1042
+              }
+            },
+            {
+              "actual_microdollars": 122228,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 33500,
+                "input_tokens": 58512,
+                "output_tokens": 774
+              }
+            },
+            {
+              "actual_microdollars": 141780,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 33500,
+                "input_tokens": 61440,
+                "output_tokens": 1166
+              }
+            }
+          ],
+          "input_tokens": 208317,
+          "mean_microdollars_per_call": 137442.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "ticket": "form-v2-fixture-quantity-v1",
+      "before": {
+        "case": "094d865e6aeb4efa821edc3096725ccc",
+        "verdict": "Deviation",
+        "seconds": 323.29,
+        "cost": 786644
+      },
+      "after": {
+        "case_id": "f6d6fb92411142d09ca2dbb4ea0feb1c",
+        "verdict": "Deviation",
+        "api_elapsed_seconds": 200.16,
+        "ui_wall_seconds": 205.31,
+        "engine_seconds": 139.46557349200003,
+        "cost_microdollars": 639178,
+        "queries": 8,
+        "model_calls": 4
+      },
+      "expected_verdict": "Deviation",
+      "match": true,
+      "capture_seal": "990c5093fe58b74129a83e18036cfebfc9d67c4b825884f4d3ef902f9be6482e",
+      "execution_name": "job-dia-worker-c6wdd6f",
+      "execution_status": "Succeeded",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+      "physical_requests": 31,
+      "delivery_repairs": 0,
+      "delivery_evaluations": [
+        {
+          "mode": "SLIM_QUESTION_ONLY",
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ],
+          "checks": {
+            "claims": {
+              "failure_kind": "unsupported_claim",
+              "passed": false,
+              "reason": "The cited evidence does not show the model refresh facts: the 2026-10-07 refresh success, the disabled schedule and the unreadable automatic-updates setting. No partition or model definition is cited for the claim that the Activity table is a Direct Lake partition on movement_values. The link is inferred only from both totals being 8765.",
+              "severity": "hard"
+            },
+            "question": {
+              "passed": true,
+              "reason": "The answer addresses the exact ticket question: why the Movement Units card's Handled Quantity shows 8765 while the ordersops source sums to 7661. It explains the 1104-unit gap using the same report, the same measure and the same sum-of-units comparison."
+            },
+            "support": {
+              "passed": true,
+              "reason": "Cited results support the verdict. Source, bronze and silver each total 7661. Gold movement_values totals 8765, and the model returns 8765 over 406 rows. Silver product_rates has 2 rows for product 7. Contribution analysis shows all 1104 of the gap is product 7 (1104 to 2208). The retained notebook shows the left join on product_id only."
+            },
+            "target": {
+              "passed": true,
+              "reason": "The explicit target is preserved. The cited visual.json is the 'Movement Units' card, and it projects only Activity.Handled Quantity, which matches the ticket's single measure candidate. The figure compared is the user's exact 8765 against the ordersops source 7661. No other visual or measure is substituted."
+            }
+          }
+        }
+      ],
+      "ai_step_costs": [
+        {
+          "actual_microdollars": 249677,
+          "cache_read_ratio": 0.0,
+          "cached_input_tokens": 0,
+          "calls": 1,
+          "calls_detail": [
+            {
+              "actual_microdollars": 249677,
+              "usage": {
+                "cache_write_tokens": 36593,
+                "cached_input_tokens": 0,
+                "input_tokens": 47296,
+                "output_tokens": 1195
+              }
+            }
+          ],
+          "input_tokens": 47296,
+          "mean_microdollars_per_call": 249677.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "EVALUATOR"
+        },
+        {
+          "actual_microdollars": 389501,
+          "cache_read_ratio": 0.4928851883823898,
+          "cached_input_tokens": 70800,
+          "calls": 3,
+          "calls_detail": [
+            {
+              "actual_microdollars": 161225,
+              "usage": {
+                "cache_write_tokens": 29064,
+                "cached_input_tokens": 4224,
+                "input_tokens": 34593,
+                "output_tokens": 492
+              }
+            },
+            {
+              "actual_microdollars": 102762,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 33288,
+                "input_tokens": 52524,
+                "output_tokens": 958
+              }
+            },
+            {
+              "actual_microdollars": 125514,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 33288,
+                "input_tokens": 56527,
+                "output_tokens": 1295
+              }
+            }
+          ],
+          "input_tokens": 143644,
+          "mean_microdollars_per_call": 129833.66666666667,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "ticket": "form-v2-record-absent-everywhere-v1",
+      "before": {
+        "case": "61349a920d75427790695f492fad9bb7",
+        "verdict": "As designed",
+        "seconds": 306.47,
+        "cost": 613116
+      },
+      "after": {
+        "case_id": "7baf6bfdfb4140138cd574c9534f670c",
+        "verdict": "As designed",
+        "api_elapsed_seconds": 296.65,
+        "ui_wall_seconds": 302.57,
+        "engine_seconds": 237.83611163800003,
+        "cost_microdollars": 925542,
+        "queries": 8,
+        "model_calls": 8
+      },
+      "expected_verdict": "As designed",
+      "match": true,
+      "capture_seal": "f17c9e4394454dc6d88c240e3d7655c2606428bf4d69954170e06d59dc42bd7e",
+      "execution_name": "job-dia-worker-xp2o00n",
+      "execution_status": "Succeeded",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+      "physical_requests": 38,
+      "delivery_repairs": 1,
+      "delivery_evaluations": [
+        {
+          "mode": "SLIM_QUESTION_ONLY",
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ],
+          "checks": {
+            "claims": {
+              "failure_kind": "unsupported_claim",
+              "passed": false,
+              "reason": "No cited evidence supports these claims: the Direct Lake mode, the model.bim binding of Movements to dbo.stock_movements_round_two_20261003, the pipeline name round_two_application_load_audited_20261003, or that the copy job runs inside it. The job-run node is an unlabelled hash, and nothing links it to the cited copyjob or to the bronze lakehouse. The run listing is also incomplete (listing_complete=false), so the 'latest run' claim is unverified.",
+              "severity": "hard"
+            },
+            "question": {
+              "passed": true,
+              "reason": "The ticket asks why record movement900099 is missing from the Movement Units visual. The direct answer addresses that exact question and gives a reason: the record is absent from the source, so it is also absent from bronze and the model. It does not drift to a sum-versus-count question or a different report."
+            },
+            "support": {
+              "passed": true,
+              "reason": "record_trace shows 0 rows for 900099 in source, bronze and model. The FOR SYSTEM_TIME ALL queries return 0 rows for 900099 and 0 rows for IDs 900000\u2013900200. The copy job has no filter and overwrites the destination. Together these support current source absence as the cause. Retention starts 2026-10-23, after the 2026-09-12 date, so an earlier source presence cannot be ruled out. The draft says this in undecided."
+            },
+            "target": {
+              "passed": true,
+              "reason": "Movement Units is the ticket's only measure candidate, and the cited card projects exactly that measure. The ticket's hashed visual ID cannot be matched to visual 25189fcc5fe05539b3b6, but the draft does not override any explicit choice. Reading 'movement900099' as movement_id 900099 is an inference, and the draft states it in undecided."
+            }
+          }
+        }
+      ],
+      "ai_step_costs": [
+        {
+          "actual_microdollars": 330340,
+          "cache_read_ratio": 0.0,
+          "cached_input_tokens": 0,
+          "calls": 2,
+          "calls_detail": [
+            {
+              "actual_microdollars": 166440,
+              "usage": {
+                "cache_write_tokens": 1300,
+                "cached_input_tokens": 0,
+                "input_tokens": 28875,
+                "output_tokens": 2482
+              }
+            },
+            {
+              "actual_microdollars": 163900,
+              "usage": {
+                "cache_write_tokens": 8272,
+                "cached_input_tokens": 0,
+                "input_tokens": 28947,
+                "output_tokens": 1992
+              }
+            }
+          ],
+          "input_tokens": 57822,
+          "mean_microdollars_per_call": 165170.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "EVALUATOR"
+        },
+        {
+          "actual_microdollars": 595202,
+          "cache_read_ratio": 0.6480204107353928,
+          "cached_input_tokens": 190240,
+          "calls": 6,
+          "calls_detail": [
+            {
+              "actual_microdollars": 207528,
+              "usage": {
+                "cache_write_tokens": 38048,
+                "cached_input_tokens": 0,
+                "input_tokens": 39495,
+                "output_tokens": 575
+              }
+            },
+            {
+              "actual_microdollars": 47810,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 38048,
+                "input_tokens": 45443,
+                "output_tokens": 531
+              }
+            },
+            {
+              "actual_microdollars": 59374,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 38048,
+                "input_tokens": 48154,
+                "output_tokens": 567
+              }
+            },
+            {
+              "actual_microdollars": 67454,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 38048,
+                "input_tokens": 51739,
+                "output_tokens": 254
+              }
+            },
+            {
+              "actual_microdollars": 106830,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 38048,
+                "input_tokens": 53223,
+                "output_tokens": 1926
+              }
+            },
+            {
+              "actual_microdollars": 106206,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 38048,
+                "input_tokens": 55517,
+                "output_tokens": 1436
+              }
+            }
+          ],
+          "input_tokens": 293571,
+          "mean_microdollars_per_call": 99200.33333333333,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "ticket": "form-v2-screenshot-record-01-v1",
+      "before": {
+        "case": "7d39a4d63b6142ef8ee2fdd8c1250ba0",
+        "verdict": "As designed",
+        "seconds": 324.15,
+        "cost": 630285
+      },
+      "after": {
+        "case_id": "b540700d68df4e6a8ec49853ad649fe9",
+        "verdict": "As designed",
+        "api_elapsed_seconds": 193.85,
+        "ui_wall_seconds": 198.52,
+        "engine_seconds": 138.80944146499996,
+        "cost_microdollars": 410375,
+        "queries": 3,
+        "model_calls": 3
+      },
+      "expected_verdict": "As designed",
+      "match": true,
+      "capture_seal": "a6cc9a1bb367c1186e3cb1bb0e39062531744bd4940d6cfd9217b1e0480733b1",
+      "execution_name": "job-dia-worker-j85p3ma",
+      "execution_status": "Succeeded",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+      "physical_requests": 24,
+      "delivery_repairs": 0,
+      "delivery_evaluations": [
+        {
+          "mode": "SLIM_QUESTION_ONLY",
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ],
+          "checks": {
+            "claims": {
+              "failure_kind": "unsupported_claim",
+              "passed": false,
+              "reason": "No cited evidence supports the undecided item about pipeline run history (failures on 2026-11-26, a successful latest run on 2026-12-01) or the claim that those runs did not affect this record. The draft admits this came from triage and was not re-read. No run-history evidence is cited. The other claims (the record's values, the column mappings, the model definition) are supported.",
+              "severity": "hard"
+            },
+            "question": {
+              "passed": true,
+              "reason": "The ticket asks how units=17 is derived for the warehouse_id=1, product_id=4 row and asks for a trace to the source. The draft answers that exact question: 17 is the stored units value of movement_id 2. It traces the value from the visual to the model, the Copy Job and the ordersops source, and explains why no aggregation applies."
+            },
+            "support": {
+              "passed": true,
+              "reason": "The visual definition shows units as a raw column with no measure, and the model sets units to summarizeBy none. The Copy Job maps units to units without transformation. All three reads (DAX, lakehouse SQL, ordersops SQL) return the same 15 rows. Their 15 units values are all different, and only movement_id 2 has units=17, so the 17 row can come from only one record."
+            },
+            "target": {
+              "passed": true,
+              "reason": "The user's choices are kept: the warehouse_id=1 and product_id=4 filters, the exact figure 17 and the ordersops source. The cited visual is titled 'Movement records' and its fields (warehouse_id, product_id, units) match the screenshot. The ticket's report, page and visual are hashed IDs and are not directly matched to the visual path in the evidence, but nothing contradicts the match."
+            }
+          }
+        }
+      ],
+      "ai_step_costs": [
+        {
+          "actual_microdollars": 114185,
+          "cache_read_ratio": 0.0,
+          "cached_input_tokens": 0,
+          "calls": 1,
+          "calls_detail": [
+            {
+              "actual_microdollars": 114185,
+              "usage": {
+                "cache_write_tokens": 9241,
+                "cached_input_tokens": 0,
+                "input_tokens": 18071,
+                "output_tokens": 1633
+              }
+            }
+          ],
+          "input_tokens": 18071,
+          "mean_microdollars_per_call": 114185.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "EVALUATOR"
+        },
+        {
+          "actual_microdollars": 296190,
+          "cache_read_ratio": 0.4374759099168548,
+          "cached_input_tokens": 39725,
+          "calls": 2,
+          "calls_detail": [
+            {
+              "actual_microdollars": 219297,
+              "usage": {
+                "cache_write_tokens": 39725,
+                "cached_input_tokens": 0,
+                "input_tokens": 41083,
+                "output_tokens": 762
+              }
+            },
+            {
+              "actual_microdollars": 76893,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 39725,
+                "input_tokens": 49722,
+                "output_tokens": 1448
+              }
+            }
+          ],
+          "input_tokens": 90805,
+          "mean_microdollars_per_call": 148095.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "ticket": "HN-011",
+      "before": {
+        "case": "d91903b16ac44785b77efb0b2c8621cb",
+        "verdict": "As designed",
+        "seconds": 410.74,
+        "cost": 486394
+      },
+      "after": {
+        "case_id": "bff2a986b4484ff09f0715ab98ddfd0c",
+        "verdict": "As designed",
+        "api_elapsed_seconds": 384.26,
+        "ui_wall_seconds": 390.77,
+        "engine_seconds": 336.6517079329999,
+        "cost_microdollars": 613227,
+        "queries": 7,
+        "model_calls": 6
+      },
+      "expected_verdict": "As designed",
+      "match": true,
+      "capture_seal": "683fb4685101a873d44b3fbe36f77a612b4e37f7ce4634b250ce8d76d6859edf",
+      "execution_name": "job-dia-worker-bpk88oy",
+      "execution_status": "Succeeded",
+      "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+      "physical_requests": 39,
+      "delivery_repairs": 0,
+      "delivery_evaluations": [
+        {
+          "mode": "SLIM_QUESTION_ONLY",
+          "approved": false,
+          "blocking_failures": [],
+          "advisory_failures": [
+            "claims"
+          ],
+          "checks": {
+            "claims": {
+              "failure_kind": "unsupported_claim",
+              "passed": false,
+              "reason": "No cited evidence contains the user's cash export, yet the direct answer says the export's 'three entries are three different payments'. That equates them to payments 113/114/115, and the undecided section admits the export was never seen. The name 'HealthNet Revenue model' also has no support: the cited model evidence gives only GUID asset IDs.",
+              "severity": "hard"
+            },
+            "question": {
+              "passed": true,
+              "reason": "The ticket asks whether HealthNet duplicated account HNA-000000113 in Collections. The direct answer says no and explains why: the account has one row, and the three entries are distinct payments (INSURANCE, REVERSAL, REPOST) that Collections nets to 1939.26."
+            },
+            "support": {
+              "passed": true,
+              "reason": "app.account and raw_billing_account each return one row with id 113. app.payment, raw_billing_payment, mart_payment and the model each return the same three payment IDs (113/114/115) and amounts. The DAX result shows 3 rows and Collections 1939.26, which matches 193926 cents net. The matching row counts across layers support no row multiplication and the AS DESIGNED verdict."
+            },
+            "target": {
+              "passed": true,
+              "reason": "The draft keeps the explicit measure, Collections, which is the only candidate, and the account HNA-000000113. app.account and raw_billing_account each return exactly one row mapping that account number to internal ID 113. No explicit choice is overridden."
+            }
+          }
+        }
+      ],
+      "ai_step_costs": [
+        {
+          "actual_microdollars": 100870,
+          "cache_read_ratio": 0.0,
+          "cached_input_tokens": 0,
+          "calls": 1,
+          "calls_detail": [
+            {
+              "actual_microdollars": 100870,
+              "usage": {
+                "cache_write_tokens": 3606,
+                "cached_input_tokens": 0,
+                "input_tokens": 16081,
+                "output_tokens": 1647
+              }
+            }
+          ],
+          "input_tokens": 16081,
+          "mean_microdollars_per_call": 100870.0,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "EVALUATOR"
+        },
+        {
+          "actual_microdollars": 512357,
+          "cache_read_ratio": 0.6558501746852892,
+          "cached_input_tokens": 165572,
+          "calls": 5,
+          "calls_detail": [
+            {
+              "actual_microdollars": 226045,
+              "usage": {
+                "cache_write_tokens": 41393,
+                "cached_input_tokens": 0,
+                "input_tokens": 43323,
+                "output_tokens": 568
+              }
+            },
+            {
+              "actual_microdollars": 49331,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 41393,
+                "input_tokens": 47051,
+                "output_tokens": 921
+              }
+            },
+            {
+              "actual_microdollars": 58767,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 41393,
+                "input_tokens": 52790,
+                "output_tokens": 245
+              }
+            },
+            {
+              "actual_microdollars": 85551,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 41393,
+                "input_tokens": 53756,
+                "output_tokens": 1391
+              }
+            },
+            {
+              "actual_microdollars": 92663,
+              "usage": {
+                "cache_write_tokens": 0,
+                "cached_input_tokens": 41393,
+                "input_tokens": 55534,
+                "output_tokens": 1391
+              }
+            }
+          ],
+          "input_tokens": 252454,
+          "mean_microdollars_per_call": 102471.4,
+          "model": "claude-opus-5-5",
+          "provider": "anthropic",
+          "step": "INVESTIGATOR"
+        }
+      ]
+    }
+  ],
+  "new_cost_microdollars": 3562521,
+  "round_spend_microdollars": 20114762,
+  "round_stop_microdollars": 35000000,
+  "protected_cash_microdollars": 8000000,
+  "open_host_reservations": 0,
+  "fallback_unchanged": true,
+  "azure_readback": [
+    {
+      "execution": "job-dia-worker-b8p8oag",
+      "status": "Succeeded",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2"
+      ]
+    },
+    {
+      "execution": "job-dia-worker-c6wdd6f",
+      "status": "Succeeded",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2"
+      ]
+    },
+    {
+      "execution": "job-dia-worker-xp2o00n",
+      "status": "Succeeded",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2"
+      ]
+    },
+    {
+      "execution": "job-dia-worker-j85p3ma",
+      "status": "Succeeded",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2"
+      ]
+    },
+    {
+      "execution": "job-dia-worker-bpk88oy",
+      "status": "Succeeded",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2"
+      ]
+    }
+  ],
+  "additional_new_tickets_run": 0,
+  "no_independent_grading_claim": true
+}

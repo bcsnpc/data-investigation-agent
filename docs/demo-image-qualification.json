@@ -1,0 +1,14 @@
+{
+  "status": "SUCCESS",
+  "workflow": 46582776055,
+  "source": "d0ede114b5af5bd23e2a8e5f80a19597241d0010",
+  "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+  "full": {
+    "tests": 6329,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 54,
+    "passed": 6275
+  },
+  "shards": 8
+}

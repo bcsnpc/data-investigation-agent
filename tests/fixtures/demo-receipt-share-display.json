@@ -1,0 +1,136 @@
+{
+  "graph": {
+    "nodes": [
+      {
+        "id": "148c1c28919a9ac6aae8631c829765605606032fa13ab6e4802346246a6f8ca9",
+        "label": "Receipt Share",
+        "layer": "Report",
+        "asset_id": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/692f3ead-d1d1-4f7f-984b-51e54f3e7497/visual/definition%2Fpages%2F688de76fce97549d9756%2Fvisuals%2Fd78c6da012ad590aa044%2Fvisual.json",
+        "kind": "VISUAL"
+      },
+      {
+        "id": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04",
+        "label": "Handled Quantity",
+        "layer": "Model",
+        "asset_id": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity",
+        "kind": "MEASURE"
+      },
+      {
+        "id": "625f95caa0d326d563a4b847327ffa122760ae3f9b4beb238d7e9175e180c5bf",
+        "label": "Inbound Fraction",
+        "layer": "Model",
+        "asset_id": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Inbound%20Fraction",
+        "kind": "MEASURE"
+      },
+      {
+        "id": "75cbf16febbd63111b05b99ebea486f41e72c16e1b188f95b19a36bd6a24f5ae",
+        "label": "Inbound Quantity",
+        "layer": "Model",
+        "asset_id": "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Inbound%20Quantity",
+        "kind": "MEASURE"
+      }
+    ],
+    "edges": [
+      {
+        "source": "148c1c28919a9ac6aae8631c829765605606032fa13ab6e4802346246a6f8ca9",
+        "target": "625f95caa0d326d563a4b847327ffa122760ae3f9b4beb238d7e9175e180c5bf"
+      },
+      {
+        "source": "625f95caa0d326d563a4b847327ffa122760ae3f9b4beb238d7e9175e180c5bf",
+        "target": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04"
+      },
+      {
+        "source": "625f95caa0d326d563a4b847327ffa122760ae3f9b4beb238d7e9175e180c5bf",
+        "target": "75cbf16febbd63111b05b99ebea486f41e72c16e1b188f95b19a36bd6a24f5ae"
+      },
+      {
+        "source": "75cbf16febbd63111b05b99ebea486f41e72c16e1b188f95b19a36bd6a24f5ae",
+        "target": "3552a388e15ce7b56c2c04979593e39bf2d895992a682b743f23286124775c04"
+      }
+    ]
+  },
+  "queries": [
+    {
+      "id": "query:f36d346a2723748458a0dd95ba829a247656eba9b08f24d3d6223c27cc81760a:1",
+      "kind": "DAX",
+      "layer": "Model",
+      "native_layer": "native:2d42754f9d02ac097d82",
+      "object": "Warehouse Operations / Activity / event_day / movement_type / Handled Quantity / product_name / warehouse_name",
+      "text": "EVALUATE TOPN(251,SUMMARIZECOLUMNS('Activity'[movement_type],FILTER(ALL('Locations'[warehouse_name]),'Locations'[warehouse_name] = \"North\"),FILTER(ALL('Items'[product_name]),'Items'[product_name] = \"Component 1\"),FILTER(ALL('Activity'[event_day]),'Activity'[event_day] >= \"2026-09-10\" && 'Activity'[event_day] <= \"2026-09-18\"),\"Rows\",COUNTROWS('Activity'),\"Units\",[Handled Quantity]))",
+      "duration_seconds": 20.997251113003585,
+      "rows": [
+        {
+          "Activity[movement_type]": "RECEIPT",
+          "[Rows]": 6,
+          "[Units]": 92
+        },
+        {
+          "Activity[movement_type]": "ISSUE",
+          "[Rows]": 3,
+          "[Units]": 57
+        }
+      ],
+      "row_count": 2,
+      "status": "SUCCEEDED",
+      "error_class": null,
+      "error": "",
+      "purpose": "recreate",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/event_day",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/movement_type",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Items/columns/product_name",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Locations/columns/warehouse_name"
+      ],
+      "read_only": true
+    },
+    {
+      "id": "query:0b9646f9a5cc553042b70e8dc3c7fce9a0df3d516ede5b37120dab6c8c2eadd8:2",
+      "kind": "DAX",
+      "layer": "Model",
+      "native_layer": "native:2d42754f9d02ac097d82",
+      "object": "Warehouse Operations / Activity / event_day / Handled Quantity / Inbound Fraction / Inbound Quantity / product_name / warehouse_name",
+      "text": "EVALUATE TOPN(251,ROW(\"Inbound Fraction\",CALCULATE([Inbound Fraction],'Locations'[warehouse_name] = \"North\",'Items'[product_name] = \"Component 1\",'Activity'[event_day] >= \"2026-09-10\",'Activity'[event_day] <= \"2026-09-18\"),\"Inbound Quantity\",CALCULATE([Inbound Quantity],'Locations'[warehouse_name] = \"North\",'Items'[product_name] = \"Component 1\",'Activity'[event_day] >= \"2026-09-10\",'Activity'[event_day] <= \"2026-09-18\"),\"Handled Quantity\",CALCULATE([Handled Quantity],'Locations'[warehouse_name] = \"North\",'Items'[product_name] = \"Component 1\",'Activity'[event_day] >= \"2026-09-10\",'Activity'[event_day] <= \"2026-09-18\"),\"Rows\",CALCULATE(COUNTROWS('Activity'),'Locations'[warehouse_name] = \"North\",'Items'[product_name] = \"Component 1\",'Activity'[event_day] >= \"2026-09-10\",'Activity'[event_day] <= \"2026-09-18\")))",
+      "duration_seconds": 3.5199177579997922,
+      "rows": [
+        {
+          "[Handled Quantity]": 149,
+          "[Inbound Fraction]": "0.6174496644295302",
+          "[Inbound Quantity]": 92,
+          "[Rows]": 9
+        }
+      ],
+      "row_count": 1,
+      "status": "SUCCEEDED",
+      "error_class": null,
+      "error": "",
+      "purpose": "recreate",
+      "asset_ids": [
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/columns/event_day",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Handled%20Quantity",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Inbound%20Fraction",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Activity/measures/Inbound%20Quantity",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Items/columns/product_name",
+        "fabric://149f8d99-1c66-4a0a-9624-759be002bb60/3484a2bc-98c5-4cef-be5c-a6215484075e/table/Locations/columns/warehouse_name"
+      ],
+      "read_only": true
+    }
+  ],
+  "conclusion": {
+    "calculation_explanation": "The Receipt Share card on the Inventory Health page shows one measure, Inbound Fraction (addr248). Inbound Fraction = DIVIDE([Inbound Quantity],[Handled Quantity]) (addr245). Inbound Quantity = CALCULATE([Handled Quantity], movement_type = \"RECEIPT\") (addr246). Handled Quantity = SUM('Activity'[units]) (addr247). So the share is receipt units divided by all units in the current filters. I recreated it in the model with warehouse North, product Component 1 and event_day from 2026-09-10 to 2026-09-18. By movement type: RECEIPT has 6 rows and 92 units; ISSUE has 3 rows and 57 units (addr249). The totals are Inbound Quantity 92, Handled Quantity 149, 9 rows, and Inbound Fraction 0.6174496644295302 (addr253). That matches the reported 0.62 to 2 decimal places.",
+    "context_gap": {
+      "note": "The Receipt Share card title doesn't say that Inbound Fraction is weighted by units rather than counted by movements.",
+      "type": "metric definition"
+    },
+    "direct_answer": "Receipt Share is a share of units, not a share of movements. Receipts total 92 of the 149 units in your selection, which gives 0.6174\u2026, shown as 0.62. Your 0.67 (6 of 9 movements) is a count-based share, and this measure doesn't calculate that.",
+    "routing": "BUSINESS_OWNER",
+    "undecided": [
+      "Whether the business intends Receipt Share to weight by units or by movement count is a business-owner decision and was not judged.",
+      "The visual's live filter state was not read: the reported value was recreated with the ticket's stated filters (North, Component 1, 10\u201318 September 2026), not captured from the rendered report.",
+      "Freshness and source-chain consistency were not checked, because this was a definition question. Last recorded model refresh succeeded on 2026-10-07T21:15:37Z, and its refresh schedule is disabled."
+    ],
+    "verdict_class": "AS DESIGNED"
+  }
+}

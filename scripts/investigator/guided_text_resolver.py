@@ -29,7 +29,10 @@ include any rounding wording. Provide visual provenance when a visual is named.
 For SOMETHING_ELSE preserve the full text and choose its nearest issue type.
 Do not invent an amount, filter, date range, hidden selection, report or cause.
 Extract every offered field: report, page, visual, metric words, table or record,
-both compared values, dates/periods and filters, users and roles. Keep users and
+both compared values, dates/periods and filters, users and roles. Never emit
+NOTHING when a comparison figure or external source is explicitly stated. If a
+source has no unique catalog binding, retain its stated figure as EXPECTED_NUMBER
+and keep the source wording in the original text; never invent a source ID. Keep users and
 roles in details.users/details.roles and a named table in details.table; preserve
 the original text. The primary number is what the user challenges; the other
 number is comparison evidence, not a competing primary merely because it differs.
@@ -67,6 +70,27 @@ def extraction_tools(catalog=None):
                       'role':{'enum':['PRIMARY','COMPARISON','IDENTIFIER','COMPONENT','THRESHOLD','DATE','CONTEXT']}}}}}}}]
 
 
+
+def comparison_proposal(text,args):
+    ts=tokens(text)
+    proposal=deepcopy(args['proposal'])
+    if proposal.get('compared_with',{}).get('kind','NOTHING')!='NOTHING':
+        return proposal  # Existing mapped comparisons keep their established validation path.
+    # A role-labelled, verbatim comparison numeral cannot disappear just
+    # because the mapper failed to bind the external system's catalog ID.
+    comparisons={}
+    for mention in args['figure_mentions']:
+        if mention['role']!='COMPARISON':continue
+        first,last=mention['reference'];quote=text[ts[first-1]['start']:ts[last-1]['end']]
+        value,precision=reported_figure.stated(quote)
+        figure={'state':'NUMBER','value':value,'precision':'EXACT' if precision['state']=='EXACT' else {'place':precision['place']}}
+        comparisons.setdefault((Decimal(value),canonical(figure['precision'])),figure)
+    if proposal.get('compared_with',{}).get('kind','NOTHING')=='NOTHING' and comparisons:
+        if len(comparisons)!=1:raise ValueError('COMPETING_COMPARISON_FIGURES_REQUIRE_MAPPING')
+        proposal['compared_with']={'kind':'EXPECTED_NUMBER','figure':next(iter(comparisons.values()))}
+
+    return proposal
+
 class Resolver:
     def __init__(self,*,catalog,model,record):self.catalog,self.model,self.record=catalog,model,record
 
@@ -100,7 +124,7 @@ class Resolver:
             if mention['role']=='PRIMARY':
                 start,end=ts[first-1]['start'],ts[last-1]['end']
                 primaries.append({'start':start,'end':end,'quote':text[start:end]})
-        proposal=args['proposal']
+        proposal=comparison_proposal(text,args)
         if primaries:
             # Validate every primary span, but repeated identical mentions do
             # not consume the legacy candidate limit or create ambiguity.

@@ -24,8 +24,9 @@ def installed_client():
     session=SESSION.get() or metadata.get('session_id') or os.environ.get('DIA_RUN_ID')
     if not session:raise ValueError('ANTHROPIC_TICKET_ID_REQUIRED')
     from ..provider_dev_budget import budget_types
+    from ..admission_policy import ticket_limit_microdollars
     budget_type,rate_type=budget_types(config)
-    budget=budget_type(state,case_id='structured:'+str(session),owner=config['worker_identity'],rate=rate_type(model=config['model'],**config['rate_card']),actual_usage_limit=3000000,provider=provider)
+    budget=budget_type(state,case_id='structured:'+str(session),owner=config['worker_identity'],rate=rate_type(model=config['model'],**config['rate_card']),actual_usage_limit=ticket_limit_microdollars(),provider=provider)
     # The caller's ordinary recording context remains in force; no credential
     # or raw response is copied to shared accounting.
     def record(value):

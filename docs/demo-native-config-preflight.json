@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "ticket": "form-v2-fixture-quantity-v1",
+      "status": "PASS",
+      "bound_run_id": "offline-execution-form-v2-fixture-quantity-v1",
+      "capture_prefix": "demo-kit/runner"
+    },
+    {
+      "ticket": "form-v2-record-repeated-gold-v2",
+      "status": "PASS",
+      "bound_run_id": "offline-execution-form-v2-record-repeated-gold-v2",
+      "capture_prefix": "demo-kit/runner"
+    },
+    {
+      "ticket": "form-v2-record-absent-everywhere-v1",
+      "status": "PASS",
+      "bound_run_id": "offline-execution-form-v2-record-absent-everywhere-v1",
+      "capture_prefix": "demo-kit/runner"
+    },
+    {
+      "ticket": "form-v2-screenshot-record-01-v1",
+      "status": "PASS",
+      "bound_run_id": "offline-execution-form-v2-screenshot-record-01-v1",
+      "capture_prefix": "demo-kit/runner"
+    },
+    {
+      "ticket": "HN-001",
+      "status": "PASS",
+      "bound_run_id": "offline-execution-HN-001",
+      "capture_prefix": "demo-kit/runner"
+    },
+    {
+      "ticket": "HN-011",
+      "status": "PASS",
+      "bound_run_id": "offline-execution-HN-011",
+      "capture_prefix": "demo-kit/runner"
+    }
+  ],
+  "live_requests": 0,
+  "model_calls": 0
+}

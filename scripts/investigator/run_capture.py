@@ -46,6 +46,8 @@ class DurableCapture:
         from threading import RLock
         self._lock=RLock()
         self.root=Path(root);self.put=put;self.run_id=run_id;self.sequence=0;self.records=[]
+        from .worker_console import console_for_run
+        self.console=console_for_run(run_id)
         from .run_timing import RunTiming
         self.timing=RunTiming(clock)
         self._pending_publications=[]
@@ -54,11 +56,13 @@ class DurableCapture:
         self.root.mkdir(parents=True,exist_ok=False)
         self.record('header',bootstrap)
         self.record('status',{'status':'STARTED','partial':True})
+        self._trace_index_saved=False
 
     def record(self,kind,value):
         with self._lock:
             started=self.timing.clock()
             raw=bytes_of(value);_safe(raw)
+            if kind != 'worker-step-events':self.console.observe(kind,value)
             encoding=None
             if len(raw)>MAX_BLOB_BYTES:
                 if len(raw)>MAX_DECODED_BYTES:raise ValueError('CAPTURE_RECORD_DECODED_BOUND')
@@ -80,6 +84,13 @@ class DurableCapture:
             self._pending_publications.append((ref['key'], self.root/name, ref['sha256']))
             self.timing.local_seconds+=max(0,self.timing.clock()-started)
             from .shared_state import after_transaction
+            if (kind in ('guided-case-event','normal-audit-batch','guided-investigator-result','worker-completed') or kind=='status' and value.get('status')=='FAILED') and self.console.retained:
+                if not self._trace_index_saved:
+                    self._trace_index_saved=True
+                    index=Path(__file__).resolve().parents[2]/'run-trace-code.json'
+                    if index.is_file():self.record('worker-code-index',json.loads(index.read_bytes()))
+                steps=self.console.retained[:];self.console.retained.clear()
+                self.record('worker-step-events',{'events':steps})
             after_transaction(self.flush_publications)
             return ref
 

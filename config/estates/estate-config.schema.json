@@ -750,6 +750,13 @@
         "object",
         "null"
       ]
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "evaluation_only",
+        "disabled"
+      ]
     }
   },
   "required": [

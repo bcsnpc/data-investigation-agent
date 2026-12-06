@@ -26,7 +26,9 @@ def validate_case(case):
 
 
 def fixture_configuration():
-    return json.loads((ROOT/'infra/estates/fixture.json').read_text(encoding='utf-8'))
+    from investigator.acceptance_context import with_fixture_states
+    return with_fixture_states(json.loads((ROOT/'infra/estates/fixture.json').read_text(encoding='utf-8')),
+                               ROOT/'tests/fixtures/estate-states/fixture.json')
 
 
 def output_checks(case,state,*,provider_mechanism=None,fixture_state=None,local_payload=None,mechanism_supersession=None):

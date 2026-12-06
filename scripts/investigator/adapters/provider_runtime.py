@@ -111,6 +111,27 @@ class UnifiedClient:
         return getattr(self.transport, name)
 
     def complete(self, **request):
+        import time
+        from ..worker_console import role
+        step=role(getattr(self.transport.budget,'purpose','INVESTIGATOR'))
+        # The repair tool is an existing typed contract, not ticket content.
+        if any(t.get('name')=='repair_delivery' for t in request.get('tools',[]) if isinstance(t,dict)):step='repair'
+        started=time.monotonic()
+        def observe(event,**fields):
+            try:self.record({'event':event,'role':step,'provider':self.provider,'model':self.model,**fields})
+            except Exception:pass
+        observe('WORKER_MODEL_START')
+        try:
+            result=self._complete(**request)
+        except BaseException:
+            observe('WORKER_MODEL_END',status='FAILED',duration_seconds=max(0,time.monotonic()-started))
+            raise
+        usage=result.get('normalized_usage',{})
+        observe('WORKER_MODEL_END',status='COMPLETED',duration_seconds=max(0,time.monotonic()-started),
+                input_tokens=usage.get('input_tokens'),output_tokens=usage.get('output_tokens'))
+        return result
+
+    def _complete(self, **request):
         from .provider_contract import anthropic_reply, Usage
         native = self.transport.complete(**request)
         if self.provider == 'anthropic':

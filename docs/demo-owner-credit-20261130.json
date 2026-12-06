@@ -1,0 +1,114 @@
+{
+  "at": "2026-11-30T20:29:49.083571+00:00",
+  "approval": "Owner 2026-11-30: Console balance121.14; demo40 maximum, stop35; protected8; no history reset",
+  "cash_confirmation_source": "owner Console report; no billing API verification claimed",
+  "before": {
+    "month_utc": "2026-11",
+    "providers": {
+      "anthropic": {
+        "charged_microdollars": 237326068,
+        "committed_microdollars": 237326068,
+        "ceiling_microdollars": 250108251,
+        "warning_microdollars": 249108251,
+        "owner_confirmed_cash_microdollars": 56000000,
+        "protected_cash_microdollars": 3000000,
+        "allowed_purposes": [
+          "INTAKE",
+          "INVESTIGATOR",
+          "EVALUATOR",
+          "SCREENSHOT"
+        ],
+        "credit_source": "Owner extra10USD Nov25/26: approximate balance56USD, conservatively below ledger-implied56.1764; exact cash API unavailable; reserve3 excluded",
+        "warning": false
+      },
+      "openai": {
+        "ceiling_microdollars": 202938628,
+        "warning_microdollars": 197126628,
+        "allowed_purposes": [
+          "GRADING"
+        ],
+        "credit_expiry_utc": "2026-11-29T00:00:00Z",
+        "owner_reported_cash_microdollars": 31060000,
+        "protected_cash_microdollars": 2000000,
+        "credit_source": "Owner chat2026-11-17:31.06 expiresNov29; conservative start-of-date UTC cutoff",
+        "purpose_approval": "Owner2026-11-25 gate-and-close: OpenAI grading only; free synthetic provider for release smoke; no price, credit, expiry or usage change",
+        "charged_microdollars": 202287096,
+        "committed_microdollars": 202287096,
+        "provisioned": true,
+        "warning": true
+      },
+      "bedrock": {
+        "ceiling_microdollars": 20000000,
+        "warning_microdollars": 16000000,
+        "scope": "round27; owner dropped AWS dependency 2026-11-21; historical charges retained",
+        "enabled": false,
+        "allowed_vendor": "amazon-nova-only",
+        "allow_claude": false,
+        "charged_microdollars": 1261833,
+        "committed_microdollars": 1261833,
+        "provisioned": true,
+        "warning": false
+      }
+    },
+    "combined_charged_microdollars": 440874997,
+    "combined_committed_microdollars": 440874997
+  },
+  "after": {
+    "month_utc": "2026-11",
+    "providers": {
+      "anthropic": {
+        "charged_microdollars": 237326068,
+        "committed_microdollars": 237326068,
+        "ceiling_microdollars": 285326068,
+        "warning_microdollars": 249108251,
+        "owner_confirmed_cash_microdollars": 56000000,
+        "protected_cash_microdollars": 3000000,
+        "allowed_purposes": [
+          "INTAKE",
+          "INVESTIGATOR",
+          "EVALUATOR",
+          "SCREENSHOT"
+        ],
+        "credit_source": "Owner extra10USD Nov25/26: approximate balance56USD, conservatively below ledger-implied56.1764; exact cash API unavailable; reserve3 excluded",
+        "warning": false
+      },
+      "openai": {
+        "ceiling_microdollars": 202938628,
+        "warning_microdollars": 197126628,
+        "allowed_purposes": [
+          "GRADING"
+        ],
+        "credit_expiry_utc": "2026-11-29T00:00:00Z",
+        "owner_reported_cash_microdollars": 31060000,
+        "protected_cash_microdollars": 2000000,
+        "credit_source": "Owner chat2026-11-17:31.06 expiresNov29; conservative start-of-date UTC cutoff",
+        "purpose_approval": "Owner2026-11-25 gate-and-close: OpenAI grading only; free synthetic provider for release smoke; no price, credit, expiry or usage change",
+        "charged_microdollars": 202287096,
+        "committed_microdollars": 202287096,
+        "provisioned": true,
+        "warning": true
+      },
+      "bedrock": {
+        "ceiling_microdollars": 20000000,
+        "warning_microdollars": 16000000,
+        "scope": "round27; owner dropped AWS dependency 2026-11-21; historical charges retained",
+        "enabled": false,
+        "allowed_vendor": "amazon-nova-only",
+        "allow_claude": false,
+        "charged_microdollars": 1261833,
+        "committed_microdollars": 1261833,
+        "provisioned": true,
+        "warning": false
+      }
+    },
+    "combined_charged_microdollars": 440874997,
+    "combined_committed_microdollars": 440874997
+  },
+  "raw_account_ceiling_microdollars": 285326068,
+  "demo_cap_microdollars": 40000000,
+  "stop_new_at_microdollars": 35000000,
+  "protected_microdollars": 8000000,
+  "counters_unchanged": true,
+  "other_provider_limits_unchanged": true,
+  "physical_limits_unchanged": true
+}

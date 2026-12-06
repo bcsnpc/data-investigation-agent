@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-01T22:33:56.052095+00:00",
+  "case_id": "4988bf6eeb814d27be8a3d570b905041",
+  "attempt_id": "7be8f855050449c0bd0bb6b4df4f78eb",
+  "execution_name": "job-dia-worker-lmhq182",
+  "execution_status": "Failed",
+  "worker_exit": {
+    "error_type": "ValueError",
+    "exit_code": 1,
+    "last_step": "guided-investigation",
+    "reason": "UNDELIVERED_EXCEPTION"
+  },
+  "worker_failure": "GUIDED_OWNER_DIAGNOSTIC_BUDGET_REQUIRED",
+  "model_cost_microdollars": 0,
+  "released_host_forecast_microdollars": 4000000,
+  "shared_usage_counters_changed": false,
+  "reason": "Terminal failed worker; config rejected before intake/model/query dispatch; shared ledger delta zero. Original case and captures preserved.",
+  "fixed_native_spec_validation": "PASS",
+  "proof_sha256": {
+    "exit.json": "a0d2e5513472d2b40a19901ac99a3fb1ad7957f7d414c22248717519c265f2b8",
+    "status.json": "6aa3c92f187bfdb38506d6cdb27ae2bbd6b288a5a318fbbdb6cc382f3854b7e4"
+  }
+}

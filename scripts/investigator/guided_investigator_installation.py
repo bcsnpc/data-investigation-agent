@@ -208,79 +208,86 @@ class Factory:
     def __call__(self,case):
         from time import monotonic
         route_started=monotonic()
-        if self.begin_case:self.begin_case()
-        self.routes=deepcopy(self.registry)
-        intake=deepcopy(case['intake'])
-        inventory=case.get('candidate_inventory')
-        if inventory:
-            paths=[self.target_path(candidate['intake'])for candidate in inventory['candidates']]
-            nodes={node['id']:node for part in paths for node in part['nodes']}
-            edges={edge.get('id')or digest(edge):edge for part in paths for edge in part['edges']}
-            path={'nodes':list(nodes.values()),'edges':list(edges.values()),
-                  'stops':[stop for part in paths for stop in part.get('stops',[])],
-                  'target_selection':'Unselected plausible candidates; preserve each retained scope separately.'}
-        else:path=self.target_path(intake)
-        # Catalog containment projections need not carry persisted edge IDs.
-        # Give those edges a local identity without rewriting retained graph
-        # records or losing them from later case-file/handoff composition.
-        path={**path,'edges':[deepcopy(e) if e.get('id') else
-            {**deepcopy(e),'id':'derived:'+digest(e),'id_basis':'DERIVED_PROJECTED_EDGE_CONTENT'} for e in path['edges']]}
-        path=self.resolve_path(path)
+        from .worker_observation import span,record
+        observe=lambda event:self.persist(case['id'],event)
+        with span(observe,'lineage_load',estate=case['estate']):
+            if self.begin_case:self.begin_case()
+            self.routes=deepcopy(self.registry)
+            intake=deepcopy(case['intake'])
+            inventory=case.get('candidate_inventory')
+            if inventory:
+                paths=[self.target_path(candidate['intake'])for candidate in inventory['candidates']]
+                nodes={node['id']:node for part in paths for node in part['nodes']}
+                edges={edge.get('id')or digest(edge):edge for part in paths for edge in part['edges']}
+                path={'nodes':list(nodes.values()),'edges':list(edges.values()),
+                      'stops':[stop for part in paths for stop in part.get('stops',[])],
+                      'target_selection':'Unselected plausible candidates; preserve each retained scope separately.'}
+            else:path=self.target_path(intake)
+            # Catalog containment projections need not carry persisted edge IDs.
+            # Give those edges a local identity without rewriting retained graph
+            # records or losing them from later case-file/handoff composition.
+            path={**path,'edges':[deepcopy(e) if e.get('id') else
+                {**deepcopy(e),'id':'derived:'+digest(e),'id_basis':'DERIVED_PROJECTED_EDGE_CONTENT'} for e in path['edges']]}
+            path=self.resolve_path(path)
+        record(observe,'WORKER_LINEAGE',estate=case['estate'],objects=len(path['nodes']),duration_seconds=max(0,monotonic()-route_started))
         nodes={n['id'] for n in path['nodes']}
-        routes={i:r for i,r in self.routes.items() if nodes.intersection(r['path_nodes'])}
-        for identity in routes:self.prepare(identity,nodes)
-        available={i:{'dialect':r['dialect'],'objects':deepcopy(r['objects']),'label':r['label'],
-                      **({'endpoint_evidence':deepcopy(r['endpoint_evidence'])} if r.get('endpoint_evidence') else {})}
-                   for i,r in self.routes.items()}
-        layers={i:available[i] for i in routes}
-        context=deepcopy(self.context_for(path,intake))
-        comparison_node=self.prepare_declared_source_comparison(path,context,available,layers)
-        # A context builder cannot replace the selected target/path/intake.
-        context.update(intake=intake,path=deepcopy(path),layers=deepcopy(layers))
-        context['conclusion_contract']='question-first-v1'
-        context['explicit_target']={field:deepcopy(intake[field]) for field in
-            ('report','page','visual','measure','table') if intake.get(field)}
-        if inventory:context['candidate_inventory']=deepcopy(inventory)
-        from .query_context import sheet
-        context['query_dialect_sheets']={i:{k:v for k,v in sheet(layer).items() if True}for i,layer in layers.items()}
-        context['route_registry_hash']=digest(self.routes)
-        from .facts_ledger import FactLedger
-        scope={k:intake[k] for k in ('report','page','visual','table','measure','details') if k in intake}
-        context['engineer_scope']=scope
-        context['engineer_replies']=FactLedger(self.state).engineer_replies_for_path(case['estate'],sorted(nodes),scope)
-        _safe(canonical(context).encode())
-        save=lambda event:self.persist(case['id'],event)
-        initial_queries=deepcopy([*self.intake_queries(case),*case.get('intake_queries',[])])
-        if case.get('form_candidate_checks'):context['form_candidate_checks']=deepcopy(case['form_candidate_checks'])
-        if initial_queries:
-            context['intake_candidate_query_evidence']=deepcopy(initial_queries)
-            context['candidate_layer_labels']={q['layer']:self.routes[q['layer']]['label']for q in initial_queries if q['layer']in self.routes}
-            context['intake_candidate_scope_note']='These preliminary quantities resolved a target. Alternative targets are not upstream layers or causal explanations for the selected measure.'
+        with span(observe,'schema_context_and_triage',estate=case['estate']):
+            routes={i:r for i,r in self.routes.items() if nodes.intersection(r['path_nodes'])}
+            for identity in routes:self.prepare(identity,nodes)
+            available={i:{'dialect':r['dialect'],'objects':deepcopy(r['objects']),'label':r['label'],
+                          **({'endpoint_evidence':deepcopy(r['endpoint_evidence'])} if r.get('endpoint_evidence') else {})}
+                       for i,r in self.routes.items()}
+            layers={i:available[i] for i in routes}
+            context=deepcopy(self.context_for(path,intake))
+            comparison_node=self.prepare_declared_source_comparison(path,context,available,layers)
+            # A context builder cannot replace the selected target/path/intake.
+            context.update(intake=intake,path=deepcopy(path),layers=deepcopy(layers))
+            context['conclusion_contract']='question-first-v1'
+            context['explicit_target']={field:deepcopy(intake[field]) for field in
+                ('report','page','visual','measure','table') if intake.get(field)}
+            if inventory:context['candidate_inventory']=deepcopy(inventory)
+            from .query_context import sheet
+            context['query_dialect_sheets']={i:{k:v for k,v in sheet(layer).items() if True}for i,layer in layers.items()}
+            context['route_registry_hash']=digest(self.routes)
+            from .facts_ledger import FactLedger
+            scope={k:intake[k] for k in ('report','page','visual','table','measure','details') if k in intake}
+            context['engineer_scope']=scope
+            context['engineer_replies']=FactLedger(self.state).engineer_replies_for_path(case['estate'],sorted(nodes),scope)
             _safe(canonical(context).encode())
-        queries=Queries(layers,execute=self.native,reserve=lambda layer,key:self.reserve(case['id'],layer,key),save=save,
-                        available_layers=available,restored=initial_queries)
-        def expand(extra):
-            extra.update(self.resolve_path(extra))
-            ids={n['id'] for n in extra['nodes']}
-            selected=[i for i,r in self.routes.items() if ids.intersection(r['path_nodes'])]
-            for identity in selected:
-                prepared=self.prepare(identity,ids)
-                queries.available_layers[identity]={'dialect':prepared['dialect'],'objects':deepcopy(prepared['objects']),'label':prepared['label'],
-                    **({'endpoint_evidence':deepcopy(prepared['endpoint_evidence'])} if prepared.get('endpoint_evidence') else {})}
-                if identity in queries.layers:queries.layers[identity]=deepcopy(queries.available_layers[identity])
-            return queries.activate(selected)
-        read_tools=ReadTools(graph=self.graph,path=path,queries=queries,intake=intake,
-                            job_runs=self.job_runs,refresh_history=self.refresh_history,security_definitions=self.security,
-                            definition_reader=self.definition_for,
-                            candidates=(self.candidate_details(self.graph.intake_catalog()) if self.candidate_details else self.graph.intake_catalog()),expand=expand)
-        if comparison_node is not None:
-            read_tools.nodes[comparison_node['id']]=deepcopy(comparison_node)
-            read_tools.visible.add(comparison_node['id'])
-        read_tools.target_inventory=deepcopy(inventory) if inventory else None
-        triage_started=monotonic()
-        triage=self.triage_for(path,case['id']).run()
-        context['phase_timings']={'route_schema_seconds':max(0,triage_started-route_started),'triage_seconds':max(0,monotonic()-triage_started)}
+            save=lambda event:self.persist(case['id'],event)
+            initial_queries=deepcopy([*self.intake_queries(case),*case.get('intake_queries',[])])
+            if case.get('form_candidate_checks'):context['form_candidate_checks']=deepcopy(case['form_candidate_checks'])
+            if initial_queries:
+                context['intake_candidate_query_evidence']=deepcopy(initial_queries)
+                context['candidate_layer_labels']={q['layer']:self.routes[q['layer']]['label']for q in initial_queries if q['layer']in self.routes}
+                context['intake_candidate_scope_note']='These preliminary quantities resolved a target. Alternative targets are not upstream layers or causal explanations for the selected measure.'
+                _safe(canonical(context).encode())
+            queries=Queries(layers,execute=self.native,reserve=lambda layer,key:self.reserve(case['id'],layer,key),save=save,
+                            available_layers=available,restored=initial_queries)
+            def expand(extra):
+                extra.update(self.resolve_path(extra))
+                ids={n['id'] for n in extra['nodes']}
+                selected=[i for i,r in self.routes.items() if ids.intersection(r['path_nodes'])]
+                for identity in selected:
+                    prepared=self.prepare(identity,ids)
+                    queries.available_layers[identity]={'dialect':prepared['dialect'],'objects':deepcopy(prepared['objects']),'label':prepared['label'],
+                        **({'endpoint_evidence':deepcopy(prepared['endpoint_evidence'])} if prepared.get('endpoint_evidence') else {})}
+                    if identity in queries.layers:queries.layers[identity]=deepcopy(queries.available_layers[identity])
+                return queries.activate(selected)
+            read_tools=ReadTools(graph=self.graph,path=path,queries=queries,intake=intake,
+                                job_runs=self.job_runs,refresh_history=self.refresh_history,security_definitions=self.security,
+                                definition_reader=self.definition_for,
+                                candidates=(self.candidate_details(self.graph.intake_catalog()) if self.candidate_details else self.graph.intake_catalog()),expand=expand)
+            if comparison_node is not None:
+                read_tools.nodes[comparison_node['id']]=deepcopy(comparison_node)
+                read_tools.visible.add(comparison_node['id'])
+            read_tools.target_inventory=deepcopy(inventory) if inventory else None
+            triage_started=monotonic()
+            triage=self.triage_for(path,case['id']).run()
+            context['phase_timings']={'route_schema_seconds':max(0,triage_started-route_started),'triage_seconds':max(0,monotonic()-triage_started)}
         model=self.model_for(case['id'])
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            save({'event':'DEMO_PATH','context':{k:deepcopy(context[k]) for k in ('path','layers','system_of_record') if k in context}})
         def registry():
             tools=read_tools.registry()
             if intake.get('screenshot') and self.screenshot_reader:
@@ -303,6 +310,7 @@ class Factory:
         engine=Investigator(queries=queries,model=model,read_tools=registry,
               evaluator_model=self.model_for_step(case['id'],'EVALUATOR') if self.model_for_step else model,
             checkpoint=self.checkpoint_for(case['id']),case_id=case['id'],context=context,triage=triage,initial_tools_used=len(initial_queries))
+        self.last_engine=engine
         if self.investigator_cascade:
             if not self.model_for_step:raise ValueError('INVESTIGATOR_FALLBACK_CONFIGURATION_REQUIRED')
             from .investigation_cascade import Cascade

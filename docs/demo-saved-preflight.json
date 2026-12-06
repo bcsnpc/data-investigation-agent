@@ -1,0 +1,57 @@
+{
+  "execution": "job-dia-worker-d3kv7ym",
+  "image_source": "d0ede114b5af5bd23e2a8e5f80a19597241d0010",
+  "status": "PASS",
+  "saved_cases": [
+    {
+      "id": "form-v2-fixture-quantity-v1",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
+      "passed": true
+    },
+    {
+      "id": "form-v2-record-repeated-gold-v2",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
+      "passed": true
+    },
+    {
+      "id": "form-v2-record-absent-everywhere-v1",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
+      "passed": true
+    },
+    {
+      "id": "form-v2-screenshot-record-01-v1",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
+      "passed": true
+    },
+    {
+      "id": "HN-001",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
+      "passed": true
+    },
+    {
+      "id": "HN-011",
+      "before": "ANSWERED",
+      "after": "ANSWERED",
+      "passed": true
+    }
+  ],
+  "configurations": [
+    {
+      "estate": "healthnet",
+      "exit_code": 0,
+      "passed": true
+    },
+    {
+      "estate": "practice-fixture",
+      "exit_code": 0,
+      "passed": true
+    }
+  ],
+  "estate_reads": 0,
+  "live_model_calls": 0
+}

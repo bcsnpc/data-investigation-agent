@@ -6,6 +6,21 @@ from investigator.acceptance_context import require_state,select_store,approve_s
 from investigator.onboarding import Conflict,digest
 
 class AcceptanceContextTests(unittest.TestCase):
+    def test_moved_states_keep_acceptance_hashes_and_do_not_modify_manifest(self):
+        from investigator.acceptance_context import load_fixture_states,with_fixture_states,state_definition
+        root=Path(__file__).resolve().parents[1]
+        receipt=json.loads((root/'tests/fixtures/estate-states/migration.json').read_text())
+        for entry in receipt['files']:
+            with self.subTest(source=entry['source']):
+                states=load_fixture_states(root/entry['target'])
+                self.assertEqual(digest(states),entry['states_hash'])
+                manifest=json.loads((root/entry['source']).read_text());before=copy.deepcopy(manifest)
+                fixture=with_fixture_states(manifest,root/entry['target'])
+                for name,expected_hash in entry['state_hashes'].items():
+                    self.assertEqual(digest(state_definition(fixture,name)),expected_hash)
+                self.assertEqual(manifest,before)
+                self.assertNotIn('fixture_states',manifest)
+
     def fixture(self):return {'fixture_states':[{'id':'baseline','description':'No rows changed','arithmetic':'Independent seed sum','evidence':['seed']},{'id':'gap','description':'One missing row','arithmetic':'Seed plus one','evidence':['mutation']}], 'layers':[]}
     def binding(self,name='baseline',context=None):return {'name':name,'definition_hash':digest(next(r for r in self.fixture()['fixture_states'] if r['id']==name)),'context':context,'approval_reference':'test decision'}
     def test_two_context_ids_for_same_state_both_satisfy(self):

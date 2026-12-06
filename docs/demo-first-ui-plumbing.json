@@ -1,0 +1,15 @@
+{
+  "state": "PLUMBING_NOT_SUBMITTED",
+  "azure_start": false,
+  "estate_reads": 0,
+  "ai_calls": 0,
+  "cost_microdollars": 0,
+  "claim_released_microdollars": 4000000,
+  "original_case_retained": true,
+  "case_id": "b4ef9c54626a47c4bf711b735287d81f",
+  "ticket": "form-v2-fixture-quantity-v1",
+  "repair_commit": "d0ede114",
+  "first_stop": "SCHEDULE_EXACT_CAPTURE_BINDING_REQUIRED",
+  "classification": "UNSCORED_PLUMBING",
+  "test": "test_demo_capture_rebinding_survives_actual_execution_binding"
+}

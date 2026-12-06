@@ -53,7 +53,7 @@ def templates():
     return result
 
 
-def plan(manifest):
+def plan(manifest,*,fixture_states=()):
     recorded = templates()
     literal = seed()
     steps = []
@@ -101,7 +101,7 @@ def plan(manifest):
                  'Read + Build on the two new models only'],
          refusal='Plan does not execute grants; before/after listings required.')
     step('fixture-states', 'local artifact writer', 'GENERATE_FRESH_STATE_DECLARATIONS',
-         states=[{'id': state['id'], 'description': state['description']} for state in manifest.get('fixture_states',[])],
+         states=[{'id': state['id'], 'description': state['description']} for state in fixture_states],
          refusal='State descriptions are not evidence that a mutation or restoration occurred.')
     step('new-manifest', 'local artifact writer', 'WRITE_NEW_ESTATE_MANIFEST_FROM_ACTUAL_RETURNED_IDS',
          required_parameters='All template ${ITEM_n} slots and endpoint slots; no original IDs reused.',
@@ -115,6 +115,7 @@ def plan(manifest):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', required=True, type=Path)
+    parser.add_argument('--fixture-states', type=Path, help='Separate acceptance states, never embedded in the estate manifest')
     mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--plan', action='store_true')
     mode.add_argument('--apply', action='store_true')
@@ -122,15 +123,17 @@ def main(argv=None):
     parser.add_argument('--output',type=Path)
     parser.add_argument('--grant-models',action='store_true',help='Only with explicit approval for Read + Build on the two new models')
     args = parser.parse_args(argv)
+    from investigator.acceptance_context import load_fixture_states
+    states=load_fixture_states(args.fixture_states) if args.fixture_states else []
     if args.apply:
         if not args.parameters or not args.output:parser.error('--apply requires --parameters and --output')
         from fixture.apply import run
         result=run(manifest_load(args.manifest),json.loads(args.parameters.read_text(encoding='utf-8-sig')),
-                   args.output,grant_models=args.grant_models)
+                   args.output,grant_models=args.grant_models,fixture_states=states)
         print(json.dumps({k:result.get(k) for k in ('status','details','physical_requests')},indent=2))
     else:
         if args.grant_models:parser.error('--grant-models requires --apply')
-        print(json.dumps(plan(manifest_load(args.manifest)), indent=2, ensure_ascii=False))
+        print(json.dumps(plan(manifest_load(args.manifest),fixture_states=states), indent=2, ensure_ascii=False))
     return 0
 
 

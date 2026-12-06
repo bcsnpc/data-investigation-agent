@@ -21,7 +21,8 @@ def check(estate, saved_outcome, private_root):
     saved = json.loads(raw)
     saved = saved['result'] if 'result' in saved else saved
     ticket = saved['ticket']
-    submitted = {'text': ticket['description'], 'estate_id': config['id'], 'requester': 'offline-reviewer'}
+    submitted = {'text': ticket['description'], 'estate_id': config['id'], 'requester': 'offline-reviewer',
+                 'mode':'replay','saved_run_id':hashlib.sha256(raw).hexdigest()}
     for key in ('report', 'page', 'visual'):
         if ticket.get(key): submitted[key] = ticket[key]
     # Retain delivered fields exactly. Do not expose the model's private transcript.
@@ -30,7 +31,7 @@ def check(estate, saved_outcome, private_root):
         'evidence_summary': [{'id': row['id'], 'layer': row.get('layer'), 'status': row.get('status')}
                              for row in saved.get('case', {}).get('queries', [])],
         'handoff': saved.get('technical', saved.get('outputs', {}).get('technical', ''))}
-    engine = ReplayEngine([{'request': submitted, 'result': delivery}])
+    engine = ReplayEngine([{'id':submitted['saved_run_id'],'request': submitted, 'result': delivery}])
     service = Service(root=private_root, engine=engine, estates={config['id']: config})
     token = secrets.token_urlsafe(48)
     auth = TokenAuth(token, principal='offline-reviewer', estates=[config['id']])
