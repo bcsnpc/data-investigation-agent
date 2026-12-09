@@ -1,0 +1,596 @@
+{
+  "resources": [
+    {
+      "location": "eastus",
+      "name": "id-dia-worker",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities"
+    },
+    {
+      "location": "eastus",
+      "name": "diaplatformd5dd7d65",
+      "type": "Microsoft.Storage/storageAccounts"
+    },
+    {
+      "location": "eastus",
+      "name": "kv-dia-d5dd7d65",
+      "type": "Microsoft.KeyVault/vaults"
+    },
+    {
+      "location": "southcentralus",
+      "name": "pg-dia-d5dd7d65",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers"
+    },
+    {
+      "location": "southcentralus",
+      "name": "cae-dia-platform",
+      "type": "Microsoft.App/managedEnvironments"
+    },
+    {
+      "location": "southcentralus",
+      "name": "job-dia-worker",
+      "type": "Microsoft.App/jobs"
+    },
+    {
+      "location": "southcentralus",
+      "name": "job-dia-graph-scan",
+      "type": "Microsoft.App/jobs"
+    },
+    {
+      "location": "southcentralus",
+      "name": "job-dia-collectors",
+      "type": "Microsoft.App/jobs"
+    },
+    {
+      "location": "southcentralus",
+      "name": "id-dia-demo-web",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities"
+    },
+    {
+      "location": "southcentralus",
+      "name": "dia-demo-web",
+      "type": "Microsoft.App/containerApps"
+    },
+    {
+      "location": "southcentralus",
+      "name": "dia-teams-bot",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities"
+    },
+    {
+      "location": "global",
+      "name": "dia-teams-bot",
+      "type": "Microsoft.BotService/botServices"
+    },
+    {
+      "location": "southcentralus",
+      "name": "dia-teams-bot",
+      "type": "Microsoft.App/containerApps"
+    },
+    {
+      "location": "southcentralus",
+      "name": "dia-servicenow-connector",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities"
+    },
+    {
+      "location": "southcentralus",
+      "name": "dia-servicenow-connector",
+      "type": "Microsoft.App/containerApps"
+    }
+  ],
+  "revisions": [
+    {
+      "active": true,
+      "created": "2026-12-02T21:07:55+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:b4225133f5d8116a6fdb57272fd9a42d26cfa895c4628acbbbf2c610ce15711f"
+      ],
+      "name": "dia-demo-web--0000017",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-02T22:58:44+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:a8e90fad730c293af555578902aa4972890535b0f8dc5196f04913cdc0e6fddf"
+      ],
+      "name": "dia-demo-web--teams-9a12d52e",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-02T23:33:17+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:c33fc7e441e7ba25c0a64bf1b5c713d9a0824bad971db9a6f71eabda4471bdc1"
+      ],
+      "name": "dia-demo-web--teams-78d1e3d5",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-03T02:51:43+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:fb0783b042b73ec01f23943e20c2bf71b7e3eb887b78edf7510bee2a8f47f667"
+      ],
+      "name": "dia-demo-web--teams-budget70",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-03T18:57:23+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:20f249563d681d07ac9a27778bee97b16c95776218e94dac6ff60acd928e97c8"
+      ],
+      "name": "dia-demo-web--portal-budget70",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-03T23:51:58+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:c57bb4318fbbd7464f87e7ce18103b9af3ff4c19151f4ea7772f0913b92722be"
+      ],
+      "name": "dia-demo-web--servicenow-13b92722be",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T00:21:29+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:c57bb4318fbbd7464f87e7ce18103b9af3ff4c19151f4ea7772f0913b92722be"
+      ],
+      "name": "dia-demo-web--servicenow-cost-1203",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T01:41:50+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:8b0e2c5ded6955b2305721b88b58f09519d0d1f9776cdcf3defad439bef6d25b"
+      ],
+      "name": "dia-demo-web--report-routing-1203",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T02:18:10+00:00",
+      "health": "None",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:59ba4e831358b240f8293a089a10d40a7864498cde60e4612cd0da222925c861"
+      ],
+      "name": "dia-demo-web--admission-report-1203",
+      "running": "ActivationFailed"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T02:21:10+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:59ba4e831358b240f8293a089a10d40a7864498cde60e4612cd0da222925c861"
+      ],
+      "name": "dia-demo-web--admission-report-1203b",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T03:55:05+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:951f26e47366fd1b7da3802dd38b9ed4fc1ef295a27d6592f0dd6c2da893c8f5"
+      ],
+      "name": "dia-demo-web--no-hardcoding-1203",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T06:13:15+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-demo-web@sha256:cecaa33702e77686fdfedb8cf5e0d5cc2ed8ea0a1aadf3c88590827949a8a43d"
+      ],
+      "name": "dia-demo-web--delivery-a1ad5fb0b",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T06:20:38+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:076c4ceea46053c20d811fea22da85a26ae4460a521aae8e5f95086838115e20"
+      ],
+      "name": "dia-demo-web--delivery-a1ad5fb0c",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-04T06:44:01+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:f78e46dc4aec9919beda1ea06754f1476e0d15740e4d4bd436ebe42bb27d56af"
+      ],
+      "name": "dia-demo-web--delivery-a1ad5fb0d",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-05T01:19:31+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:12d8754d497417a3f5a0ad4981a48e83b6adc2078bc2f2710917ad677b31e7e6"
+      ],
+      "name": "dia-demo-web--inspector-b5cb9e41",
+      "running": "ScaledToZero"
+    },
+    {
+      "active": true,
+      "created": "2026-12-05T02:02:40+00:00",
+      "health": "Healthy",
+      "images": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:fe9ef09f1f1e0feb0a71ed9416f8264746eaa39aac66dd8cb8c4c564d084936e"
+      ],
+      "name": "dia-demo-web--stages-2d00f3ec",
+      "running": "ScaledToZero"
+    }
+  ],
+  "apps": [
+    {
+      "envNames": [
+        "DIA_WEB_SETTINGS"
+      ],
+      "identity": {
+        "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-dia-demo-web": {
+          "clientId": "782f9715-9fc5-42c3-973b-47c91ca572da",
+          "principalId": "494c1d97-04de-47f9-a24c-7fd54ee9e06f"
+        }
+      },
+      "image": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-web@sha256:fe9ef09f1f1e0feb0a71ed9416f8264746eaa39aac66dd8cb8c4c564d084936e"
+      ],
+      "latest": "dia-demo-web--stages-2d00f3ec",
+      "name": "dia-demo-web",
+      "ready": "dia-demo-web--stages-2d00f3ec",
+      "scale": {
+        "cooldownPeriod": 300,
+        "maxReplicas": 1,
+        "minReplicas": 0,
+        "pollingInterval": 30,
+        "rules": [
+          {
+            "http": {
+              "metadata": {
+                "concurrentRequests": "10"
+              }
+            },
+            "name": "http"
+          }
+        ]
+      },
+      "traffic": [
+        {
+          "label": "staging",
+          "revisionName": "dia-demo-web--teams-budget70",
+          "weight": 0
+        },
+        {
+          "revisionName": "dia-demo-web--inspector-b5cb9e41",
+          "weight": 100
+        },
+        {
+          "label": "servicenow-staging",
+          "revisionName": "dia-demo-web--stages-2d00f3ec",
+          "weight": 0
+        }
+      ]
+    },
+    {
+      "envNames": [
+        "BOT_APP_ID",
+        "BOT_HOME_TENANT",
+        "BOT_IDENTITY_CLIENT_ID",
+        "DIA_API_SCOPE",
+        "DIA_API_URL",
+        "DIA_PORTAL_URL",
+        "TEAMS_OWNER",
+        "DIA_ESTATE",
+        "DIA_MODE",
+        "PORT",
+        "PYTHONUNBUFFERED"
+      ],
+      "identity": {
+        "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/dia-teams-bot": {
+          "clientId": "45dbd707-b83f-4b74-b512-7f250c823219",
+          "principalId": "4216d7a3-78d1-40ad-a73f-4f7199c68f57"
+        }
+      },
+      "image": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-teams-bot@sha256:0b85439da9ebb281c8fe922dbd65a99ebb73e28979702c6a1ed261b7136247f1"
+      ],
+      "latest": "dia-teams-bot--no-hardcoding-1203",
+      "name": "dia-teams-bot",
+      "ready": "dia-teams-bot--no-hardcoding-1203",
+      "scale": {
+        "cooldownPeriod": 300,
+        "maxReplicas": 1,
+        "minReplicas": 0,
+        "pollingInterval": 30,
+        "rules": [
+          {
+            "http": {
+              "metadata": {
+                "concurrentRequests": "10"
+              }
+            },
+            "name": "http"
+          }
+        ]
+      },
+      "traffic": [
+        {
+          "latestRevision": true,
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "envNames": [
+        "DIA_SERVICENOW_SETTINGS"
+      ],
+      "identity": {
+        "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.ManagedIdentity/userAssignedIdentities/dia-servicenow-connector": {
+          "clientId": "09c9b491-70fc-4557-8874-0a406f60c752",
+          "principalId": "c3ca00ab-eb82-4ef9-8811-a947d7767f1d"
+        }
+      },
+      "image": [
+        "ghcr.io/bcsnpc/data-investigation-agent/dia-servicenow-connector@sha256:d0de0048eb23fb61743187372f5fc9a2d1437fefb73246167f030a50fdee4a45"
+      ],
+      "latest": "dia-servicenow-connector--lookup-retry-1204",
+      "name": "dia-servicenow-connector",
+      "ready": "dia-servicenow-connector--lookup-retry-1204",
+      "scale": {
+        "cooldownPeriod": 300,
+        "maxReplicas": 1,
+        "minReplicas": 0,
+        "pollingInterval": 30,
+        "rules": [
+          {
+            "http": {
+              "metadata": {
+                "concurrentRequests": "5"
+              }
+            },
+            "name": "http"
+          }
+        ]
+      },
+      "traffic": [
+        {
+          "latestRevision": true,
+          "weight": 100
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "image": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:e59d3d97ee706a1666650b4dfbc7b1f7020ee044274ed73862c81d9d822a4770"
+      ],
+      "name": "job-dia-worker",
+      "state": "Succeeded",
+      "trigger": "Schedule"
+    },
+    {
+      "image": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6b2935e8d3ff72cfbd0d45ac8a311267e7ef339729056222d6e6f72a0c0bd44e"
+      ],
+      "name": "job-dia-graph-scan",
+      "state": "Succeeded",
+      "trigger": "Schedule"
+    },
+    {
+      "image": [
+        "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6b2935e8d3ff72cfbd0d45ac8a311267e7ef339729056222d6e6f72a0c0bd44e"
+      ],
+      "name": "job-dia-collectors",
+      "state": "Succeeded",
+      "trigger": "Schedule"
+    }
+  ],
+  "executions": {
+    "unverified": "ERROR: (BadGateway) The issue encountered for 'Microsoft.App'; cannot fulfill the request.\n"
+  },
+  "roles": [
+    {
+      "condition": null,
+      "principal": "21e3405b-57e9-4581-834e-971b465f80ec",
+      "role": "Storage Blob Data Contributor",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65"
+    },
+    {
+      "condition": null,
+      "principal": "21e3405b-57e9-4581-834e-971b465f80ec",
+      "role": "Key Vault Secrets User",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourcegroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65"
+    },
+    {
+      "condition": null,
+      "principal": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "role": "DIA Demo Worker Launcher",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker"
+    },
+    {
+      "condition": "(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action'}\nAND SubOperationMatches{'Blob.Write.WithTagHeaders'}\nAND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/inputs/*')",
+      "principal": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "role": "DIA Demo Input Creator",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65/blobServices/default/containers/captures"
+    },
+    {
+      "condition": "(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'}\nAND ((SubOperationMatches{'Blob.List'}\nAND @Request[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:prefix] StringLike 'demo-kit/runner/*')\nOR (!(SubOperationMatches{'Blob.List'})\nAND @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringLike 'demo-kit/runner/*')))",
+      "principal": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "role": "DIA Demo Capture Reader",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.Storage/storageAccounts/diaplatformd5dd7d65/blobServices/default/containers/captures"
+    },
+    {
+      "condition": null,
+      "principal": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "role": "Key Vault Secrets User",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/demo-web-entra-client-secret"
+    },
+    {
+      "condition": null,
+      "principal": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "role": "DIA Demo Graph Execution Reader",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-graph-scan"
+    },
+    {
+      "condition": null,
+      "principal": "494c1d97-04de-47f9-a24c-7fd54ee9e06f",
+      "role": "DIA Demo Specific Execution Stopper",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.App/jobs/job-dia-worker"
+    },
+    {
+      "condition": null,
+      "principal": "c3ca00ab-eb82-4ef9-8811-a947d7767f1d",
+      "role": "Key Vault Secrets User",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-dia-client-id"
+    },
+    {
+      "condition": null,
+      "principal": "c3ca00ab-eb82-4ef9-8811-a947d7767f1d",
+      "role": "Key Vault Secrets User",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-dia-client-secret"
+    },
+    {
+      "condition": null,
+      "principal": "c3ca00ab-eb82-4ef9-8811-a947d7767f1d",
+      "role": "Key Vault Secrets User",
+      "scope": "/subscriptions/d5dd7d65-1b61-4025-b9f1-5f7b2f8d1ef9/resourceGroups/rg-dia-platform/providers/Microsoft.KeyVault/vaults/kv-dia-d5dd7d65/secrets/servicenow-webhook-secret"
+    }
+  ],
+  "observed_utc": "2026-12-05T05:25:59.157520+00:00",
+  "commands": {
+    "resources": "az resource list -g rg-dia-platform --query [].{name:name,type:type,location:location} -o json",
+    "revisions": "az containerapp revision list -g rg-dia-platform -n dia-demo-web --query [].{name:name,active:properties.active,health:properties.healthState,running:properties.runningState,created:properties.createdTime,images:properties.template.containers[].image} -o json",
+    "apps": "az containerapp list -g rg-dia-platform --query [].{name:name,latest:properties.latestRevisionName,ready:properties.latestReadyRevisionName,traffic:properties.configuration.ingress.traffic,image:properties.template.containers[].image,identity:identity.userAssignedIdentities,scale:properties.template.scale,envNames:properties.template.containers[].env[].name} -o json",
+    "jobs": "az containerapp job list -g rg-dia-platform --query [].{name:name,state:properties.provisioningState,image:properties.template.containers[].image,trigger:properties.configuration.triggerType} -o json",
+    "executions": "az containerapp job execution list -g rg-dia-platform -n job-dia-worker --query [:10].{name:name,status:properties.status,start:properties.startTime,end:properties.endTime,image:properties.template.containers[].image} -o json",
+    "roles": "az role assignment list --all --query [?principalId=='494c1d97-04de-47f9-a24c-7fd54ee9e06f' || principalId=='4216d7a3-78d1-40ad-a73f-4f7199c68f57' || principalId=='c3ca00ab-eb82-4ef9-8811-a947d7767f1d' || principalId=='21e3405b-57e9-4581-834e-971b465f80ec'].{principal:principalId,role:roleDefinitionName,scope:scope,condition:condition} -o json"
+  },
+  "worker_recent": {
+    "unverified": "ERROR: (BadGateway) The issue encountered for 'Microsoft.App'; cannot fulfill the request.\n"
+  },
+  "confirmed_worker": {
+    "end": "2026-12-04T07:00:17+00:00",
+    "image": [
+      "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:d7801adab70d2d66ce5e59416bb7b9e7b472ca089ff59929ab76b43d125edd66"
+    ],
+    "name": "job-dia-worker-i0uwspn",
+    "start": "2026-12-04T06:54:54+00:00",
+    "status": "Succeeded"
+  },
+  "custom_roles": [
+    {
+      "name": "DIA Demo Worker Launcher",
+      "permissions": [
+        {
+          "actions": [
+            "Microsoft.App/jobs/read",
+            "Microsoft.App/jobs/start/action",
+            "Microsoft.App/jobs/executions/read"
+          ],
+          "condition": null,
+          "conditionVersion": null,
+          "dataActions": [],
+          "notActions": [],
+          "notDataActions": []
+        }
+      ]
+    },
+    {
+      "name": "DIA Demo Input Creator",
+      "permissions": [
+        {
+          "actions": [],
+          "condition": null,
+          "conditionVersion": null,
+          "dataActions": [
+            "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action"
+          ],
+          "notActions": [],
+          "notDataActions": []
+        }
+      ]
+    },
+    {
+      "name": "DIA Demo Capture Reader",
+      "permissions": [
+        {
+          "actions": [],
+          "condition": null,
+          "conditionVersion": null,
+          "dataActions": [
+            "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read"
+          ],
+          "notActions": [],
+          "notDataActions": []
+        }
+      ]
+    },
+    {
+      "name": "DIA Demo Graph Execution Reader",
+      "permissions": [
+        {
+          "actions": [
+            "Microsoft.App/jobs/executions/read"
+          ],
+          "condition": null,
+          "conditionVersion": null,
+          "dataActions": [],
+          "notActions": [],
+          "notDataActions": []
+        }
+      ]
+    },
+    {
+      "name": "DIA Demo Specific Execution Stopper",
+      "permissions": [
+        {
+          "actions": [
+            "Microsoft.App/jobs/stop/execution/action"
+          ],
+          "condition": null,
+          "conditionVersion": null,
+          "dataActions": [],
+          "notActions": [],
+          "notDataActions": []
+        }
+      ]
+    }
+  ],
+  "bot_route": [
+    {
+      "name": "DIA_API_URL",
+      "value": "https://dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io"
+    },
+    {
+      "name": "DIA_PORTAL_URL",
+      "value": "https://dia-demo-web.ashymoss-7544b38a.southcentralus.azurecontainerapps.io"
+    },
+    {
+      "name": "DIA_MODE",
+      "value": "live"
+    }
+  ],
+  "bot_endpoint": {
+    "endpoint": "https://dia-teams-bot.ashymoss-7544b38a.southcentralus.azurecontainerapps.io/api/messages",
+    "kind": "azurebot",
+    "name": "dia-teams-bot"
+  }
+}

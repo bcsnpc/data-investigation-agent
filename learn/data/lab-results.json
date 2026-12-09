@@ -1,0 +1,487 @@
+{
+  "labs": [
+    {
+      "id": "01_01",
+      "exercise": false,
+      "seconds": 0.473025,
+      "output": "Lab 01_01: Follow the ten-step lifecycle\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_ai_chooses_queries_not_frontier_and_repeats_use_stored_evidence\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "01_02",
+      "exercise": false,
+      "seconds": 0.004632,
+      "output": "Lab 01_02: Read Python through the composition root\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_normal_has_no_content_input\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "01_03",
+      "exercise": false,
+      "seconds": 0.001082,
+      "output": "Lab 01_03: Distinguish a role from a running process\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_completed_triage_is_given_to_model_without_an_extra_lookup\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "01_04",
+      "exercise": false,
+      "seconds": 0.0055,
+      "output": "Lab 01_04: Read an outcome and run your first assertion\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_budget_stop_not_mistaken_for_empty_query\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "02_01",
+      "exercise": false,
+      "seconds": 0.017344,
+      "output": "Lab 02_01: Separate the web app from the worker job\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_investigator_harness.HarnessTests.test_submit_failure_retains_safe_diagnostics_and_never_repeats_start\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "02_02",
+      "exercise": false,
+      "seconds": 0.013797,
+      "output": "Lab 02_02: Understand Key Vault and managed identity\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_catalog_gateway.CatalogGatewayTests.test_cloud_reader_is_configured_without_claiming_authentication_or_calling_cli\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "02_03",
+      "exercise": false,
+      "seconds": 0.011515,
+      "output": "Lab 02_03: Separate PostgreSQL state from Blob captures\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_saved_replay.SavedRetryTests.test_failure_then_success_is_consumed_once_in_recorded_order\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "02_04",
+      "exercise": false,
+      "seconds": 0.001528,
+      "output": "Lab 02_04: Validate before staging and rollback\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_budget_config_validation\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "03_01",
+      "exercise": false,
+      "seconds": 0.00053,
+      "output": "Lab 03_01: Enter through the portal and API\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_replay_requires_selection\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "03_02",
+      "exercise": false,
+      "seconds": 0.013057,
+      "output": "Lab 03_02: Confirm a Teams ticket before starting\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_teams_channel.IntentAndCards.test_confirm_missing_fields_and_explicit_start\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "03_03",
+      "exercise": false,
+      "seconds": 0.024299,
+      "output": "Lab 03_03: Process a ServiceNow incident safely\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_servicenow_channel.ServiceIdentityTests.test_exact_machine_and_configured_caller\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "03_04",
+      "exercise": false,
+      "seconds": 0.001066,
+      "output": "Lab 03_04: Return an answer without resolving the incident blindly\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_servicenow_channel.ServiceIdentityTests.test_no_teams_state_stop_or_other_caller\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "04_01",
+      "exercise": false,
+      "seconds": 0.001311,
+      "output": "Lab 04_01: Admit any wording under the normal policy\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_normal_has_no_content_input\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "04_02",
+      "exercise": false,
+      "seconds": 0.000708,
+      "output": "Lab 04_02: Separate live, evaluation-only and replay\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_evaluation_requires_trusted_runner_and_versioned_seal\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "04_03",
+      "exercise": false,
+      "seconds": 0.005433,
+      "output": "Lab 04_03: Validate caps and stop before a read\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_budget_stop_not_mistaken_for_empty_query\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "04_04",
+      "exercise": false,
+      "seconds": 0.001479,
+      "output": "Lab 04_04: Keep one execution and account for uncertainty\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_unknown_pending_request_is_not_reissued_on_resume\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "05_01",
+      "exercise": false,
+      "seconds": 0.000953,
+      "output": "Lab 05_01: Follow orchestration and hand-offs\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_completed_triage_is_given_to_model_without_an_extra_lookup\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "05_02",
+      "exercise": false,
+      "seconds": 0.046517,
+      "output": "Lab 05_02: Replay recorded turns through the real loop\nMode: offline; in-memory ports; no estate/provider connection\n1. Intake role: recorded response -> real Resolver -> READY\n   Investigator turn 1: run_sql\n   Investigator turn 2: run_sql\n   Investigator turn 3: submit_finding\n2. Queries: real compiler; one fake data read; repeated query reused\n3. Delivery: real grounded finding binds the query citation and number; partial finding retained\n4. Evaluator role: recorded response -> real evaluator -> approved\n5. Finish: ANSWERED; 3 recorded Investigator calls; zero provider calls\nScope: core role/tool orchestration, not cloud startup or a live accuracy score\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "05_03",
+      "exercise": false,
+      "seconds": 0.01869,
+      "output": "Lab 05_03: Pause for a missing user fact\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_v4.PauseTests.test_free_text_mailbox_reply_bound_to_exact_question_and_idempotent\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "05_04",
+      "exercise": false,
+      "seconds": 0.000628,
+      "output": "Lab 05_04: Resume the same case, not a new ticket\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_v4.PauseTests.test_engine_resume_preserves_queries_evidence_and_usage_without_reinitializing\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "06_01",
+      "exercise": false,
+      "seconds": 0.001075,
+      "output": "Lab 06_01: Identify each role and its contract\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_delivery_tool_schema_matches_scalar_numbers_and_layer_id_renderer\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "06_02",
+      "exercise": false,
+      "seconds": 0.043358,
+      "output": "Lab 06_02: Inspect the scoped context and definitions\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_ledger_investigator.JustInTimeTests.test_ordinary_tool_context_contains_summary_and_id_not_raw_definition\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "06_03",
+      "exercise": false,
+      "seconds": 0.003584,
+      "output": "Lab 06_03: Build an Anthropic call without sending it\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.ProviderTests.test_standard_native_tool_call_body_and_investigator_budget\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "06_04",
+      "exercise": false,
+      "seconds": 0.00144,
+      "output": "Lab 06_04: Track tokens, reservations and provider failures\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.ProviderTests.test_provider_failure_keeps_charge_uncertain\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "07_01",
+      "exercise": false,
+      "seconds": 0.002098,
+      "output": "Lab 07_01: Resolve the estate and report boundary\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_intake_queries.IntakeTests.test_wrong_report_page_or_visual_never_substituted\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "07_02",
+      "exercise": false,
+      "seconds": 0.004043,
+      "output": "Lab 07_02: Preserve numbers and comparison meaning\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_engine_fixes.DemoFixesTests.test_generic_comparison_preserves_precision_and_does_not_bind_source\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "07_03",
+      "exercise": false,
+      "seconds": 0.005739,
+      "output": "Lab 07_03: Check candidates before asking\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_asking_before_checks_rejected\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "07_04",
+      "exercise": false,
+      "seconds": 0.003573,
+      "output": "Lab 07_04: Treat screenshots as input, not query evidence\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.ProviderTests.test_screenshot_model_audit_omits_image_and_personal_values\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "08_01",
+      "exercise": false,
+      "seconds": 0.001065,
+      "output": "Lab 08_01: Read the tool registry and dispatch contracts\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_delivery_tool_schema_matches_scalar_numbers_and_layer_id_renderer\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "08_02",
+      "exercise": false,
+      "seconds": 0.005047,
+      "output": "Lab 08_02: Compile accepted and rejected SQL\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_intake_queries.IntakeTests.test_investigative_convert_is_read_only_and_legacy_capability_unchanged\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "08_03",
+      "exercise": false,
+      "seconds": 0.006061,
+      "output": "Lab 08_03: Compile accepted and rejected DAX\nMode: offline; in-memory ports; no estate/provider connection\nDAX: declared measures accepted; unknown objects, DDL and multiple EVALUATE rejected\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "08_04",
+      "exercise": false,
+      "seconds": 0.004585,
+      "output": "Lab 08_04: Authorize the exact route and bounded read\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_catalog_gateway.CatalogGatewayTests.test_exact_compiler_catalog_keeps_user_table_guards_and_no_sys_authority\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "09_01",
+      "exercise": false,
+      "seconds": 0.00283,
+      "output": "Lab 09_01: Create a deterministic evidence reference\nMode: offline; in-memory ports; no estate/provider connection\nSame evidence -> same digest; changed content -> different ID; original retained\nCitation check: a failed query cannot prove a successful finding\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "09_02",
+      "exercise": false,
+      "seconds": 0.000587,
+      "output": "Lab 09_02: Bind a citation to its actual query\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_delivery_references.ReferenceTests.test_exact_query_roles_are_reformatted_without_mutating_input\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "09_03",
+      "exercise": false,
+      "seconds": 0.095094,
+      "output": "Lab 09_03: Reuse only the same target and scope\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_saved_target_delivery.SavedTargetDeliveryTests.test_scope_changes_refuse_reuse\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "09_04",
+      "exercise": false,
+      "seconds": 0.000796,
+      "output": "Lab 09_04: Retain retry occurrences and supersession\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_saved_replay.SavedRetryTests.test_failure_then_success_is_consumed_once_in_recorded_order\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "10_01",
+      "exercise": false,
+      "seconds": 0.042139,
+      "output": "Lab 10_01: Pass and fail the delivery contract\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_saved_target_delivery.SavedTargetDeliveryTests.test_both_original_portal_drafts_pass_code_without_rewriting_cause\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "10_02",
+      "exercise": false,
+      "seconds": 0.001882,
+      "output": "Lab 10_02: Separate evaluator judgment from code checks\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_slim_delivery_evaluator.SlimEvaluatorTests.test_raw_all_checks_preserved_but_only_question_blocks\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "10_03",
+      "exercise": false,
+      "seconds": 0.004875,
+      "output": "Lab 10_03: Repair without losing the correct cause\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_saved_target_delivery.SavedTargetDeliveryTests.test_target_repair_keeps_portal_cause_and_citations\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "10_04",
+      "exercise": false,
+      "seconds": 0.012592,
+      "output": "Lab 10_04: Bound repair attempts and keep a handoff\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_query_rejection_can_be_corrected_and_error_retained\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "11_01",
+      "exercise": false,
+      "seconds": 0.026113,
+      "output": "Lab 11_01: Scan a saved metadata snapshot\nMode: offline; in-memory ports; no estate/provider connection\nSaved synthetic snapshot -> 12 nodes, 17 edges\nNative definitions retained in memory; no scanner HTTP or current permission claim\nUnsupported lineage stays UNKNOWN with its original location\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "11_02",
+      "exercise": false,
+      "seconds": 0.001222,
+      "output": "Lab 11_02: Read dependencies instead of guessing links\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_intake_queries.IntakeTests.test_catalog_dependencies_and_measure\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "11_03",
+      "exercise": false,
+      "seconds": 0.000979,
+      "output": "Lab 11_03: Keep exact native definitions\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_v4.ProjectionTests.test_exact_excerpt_uses_retained_native_span\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "11_04",
+      "exercise": false,
+      "seconds": 0.002445,
+      "output": "Lab 11_04: Distinguish configured from observed readiness\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_catalog_gateway.CatalogGatewayTests.test_cloud_reader_is_configured_without_claiming_authentication_or_calling_cli\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "12_01",
+      "exercise": false,
+      "seconds": 0.069101,
+      "output": "Lab 12_01: Validate the estate schema offline\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_estate_manifest.ManifestTests.test_fixture_and_unimplemented_estate_validate_without_transport\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "12_02",
+      "exercise": false,
+      "seconds": 0.000736,
+      "output": "Lab 12_02: Apply estate modes without text matching\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_reserved_estate_message\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "12_03",
+      "exercise": false,
+      "seconds": 0.036653,
+      "output": "Lab 12_03: Check declared bindings before execution\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_estate_manifest.ManifestTests.test_closed_keys_missing_roles_audits_scopes_and_references_fail_named\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "12_04",
+      "exercise": false,
+      "seconds": 0.003807,
+      "output": "Lab 12_04: Keep expected answers out of config\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_no_ticket_hardcoding.NoTicketHardcodingTests.test_estate_answer_guard_checks_nested_fields_not_only_known_totals\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "13_01",
+      "exercise": false,
+      "seconds": 0.039554,
+      "output": "Lab 13_01: Read-only syntax plus object authorization\nMode: offline; in-memory ports; no estate/provider connection\nSQL: bound SELECT accepted; UPDATE, INTO, EXEC and unbound objects rejected\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "13_02",
+      "exercise": false,
+      "seconds": 0.00068,
+      "output": "Lab 13_02: Authenticate a channel request\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_servicenow_channel.ServiceIdentityTests.test_no_teams_state_stop_or_other_caller\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "13_03",
+      "exercise": false,
+      "seconds": 0.000568,
+      "output": "Lab 13_03: Refuse invented or failed evidence\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_delivery_references.ReferenceTests.test_failed_query_still_cannot_support_a_successful_finding\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "13_04",
+      "exercise": false,
+      "seconds": 0.019779,
+      "output": "Lab 13_04: Redact before displaying captured content\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_inspector.InspectorTests.test_sensitive_values_never_reach_projection\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "14_01",
+      "exercise": false,
+      "seconds": 0.013153,
+      "output": "Lab 14_01: Keep errors distinct from empty results\nMode: offline; in-memory ports; no estate/provider connection\nQuery failure retained; bounded corrections exercised; no estate read\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "14_02",
+      "exercise": false,
+      "seconds": 0.001616,
+      "output": "Lab 14_02: Do not repeat an uncertain model operation\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_round23_reasoning.LoopTests.test_unknown_pending_request_is_not_reissued_on_resume\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "14_03",
+      "exercise": false,
+      "seconds": 0.001441,
+      "output": "Lab 14_03: Show a run failure rather than a false verdict\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_inspector.InspectorTests.test_unknown_historical_cost_is_not_reported_as_zero\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "14_04",
+      "exercise": false,
+      "seconds": 0.00506,
+      "output": "Lab 14_04: Handle ask-back timeout explicitly\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_v4.PauseTests.test_timeout_uses_recorded_candidate_and_emits_assumption\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "15_01",
+      "exercise": false,
+      "seconds": 0.000572,
+      "output": "Lab 15_01: Select a saved answer explicitly\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_replay_requires_selection\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "15_02",
+      "exercise": false,
+      "seconds": 0.000511,
+      "output": "Lab 15_02: Consume saved reads in recorded order\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_saved_replay.SavedRetryTests.test_other_scope_never_reuses_a_saved_response\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "15_03",
+      "exercise": false,
+      "seconds": 0.001157,
+      "output": "Lab 15_03: Project captured roles and values safely\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_inspector.InspectorTests.test_only_captured_events_and_specialized_roles\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "15_04",
+      "exercise": false,
+      "seconds": 0.000843,
+      "output": "Lab 15_04: Separate missing capture from zero activity\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_demo_inspector.InspectorTests.test_replay_without_audit_does_not_invent_ai_steps\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "16_01",
+      "exercise": false,
+      "seconds": 0.00063,
+      "output": "Lab 16_01: Run one named test and explain its assertions\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_normal_has_no_content_input\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "16_02",
+      "exercise": false,
+      "seconds": 0.010558,
+      "output": "Lab 16_02: Run a small test shard without a container\nMode: offline; in-memory ports; no estate/provider connection\nReal partition() -> learning shard 0 of 2 -> 2 tests passed\nThis bounded learning shard is not the full eight-shard image gate\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "16_03",
+      "exercise": false,
+      "seconds": 0.092335,
+      "output": "Lab 16_03: Add a scope-sensitive regression\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_saved_target_delivery.SavedTargetDeliveryTests.test_scope_changes_refuse_reuse\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "16_04",
+      "exercise": false,
+      "seconds": 0.005005,
+      "output": "Lab 16_04: Prove the lab safety boundary\nMode: offline; in-memory ports; no estate/provider connection\nNetwork, filesystem writes and arbitrary child processes refused before action\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "17_01",
+      "exercise": false,
+      "seconds": 0.000665,
+      "output": "Lab 17_01: Keep grading outside the demo loop\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_evaluation_requires_trusted_runner_and_versioned_seal\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "17_02",
+      "exercise": false,
+      "seconds": 0.116527,
+      "output": "Lab 17_02: Render a saved result for Teams and ServiceNow\nMode: offline; in-memory ports; no estate/provider connection\nReal Teams renderer: AdaptiveCard, labelled Replay\nReal ServiceNow renderer: customer and engineer notes, labelled Saved answer\nBoth consume the saved result; no send, API request or AI call\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "17_03",
+      "exercise": false,
+      "seconds": 2.478226,
+      "output": "Lab 17_03: Inspect operator tooling without running it\nMode: offline; in-memory ports; no estate/provider connection\nReal literal and structural guard passed; file discovery supplied from pinned inventory\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    },
+    {
+      "id": "17_04",
+      "exercise": false,
+      "seconds": 0.001377,
+      "output": "Lab 17_04: Plan read-only Azure checks and explicit live work\nMode: offline; in-memory ports; no estate/provider connection\nReal assertion: test_admission_policy.AdmissionPolicyTests.test_obsolete_saved_intake_never_changes_new_ticket\n1 test passed; expected rejection assertions are successes\nPASS - $0; no live AI, estate read or filesystem write\n",
+      "status": "PASS"
+    }
+  ],
+  "denied_attempts": {
+    "network_denied": 1,
+    "writes_denied": 1,
+    "processes_denied": 1
+  },
+  "actual_network_calls": 0,
+  "actual_filesystem_writes": 0
+}

@@ -1,0 +1,1 @@
+{"name":"dia-learn-private","private":true,"type":"module","scripts":{"test":"node --test test-auth.mjs"},"dependencies":{"@vercel/functions":"^3.0.0"}}
