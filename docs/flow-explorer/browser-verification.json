@@ -1,0 +1,34 @@
+[
+  {
+    "viewport": [
+      1366,
+      768
+    ],
+    "groups": 10,
+    "overview_blocks": 9,
+    "overview_edges": 10,
+    "overview_crossings": 0,
+    "nodes_reached": 87,
+    "scenario_steps_checked": 123,
+    "scenarios": 18,
+    "max_drill_nodes": 6,
+    "errors": [],
+    "external_requests": []
+  },
+  {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "groups": 10,
+    "overview_blocks": 9,
+    "overview_edges": 10,
+    "overview_crossings": 0,
+    "nodes_reached": 87,
+    "scenario_steps_checked": 123,
+    "scenarios": 18,
+    "max_drill_nodes": 6,
+    "errors": [],
+    "external_requests": []
+  }
+]
