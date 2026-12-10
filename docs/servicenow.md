@@ -218,3 +218,15 @@ Teardown is prepared and has not been run. With processing disabled and active r
 4. `-RemoveStagingCallback` removes only the exact ServiceNow staging callback. Keep it while the staging label remains in use; do not remove the Teams callback.
 
 The exposed OAuth client secret must be rotated by the owner using the hidden-prompt helper; see `docs/owner-actions.md`. It has not been copied into this repository.
+
+## Owner-approved ServiceNow budget increase — 4 December 2026
+
+The owner approved $10 more for the ServiceNow channel. Its admission stop increases from $8 to $18 and its cap from $10 to $20, retaining the $2 margin. Forecast remains $4 and the per-ticket limit remains $3. Existing committed spend is $4.931191; no ledger or reservation is reset. Demo/Teams limits, shared cash protection, permissions and the portal revision are unchanged. This does not retry the incident that failed report resolution.
+
+Deployment verified: `dia-servicenow-connector--budget-plus10-1204` is latest-ready with provisioning Succeeded. Container `/health` reports ready and processing enabled. Effective configuration readback confirms forecast $4, stop $18, cap $20 and per-ticket $3. PostgreSQL committed spend remains $4.931191. Image digest `sha256:a63d32e1a636920b325270d0274656b050bee612265c54dd87b0f5d4f207a14e`, source `27c52c1e`, build/self-tests [47401471480](https://github.com/bcsnpc/data-investigation-agent/actions/runs/47401471480) passed; 62 focused policy/channel tests passed locally. Previous connector revision: `dia-servicenow-connector--no-hardcoding-1203`. Portal was not redeployed. The report-lookup timeout and its held incident are unchanged; no live investigation or AI call was made for this budget update.
+
+## Report lookup timeout resilience — 4 December 2026
+
+The owner requested a narrow fix before the demo. The connector now retries only `resolve-report` timeout exceptions, at most three total attempts with 2/4-second backoff. This metadata operation does not submit investigations. Submission, ask-back replies and journal writes retain their no-blind-retry behavior. Exhaustion gives a clear message that report lookup timed out and no investigation started. No engine, portal or budget behavior changes are included.
+
+65 focused policy/channel tests pass, including timeout recovery, exhaustion, no submit retries and the no-run handoff. Build/self-tests [47402643297](https://github.com/bcsnpc/data-investigation-agent/actions/runs/47402643297) passed. Deployed connector revision `dia-servicenow-connector--lookup-retry-1204`, image `sha256:d0de0048eb23fb61743187372f5fc9a2d1437fefb73246167f030a50fdee4a45`, source `4ffcc94d`. Azure reports Healthy/RunningAtMaxScale and latest-ready; public health reports ready and processing enabled. Rollback revision: `dia-servicenow-connector--budget-plus10-1204`. The attempted in-container metadata-only lookup verification was blocked by Azure exec handshake HTTP404 after three retries; no successful live lookup is claimed. No new ticket or AI call was made. Original failed incident remains in attention; it was not silently retried. Portal unchanged.

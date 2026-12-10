@@ -87,7 +87,12 @@ class Channel:
         text = record['text'] + ('\n\nReport clarification: ' + reply_text if reply_text else '')
         # The caller's clarification selects the report; keep the original
         # question for investigation without letting its ambiguity override it.
-        result = await self.dia.resolve_report(reply_text or text, record['caller'], selection)
+        try:
+            result = await self.dia.resolve_report(reply_text or text, record['caller'], selection)
+        except TimeoutError as exc:
+            if str(exc) != 'DIA_REPORT_LOOKUP_TIMEOUT': raise
+            await self.fail(record, 'DIA could not identify the report because the portal did not respond after three attempts. No investigation was started. Please try again later.')
+            return
         if result.get('admission_error'):
             await self.fail(record, result['admission_error']); return
         if not result.get('estate_id'):
