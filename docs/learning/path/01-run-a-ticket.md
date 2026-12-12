@@ -1,3 +1,5 @@
+New to DIA and don't want to run anything? Start with [How DIA works](../how-dia-works/00-start-here.md).
+
 # 01 — Run a ticket
 
 **What you will learn**
