@@ -134,6 +134,8 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     query_roots=(exp.Select,exp.Union,exp.Intersect,exp.Except) if allow_set_operations else (exp.Select,)
     if len(statements)!=1 or not isinstance(statements[0],query_roots):raise ValueError('One SELECT/CTE query required')
     tree=statements[0]
+    if any(len(path.sql(dialect='tsql'))>literal_limit+2 for path in tree.find_all(exp.JSONPath)):
+        raise ValueError('JSON path budget exceeded')
     if len(list(tree.walk()))>1200:raise ValueError('SQL syntax budget exceeded')
     unsupported=sorted({type(n).__name__ for n in tree.walk()}-NODES)
     if allow_convert and 'Convert' in unsupported:unsupported.remove('Convert')
