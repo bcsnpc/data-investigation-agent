@@ -53,11 +53,26 @@ def capabilities():
     return {'tool':'bounded_sql','validator_version':VERSION,'mode':'READ_ONLY_SELECT',
             'supported_ast_nodes':sorted(NODES-{'Offset','Parameter'}),
             'max_joins':MAX_JOINS,'max_selects':MAX_SELECTS,'max_result_columns':16,'max_result_rows':250,
+            'json_reads':{'functions':['JSON_VALUE','JSON_QUERY','ISJSON','OPENJSON'],
+                          'table_shape':'CROSS APPLY with default key/value/type columns'},
             'prerequisites':['Approved USER_TABLE catalog','Retrieved exact source schemas','Isolated reader permission check'],
             'unsupported':['Views','Computed columns','External access','Recursive CTE','Writes'],
             'experiments':['Uniqueness and nulls','Composite grain','Functional dependency counterexamples',
                            'Join fanout and unmatched keys','Date ranges and observed freshness'],
             'limits':'TOP bounds output, not scan cost. A sample cannot prove global uniqueness or a business rule.'}
+
+
+def json_read_nodes(tree):
+    """The same narrow table-function shape is checked at compile and dispatch."""
+    for node in tree.find_all(exp.OpenJSON):
+        if node.expressions or not isinstance(node.parent,exp.Lateral):
+            raise ValueError('OPENJSON default key/value/type columns required')
+    laterals=list(tree.find_all(exp.Lateral))
+    if laterals and all(isinstance(n.this,exp.OpenJSON) and n.args.get('cross_apply') is True
+                        and not n.args.get('ordinality') and not n.args.get('view')
+                        for n in laterals):
+        return {'Lateral','OpenJSON'}
+    return set()
 
 
 def validate_ungrouped_projection(tree):
@@ -155,14 +170,8 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
                for n in tree.find_all(exp.Tuple)):unsupported.remove('Tuple')
     # OPENJSON reads only an expression bound to an approved source. Do not admit
     # other table functions, explicit WITH schemas or lateral operators.
-    for node in tree.find_all(exp.OpenJSON):
-        if node.expressions or not isinstance(node.parent,exp.Lateral):
-            raise ValueError('OPENJSON default key/value/type columns required')
-    laterals=list(tree.find_all(exp.Lateral))
-    if laterals and all(isinstance(n.this,exp.OpenJSON) and n.args.get('cross_apply') is True
-                        and not n.args.get('ordinality') and not n.args.get('view')
-                        for n in laterals):
-        unsupported=[n for n in unsupported if n not in ('Lateral','OpenJSON')]
+    json_nodes=json_read_nodes(tree)
+    unsupported=[n for n in unsupported if n not in json_nodes]
     # Explicit bounded read-only scalar primitives.
     # No arbitrary/user-defined function becomes executable through Anonymous.
     if 'Anonymous' in unsupported:

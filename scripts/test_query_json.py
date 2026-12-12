@@ -2,6 +2,7 @@
 import unittest
 from sqlglot.errors import OptimizeError, ParseError
 from investigator.query_sql import compile_query
+from investigator.live_gateway import validate_sql,GatewayDenied
 
 OBJECTS=[{'id':'sql://example/documents/object/1','metadata':{
     'schema_name':'src','name':'documents','type_desc':'USER_TABLE','columns':[
@@ -17,6 +18,7 @@ class JsonQueryTests(unittest.TestCase):
                 self.assertEqual(result['asset_ids'],[OBJECTS[0]['id']])
                 self.assertEqual(result['max_rows'],251)
                 self.assertIn('TOP 251',result['query'])
+                self.assertEqual(validate_sql(result['query'],{('src','documents')}),{('src','documents')})
 
     def test_nested_openjson_binds_to_the_approved_document(self):
         result=compile_query("SELECT d.document_id, j.[key] AS item_key, j.value AS item_value "
@@ -28,6 +30,16 @@ class JsonQueryTests(unittest.TestCase):
                              "FROM src.documents d CROSS APPLY OPENJSON(d.document,'$.groups') g "
                              "CROSS APPLY OPENJSON(g.value,'$.items') i",OBJECTS)
         self.assertEqual(nested['asset_ids'],[OBJECTS[0]['id']])
+        self.assertEqual(validate_sql(nested['query'],{('src','documents')}),{('src','documents')})
+
+    def test_gateway_independently_rejects_other_functions_and_objects(self):
+        for query in ("SELECT JSON_MODIFY(document,'$.x','y') FROM src.documents",
+                      "SELECT ISJSON(document,'OBJECT') FROM src.documents",
+                      "SELECT j.value FROM src.documents d CROSS APPLY unknown(d.document) j",
+                      "SELECT JSON_VALUE(document,'$.x') FROM src.other",
+                      "SELECT JSON_VALUE(document,'$.x') FROM src.documents; DELETE src.documents"):
+            with self.subTest(query=query),self.assertRaises(GatewayDenied):
+                validate_sql(query,{('src','documents')})
 
     def test_json_does_not_loosen_sources_writes_or_functions(self):
         for sql in ("SELECT JSON_VALUE(document,'$.name') AS name FROM src.other",

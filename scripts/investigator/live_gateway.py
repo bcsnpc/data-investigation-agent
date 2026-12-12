@@ -353,6 +353,11 @@ def validate_sql(query,allowed_objects):
     # Parser allowlist, not a write-keyword denylist. INTO/locking/external
     # table functions are absent. Harmless-looking unknown constructs also stop.
     safe=NODES|{'Collate','Substring','Length','CharacterSet','SHA2','Convert','CurrentUser','Union','Intersect','Except'}
+    from .query_sql import json_read_nodes
+    try:safe |= json_read_nodes(tree)
+    except ValueError:_deny('SQL_JSON_READ_SHAPE_REJECTED',target=query)
+    if any(len(path.sql(dialect='tsql'))>4002 for path in tree.find_all(exp.JSONPath)):
+        _deny('SQL_JSON_PATH_BOUND',target=query)
     for node in tree.walk():
         if node.comments:_deny('SQL_COMMENTS_REJECTED',target=query)
         if isinstance(node,exp.Version):
@@ -363,6 +368,8 @@ def validate_sql(query,allowed_objects):
             if node.sql(dialect='tsql').upper()!='MAXDOP 1':_deny('SQL_QUERY_HINT_REJECTED',target=query)
             continue
         if type(node).__name__ not in safe:
+            if isinstance(node,exp.Anonymous) and node.name.upper()=='ISJSON' and len(node.expressions)==1:
+                continue
             if isinstance(node,exp.Anonymous) and node.name.upper() in {'DATALENGTH','HASHBYTES','SUSER_SNAME','DB_NAME','ORIGINAL_LOGIN','SERVERPROPERTY'}:
                 continue
             _deny('SQL_AST_NOT_ALLOWED:'+type(node).__name__,target=query)
