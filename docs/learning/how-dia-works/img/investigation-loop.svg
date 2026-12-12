@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img" aria-label="The AI proposes; code controls the loop">
+<title>The AI proposes; code controls the loop</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#4d6077"/></marker></defs>
+<rect width="1120" height="660" fill="#f7f9fc"/>
+<text x="36" y="43" font-family="Segoe UI,Arial,sans-serif" font-size="25" font-weight="700" fill="#16263b">The AI proposes; code controls the loop</text>
+<rect x="60" y="75" width="375" height="185" rx="14" fill="#eef3fa" stroke="#b8c8db"/>
+<text x="76" y="101" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#40546e">Remote AI model</text>
+<rect x="565" y="75" width="495" height="560" rx="14" fill="#eef3fa" stroke="#b8c8db"/>
+<text x="581" y="101" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#40546e">Worker code and installed data readers</text>
+<polyline points="400,184 600,184" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="508.0" y="175.0" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#40546e">tool request</text>
+<polyline points="775,233 775,320" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="783.0" y="267.5" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#40546e">read</text>
+<polyline points="600,369 400,369" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="508.0" y="360.0" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#40546e">observation</text>
+<polyline points="245,320 245,233" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="253.0" y="267.5" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#40546e">next turn</text>
+<polyline points="950,185 1020,185 1020,562 950,562" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="600,562 35,562 35,184 90,184" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="325.5" y="553.0" font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#40546e">repair feedback</text>
+<rect x="90" y="135" width="310" height="98" rx="9" fill="#f0e9fb" stroke="#7950a7" stroke-width="1.5"/>
+<text x="106" y="164" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">AI investigator</text>
+<text x="106" y="189" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Reads the current case</text>
+<text x="106" y="211" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Proposes tools or a draft</text>
+<rect x="600" y="135" width="350" height="98" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="616" y="164" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">Validate the proposal</text>
+<text x="616" y="189" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Check tool, scope and limits</text>
+<rect x="600" y="320" width="350" height="98" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="616" y="349" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">Run an admitted read</text>
+<text x="616" y="374" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Use installed read-only reader</text>
+<rect x="90" y="320" width="310" height="98" rx="9" fill="#fff2d9" stroke="#8b6417" stroke-width="1.5"/>
+<text x="106" y="349" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">Retain result or error</text>
+<text x="106" y="374" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Save evidence and references</text>
+<rect x="600" y="520" width="350" height="85" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="616" y="549" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">Check a proposed draft</text>
+<text x="616" y="574" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Review, repair or deliver</text>
+</svg>

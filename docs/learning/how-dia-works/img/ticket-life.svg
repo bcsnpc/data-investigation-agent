@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="590" viewBox="0 0 1120 590" role="img" aria-label="One ticket, from question to saved answer">
+<title>One ticket, from question to saved answer</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#4d6077"/></marker></defs>
+<rect width="1120" height="590" fill="#f7f9fc"/>
+<text x="36" y="43" font-family="Segoe UI,Arial,sans-serif" font-size="25" font-weight="700" fill="#16263b">One ticket, from question to saved answer</text>
+<polyline points="285,144 415,144" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="660,144 790,144" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="925,188 925,280" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="790,324 660,324" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="415,324 285,324" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="162,368 162,460" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="285,504 415,504" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="660,504 790,504" fill="none" stroke="#4d6077" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="100" width="245" height="88" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="56" y="129" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">1. Submit</text>
+<text x="56" y="154" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Check who is asking</text>
+<rect x="415" y="100" width="245" height="88" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="431" y="129" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">2. Resolve</text>
+<text x="431" y="154" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Choose report and visual</text>
+<rect x="790" y="100" width="270" height="88" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="806" y="129" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">3. Start worker</text>
+<text x="806" y="154" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Load approved setup</text>
+<rect x="790" y="280" width="270" height="88" rx="9" fill="#f0e9fb" stroke="#7950a7" stroke-width="1.5"/>
+<text x="806" y="309" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">4. Investigate</text>
+<text x="806" y="334" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">AI asks; code reads</text>
+<rect x="415" y="280" width="245" height="88" rx="9" fill="#fff2d9" stroke="#8b6417" stroke-width="1.5"/>
+<text x="431" y="309" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">5. Retain evidence</text>
+<text x="431" y="334" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Keep values and references</text>
+<rect x="40" y="280" width="245" height="88" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="56" y="309" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">6. Draft and check</text>
+<text x="56" y="334" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Correct or stop if needed</text>
+<rect x="40" y="460" width="245" height="88" rx="9" fill="#f0e9fb" stroke="#7950a7" stroke-width="1.5"/>
+<text x="56" y="489" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">7. Review</text>
+<text x="56" y="514" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Evaluator checks the draft</text>
+<rect x="415" y="460" width="245" height="88" rx="9" fill="#e5f5ed" stroke="#27754e" stroke-width="1.5"/>
+<text x="431" y="489" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">8. Deliver</text>
+<text x="431" y="514" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Finding or honest limit</text>
+<rect x="790" y="460" width="270" height="88" rx="9" fill="#fff2d9" stroke="#8b6417" stroke-width="1.5"/>
+<text x="806" y="489" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700" fill="#16263b">9. Keep the record</text>
+<text x="806" y="514" font-family="Segoe UI,Arial,sans-serif" font-size="16" fill="#33465e">Case, capture and logs</text>
+</svg>
