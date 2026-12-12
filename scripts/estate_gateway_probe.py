@@ -37,6 +37,7 @@ def probe(config, assets, request, *, ports=None, clock=monotonic):
         bound=compile_query(request['query'],selected,max_rows=250)
         objects=[asset['metadata']['schema_name']+'.'+asset['metadata']['name'] for asset in selected]
         payload={**bound,'require_read_only':True,'read_only_objects':objects}
+        if surface=='source':payload['response_mode']='records'
         auth=config['sql']['auth'] if surface=='source' else config['fabric']['sql_reader']
         if auth.get('mode') not in ('federated_reader','managed_identity'):
             raise ValueError('PROBE_WORKER_READER_REQUIRED')
