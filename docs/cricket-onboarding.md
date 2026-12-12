@@ -1,6 +1,6 @@
 # Cricket estate onboarding
 
-## Current status
+## Build and qualification
 
 The source and all three Fabric layers are built. The clean three-stage pipeline
 completed, with 4,915 source/Bronze matches, 9,869 Silver innings and 1,121,457
@@ -8,8 +8,16 @@ Silver/Gold deliveries. Bronze retry reconciliation passed. All 20 independently
 calculated raw-file numbers matched the published Direct Lake model before the
 controlled estate changes. The seven-page report is published.
 
-**The estate is not ready for live tickets yet.** Staged portal qualification and the three worker gateway probes remain
-completion gates. No DIA investigation or AI provider call was used.
+All three gateway probes passed under the actual worker identity: source JSON,
+Silver SQL and native model DAX. Each returned one bounded row. The exact-bundle
+configuration preflight also passed. No DIA investigation or AI provider call
+was used. Portal promotion remains subject to the staged checks below; the
+public template is not itself a deployed installation.
+
+The separate six-stage scoring assessor reports BLOCKED / NOT_SCORED because its
+retained onboarding evidence index has not been established. Its contract permits
+diagnostic investigations in this state; this qualification does not claim a
+whole-estate scoring certificate. It does not bypass normal admission or budgets.
 
 Source rows now transfer through Fabric Copy activities using a saved encrypted
 SQL connection. The owner approved a separate ingestion service principal with
