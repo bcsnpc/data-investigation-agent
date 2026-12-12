@@ -1,0 +1,92 @@
+# Project glossary
+
+These terms cover the guided path and the major repository subsystems. The same word can have two meanings; both are called out below. For rare historical field names, use the file map to find the defining module.
+
+- **Adapter / port:** A small interface to an outside service or a replaceable operation. Tests can inject a fake port.
+- **Admission:** The checks that decide whether work may begin under the current scope and limits.
+- **Agent:** A component that chooses actions over several turns. It still depends on code to execute them.
+- **Allowed object:** A table, view or model object named in the admitted catalog. A similar name is not automatically allowed.
+- **Answer / ANSWERED:** The engine delivered a business answer. Independent correctness is a separate question.
+- **Ask-back / NEEDS_INPUT:** A saved question for the user when the checked information cannot decide.
+- **Attestation:** Recorded facts about which identity, connection or surface answered a read. Availability varies by surface.
+- **Boundary:** A transition between two processing layers where a value or its meaning can change.
+- **Bronze:** The estate’s first stored ingestion layer. Its exact loading method is installation-specific.
+- **Budget / reservation / settlement:** A limit, an amount held before dispatch, and the later accounting of known usage.
+- **Business answer:** The explanation intended for the person who asked the ticket.
+- **Cache hit:** A result reused under the same validated read binding. It is not a fresh external query.
+- **Candidate:** A plausible target that has not necessarily been selected or checked.
+- **CAS: compare-and-swap:** Save only if a document still has the expected revision. A stale writer gets a conflict.
+- **CAS: content-addressed storage:** Storage addressed by a content hash. This is a different use of CAS from compare-and-swap.
+- **Case / case file:** The investigation’s input, state, messages, query records, evidence and outcome. It need not be one physical file.
+- **Catalog:** The known objects, names, columns and metadata available within a scope.
+- **Checkpoint:** A saved execution state used to inspect or resume known work. Unknown pending completion is handled conservatively.
+- **Claim:** A revision-checked state transition giving one worker the right to process a queued case.
+- **Classification / verdict:** The proposed interpretation of the issue. Status describes execution; verdict describes the conclusion.
+- **Collector:** Code that gathers permitted metadata or operational facts from native systems.
+- **Compiler / AST:** Code that parses a query into structured syntax, binds references and emits a bounded read.
+- **Confidence / readiness:** Recorded conditions for whether a route or claim is supported; not a promise that the AI is correct.
+- **Consumer validator:** Caller-supplied code that checks a proposed answer or question before accepting it.
+- **Context:** The target path, schema and facts made available to the current investigation.
+- **Coverage gap:** A part of discovery or proof that was not established. It must not be silently filled in.
+- **Current-state recitation:** A short message describing progress and retained evidence before the model’s next turn.
+- **DAX:** The expression/query language used to read and calculate semantic-model values.
+- **Definition:** Retained native code or an expression: for example a view, measure, notebook or pipeline step.
+- **Delivery:** The checks and packaging that turn a draft into a user-facing answer or handoff.
+- **Dependency:** An object or expression used by another object. A dependency is not proof of numerical equivalence.
+- **Dialect:** The supported query language form, such as T-SQL or DAX.
+- **Digest:** A hash of canonical serialized content, used for stable identities and integrity checks.
+- **Enrichment:** Added explanatory metadata, such as synonyms. It is not a replacement for native evidence.
+- **Estate:** An installed set of reports, models, processing layers and source connections within a defined scope.
+- **Evidence / evidence ID:** A retained observation or definition and the identifier used to cite it.
+- **Exact replay:** Running a recorded effect sequence through code without repeating real provider/estate calls.
+- **Fact ledger:** Versioned retained facts and their provenance. A stored assertion still needs its supporting source.
+- **Factory:** A callable that constructs the investigator using approved dependencies.
+- **Finding:** A proposed explanation supported by cited evidence; validation can still refuse it.
+- **Fixture:** Controlled test input or a fake service response. It is not a live observation.
+- **Frozen image:** A pinned engine build retained for a particular evaluation or fallback.
+- **Gateway:** The policy boundary that checks live endpoint, resource and identity access.
+- **Gold:** The estate’s prepared reporting layer. A Gold table can still contain a transformation defect.
+- **Graph / node / edge:** Objects and the directed relationships between them, such as uses, contains or computed from.
+- **Grounding:** Binding an answer’s references and values to recorded support.
+- **Handoff:** A retained partial result, stop reason and next checks when a full answer is not established.
+- **Idempotency / request key:** A stable key that lets repeated identical submissions refer to the same operation.
+- **Identity:** The account or service principal used for access. A model cannot invent or grant it.
+- **Intake:** Turn a user request into checked target, issue and comparison fields.
+- **Investigator turn:** One model planning response and the processing of its requested actions.
+- **Layer:** A named surface on a target path: report, model, Gold, Silver, Bronze or source.
+- **Lineage:** The recorded upstream/downstream structure. It says where a value can come from, not that values currently match.
+- **Live:** Real external calls, subject to identities, scope, readiness and budgets.
+- **Measure:** A semantic-model calculation evaluated under filters.
+- **Model:** May mean an AI provider model or a Power BI semantic model. Check the surrounding code.
+- **Native query:** A read executed by the actual SQL or semantic engine through its configured reader.
+- **Observed versus verified:** An observation records a result; verification requires the extra contracts needed for the particular claim.
+- **Orchestrator:** Python code that owns execution state, dispatch, persistence, limits and the order of handovers.
+- **Outcome / status:** The execution result, such as ANSWERED, NEEDS_INPUT, INTERRUPTED or UNRESOLVED.
+- **Path:** The selected target and its admitted upstream dependencies.
+- **Physical read:** A counted external data/metadata request. It is separate from an AI token charge.
+- **Playbook:** Code-declared workflow steps and permitted tools used by an investigator variant. It is not a fixed SQL script for every ticket.
+- **Presentation / alias:** The reversible model-facing representation of case IDs. Native evidence remains unchanged.
+- **Provenance:** Where a value or claim came from and how it was obtained.
+- **Query record:** The proposed/executed text, layer, time, result or error, bounds and evidence identity for a read.
+- **Read-only:** The request is restricted to permitted reads. Database permissions and gateway checks also matter.
+- **Recreate:** Evaluate the reported quantity under the stated scope to establish a comparison baseline.
+- **Repair:** A later action that corrects a refused proposal using feedback, within existing limits.
+- **Replay versus offline fixture:** Replay consumes a recorded execution. A fixture test supplies controlled fake inputs. Both can cost $0 but prove different things.
+- **Route / binding:** The installed link from an admitted layer/object to a particular reader and connection.
+- **Row cap / truncation:** The result bound and the indication that not all matching rows may have been returned.
+- **Scope:** The selected target, filters, date range and comparison context. Equal numbers under different scopes do not prove equivalence.
+- **Sealed test:** Evaluation material kept separate to avoid leaking expected answers into investigation behavior.
+- **Silver:** A cleaned or standardized intermediate layer, as defined by that estate’s build.
+- **Snapshot:** A recorded point-in-time state. Sequential reads are not automatically one common database snapshot.
+- **Source app:** The operational system being compared with reporting data.
+- **Tool / tool_use / tool_result:** An offered action, the model’s structured request for it, and the result returned by code.
+- **Tool loop:** Repeated model planning, code dispatch and evidence feedback until a terminal result or limit.
+- **Triage:** Initial facts and hints. A hint is not a proved cause.
+- **Unestablished / Unresolved:** The requested fact or cause was not proved within the available evidence and limits.
+- **Warning versus blocking refusal:** A limitation that can accompany an answer versus a condition that prevents an action or claim.
+- **Worker:** The process or job that executes the installed investigation.
+- **XMLA:** A semantic-model access interface used for read-only metadata or DAX where the configured permissions permit it.
+
+---
+
+[Back to the path](../path/01-run-a-ticket.md)
