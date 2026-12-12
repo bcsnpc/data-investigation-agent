@@ -15,6 +15,8 @@ NODES = set('Select From Table Identifier TableAlias Column Alias Star Where Gro
 MAX_JOINS=4
 MAX_SELECTS=8
 NODES.update(('Upper','Lower','Trim'))
+NODES.update(('JSONExtract','JSONExtractScalar','JSONPath','JSONPathRoot',
+              'JSONPathKey','JSONPathSubscript','JSONPathWildcard'))
 
 
 class QueryRejection(ValueError):
@@ -141,11 +143,22 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     if allow_temporal_all and 'Tuple' in unsupported:
         if all(isinstance(n.parent, exp.Version) and temporal_read(n.parent)
                for n in tree.find_all(exp.Tuple)):unsupported.remove('Tuple')
-    # Two explicitly bounded scalar primitives used by exact string witnesses.
+    # OPENJSON is a lateral read of an already-bound expression. No other table
+    # function, remote source, explicit WITH schema or lateral operator is added.
+    for node in tree.find_all(exp.OpenJSON):
+        if node.expressions or not isinstance(node.parent,exp.Lateral):
+            raise ValueError('OPENJSON default key/value/type columns required')
+    laterals=list(tree.find_all(exp.Lateral))
+    if laterals and all(isinstance(n.this,exp.OpenJSON) and n.args.get('cross_apply') is True
+                        and not n.args.get('ordinality') and not n.args.get('view')
+                        for n in laterals):
+        unsupported=[n for n in unsupported if n not in ('Lateral','OpenJSON')]
+    # Explicitly bounded scalar primitives. ISJSON validates a local expression;
+    # arbitrary/user-defined functions remain rejected.
     # No arbitrary/user-defined function becomes executable through Anonymous.
     if 'Anonymous' in unsupported:
         functions=list(tree.find_all(exp.Anonymous))
-        if all((n.name.upper()=='DATALENGTH' and len(n.expressions)==1) or
+        if all((n.name.upper() in ('DATALENGTH','ISJSON') and len(n.expressions)==1) or
                (n.name.upper()=='HASHBYTES' and len(n.expressions)==2 and
                 isinstance(n.expressions[0],exp.Literal) and n.expressions[0].is_string and
                 n.expressions[0].this=='SHA2_256') for n in functions):
