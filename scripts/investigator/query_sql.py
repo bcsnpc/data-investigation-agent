@@ -15,6 +15,8 @@ NODES = set('Select From Table Identifier TableAlias Column Alias Star Where Gro
 MAX_JOINS=4
 MAX_SELECTS=8
 NODES.update(('Upper','Lower','Trim'))
+NODES.update(('JSONExtract','JSONExtractScalar','JSONPath','JSONPathRoot',
+              'JSONPathKey','JSONPathSubscript','JSONPathWildcard'))
 
 
 class QueryRejection(ValueError):
@@ -50,11 +52,26 @@ def capabilities():
     return {'tool':'bounded_sql','validator_version':VERSION,'mode':'READ_ONLY_SELECT',
             'supported_ast_nodes':sorted(NODES-{'Offset','Parameter'}),
             'max_joins':MAX_JOINS,'max_selects':MAX_SELECTS,'max_result_columns':16,'max_result_rows':250,
+            'json_reads':{'functions':['JSON_VALUE','JSON_QUERY','ISJSON','OPENJSON'],
+                          'table_shape':'CROSS APPLY with default key/value/type columns'},
             'prerequisites':['Approved USER_TABLE catalog','Retrieved exact source schemas','Isolated reader permission check'],
             'unsupported':['Views','Computed columns','External access','Recursive CTE','Writes'],
             'experiments':['Uniqueness and nulls','Composite grain','Functional dependency counterexamples',
                            'Join fanout and unmatched keys','Date ranges and observed freshness'],
             'limits':'TOP bounds output, not scan cost. A sample cannot prove global uniqueness or a business rule.'}
+
+
+def json_read_nodes(tree):
+    """The same narrow table-function shape is checked at compile and dispatch."""
+    for node in tree.find_all(exp.OpenJSON):
+        if node.expressions or not isinstance(node.parent,exp.Lateral):
+            raise ValueError('OPENJSON default key/value/type columns required')
+    laterals=list(tree.find_all(exp.Lateral))
+    if laterals and all(isinstance(n.this,exp.OpenJSON) and n.args.get('cross_apply') is True
+                        and not n.args.get('ordinality') and not n.args.get('view')
+                        for n in laterals):
+        return {'Lateral','OpenJSON'}
+    return set()
 
 
 def validate_ungrouped_projection(tree):
@@ -132,6 +149,8 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     query_roots=(exp.Select,exp.Union,exp.Intersect,exp.Except) if allow_set_operations else (exp.Select,)
     if len(statements)!=1 or not isinstance(statements[0],query_roots):raise ValueError('One SELECT/CTE query required')
     tree=statements[0]
+    if any(len(path.sql(dialect='tsql'))>literal_limit+2 for path in tree.find_all(exp.JSONPath)):
+        raise ValueError('JSON path budget exceeded')
     if len(list(tree.walk()))>1200:raise ValueError('SQL syntax budget exceeded')
     unsupported=sorted({type(n).__name__ for n in tree.walk()}-NODES)
     if allow_convert and 'Convert' in unsupported:unsupported.remove('Convert')
@@ -141,11 +160,16 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     if allow_temporal_all and 'Tuple' in unsupported:
         if all(isinstance(n.parent, exp.Version) and temporal_read(n.parent)
                for n in tree.find_all(exp.Tuple)):unsupported.remove('Tuple')
-    # Two explicitly bounded scalar primitives used by exact string witnesses.
+    # OPENJSON is a lateral read of an already-bound expression. No other table
+    # function, remote source, explicit WITH schema or lateral operator is added.
+    json_nodes=json_read_nodes(tree)
+    unsupported=[n for n in unsupported if n not in json_nodes]
+    # Explicitly bounded scalar primitives. ISJSON validates a local expression;
+    # arbitrary/user-defined functions remain rejected.
     # No arbitrary/user-defined function becomes executable through Anonymous.
     if 'Anonymous' in unsupported:
         functions=list(tree.find_all(exp.Anonymous))
-        if all((n.name.upper()=='DATALENGTH' and len(n.expressions)==1) or
+        if all((n.name.upper() in ('DATALENGTH','ISJSON') and len(n.expressions)==1) or
                (n.name.upper()=='HASHBYTES' and len(n.expressions)==2 and
                 isinstance(n.expressions[0],exp.Literal) and n.expressions[0].is_string and
                 n.expressions[0].this=='SHA2_256') for n in functions):
