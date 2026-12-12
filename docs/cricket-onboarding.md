@@ -8,14 +8,19 @@ Silver/Gold deliveries. Bronze retry reconciliation passed. All 20 independently
 calculated raw-file numbers matched the published Direct Lake model before the
 controlled estate changes. The seven-page report is published.
 
-**The estate is not ready for live tickets yet.** Runtime binding, worker model
-Build access, staged portal qualification and the three gateway probes remain
+**The estate is not ready for live tickets yet.** Staged portal qualification and the three worker gateway probes remain
 completion gates. No DIA investigation or AI provider call was used.
 
-Source rows transfer unchanged through a hash-verified owner-side export using
-existing Azure and Fabric sessions. The owner must repeat that export before
-running the pipeline for new source batches; it is not an unattended SQL pull.
-No credential is copied to Fabric.
+Source rows now transfer through Fabric Copy activities using a saved encrypted
+SQL connection. The owner approved a separate ingestion service principal with
+only source db_datareader access; it has no workspace role. The source remains
+Entra-only. Bronze preparation bounds the arrival batches to copy, and native
+Copy destinations are the raw Bronze tables. No owner export is required.
+
+The existing DIA reader retains workspace Viewer. Model Read+Build is granted
+through an existing security group whose sole member was independently verified
+as that reader. No Write or Reshare permission was granted. The retained scan
+includes the native source connection metadata for exact source-to-Bronze binding.
 
 `config/estates/cricket.json` is a disabled, unbound installation template. It
 contains public table names and named runtime references, not account identifiers
