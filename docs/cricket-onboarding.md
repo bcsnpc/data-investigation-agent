@@ -2,12 +2,20 @@
 
 ## Current status
 
-The cricket source and Fabric workspace exist. The source count and sampled JSON
-round trips passed. Local scorecard preflight checks passed. **The estate is not
-ready for live tickets.** Source rows transfer unchanged through a hash-verified
-owner-side export, using existing Azure and Fabric sessions. This avoids an
-additional cross-tenant key-vault grant. The clean cloud pipeline is being
-qualified; live model validation and gateway probes are still pending.
+The source and all three Fabric layers are built. The clean three-stage pipeline
+completed, with 4,915 source/Bronze matches, 9,869 Silver innings and 1,121,457
+Silver/Gold deliveries. Bronze retry reconciliation passed. All 20 independently
+calculated raw-file numbers matched the published Direct Lake model before the
+controlled estate changes. The seven-page report is published.
+
+**The estate is not ready for live tickets yet.** Runtime binding, worker model
+Build access, staged portal qualification and the three gateway probes remain
+completion gates. No DIA investigation or AI provider call was used.
+
+Source rows transfer unchanged through a hash-verified owner-side export using
+existing Azure and Fabric sessions. The owner must repeat that export before
+running the pipeline for new source batches; it is not an unattended SQL pull.
+No credential is copied to Fabric.
 
 `config/estates/cricket.json` is a disabled, unbound installation template. It
 contains public table names and named runtime references, not account identifiers
