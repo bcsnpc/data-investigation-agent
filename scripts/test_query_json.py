@@ -1,6 +1,6 @@
 """Read-only JSON expressions retain the ordinary SQL binding and gateway gates."""
 import unittest
-from sqlglot.errors import OptimizeError
+from sqlglot.errors import OptimizeError, ParseError
 from investigator.query_sql import compile_query
 
 OBJECTS=[{'id':'sql://example/documents/object/1','metadata':{
@@ -33,7 +33,7 @@ class JsonQueryTests(unittest.TestCase):
                     "UPDATE src.documents SET document='{}'",
                     "SELECT JSON_MODIFY(document,'$.name','x') AS value FROM src.documents",
                     "SELECT j.value FROM src.documents d CROSS APPLY unknown_function(d.document) j"):
-            with self.subTest(sql=sql),self.assertRaises(ValueError):
+            with self.subTest(sql=sql),self.assertRaises((ValueError,ParseError)):
                 compile_query(sql,OBJECTS)
 
     def test_json_does_not_loosen_limits_or_column_binding(self):
