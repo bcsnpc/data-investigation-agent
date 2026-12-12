@@ -16,6 +16,7 @@ class ProbeTests(unittest.TestCase):
         self.assertNotIn('private-data-value',str(result));self.assertNotIn('query',result)
         self.assertEqual(source.call_args.args[1]['read_only_objects'],['src.documents'])
         self.assertTrue(source.call_args.args[1]['require_read_only'])
+        self.assertEqual(source.call_args.args[1]['response_mode'],'records')
     def test_forbidden_query_stops_before_transport(self):
         source=Mock();request={'name':'read','surface':'source','asset_ids':[TABLE['id']],'query':'DELETE src.documents'}
         with self.assertRaises(ValueError):probe(CONFIG,[TABLE],request,ports={'source':source})
