@@ -135,6 +135,8 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     query_roots=(exp.Select,exp.Union,exp.Intersect,exp.Except) if allow_set_operations else (exp.Select,)
     if len(statements)!=1 or not isinstance(statements[0],query_roots):raise ValueError('One SELECT/CTE query required')
     tree=statements[0]
+    if any(len(path.sql(dialect='tsql'))>literal_limit+2 for path in tree.find_all(exp.JSONPath)):
+        raise ValueError('JSON path budget exceeded')
     # T-SQL N'...' is a data literal, not an executable function. Normalize
     # it into the existing bounded NVarChar parameter path before checking
     # nodes, lengths or parameter counts; never emit its text as SQL code.

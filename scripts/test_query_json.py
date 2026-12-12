@@ -24,6 +24,10 @@ class JsonQueryTests(unittest.TestCase):
         self.assertEqual(result['asset_ids'],[OBJECTS[0]['id']])
         self.assertIn('OPENJSON',result['query'])
         self.assertEqual(result['max_rows'],251)
+        nested=compile_query("SELECT d.document_id, JSON_VALUE(i.value,'$.amount') AS amount "
+                             "FROM src.documents d CROSS APPLY OPENJSON(d.document,'$.groups') g "
+                             "CROSS APPLY OPENJSON(g.value,'$.items') i",OBJECTS)
+        self.assertEqual(nested['asset_ids'],[OBJECTS[0]['id']])
 
     def test_json_does_not_loosen_sources_writes_or_functions(self):
         for sql in ("SELECT JSON_VALUE(document,'$.name') AS name FROM src.other",
@@ -37,6 +41,8 @@ class JsonQueryTests(unittest.TestCase):
                 compile_query(sql,OBJECTS)
 
     def test_json_does_not_loosen_limits_or_column_binding(self):
+        with self.assertRaisesRegex(ValueError,'JSON path budget'):
+            compile_query("SELECT JSON_VALUE(document,'$."+'x'*201+"') AS value FROM src.documents",OBJECTS)
         with self.assertRaises(OptimizeError):
             compile_query("SELECT JSON_VALUE(missing,'$.name') AS value FROM src.documents",OBJECTS)
         self.assertIn('TOP 3',compile_query("SELECT TOP(3) JSON_VALUE(document,'$.name') AS value FROM src.documents",OBJECTS)['query'])
