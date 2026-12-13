@@ -77,6 +77,8 @@ def traverse(factory,native,manifest,probe,*,default_plan):
             import re
             code=str(error)
             reason=code if re.fullmatch(r'[A-Z][A-Z0-9_]{1,100}',code) else 'TRAVERSAL_FAILED_'+type(error).__name__.upper()
-            gaps.append({'visual':label,'layer':'TRAVERSAL','reason':reason})
+            from .process_failure import capture
+            failure={k:v for k,v in capture(error).items() if k in ('module','line','errno')}
+            gaps.append({'visual':label,'layer':'TRAVERSAL','reason':reason,'failure':failure})
     return {'status':'PASS' if visuals and not gaps else 'FAIL',
             'exceptions':exceptions,'coverage':{'visuals':len(visuals),'fully_traversable':complete,'gaps':gaps},'probes':checks}

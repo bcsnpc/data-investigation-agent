@@ -33,7 +33,17 @@ class MicrosoftOnboarding:
         def physical(kind,operation):
             if self.meter.used>=self.spec['max_requests']:raise ValueError('ONBOARDING_PHYSICAL_CAP_REACHED')
             return self.meter(operation)
-        with scope(physical):return physical('onboarding-native',call)
+        from urllib.error import URLError,HTTPError
+        import time
+        with scope(physical):
+            for attempt in range(3):
+                try:return physical('onboarding-native',call)
+                except Exception as error:
+                    transient=(isinstance(error,(TimeoutError,ConnectionResetError))
+                        or isinstance(error,URLError) and not isinstance(error,HTTPError)
+                        or getattr(error,'error_number',None)==40613)
+                    if not transient or attempt==2:raise
+                    time.sleep(attempt+1)
     def close(self):
         if self.meter:self.meter.close()
     def readiness_pins(self):
