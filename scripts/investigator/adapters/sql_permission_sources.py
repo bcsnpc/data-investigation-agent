@@ -3,29 +3,32 @@
 QUERY = """SELECT TOP (501) record_kind,principal_id,principal_name,principal_type,
 permission_name,permission_state,scope_class,scope_name,via_id,via_name
 FROM (
-SELECT 'TOKEN' AS record_kind,t.principal_id,t.name AS principal_name,
-COALESCE(p.type_desc,t.type) AS principal_type,CAST(NULL AS nvarchar(128)) AS permission_name,
+SELECT 'TOKEN' AS record_kind,t.principal_id,t.name COLLATE DATABASE_DEFAULT AS principal_name,
+COALESCE(p.type_desc COLLATE DATABASE_DEFAULT,t.type COLLATE DATABASE_DEFAULT) AS principal_type,CAST(NULL AS nvarchar(128)) AS permission_name,
 CAST(NULL AS nvarchar(60)) AS permission_state,CAST(NULL AS nvarchar(60)) AS scope_class,
 CAST(NULL AS nvarchar(256)) AS scope_name,CAST(NULL AS int) AS via_id,
 CAST(NULL AS nvarchar(256)) AS via_name
 FROM sys.user_token AS t LEFT JOIN sys.database_principals AS p ON p.principal_id=t.principal_id
 UNION ALL
-SELECT 'GRANT',t.principal_id,t.name,p.type_desc,d.permission_name,d.state_desc,d.class_desc,
+SELECT 'GRANT',t.principal_id,t.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+d.permission_name COLLATE DATABASE_DEFAULT,d.state_desc COLLATE DATABASE_DEFAULT,d.class_desc COLLATE DATABASE_DEFAULT,
 CASE WHEN d.class=0 THEN DB_NAME() WHEN d.class=3 THEN SCHEMA_NAME(d.major_id)
-ELSE QUOTENAME(OBJECT_SCHEMA_NAME(d.major_id))+'.'+QUOTENAME(OBJECT_NAME(d.major_id)) END,NULL,NULL
+ELSE QUOTENAME(OBJECT_SCHEMA_NAME(d.major_id))+'.'+QUOTENAME(OBJECT_NAME(d.major_id)) END COLLATE DATABASE_DEFAULT,NULL,NULL
 FROM sys.database_permissions AS d JOIN sys.user_token AS t ON t.principal_id=d.grantee_principal_id
 JOIN sys.database_principals AS p ON p.principal_id=t.principal_id
 WHERE d.class=0 OR d.class=3 AND d.major_id=SCHEMA_ID(OBJECT_SCHEMA_NAME(OBJECT_ID(?)))
 OR d.class=1 AND d.major_id=OBJECT_ID(?)
 UNION ALL
-SELECT 'MEMBERSHIP',r.principal_id,r.name,r.type_desc,NULL,NULL,NULL,NULL,m.member_principal_id,p.name
+SELECT 'MEMBERSHIP',r.principal_id,r.name COLLATE DATABASE_DEFAULT,r.type_desc COLLATE DATABASE_DEFAULT,
+NULL,NULL,NULL,NULL,m.member_principal_id,p.name COLLATE DATABASE_DEFAULT
 FROM sys.database_role_members AS m JOIN sys.database_principals AS r ON r.principal_id=m.role_principal_id
 JOIN sys.database_principals AS p ON p.principal_id=m.member_principal_id
 WHERE m.member_principal_id IN (SELECT principal_id FROM sys.user_token)
 AND m.role_principal_id IN (SELECT principal_id FROM sys.user_token)
 UNION ALL
-SELECT 'OBJECT_OWNER',p.principal_id,p.name,p.type_desc,'CONTROL','IMPLICIT_OWNERSHIP','OBJECT_OR_COLUMN',
-QUOTENAME(s.name)+'.'+QUOTENAME(o.name),NULL,NULL
+SELECT 'OBJECT_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+'CONTROL','IMPLICIT_OWNERSHIP','OBJECT_OR_COLUMN',
+(QUOTENAME(s.name)+'.'+QUOTENAME(o.name)) COLLATE DATABASE_DEFAULT,NULL,NULL
 FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id=o.schema_id
 JOIN sys.database_principals AS p ON p.principal_id=COALESCE(o.principal_id,s.principal_id)
 WHERE o.object_id=OBJECT_ID(?) AND p.principal_id IN (SELECT principal_id FROM sys.user_token)

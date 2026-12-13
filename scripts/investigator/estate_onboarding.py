@@ -43,7 +43,9 @@ def qualify(manifest,ports,*,engine):
                           'MONTHLY_PHYSICAL_SCAN_EXHAUSTED',
                           'Daily usage limit','Estate manifest round physical allowance exhausted; restoration capacity reserved'})
             reason=str(error) if str(error) in codes else 'ONBOARDING_'+name.upper()+'_FAILED'
-            receipt['stages'].append({'stage':name,'status':'FAIL','reason':reason,'error_type':type(error).__name__})
+            from .process_failure import capture
+            location={k:v for k,v in capture(error).items() if k in ('module','line','errno')}
+            receipt['stages'].append({'stage':name,'status':'FAIL','reason':reason,'error_type':type(error).__name__,'failure':location})
             if type(error).__name__=='UsageHold' and hasattr(ports,'budget_status'):
                 try:receipt['budget_status']=ports.budget_status()
                 except Exception:receipt['budget_status_unavailable']=True
@@ -111,9 +113,11 @@ def runtime_inputs(state,manifest,spec,gateway):
         if permissions.get('role')=='model':continue
         rights[identity]={k:v for k,v in permissions.items() if k in ('role','sql','native_controls','graph','platform_cas','platform_databases')}
         rights[identity]['http']=[v for v in permissions.get('http',[]) if v.get('purpose')!='platform_blob']
+    try:graph_hash=digest(state.get('graph_asset_catalog',spec['graph']['estate'])['body'])
+    except KeyError:graph_hash=None  # Pre-scan only; never sufficient to activate an estate.
     return {'usage_policy_hash':digest(state.get('usage_policy',manifest['environment'])['body']),
             'route_policy_hash':digest(rights),'graph_scope_hash':digest(spec['graph']),
-            'graph_snapshot_hash':digest(state.get('graph_asset_catalog',spec['graph']['estate'])['body']),
+            'graph_snapshot_hash':graph_hash,
             'assets_reference_hash':digest(spec['assets']),
             'collector_reference_hash':digest(spec.get('collector'))}
 
@@ -122,6 +126,8 @@ def require_installed_ready(state,manifest,*,spec):
     try:receipt=state.get('estate_onboarding',digest(manifest))['body']
     except KeyError as error:raise ValueError('LATEST_MATCHING_ONBOARDING_REQUIRED') from error
     require_ready(manifest,receipt,engine=engine_hash(),exceptions=manifest.get('onboarding_exceptions',()))
+    if not receipt.get('runtime_pins',{}).get('graph_snapshot_hash'):
+        raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')
     from .live_gateway import current
     if receipt.get('runtime_pins')!=runtime_inputs(state,manifest,spec,current()):
         raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')

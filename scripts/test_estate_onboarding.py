@@ -67,4 +67,21 @@ class ReadinessTests(unittest.TestCase):
             def traversal(self):return {'status':'PASS','coverage':{'visuals':0,'fully_traversable':0,'gaps':[]}}
         self.assertEqual(qualify({},Empty(),engine='code')['status'],'NOT_READY')
 
+    def test_missing_pre_scan_snapshot_is_explicit_and_cannot_enable_a_live_estate(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from investigator.estate_onboarding import runtime_inputs,require_installed_ready
+        manifest={'environment':'shared'}
+        spec={'graph':{'estate':'example'},'assets':{'path':'assets.json'}}
+        receipt=qualify(manifest,Ports(),engine='code')
+        def get(namespace,identity):
+            if namespace=='graph_asset_catalog':raise KeyError(identity)
+            return {'body':receipt if namespace=='estate_onboarding' else {'version':1}}
+        state=SimpleNamespace(get=get)
+        receipt['runtime_pins']=runtime_inputs(state,manifest,spec,SimpleNamespace(policy={'identities':{}}))
+        self.assertIsNone(receipt['runtime_pins']['graph_snapshot_hash'])
+        with patch('investigator.estate_onboarding.engine_hash',return_value='code'):
+            with self.assertRaisesRegex(ValueError,'LATEST_RUNTIME_ONBOARDING_REQUIRED'):
+                require_installed_ready(state,manifest,spec=spec)
+
 if __name__=='__main__':unittest.main()
