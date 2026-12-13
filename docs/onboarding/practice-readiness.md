@@ -27,3 +27,7 @@ The operator used only the 16 exact metadata GET additions explicitly approved b
 Practice scanner and older code reader direct Contributor assignments were changed to Viewer and verified. No group/public grant or other user changed. The latest metadata scan still contains unavailable owners; it is not a successful scan. The expanded permission audit also retains an unresolved history-table INSERT observation. See permission-audit.md. This estate has not been requalified after these changes.
 
 Direct readback from the exact latest scanner execution artifact confirms 25 owners RESCANNED and 33 UNAVAILABLE, not the older 58-owner failure. The fresh receipt has matching config and graph hashes, recorded completion, and reports GRAPH_DEFINITION_KIND_UNAVAILABLE for the remaining owners. It still cannot pass full fresh-scan coverage.
+
+## Schema-owner correction, 13 December
+
+The approved source-database compatibility-schema ownership correction committed with every affected member's reads preserved and no membership or explicit grant changes. This does not waive remaining access/scan/traversal findings. See schema-owner-correction.md and permission-audit.md for fresh worker audit results and runtime verification. Readiness remains NOT_READY.

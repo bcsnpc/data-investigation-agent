@@ -28,3 +28,7 @@ No exception has been accepted. No tickets, investigations or AI calls were run.
 ## Permission follow-up
 
 The follow-up now audits all four configured SQL databases. Application history-table INSERT observations have unverified grant provenance (including direct DENYs in clinical); raw and warehouse reported no writes in the earlier inventory. No SQL grant or DENY was changed. No temporary scanner grant has been used for hospital in this follow-up. Scan and traversal remain blocked by access qualification. See permission-audit.md.
+
+## Schema-owner correction, 13 December
+
+The approved source-database compatibility-schema ownership correction committed with every affected member's reads preserved and no membership or explicit grant changes. This does not waive remaining access/scan/traversal findings. See schema-owner-correction.md and permission-audit.md for fresh worker audit results and runtime verification. Readiness remains NOT_READY.

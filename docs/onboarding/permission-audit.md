@@ -10,7 +10,7 @@ Status: incomplete. This is a permission audit, not a ticket answer or a readine
 | Practice | investigator-code-reader | Direct service-principal workspace role assignment | Contributor | Viewer |
 | Cricket | dia-scanner | Direct temporary service-principal workspace assignment, two scans | Contributor during each scan | Temporary assignment removed and absence verified |
 
-The second practice change compared every other workspace assignment before and after; they were unchanged. No shared group or public grant was changed. No SQL permission was changed. Existing DENY entries remain intact. Read access was retained for both practice identities. Cricket's investigation reader remains separate from its scanner.
+The second practice change compared every other workspace assignment before and after; they were unchanged. No shared group or public grant was changed. The four source databases later received the approved schema-owner correction described below. No membership, explicit GRANT or DENY changed. Read access was retained for both practice identities. Cricket's investigation reader remains separate from its scanner.
 
 ## Native SQL observations
 
@@ -22,7 +22,9 @@ The current investigation identity was checked in its own SQL session, through a
 | Hospital | hn_clinical, hn_billing, hn_raw, hn_dw | Raw and warehouse reported no write rights. The two application databases reported five history-table INSERT entries. |
 | Cricket | cricket_src, cricket_bronze, cricket_silver, cricket_gold | The earlier layer-read check passed. The expanded schema-level inventory found the shared-role schema authority described below in cricket_src. Fabric layers reported no writes. |
 
-The subsequent schema-level audit found shared-role authority on [db_datareader] in ordersops, cricket_src, hn_billing and hn_clinical: ALTER, CONTROL, CREATE SEQUENCE, DELETE, EXECUTE, INSERT, TAKE OWNERSHIP and UPDATE. Its exact source is SCHEMA_OWNER / db_datareader / DATABASE_ROLE / CONTROL / IMPLICIT_OWNERSHIP. This is distinct from application-table write access. No shared-role or membership change was applied; owner approval is pending on the narrow proposal in shared-role-removal-proposal.md. A hospital retry after native availability error 40613 completed and confirmed the same shared-role authority on both application databases. These are not proof that every legacy identity and every schema has passed the final audit. SQL server administrator readback found no configured DIA principal as the source servers' Entra administrator.
+The schema-level audit found ownership-derived authority on [db_datareader] in ordersops, cricket_src, hn_billing and hn_clinical. On 13 December the owner approved correcting ownership rather than changing four DIA memberships. All four empty schemas now belong to dbo. Before/after checks confirmed all explicit grants, memberships, objects and other schema owners unchanged. Reads were preserved for every affected member. No new write grant was needed. See schema-owner-correction.md for the complete member/dependency inventory, transactional checks and rollback.
+
+Fresh worker access audits confirm cricket_src has no write findings and the corrected hospital source databases have no remaining schema-ownership findings. The separate history-table observations remain. The new global rule also flags read-role-owned schemas in Fabric SQL endpoints; those schemas were not included in the four-database ownership approval. A global ownership warning is not proof the current DIA principal belongs to that role.
 
 Unresolved permission entries:
 
@@ -72,4 +74,4 @@ Sources: [Fabric definition API permissions](https://learn.microsoft.com/en-us/r
 
 ## Offline validation
 
-Code commit bd1102c0 passed the full repository suite (6,662 passed, 65 skipped) and all eight offline shards in workflow 49086421463. Later commits update documentation only. This validates the implementation, not the unresolved cloud permission sources or estate readiness. No image was published or deployed by this run.
+Before the new schema-owner rule, code commit bd1102c0 passed the full repository suite (6,662 passed, 65 skipped) and all eight offline shards in workflow 49086421463. The new rule at 0b8f01d2 passed the full repository suite (6,664 passed, 65 skipped) and all eight offline shards in workflow 49128409032. Focused validation also passed 27 tests plus 10 subtests. This validates the implementation, not the unresolved cloud permission sources or estate readiness. No image was published or deployed by this run.

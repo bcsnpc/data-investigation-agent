@@ -22,3 +22,7 @@ No exception has been accepted. No tickets, investigations or AI calls were run.
 ## Permission follow-up
 
 Both temporary scanner Contributor assignments were removed and absence verified after their scans. The investigator did not receive this role. All six owners were collected successfully; the second scan reported unchanged definitions. The subsequent every-visual traversal remains incomplete (0 of 57 fully traversable). A later access-only check passed, but is not a complete new qualification or approval to rerun a ticket. See permission-audit.md.
+
+## Schema-owner correction, 13 December
+
+The approved source-database compatibility-schema ownership correction committed with every affected member's reads preserved and no membership or explicit grant changes. This does not waive remaining access/scan/traversal findings. See schema-owner-correction.md and permission-audit.md for fresh worker audit results and runtime verification. Readiness remains NOT_READY.
