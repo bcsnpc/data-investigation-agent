@@ -9,6 +9,14 @@ from investigator.usage_governance import UsageHold
 from scan_estate_graph import Meter
 
 class ControlMeterTests(unittest.TestCase):
+ def test_large_qualification_bound_requires_enforced_build_control(self):
+  with operating_mode(category='SCAN'):
+   meter=Meter(self.state,{'environment':'test'},1000,clock=lambda:self.at,reporting_mirror=False,enforce_limit=True)
+   self.addCleanup(meter.close)
+   self.assertEqual(meter.limit,1000)
+   for options in ({},{'reporting_mirror':False},{'reporting_mirror':True,'enforce_limit':True}):
+    with self.assertRaisesRegex(ValueError,'GRAPH_PHYSICAL_REQUEST_BOUND'):
+     Meter(self.state,{'environment':'test'},1000,**options)
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.state=SharedState.offline(Path(self.tmp.name)/'state.sqlite');self.state.migrate();self.at=datetime(2026,10,23,tzinfo=timezone.utc).timestamp()
   self.state.put('usage_policy','test',{'policy':{'environment':'test','daily_limits':{'cloud_calls':1,'planner_calls':1,'input_characters':1,'output_tokens':8000},'max_inflight_planners':1,'no_progress_limit':2},'round_policy':{'id':'historical'}})

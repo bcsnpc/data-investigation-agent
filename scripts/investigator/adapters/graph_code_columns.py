@@ -59,7 +59,19 @@ def attach_notebook(graph,parent,content,proof):
         return node
     attached=0
     for path,frame in reader.writes.items():
-        if frame.plan is None:continue # literal seeds are never dependencies
+        if frame.plan is None:
+            # A literal is an origin in this definition, never a fabricated
+            # upstream database dependency or proof that this code executed.
+            if getattr(frame,'literal_input',False):
+                try:output=table(path)
+                except Unsupported:continue
+                first,last=reader.write_locations[path]
+                at={**proof,'span':{'kind':'TEXT','start':offsets[first-1],'end':offsets[last]}} if proof['span']['kind']=='TEXT' else proof
+                origin=graph.add('SOURCE','Literal notebook input',[proof['source_id'],'literal-input',path],at,
+                    {'origin_kind':'NOTEBOOK_LITERAL','execution_established':False,
+                     'declared_columns':sorted(frame.columns),'upstream_database_established':False})
+                graph.link('COMPUTED_FROM',graph.by_asset[output],origin,at)
+            continue
         try:
             output=table(path);origins=dependencies(frame.plan)
             inputs={p:table(p) for values in origins.values() for p,_ in values}

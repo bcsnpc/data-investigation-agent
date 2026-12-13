@@ -63,7 +63,7 @@ try {
             }
             $objects = @($request.read_only_objects)
             if ($objects.Count -lt 1 -or $objects.Count -gt 24) { throw 'Invalid object permission scope' }
-            $guard.CommandText = "SELECT COUNT(*) FROM sys.fn_my_permissions(@object,'OBJECT') WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION')"
+            $guard.CommandText = "SELECT COUNT(*) FROM sys.fn_my_permissions(@object,'OBJECT') WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION') AND NOT (permission_name='INSERT' AND EXISTS (SELECT 1 FROM sys.tables h JOIN sys.tables c ON c.history_table_id=h.object_id WHERE h.object_id=OBJECT_ID(@object) AND h.temporal_type=1 AND c.temporal_type=2))"
             $null = $guard.Parameters.Add('@object', [System.Data.SqlDbType]::NVarChar, 300)
             foreach ($objectName in $objects) {
                 $guard.Parameters['@object'].Value = $objectName

@@ -30,6 +30,17 @@ class RuntimeTransportTests(unittest.TestCase):
                 call.assert_called_once()
         self.sleep.assert_not_called()
 
+    def test_guard_diagnostics_never_expose_identity_or_database(self):
+        failure={'error':'SQL_READ_FAILED','stage':'query','error_kind':'InvalidOperationException',
+                 'read_only_guard':{'guard':'sql_database_permissions','unexpected_permission_count':2,
+                                    'principal':'private-identity','database':'private-database'}}
+        with patch('run_source_diagnostic.read_once',return_value=failure):
+            with self.assertRaises(SourceReadError) as caught:transport({}, {})
+        error=caught.exception
+        self.assertEqual(error.stage,'query')
+        self.assertEqual(error.read_only_guard,{'guard':'sql_database_permissions','unexpected_permission_count':2})
+        self.assertNotIn('private-',str(error.__dict__))
+
     def test_worker_timeout_is_uncertain_and_not_retried(self):
         with patch('run_source_diagnostic.read_once',side_effect=subprocess.TimeoutExpired('worker',90)) as call:
             with self.assertRaises(SourceReadTimeout):transport({}, {})

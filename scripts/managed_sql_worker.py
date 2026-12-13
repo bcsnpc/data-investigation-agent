@@ -23,12 +23,16 @@ def metadata_columns_from_cursor(payload):
     if compiled is None:raise ValueError('Dynamic result columns require a metadata-only read')
     return True
 
-DB_GUARD = """SELECT COUNT(*) FROM sys.fn_my_permissions(NULL,'DATABASE')
+DB_GUARD = """SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(NULL,'DATABASE')
 WHERE permission_name NOT IN ('CONNECT','SELECT','VIEW DEFINITION','VIEW DATABASE STATE',
 'VIEW DATABASE PERFORMANCE STATE','VIEW DATABASE SECURITY STATE',
 'VIEW PERFORMANCE DEFINITION','VIEW SECURITY DEFINITION')"""
-OBJECT_GUARD = """SELECT COUNT(*) FROM sys.fn_my_permissions(?,'OBJECT')
-WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION')"""
+OBJECT_GUARD = """DECLARE @guard_object nvarchar(776)=?;
+SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(@guard_object,'OBJECT')
+WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION')
+AND NOT (permission_name='INSERT' AND EXISTS (
+SELECT 1 FROM sys.tables h JOIN sys.tables c ON c.history_table_id=h.object_id
+WHERE h.object_id=OBJECT_ID(@guard_object) AND h.temporal_type=1 AND c.temporal_type=2))"""
 IDENTITY = 'SELECT SUSER_SNAME() AS login_name, DB_NAME() AS database_name'
 TYPES = {str:'String', int:'Int64', float:'Double', Decimal:'Decimal', bool:'Boolean',
          datetime.datetime:'DateTime', datetime.date:'DateTime', bytes:'Byte[]'}
@@ -42,6 +46,9 @@ class ReadOnlyGuardRefused(ValueError):
         self.details={'guard':kind,'principal':str(identity)[:256],
                       'database':database,'unexpected_permission_count':count,
                       'reason':'UNRECOGNIZED_EFFECTIVE_PERMISSION_OR_INVALID_GUARD_RESPONSE'}
+        from investigator.adapters.sql_guard_diagnostics import permission_label
+        label=permission_label(row[1] if row and len(row)>1 else None)
+        if label is not None:self.details['unexpected_permission']=label
 
 
 class Protocol:
@@ -94,6 +101,10 @@ class Protocol:
             self.emit({'physical_read':'DONE','kind':kind,'status':'AVAILABLE',
                        **({'guard_passed':True} if guard else {})})
 
+    def refused(self,kind):
+        if self.metered:
+            self.emit({'physical_read':'DONE','kind':kind,'status':'REFUSED','guard_passed':False})
+
 
 def bind_parameters(query, parameters):
     """Replace compiler @parameters outside SQL quoted tokens, never literals."""
@@ -144,8 +155,10 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
     connection_string = _connection_string(payload)
     control = payload.get('control_mode')
     if control:
-        if control not in ('PREWARM', 'SELF_REPORT'):
+        if control not in ('PREWARM', 'SELF_REPORT','PERMISSION_AUDIT'):
             raise ValueError('Unsupported SQL control')
+        if control=='PERMISSION_AUDIT' and set(payload)-{'server','database','authentication','control_mode'}:
+            raise ValueError('Permission audit accepts no query or data parameters')
         authorize_sql_control(payload['server'], payload['database'], control)
     else:
         payload = authorize_sql_payload(payload)
@@ -185,13 +198,28 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
             protocol.done('sql_identity')
             if control == 'SELF_REPORT':
                 return {'status':'REACHABLE','login_name':str(identity[0]),'database_name':str(identity[1])}
+            if control=='PERMISSION_AUDIT':
+                from investigator.adapters.sql_permission_sources import audit,read as sources
+                protocol.before('metadata_read');effective=audit(cursor);protocol.done('metadata_read')
+                protocol.before('metadata_read');provenance=sources(cursor,None);protocol.done('metadata_read')
+                return {'status':'PERMISSION_AUDIT','login_name':str(identity[0]),'database_name':str(identity[1]),
+                        'effective':effective,'sources':provenance}
             for kind, obj, query, args in [('sql_database_permissions', None, DB_GUARD, [])] + [
                     ('sql_object_permissions', obj, OBJECT_GUARD, [obj]) for obj in payload['read_only_objects']]:
                 if protocol.before(kind, obj, guard=True):
                     cursor.execute(query, *args)
                     row = cursor.fetchone()
                     if not row or row[0] != 0 or cursor.fetchone() is not None or cursor.nextset():
-                        raise ReadOnlyGuardRefused(kind,identity[0],payload['database'],row)
+                        refusal=ReadOnlyGuardRefused(kind,identity[0],payload['database'],row)
+                        protocol.refused(kind)
+                        try:
+                            protocol.before('metadata_read')
+                            from investigator.adapters.sql_permission_sources import read as permission_sources
+                            refusal.details['sources']=permission_sources(cursor,obj)
+                            protocol.done('metadata_read')
+                        except Exception:
+                            refusal.details['sources']={'status':'UNAVAILABLE','reason':'PERMISSION_SOURCE_COLLECTION_REFUSED'}
+                        raise refusal
                     protocol.done(kind, guard=True)
             query, values = bind_parameters(payload['query'], payload.get('parameters', []))
             columns = payload['result_columns']

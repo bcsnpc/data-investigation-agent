@@ -60,7 +60,9 @@ class Reader(DeclaredQuantities):
             frame.plan={'kind':'SCAN','table':path,'columns':list(schema)};return frame
         if name=='createDataFrame':
             frame=super().frame(node)
-            if isinstance(frame,Frame):frame.plan=None
+            if isinstance(frame,Frame):
+                frame.plan=None
+                frame.literal_input=True
             return frame
         if name=='sql' and ast.unparse(node.func.value)=='spark' and len(node.args)==1 and not node.keywords:
             from .transformation_sql import parse_select

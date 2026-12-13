@@ -96,6 +96,14 @@ class ReadTools:
                                 -activity(n['rank']['last_activity']),n['id']))
         rows=rows[:5]
         self.visible.update(r['id'] for r in rows)
+        activated={}
+        if self.expand:
+            for row in rows:
+                if row['kind'] not in ('TABLE','VIEW') or not row['rank']['word_matches']:continue
+                extra=self.graph.path_to_source(row['id'])
+                activated.update(self.expand(extra))
+                self.nodes.update({n['id']:n for n in extra['nodes']})
+                self.visible.update(n['id'] for n in extra['nodes'])
         checks=[]
         for check in args.get('checks',[]):
             if check['candidate'] not in {n['id'] for n in rows}:raise ValueError('CHECK_OUTSIDE_TOP_CANDIDATES')
@@ -110,7 +118,7 @@ class ReadTools:
                     if figure:value.update(compare_figure(figure,scalar))
             checks.append(value)
         matching=[c['candidate'] for c in checks if c.get('matches')]
-        return {'candidates':rows,'checks':checks,'matching':matching,
+        return {'candidates':rows,'checks':checks,'matching':matching,'activated_layers':activated,
                 'resolution':'ONE_MATCH' if len(matching)==1 else 'TIED_MATCHES' if len(matching)>1 else 'NOT_ESTABLISHED'}
 
     def record_trace(self,args):

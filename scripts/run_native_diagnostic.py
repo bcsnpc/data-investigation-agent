@@ -44,6 +44,12 @@ def worker_failure(exc):
         failure['completion_uncertain']=not (type(exc.code) is int and 400<=exc.code<500)
     else:
         failure['completion_uncertain']=isinstance(exc,(TimeoutError,URLError))
+    diagnostic=getattr(exc,'native_diagnostic',None)
+    if isinstance(diagnostic,dict):
+        stage=diagnostic.get('stage')
+        if stage in ('input','connection','query','not_recorded'):failure['native_stage']=stage
+        codes=diagnostic.get('codes',[])
+        if isinstance(codes,list):failure['native_codes']=[c for c in codes[:10] if isinstance(c,str) and re.fullmatch(r'AADSTS\d{5,6}|0x[0-9A-Fa-f]{8}',c)]
     return failure
 
 

@@ -81,10 +81,33 @@ class Tests(unittest.TestCase):
     def test_permissions_refuse_before_quantity(self):
         with self.assertRaisesRegex(worker.ReadOnlyGuardRefused,'permission guard')as rejected:
             self.run_worker(Cursor(permission=1))
-        self.assertEqual(len(self.cursor.calls),2)
+        from investigator.adapters.sql_permission_sources import QUERY
+        self.assertEqual([q for q,_ in self.cursor.calls],[worker.IDENTITY,worker.DB_GUARD,QUERY])
         self.assertEqual(rejected.exception.details['guard'],'sql_database_permissions')
         self.assertEqual(rejected.exception.details['principal'],'reader')
         self.assertEqual(rejected.exception.details['unexpected_permission_count'],1)
+
+    def test_permission_audit_is_a_fixed_metadata_control_not_a_data_query(self):
+        from investigator.adapters.sql_permission_sources import EFFECTIVE,QUERY
+        class AuditCursor(Cursor):
+            def execute(self,query,*values):
+                self.calls.append((query,values));self.quantity_active=False
+                if query==worker.IDENTITY:self.rows=[('reader','synthetic')]
+                elif query==EFFECTIVE:self.rows=[('OBJECT','[dbo].[Entries]','INSERT')]
+                elif query==QUERY:self.rows=[('GRANT',7,'application','EXTERNAL_USER','INSERT','GRANT','OBJECT_OR_COLUMN','[dbo].[Entries]',None,None)]
+                else:raise AssertionError('Application query was attempted')
+                return self
+        self.payload={'server':'synthetic.database.windows.net','database':'synthetic','authentication':AUTH,'control_mode':'PERMISSION_AUDIT'}
+        result=self.run_worker(AuditCursor())
+        self.assertEqual(result['status'],'PERMISSION_AUDIT')
+        self.assertEqual(result['effective']['rights'][0]['permission_name'],'INSERT')
+        self.assertEqual([q for q,_ in self.cursor.calls],[worker.IDENTITY,EFFECTIVE,QUERY])
+        self.control.assert_called_once_with('synthetic.database.windows.net','synthetic','PERMISSION_AUDIT')
+        self.tokens.reset_mock()
+        self.payload['query']='SELECT private_value FROM dbo.Entries'
+        with self.assertRaisesRegex(ValueError,'accepts no query'):
+            self.run_worker(AuditCursor())
+        self.tokens.get_token.assert_not_called()
 
     def test_view_definition_children_are_read_metadata_but_writes_and_unknowns_still_refuse(self):
         with sqlite3.connect(':memory:')as db:
@@ -107,6 +130,13 @@ class Tests(unittest.TestCase):
             self.assertEqual(worker.main(),1)
         result=json.loads(sink.getvalue());self.assertEqual(result['stage'],'query');self.assertEqual(result['read_only_guard']['principal'],'declared-reader');self.assertEqual(result['read_only_guard']['unexpected_permission_count'],2)
         self.assertNotIn('query',result['read_only_guard']);self.assertNotIn('token',sink.getvalue());self.assertNotIn('connection_string',sink.getvalue())
+
+    def test_guard_permission_label_is_closed_and_never_runtime_text(self):
+        for text in ('VIEW CHANGE TRACKING','UPDATE'):
+            error=worker.ReadOnlyGuardRefused('sql_object_permissions','reader','synthetic',(1,text))
+            self.assertEqual(error.details['unexpected_permission'],text)
+        error=worker.ReadOnlyGuardRefused('sql_object_permissions','reader','synthetic',(1,'private-runtime-value'))
+        self.assertNotIn('unexpected_permission',error.details)
 
     def test_gateway_refusal_precedes_token_and_connection(self):
         self.admit.side_effect=ValueError('Denied')

@@ -114,7 +114,8 @@ SCHEMA=obj({
              'input_characters_per_request':integer(8000,150000),
              'agent_deployment':STRING,
              'fallback_scope':{'enum':['ANY_GAP','INTAKE_ONLY']}}, optional=('input_characters_per_request','fallback_scope','agent_deployment'))]},
-    }, optional=('scope_boundaries','lineage_proposer','assistant_proposer','retention','recording','intake','ownership','execution','investigation'))
+    'onboarding_exceptions':array(obj({'visual':STRING,'layer':STRING,'reason':STRING,'acceptance_reason':STRING}))
+    }, optional=('onboarding_exceptions','scope_boundaries','lineage_proposer','assistant_proposer','retention','recording','intake','ownership','execution','investigation'))
 
 
 def validate(value):

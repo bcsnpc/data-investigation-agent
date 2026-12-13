@@ -1,3 +1,25 @@
+/* Display-only scope labels. Query purpose alone never proves ticket coverage. */
+(function(root){
+ function canonical(value){
+  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
+  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+  return JSON.stringify(value);
+ }
+ function scopeLabel(query,scope){
+  const proof=query&&query.scope_evidence;
+  if(scope&&proof&&proof.verified===true&&proof.target===scope.target&&proof.measure===scope.measure&&
+     proof.target&&proof.measure&&Array.isArray(proof.filters)&&Array.isArray(scope.filters)&&
+     canonical(proof.filters)===canonical(scope.filters)&&proof.ask_back_choice===scope.ask_back_choice)
+   return 'Selected report scope';
+  const text=(query&&query.text||'').trim();
+  if(/^EVALUATE\s+ROW\(\s*"(?:[^"]|"")*"\s*,\s*(?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_]*)?\s*\[(?:[^\]]|\]\])*\]\s*\)\s*$/i.test(text))
+   return 'Unfiltered model total';
+  return 'Model result (filter scope not confirmed)';
+ }
+ root.diaScopeLabel=scopeLabel;
+ if(typeof module!=='undefined')module.exports=scopeLabel;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
 'use strict';
 (function(){
 const ROLES=['Source app','Bronze','Silver','Build step','Gold','Model','Report'];
@@ -84,13 +106,13 @@ function numberTrail(g,qs,reported,display={}){
  else names=[v.query.object].filter(Boolean);
  if(!names.length)continue;
  const others=eligible.filter(q=>q.layer===layer&&metric(q,reported)?.value===v.value).flatMap(q=>layer==='Model'?nodes.filter(n=>n.kind==='MEASURE'&&q.asset_ids?.includes(n.asset_id)).map(n=>n.label):[q.object]).filter(Boolean);
- names=[...new Set(layer==='Model'&&v.measure?names:[...names,...others])];items.push({layer,name:names[0],others:names.slice(1),value:v.value,query:v.query});}
- const model=items.find(n=>n.layer==='Model'),visual=nodes.find(n=>n.kind==='VISUAL');if(model&&visual&&((g.edges||[]).some(e=>e.source===visual.id&&e.target===recreated?.measure?.id)||(nodes.filter(n=>n.kind==='MEASURE').length===1)))items.push({layer:'Report',name:visual.label,value:model.value,query:model.query});
+ names=[...new Set(layer==='Model'&&v.measure?names:[...names,...others])];items.push({layer,name:names[0],others:names.slice(1),value:v.value,query:v.query,...(layer==='Model'?{scopeLabel:diaScopeLabel(v.query)}:{})});}
+ const model=items.find(n=>n.layer==='Model'),visual=nodes.find(n=>n.kind==='VISUAL');if(model&&visual&&reported!=null&&Number.isFinite(Number(reported)))items.push({layer:'Report',name:visual.label,value:Number(reported),scopeLabel:'Reported by user'});
  const first=items.find(n=>source!=null&&n.value!=null&&n.value!==source);for(const n of items)n.state=source==null||n.value==null?'checked':n.value===source?'matches':n===first?'changed':'carry';
  const lead=display.conclusion?.direct_answer||'',changedName=first?.query?.object?.split(' / ').at(-1)?.replace(/^.*\./,'');const definition=(display.definitions||[]).find(d=>/\bjoin(?:s|ed|ing)?\b/i.test(lead)&&(/\bjoin\b/i.test(d.text||'')||(changedName&&String(d.text||'').includes(changedName)&&/\bwrite\b|\bINSERT\b|\bCREATE\b/i.test(d.text||''))));
  if(first&&definition&&nodes.some(n=>n.layer==='Build step')){const primary=new Set(items.flatMap(n=>n.query?.asset_ids||[])),changedNodes=new Set(nodes.filter(n=>first.query?.asset_ids?.includes(n.asset_id)).map(n=>n.id)),causeNodes=new Set((g.edges||[]).filter(e=>changedNodes.has(e.source)&&nodes.some(n=>n.id===e.target&&n.layer==='Build step')).map(e=>e.target)),sideIds=new Set((g.edges||[]).filter(e=>causeNodes.has(e.source)).map(e=>nodes.find(n=>n.id===e.target)?.asset_id));const side=eligible.filter(q=>q.asset_ids?.some(id=>!primary.has(id)&&sideIds.has(id))).map(q=>q.object?.split(' / ').at(-1)).filter(Boolean);items.push({layer:'Build step',name:definition.object,state:'changed',side:side.length?'joins '+[...new Set(side)].join(', '):'',definition});}
  items.sort((a,b)=>ROLES.indexOf(a.layer)-ROLES.indexOf(b.layer));const before=first?items.filter(n=>n.value!=null&&ROLES.indexOf(n.layer)<ROLES.indexOf(first.layer)&&n.value===source).at(-1):null;
- return {items,summary:first?(before?'Matches up to '+before.layer+'; changes at '+first.layer+'.':'Changes at '+first.layer+'.'):recreated?.value===null?'The selected report scope is blank; record lookups are shown separately.':source!=null&&items.length>1?'Checked totals match the source.':''};
+ return {items,summary:first?(before?'Matches up to '+before.layer+'; changes at '+first.layer+'.':'Changes at '+first.layer+'.'):recreated?.value===null?'The model query returned blank; record lookups are shown separately.':source!=null&&items.length>1?'Checked totals match the source.':''};
 }
 function objectName(name){const last=clean(name).split(' / ').at(-1);return (/\.(?:py|sql|ipynb)$/i.test(last)?last:last.replace(/^.*\./,'')).replace(/[\[\]]/g,'');}
 function drawerNodes(g,qs,reported,display={}){
@@ -146,7 +168,7 @@ function progress(){
  const host=$('progress');host.replaceChildren();labels.forEach((label,i)=>{const item=el('span','phase '+(i<index?'complete':i===index?'current':''),label);if(i===index)item.setAttribute('aria-current','step');host.append(item);});
  host.setAttribute('aria-label',activeCase?.status==='CLARIFYING'?'Waiting for your answer':'Investigation progress');
 }
-function drawTrail(){const host=$('number-trail');host.replaceChildren();const t=numberTrail(graph,queries,reported,view||{});host.hidden=!t.items.length;const link=el('button','lineage-link','View full lineage');link.onclick=()=>openLineage();host.append(link);if(t.summary)host.append(el('p','trail-summary',t.summary));const row=el('div','trail-row');for(const n of t.items){const item=el('div','trail-item');item.dataset.layer=n.layer;const box=el('button','trail-box');box.type='button';box.onclick=()=>openLineage(n.layer);box.dataset.state=n.state;box.append(el('span','tile',n.layer==='Model'?'\u0192':n.layer==='Report'?'\u25a5':n.layer==='Build step'?'\u25a4':'\u25a6'),el('small','',n.layer));const name=el('div','object',(n.layer==='Model'||n.layer==='Report'?clean(n.name):objectName(n.name))+(n.others?.length?' +'+n.others.length:''));name.title=technical([n.name,...(n.others||[])].join('\n'));box.append(name);item.append(box);if(n.query&&n.value===null||n.value!=null){const value=el('div','trail-value',n.value===null?'BLANK':fmt(n.value));value.dataset.state=n.state;item.append(value);}if(n.side)item.append(el('div','trail-side',technical(n.side)));row.append(item);}host.append(row);}
+function drawTrail(){const host=$('number-trail');host.replaceChildren();const t=numberTrail(graph,queries,reported,view||{});host.hidden=!t.items.length;const link=el('button','lineage-link','View full lineage');link.onclick=()=>openLineage();host.append(link);if(t.summary)host.append(el('p','trail-summary',t.summary));const row=el('div','trail-row');for(const n of t.items){const item=el('div','trail-item');item.dataset.layer=n.layer;const box=el('button','trail-box');box.type='button';box.onclick=()=>openLineage(n.layer);box.dataset.state=n.state;box.append(el('span','tile',n.layer==='Model'?'\u0192':n.layer==='Report'?'\u25a5':n.layer==='Build step'?'\u25a4':'\u25a6'),el('small','',n.layer));const name=el('div','object',(n.layer==='Model'||n.layer==='Report'?clean(n.name):objectName(n.name))+(n.others?.length?' +'+n.others.length:''));name.title=technical([n.name,...(n.others||[])].join('\n'));box.append(name);item.append(box);if(n.query&&n.value===null||n.value!=null){const value=el('div','trail-value',n.value===null?'BLANK':fmt(n.value));value.dataset.state=n.state;item.append(value);}if(n.scopeLabel)item.append(el('div','trail-side',n.scopeLabel));if(n.side)item.append(el('div','trail-side',technical(n.side)));row.append(item);}host.append(row);}
 let lineageFocus=null;
 function closeLineage(){$('lineage-drawer').hidden=true;lineageFocus?.focus();}
 function openLineage(layer){lineageFocus=document.activeElement;$('lineage-drawer').hidden=false;drawLineage();$('close-lineage').focus();if(layer){const box=[...$('graph').children].find(n=>n.dataset.layer===layer);box?.scrollIntoView({block:'start'});}else $('lineage-scroll').scrollTop=0;}
@@ -183,7 +205,7 @@ function finish(result,state){lastResult=result;view=result.display||view;querie
  const s=sections(result),verdict=clean(result.verdict||'Unresolved');$('statustx').textContent=state.status==='INTERRUPTED'?'Interrupted':verdict;$('status').className='badge '+(verdict==='Deviation'?'b-dev':'b-neutral');$('status').querySelector('i').hidden=true;$('assignee').textContent=s.routing?'Routed to '+routing(s.routing):'';
  const defs=view?.definitions||[];$('answer-proof').textContent='Backed by '+plural(queries.length,'read-only query')+' and '+plural(defs.length,'definition');const answer=$('answer');const trail=$('number-trail');trail.parentElement!==answer||answer.parentElement.append(trail);answer.replaceChildren();answer.className='answer';const answerText=answerContent(result),lead=answerText.lead;if(lead.length)answer.append(el('h2','lead',lead.slice(0,2).join(' ')));if(lead.length>2)answer.append(el('p','',lead.slice(2,4).join(' ')));
  const comparison=comparisonSummary(graph,queries,reported),vs=values(queries,reported),a=comparison.source?.value,b=comparison.model?.value;if(comparison.comparable){const calc=el('div','calc');for(const [label,n]of [['Reported',b],['Compared',a],['Gap',b-a]]){const c=el('div');c.append(el('span','',label),el('b','',fmt(n)));calc.append(c);}answer.append(calc);const first=ROLES.find(r=>vs[r]&&vs[r].value!==a);$('lede').textContent=first?first+' shows '+fmt(vs[first].value)+'; source shows '+fmt(a)+'.':'Checked totals match the source.';}
- if(comparison.model&& !comparison.comparable){const c=el('div','scope-results');c.append(el('p','','Selected report scope: '+(b===null?'BLANK':fmt(b))+'.'));if(comparison.source)c.append(el('p','','Separate source lookup: '+fmt(a)+'. No numeric gap is shown for different or unestablished scopes.'));answer.append(c);}answer.append($('number-trail'));drawTrail();
+ if(comparison.model&& !comparison.comparable){const c=el('div','scope-results');c.append(el('p','',diaScopeLabel(comparison.model.query)+': '+(b===null?'BLANK':fmt(b))+'.'));if(comparison.source)c.append(el('p','','Separate source lookup: '+fmt(a)+'. No numeric gap is shown for different or unestablished scopes.'));answer.append(c);}answer.append($('number-trail'));drawTrail();
  if(s.routing)answer.append(el('p','','Next step: '+routing(s.routing)));const limits=answerText.limits;if(limits.length){const dl=el('dl','kv2');dl.append(el('dt','','Not confirmed'),el('dd','',limits.slice(0,2).join(' ')));answer.append(dl);}
  const dev=el('div','devb');dev.id='developers';const add=(heading,text)=>{if(text){dev.append(el('h5','',heading),el('p','',prose(text)));}};dev.append(el('h5','','Path traced'));for(const n of nodeStates(graph,queries,null,reported))dev.append(el('p','',technical(n.layer+' Â· '+(n.full_name||n.label))+(n.value!=null?': '+fmt(n.value):'')));
  for(const d of view?.target_definitions||[])dev.append(details(d));if(defs.length){dev.append(el('h5','','Cause in the code'));defs.forEach(d=>dev.append(details(d)));}add('How the number is calculated',s.calculation);if(comparison.comparable)add('Proof',fmt(b)+' âˆ’ '+fmt(a)+' = '+fmt(b-a));add('Not established',answerText.allLimits.join(' '));for(const q of view?.technical?.qualifications||[])add('Qualification',q);

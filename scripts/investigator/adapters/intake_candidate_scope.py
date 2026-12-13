@@ -35,7 +35,7 @@ def compile_scope(model, measure_id, target_id, filters=(), *, total=False):
                  'cell':cells[0],'definition_evidence':declaration['evidence']}}
 
 
-def plan(native,catalog,target,proposal):
+def plan(native,catalog,target,proposal,*,measure_id=None,total=False):
     """Resolve native addresses and compile exactly one candidate context."""
     from .estate_graph_static import StaticGraph
     from types import SimpleNamespace
@@ -61,6 +61,9 @@ def plan(native,catalog,target,proposal):
     named=details.get('measure')or proposal.get('measure')
     if named in catalog.nodes:named=catalog.nodes[named]['label']
     metrics={r['id']for r in catalog.measure_matches(proposal.get('description',''))}
+    if measure_id is not None:
+        if catalog.nodes.get(measure_id,{}).get('kind')!='MEASURE':raise ValueError('CANDIDATE_EXPLICIT_MEASURE_NOT_IN_CATALOG')
+        metrics={measure_id}
     possibilities=[(p,v,m)for p,v in visuals for m in v.get('measures',[])
                    if m['id']in metrics and (not named or m['name'].casefold()==str(named).casefold())]
     if len(possibilities)!=1:raise ValueError('CANDIDATE_VISUAL_CALCULATION_NOT_UNIQUE')
@@ -90,7 +93,7 @@ def plan(native,catalog,target,proposal):
             raise ValueError('CANDIDATE_FILTER_COLUMN_NOT_BOUND')
         filters.append({'field_id':column,'operator':'IN','values':f['value']if isinstance(f['value'],list)else[f['value']]})
     compiled=compile_scope(pinned,measure_id,targets[0]['id'],filters,
-                           total=bool(re.search(r'\b(?:grand total|total row|total cell|matrix total)\b',proposal.get('description',''),re.I)))
+                           total=total or bool(re.search(r'\b(?:grand total|total row|total cell|matrix total)\b',proposal.get('description',''),re.I)))
     # Route preparation needs the compiled measure and predicate members, not
     # the visual's graph ID. Bind against the same model, then expose only
     # graph nodes belonging to those exact native references.

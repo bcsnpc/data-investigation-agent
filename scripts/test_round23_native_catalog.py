@@ -177,6 +177,16 @@ class NativeCatalogTests(unittest.TestCase):
         return NativeCatalog(assets=self.assets,graph_nodes=self.nodes,configuration=self.config,
                              endpoint=self.endpoint,sql_read=self.read,record=Mock())
 
+    def test_route_only_preparation_resolves_endpoint_without_schema_query(self):
+        catalog=self.build();identity=next(iter(catalog.routes))
+        result=catalog.prepare(identity,read_schema=False)
+        self.assertEqual(result['database'],'Bronze SQL')
+        self.endpoint.assert_called_once();self.read.assert_not_called()
+        catalog.prepare(identity)
+        self.read.assert_called_once()
+        with self.assertRaisesRegex(ValueError,'BOOLEAN_REQUIRED'):
+            catalog.prepare(identity,read_schema='false')
+
     def test_no_schema_read_until_layer_opened_then_native_types_and_cache(self):
         catalog=self.build();self.read.assert_not_called();self.endpoint.assert_not_called()
         identity=next(iter(catalog.routes));result=catalog.prepare(identity)

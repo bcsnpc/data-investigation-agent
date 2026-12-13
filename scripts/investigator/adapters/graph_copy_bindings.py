@@ -25,9 +25,11 @@ def resolve(assets,properties):
     ds=sink.get('datasetSettings',{});link=ds.get('linkedService',{}).get('properties',sink.get('connectionSettings',{}));location=link.get('typeProperties',{})
     workspace,artifact=location.get('workspaceId'),location.get('artifactId');table=ds.get('typeProperties',ds)
     root='fabric://'+str(workspace)+'/'+str(artifact)
+    from .sql_catalog_aliases import roots as sql_roots
+    destination_roots={root,*sql_roots(assets,root)}
     destinations=[]
     for a in values:
-        if a['kind']not in ('LakehouseTable','WarehouseTable')or a.get('parent_id')!=root:continue
+        if a['kind']not in ('LakehouseTable','WarehouseTable','SqlObject')or a.get('parent_id')not in destination_roots:continue
         meta=a.get('metadata',{});sch=meta.get('schema_name','dbo');nm=meta.get('name',a['name'])
         if '.'in nm:sch,nm=nm.split('.',1)
         if (sch,nm)==(table.get('schema','dbo'),table.get('table')):destinations.append(a)

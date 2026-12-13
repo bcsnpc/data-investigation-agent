@@ -41,6 +41,9 @@ class NativeCatalog:
                        **({'content_hash_basis':a['content_hash_basis']} if a.get('content_hash_basis') else {})} for a in objects]}
             if kind=='SemanticModel':
                 ws,model=parent.removeprefix('fabric://').split('/')
+                from .dax_transport import select
+                if 'dax_transport_overrides' in route['config'].get('fabric',{}):
+                    route['config']['fabric']=select(route['config']['fabric'],ws,model)
                 route.update(kind='DAX',dialect='DAX',workspace=ws,model=model)
                 members=[a for a in self.assets.values() if a['parent_id']==parent or
                          a['parent_id'] in route['asset_ids']]
@@ -50,9 +53,9 @@ class NativeCatalog:
                 route['asset_ids']=[a['id'] for a in route['objects']]
             elif kind=='SqlDatabase':
                 from .sql_connections import for_asset
-                try: route['config'] = for_asset(self.config, parent)
-                except ValueError: continue
-                selected = route['config']
+                try:route['config']=for_asset(self.config,parent)
+                except ValueError:continue
+                selected=route['config']
                 expected='sql://'+selected['sql']['server']+'/'+selected['sql']['database']
                 if parent!=expected:continue
                 route.update(kind='SOURCE_SQL',dialect='T-SQL',database=selected['sql']['database'])
@@ -74,13 +77,17 @@ class NativeCatalog:
         return set(self.nodes[identity])|{node for a in self.assets.values() if a.get('parent_id')==identity for node in self.nodes[a['id']]}
 
     def associated_nodes(self,path):
-        """Literal native containment, not a same-name dependency inference.
+        """Native containment and exact retained references, never a label guess.
 
         A stored-column visual need not traverse a calculated dependency to
         its table. The small intake index omits columns, so attach its known
         table/model ancestors using retained native parent identities.
         """
         reached={n.get('properties',{}).get('asset_id') for n in path['nodes']}
+        from ..catalog_dependencies import dependencies,filter_members,relationship_paths
+        reached.update(filter_members(list(self.assets.values()),reached))
+        reached=dependencies(list(self.assets.values()),reached)
+        reached=relationship_paths(list(self.assets.values()),reached)
         # A producing expression is owned by the retained definition part,
         # even when the derived step has no separate inventory asset. Keep
         # that literal owner available for native job history; it is not a
@@ -89,7 +96,7 @@ class NativeCatalog:
             if node.get('kind')in ('QUERY_STEP','PROCEDURE','FILTER')and node.get('properties',{}).get('expression'):
                 source=node.get('provenance',{}).get('source_id')
                 if self.assets.get(source,{}).get('kind')=='DefinitionPart':reached.add(source)
-        pending=list(reached);ancestors=set()
+        pending=list(reached);ancestors=set(reached)
         while pending:
             identity=pending.pop();asset=self.assets.get(identity,{})
             parent=asset.get('parent_id')
@@ -100,10 +107,11 @@ class NativeCatalog:
                 pending.append(parent)
         present={n['id'] for n in path['nodes']}
         return [deepcopy(n) for n in self.graph_nodes.values() if n['id'] not in present
-                  and n.get('kind') in ('TABLE','VIEW','MODEL','PIPELINE','COPY_ACTIVITY','NOTEBOOK','PROCEDURE')
+                  and n.get('kind') in ('TABLE','VIEW','MODEL','MEASURE','COLUMN','CALCULATED_COLUMN','PIPELINE','COPY_ACTIVITY','NOTEBOOK','PROCEDURE')
                 and n.get('properties',{}).get('asset_id') in ancestors]
 
-    def prepare(self, identity, nodes=None):
+    def prepare(self, identity, nodes=None, *,read_schema=True):
+        if type(read_schema)is not bool:raise ValueError('NATIVE_SCHEMA_READ_FLAG_BOOLEAN_REQUIRED')
         if identity not in self.routes:raise ValueError('NATIVE_LAYER_NOT_DECLARED')
         route=self.routes[identity]
         selected={a['id'] for a in route['objects'] if nodes is None or set(nodes).intersection(self.object_nodes(a['id']))}
@@ -115,6 +123,11 @@ class NativeCatalog:
                 columns={a['id']for a in route['objects']if a['kind']=='SemanticColumn'and nodes.intersection(self.object_nodes(a['id']))}
                 inputs={a['id']for a in route['objects']if a['kind']=='SemanticTable'and nodes.intersection(self.nodes[a['id']])}
                 inputs.update(a['parent_id']for a in route['objects']if a['id']in columns)
+                from ..catalog_dependencies import dependencies,relationship_paths
+                resolved=dependencies(list(self.assets.values()),inputs|columns|measures)
+                measures.update(a['id'] for a in route['objects'] if a['kind']=='Measure' and a['id'] in resolved)
+                inputs.update(a['id'] for a in route['objects'] if a['kind']=='SemanticTable' and a['id'] in resolved)
+                inputs=relationship_paths(list(self.assets.values()),inputs)
                 input_names={a['name']for a in route['objects']if a['id']in inputs}
                 dimensions={a['metadata'].get('toTable')for a in self.assets.values()
                     if a['kind']=='SemanticRelationship'and a.get('parent_id')==route['container']and a['metadata'].get('fromTable')in input_names}
@@ -167,6 +180,7 @@ class NativeCatalog:
             route['database']=endpoint['name']
             route['endpoint_evidence']=deepcopy(observed)
         else:props={'connectionString':route['config']['sql']['server']}
+        if not read_schema:return projected()
         if route['kind']=='FABRIC_SQL':
             for obj in pending:
                 metadata=obj['metadata']
@@ -248,9 +262,9 @@ class NativeCatalog:
                 'container_name':parent.get('name'),'role':roles.get(asset['id'])}
         return catalog
 
-    def candidate_query(self,catalog,target,proposal):
+    def candidate_query(self,catalog,target,proposal,**options):
         from .intake_candidate_scope import plan
-        return plan(self,catalog,target,proposal)
+        return plan(self,catalog,target,proposal,**options)
 
     def declared_continuations(self,path):
         """Literal partition + retained native endpoint ownership, never a label match."""
@@ -267,12 +281,12 @@ class NativeCatalog:
             definition=definitions[0]
             try:document=json.loads(definition['metadata']['content'])['model']
             except (ValueError,KeyError,TypeError):continue
-            expressions=[e['expression'] for e in document.get('expressions',[]) if e.get('name')==source.get('expressionSource')]
-            if len(expressions)!=1:continue
-            expression=expressions[0];expression='\n'.join(expression) if isinstance(expression,list) else expression
-            match=re.fullmatch(r'\s*let\s+([A-Za-z][A-Za-z0-9_]*)\s*=\s*Sql\.Database\(\s*"([^"\r\n]+)"\s*,\s*"([^"\r\n]+)"\s*\)\s+in\s+\1\s*',expression or '')
-            if not match or match[2]!=self.config['fabric']['sql_reader']['server']:continue
-            workspace=model.rsplit('/',1)[0];endpoint=workspace+'/'+match[3];roots=[];witnesses=[]
+            from .literal_m_connection import connection
+            literal=connection(document.get('expressions',[]),source.get('expressionSource'))
+            if not literal or literal['server']!=self.config['fabric']['sql_reader']['server']:continue
+            expression=next(e['expression']for e in document['expressions']if e['name']==source['expressionSource'])
+            expression='\n'.join(expression)if isinstance(expression,list)else expression
+            workspace=model.rsplit('/',1)[0];endpoint=workspace+'/'+literal['database'];roots=[];witnesses=[]
             native_endpoint=self.assets.get(endpoint,{})
             if native_endpoint.get('kind')=='Warehouse':roots.append(endpoint)
             def digest_matches(expected,asset):
@@ -295,11 +309,19 @@ class NativeCatalog:
                             'Retained inventory digests matched; this is not a current query-bound attestation.')})
             if len(set(roots))!=1:continue
             root=roots[0];physical=[]
+            physical_roots={root}
+            # A Warehouse's immutable item ID is the model's catalog. Its
+            # native catalog name is also a supported SQL database identifier.
+            # Join only that exact native catalog to an installed SQL address;
+            # never search by table/display-label similarity.
+            from .literal_m_connection import warehouse_sql_catalogs
+            aliases,proofs=warehouse_sql_catalogs(self.assets,root,literal['server'],self.config)
+            physical_roots.update(aliases);witnesses.extend(proofs)
             for candidate in self.assets.values():
-                if candidate.get('parent_id')!=root:continue
+                if candidate.get('parent_id')not in physical_roots:continue
                 meta=candidate.get('metadata',{});schema=meta.get('schema_name','dbo');name=meta.get('name',candidate.get('name',''))
                 if '.' in name:schema,name=name.split('.',1)
-                if candidate['kind'] in ('LakehouseTable','WarehouseTable') and schema==source['schemaName'] and name==source['entityName']:
+                if candidate['kind'] in ('LakehouseTable','WarehouseTable','SqlObject') and schema==source['schemaName'] and name==source['entityName']:
                     physical.append(candidate)
             if len(physical)!=1:continue
             ids=self.nodes.get(physical[0]['id'],[])
@@ -309,19 +331,21 @@ class NativeCatalog:
             source_columns={a['metadata'].get('sourceColumn',a.get('name')) for a in semantic_columns
                             if a.get('kind')=='SemanticColumn' and a.get('parent_id')==table['id'] and not a['metadata'].get('expression')}
             for column in self.assets.values():
-                if column.get('parent_id')==physical[0]['id'] and column['kind'] in ('LakehouseColumn','WarehouseColumn') and column['name'] in source_columns:
+                if column.get('parent_id')==physical[0]['id'] and column['kind'] in ('LakehouseColumn','WarehouseColumn','SqlColumn') and column['name'] in source_columns:
                     ids.extend(self.nodes.get(column['id'],[]))
             column_bindings=[]
             for semantic in self.assets.values():
                 if semantic.get('parent_id')!=table['id']or semantic['kind']!='SemanticColumn':continue
                 source_name=semantic['metadata'].get('sourceColumn')
-                physical_columns=[a for a in self.assets.values()if a.get('parent_id')==physical[0]['id']and a['kind']in ('LakehouseColumn','WarehouseColumn')and a['name']==source_name]
+                physical_columns=[a for a in self.assets.values()if a.get('parent_id')==physical[0]['id']and a['kind']in ('LakehouseColumn','WarehouseColumn','SqlColumn')and a['name']==source_name]
                 if source_name and len(physical_columns)==1:column_bindings.append({'semantic_column':semantic['id'],'physical_column':physical_columns[0]['id'],'basis':'EXACT_PARTITION_SOURCE_COLUMN'})
             result.append({'confidence':'DECLARED','semantic_table':table['id'],'physical_table':physical[0]['id'],
                 'column_bindings':column_bindings,
                 'graph_nodes':list(ids),'definition_asset':definition['id'],'definition_hash':definition['content_hash'],
-                'partition_source':deepcopy(source),'literal_expression':expression,'native_ownership':witnesses,
+                'partition_source':deepcopy(source),'literal_expression':expression,'literal_parameters':literal['parameters'],'native_ownership':witnesses,
                 'qualification':'Declared route only; value agreement and aligned snapshots are not implied.'})
+        from .import_bindings import bridges
+        result.extend(bridges(list(self.assets.values()),list(self.graph_nodes.values()),path,self.config))
         return [*result,*self.manifest_continuations(path,result)]
 
     def manifest_continuations(self,path,bridges):

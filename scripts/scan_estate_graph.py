@@ -35,7 +35,8 @@ class Meter:
         required = {'environment'} if self.build_phase else {'environment', 'policy_sha256', 'round_id', 'rolling_limit'}
         if not isinstance(budget, dict) or not required <= set(budget) or (not self.build_phase and set(budget) != required):
             raise ValueError('EXISTING_SHARED_USAGE_PINS_REQUIRED')
-        if type(limit) is not int or not 1 <= limit <= 100: raise ValueError('GRAPH_PHYSICAL_REQUEST_BOUND')
+        maximum = 1000 if self.build_phase and enforce_limit and not reporting_mirror else 100
+        if type(limit) is not int or not 1 <= limit <= maximum: raise ValueError('GRAPH_PHYSICAL_REQUEST_BOUND')
         retained=state.get('usage_policy',budget['environment'])['body']
         if not self.build_phase and (sha(retained)!=budget['policy_sha256'] or retained['round_policy']['id']!=budget['round_id']
                 or retained['policy']['daily_limits']['cloud_calls']!=budget['rolling_limit']):
@@ -350,7 +351,7 @@ def _execute_one_scoped(config):
         result['coverage_gaps']=[
             {'capability':'runtime_query_monitoring','status':'UNAVAILABLE','reason':'Scheduled runtime-query monitoring collector is not implemented; no monitoring permission or data is inferred.'},
             {'capability':'refresh_pipeline_delta_history','status':'UNAVAILABLE','reason':'Scheduled refresh, run and Delta-history collectors are not implemented. Item/SQL modify dates describe definitions, not data freshness.'}]
-        result.update(physical_requests=meter.used, approval=config['approval'], config_hash=sha(config),
+        result.update(run_id=meter.owner,completed_at=clock(),graph_snapshot_hash=sha(state.get('graph_asset_catalog',config['estate'])['body']),physical_requests=meter.used, approval=config['approval'], config_hash=sha(config),
             usage_before=meter.before,usage_after=meter.usage.snapshot())
         state.put('graph_scan_run', meter.owner, result)
         return result

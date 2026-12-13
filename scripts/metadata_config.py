@@ -19,7 +19,7 @@ def text(value):
 
 
 WORKER_CONFIG_FIELDS = ('version', 'sql', 'fabric', 'storage', 'sql_connections')
-WORKER_FABRIC_FIELDS = ('workspace_id', 'auth', 'native_reader', 'dax_transport')
+WORKER_FABRIC_FIELDS = ('workspace_id', 'auth', 'native_reader', 'dax_transport', 'dax_transport_overrides')
 
 
 def worker_configuration(config, request):
@@ -39,6 +39,8 @@ def worker_configuration(config, request):
     projected = {key: copy.deepcopy(config[key]) for key in WORKER_CONFIG_FIELDS if key in config}
     projected['fabric'] = {key: copy.deepcopy(config['fabric'][key])
                            for key in WORKER_FABRIC_FIELDS if key in config['fabric']}
+    from investigator.adapters.dax_transport import select
+    projected['fabric'] = select(projected['fabric'], request['workspace'], request['native_model_id'])
     if 'dax_transport' in projected['fabric']:
         binding=projected['fabric']['dax_transport']
         model=request['native_model_id']
@@ -104,7 +106,7 @@ def validate_config(config):
                 if len(text(sql['auth']['account']))>128:raise ValueError('Source reader account exceeds bound')
             if sql['auth']['mode'] != 'dpapi_file':
                 raise ValueError('Unsupported SQL authentication mode')
-    optional = [k for k in ('native_reader', 'sql_session', 'sql_reader', 'xmla_client', 'dax_transport', 'refresh_timing_reader', 'snapshot_identity_reader', 'retained_endpoints') if k in fabric]
+    optional = [k for k in ('native_reader', 'sql_session', 'sql_reader', 'xmla_client', 'dax_transport', 'dax_transport_overrides', 'refresh_timing_reader', 'snapshot_identity_reader', 'retained_endpoints') if k in fabric]
     keys(fabric, ['workspace_id', 'auth'] + optional)
     fabric['workspace_id'] = str(UUID(text(fabric['workspace_id'])))
     if fabric['auth'].get('mode') == FEDERATED:
@@ -147,6 +149,8 @@ def validate_config(config):
         profile_path(fabric['xmla_client']['library'])
         if 'native_reader' not in fabric:
             raise ValueError('XMLA failure detail requires the native reader identity')
+    from investigator.adapters.dax_transport import validate_overrides
+    validate_overrides(fabric)
     if 'dax_transport' in fabric:
         from investigator.adapters.xmla_query import validate
         validate(fabric['dax_transport'])
