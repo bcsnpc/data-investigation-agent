@@ -75,7 +75,7 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                             layer=layer_for(obj['id'])
                             # Access auditing checks every configured object. Qualification
                             # needs only one connectivity probe per known layer/visual.
-                            layer_key=layer if layer!='UNDECLARED' else (identity,obj['id'])
+                            layer_key=layer if layer!='UNDECLARED' else identity
                             if layer_key in probed_layers:continue
                             query=table_query(route,obj)
                             bound=validate(query,route,rows=1)

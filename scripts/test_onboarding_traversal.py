@@ -70,6 +70,12 @@ class TraversalTests(unittest.TestCase):
             result=traverse(factory,native,{'layers':[{'asset_id':'db','role':'APPLICATION'}]},probe,
                 default_plan=lambda *a:dict(intake={},layer='model',query='unused'))
         self.assertEqual(result['status'],'PASS');self.assertEqual(probe.call_count,1)
+        probe.reset_mock()
+        with patch('investigator.onboarding_traversal.validate',side_effect=lambda q,*a,**k:q):
+            result=traverse(factory,native,{'layers':[]},probe,
+                default_plan=lambda *a:dict(intake={},layer='model',query='unused'))
+        self.assertEqual(result['status'],'PASS');self.assertEqual(probe.call_count,1)
+        self.assertEqual(result['probes'][0]['layer'],'UNDECLARED')
     def test_unsupported_default_scope_is_a_gap_not_unfiltered_fallback(self):
         graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[{'id':'visual','kind':'VISUAL','label':'Card','properties':{}}],'edges':[]})
         def unsupported(*args):raise ValueError('CANDIDATE_DECLARED_SCOPE_UNSUPPORTED')
