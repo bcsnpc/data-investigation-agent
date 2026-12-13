@@ -59,7 +59,7 @@ NULL,NULL,NULL,NULL,r.principal_id,r.name COLLATE DATABASE_DEFAULT
 FROM sys.database_role_members AS m JOIN sys.database_principals AS p ON p.principal_id=m.member_principal_id
 JOIN sys.database_principals AS r ON r.principal_id=m.role_principal_id WHERE p.type='R'
 UNION ALL
-SELECT 'TEMPORAL_HISTORY',USER_ID(),USER_NAME() COLLATE DATABASE_DEFAULT,'DATABASE_USER',
+SELECT 'TEMPORAL_HISTORY',NULL,NULL,NULL,
 'INSERT','SYSTEM_VERSIONING_ON','OBJECT',
 (QUOTENAME(s.name)+'.'+QUOTENAME(t.name)) COLLATE DATABASE_DEFAULT,c.object_id,
 (QUOTENAME(SCHEMA_NAME(c.schema_id))+'.'+QUOTENAME(c.name)) COLLATE DATABASE_DEFAULT
