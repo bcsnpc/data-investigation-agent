@@ -5,7 +5,7 @@ from .investigative_queries import validate
 from .onboarding_probes import table_query
 
 
-def traverse(factory,native,manifest,probe,*,default_plan):
+def traverse(factory,native,manifest,probe,*,default_plan,read_reuse=None):
     catalog=Catalog(factory.graph.intake_catalog())
     visuals=[n for n in catalog.nodes.values() if n['kind'] in ('VISUAL','SLICER')]
     gaps=[];complete=0;checks=[];exceptions=[];probe_cache={}
@@ -34,6 +34,11 @@ def traverse(factory,native,manifest,probe,*,default_plan):
             for plan in plans:
                 if plan.get('exception'):exceptions.append(plan['exception'])
                 if plan.get('non_data'):continue
+                reused=read_reuse(catalog,visual['id'],plan) if read_reuse else None
+                if reused is not None:
+                    from .adapters.onboarding_read_reuse import Proof
+                    if not isinstance(reused,Proof) or reused.visual!=visual['id']:
+                        raise ValueError('TRAVERSAL_READ_REUSE_PROOF_REQUIRED')
                 path=factory.resolve_path(factory.target_path(plan['intake']))
                 if path.get('truncated'):raise ValueError('TRAVERSAL_PATH_TRUNCATED')
                 nodes={n['id'] for n in path['nodes']}
@@ -62,6 +67,12 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                     if not route['objects']:raise ValueError('TRAVERSAL_EMPTY_QUERY_CATALOG')
                     if identity==plan['layer']:
                         bound=validate(plan['query'],route,rows=1)
+                        if reused:
+                            checks.append({'visual':label,'layer':'SEMANTIC','rows':None,
+                                'scope':plan.get('probe_scope'),'validation':'allowed',
+                                'execution':'REUSED_READABILITY_PROOF','receipt_hash':reused.receipt_hash,
+                                'context_hash':reused.context_hash})
+                            continue
                         key=(identity,repr(bound))
                         if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)
                         result=probe_cache[key]
@@ -79,6 +90,13 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                             if layer_key in probed_layers:continue
                             query=table_query(route,obj)
                             bound=validate(query,route,rows=1)
+                            if reused:
+                                probed_layers.add(layer_key)
+                                checks.append({'visual':label,'layer':layer,'rows':None,
+                                    'scope':'CONNECTIVITY_ONLY','validation':'allowed',
+                                    'execution':'REUSED_READABILITY_PROOF','receipt_hash':reused.receipt_hash,
+                                    'context_hash':reused.context_hash})
+                                continue
                             key=(identity,repr(bound))
                             if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)
                             result=probe_cache[key]

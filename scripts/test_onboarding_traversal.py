@@ -5,6 +5,25 @@ from investigator.investigation_read_tools import ReadTools
 
 
 class TraversalTests(unittest.TestCase):
+    def test_reused_readability_never_claims_a_new_result_or_skips_validation(self):
+        from unittest.mock import Mock,patch
+        from investigator.adapters.onboarding_read_reuse import Proof
+        visual={'id':'visual','kind':'VISUAL','label':'Card','properties':{}}
+        source={'id':'source','kind':'TABLE','properties':{'asset_id':'source'}}
+        route={'kind':'SOURCE_SQL','path_nodes':['source'],'objects':[{'id':'source'}]}
+        path={'nodes':[source],'edges':[],'truncated':False}
+        factory=SimpleNamespace(graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[visual],'edges':[]}),
+            routes={'route':route},target_path=lambda _:path,resolve_path=lambda _:path,prepare=lambda *a:route)
+        probe=Mock(side_effect=AssertionError('A cached readability proof must not run a data query'))
+        with patch('investigator.onboarding_traversal.validate',return_value='validated') as validate:
+            result=traverse(factory,None,{'layers':[]},probe,
+                default_plan=lambda *a:dict(intake={'visual':'visual'},layer='route',query='query',probe_scope='CONNECTIVITY_ONLY'),
+                read_reuse=lambda *a:Proof('a'*64,'b'*64,'visual'))
+        validate.assert_called_once();probe.assert_not_called()
+        self.assertEqual(result['status'],'PASS')
+        check=result['probes'][0];self.assertIsNone(check['rows'])
+        self.assertEqual(check['execution'],'REUSED_READABILITY_PROOF')
+
     def test_independent_branch_needs_its_source_not_unrelated_estate_layers(self):
         from unittest.mock import patch
         visual={'id':'visual','kind':'VISUAL','label':'Card','properties':{}}
