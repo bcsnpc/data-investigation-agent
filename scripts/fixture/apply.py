@@ -219,9 +219,6 @@ class Executor:
         for boundary in result['lineage']['code_locations']:boundary['may_infer_from_code']=False
         for source in result['lineage']['code_sources']:
             if source['kind']=='LOCAL_PATH':source['path']=str(directory/'code')
-        result['fixture_states']=[s for s in result.get('fixture_states',[]) if s['id']!='round-ten-visuals']
-        for state in result['fixture_states']:
-            state['id']=self.p['prefix'].lower().replace('_','-')+'-'+state['id'];state['evidence']=[]
         result['lineage'].pop('verification_sample',None)
         validate(result)
         return result
@@ -245,7 +242,7 @@ def verify_source(parameters,config,read):
     return {'status':'EXACT_COMMITTED_ROWS_MATCH','request':request,'response':served,'row_count':len(actual)}
 
 
-def run(manifest,parameters,directory,*,grant_models=False):
+def run(manifest,parameters,directory,*,grant_models=False,fixture_states=()):
     """Explicit publisher controls; approvals are retained, never manufactured."""
     import time
     from metadata_auth import FabricCliTokens
@@ -277,6 +274,11 @@ def run(manifest,parameters,directory,*,grant_models=False):
             with code.open('x',encoding='utf8') as f:f.write(executor.source)
             target=directory/'estate.yaml'
             with target.open('x',encoding='utf8') as f:json.dump(fresh,f,indent=2)
+            if fixture_states:
+                states=[dict(s,id=parameters['prefix'].lower().replace('_','-')+'-'+s['id'],evidence=[])
+                        for s in fixture_states if s['id']!='round-ten-visuals']
+                with (directory/'fixture-states.json').open('x',encoding='utf8') as f:
+                    json.dump({'fixture_states':states},f,indent=2)
             result.update(manifest=str(target),manifest_hash=digest(fresh),
                           code_export={'path':str(code),'sha256':__import__('hashlib').sha256(code.read_bytes()).hexdigest(),
                                        'provenance':'SERVED_PUBLISHER_DEFINITION_EXPLICIT_LOCAL_EXPORT'})

@@ -1,0 +1,16 @@
+{
+  "status": "SUCCESS",
+  "source": "5a0b90e72a10ed902e415f8cc4771ada6506eb55",
+  "workflow": 46587179109,
+  "full": {
+    "tests": 6330,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 54,
+    "passed": 6276
+  },
+  "shards": 8,
+  "publish": false,
+  "worker_image_unchanged": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+  "scope": "Local UI scalar-total highlighting only; no investigation, prompt, native query, verdict or published image change."
+}

@@ -1,0 +1,61 @@
+{
+  "source": "528eac124f982688c0d593899d8f73cd4c897f25",
+  "focused_tests": {
+    "passed": 39,
+    "browser_regressions": 5,
+    "model_calls": 0,
+    "mock_runner_only": true
+  },
+  "saved_browser_replays": {
+    "passed": 32,
+    "raw_results_unchanged": 32,
+    "model_calls": 0
+  },
+  "production_read_only_check": {
+    "status": "PASS",
+    "actual_server": "8788",
+    "stopped_issue_retained": true,
+    "navigation_same_case": true,
+    "served_script_matches_disk": true,
+    "post_requests": 0,
+    "new_model_calls": 0,
+    "host_claims": {}
+  },
+  "owner_stop": {
+    "owner_date": "2026-12-01",
+    "execution": "job-dia-worker-mok1yrh",
+    "execution_status": "Stopped",
+    "native_case": "a38e6783a55145dd8ec5c187238db3a9",
+    "original_case": "18f57636b8324c0e8ae78a36af08cd7a",
+    "pending_case": "c20dabab6ac34e7880cb9ec855685fbb",
+    "pending_status": "INTERRUPTED",
+    "partial_capture_seal": "cfb2514a9350aa6f1778a307efbe8c996cf258875448932b8b4fb49cf3c1df1a",
+    "cost": {
+      "case_id": "a38e6783a55145dd8ec5c187238db3a9",
+      "before_microdollars": 438903482,
+      "after_microdollars": 439059024,
+      "cost_microdollars": 155542,
+      "basis": "shared Anthropic ledger delta; serial demo execution",
+      "round_spend_microdollars": 23542811
+    },
+    "host_reservations": {},
+    "new_live_runs": 0
+  },
+  "partial_capture_records": 32,
+  "worker_image_unchanged": true,
+  "image_published": false,
+  "workflow": 46800102467,
+  "hosted_status": "SUCCESS",
+  "full_repository": {
+    "passed": 6316,
+    "skipped": 59,
+    "tests": 6375,
+    "failures": 0,
+    "errors": 0
+  },
+  "image_shards": {
+    "passed": 8,
+    "total": 8
+  },
+  "publication": "SKIPPED"
+}

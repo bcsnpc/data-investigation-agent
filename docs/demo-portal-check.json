@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "focused_tests": 40,
+  "mock_browser": {
+    "desktop_mobile": true,
+    "waiting_reload": true,
+    "same_case_reply": true,
+    "duplicate_worker_prevention": true,
+    "javascript_errors": 0
+  },
+  "installed_replays": 7,
+  "raw_replay_results_unchanged": true,
+  "paid_model_calls": 0,
+  "estate_reads": 0,
+  "actual_ticket_offline_catalog_check": {
+    "report_choices": 4,
+    "explicit_report_resolves_page_and_visual": true
+  },
+  "worker_image_changed": false,
+  "screenshots_local": ".local/demo-kit/portal-qa/"
+}

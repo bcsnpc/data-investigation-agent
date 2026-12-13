@@ -12,6 +12,14 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_MODULES = (
+    'test_worker_console.py',
+    'test_worker_investigation_logs.py',
+    'test_servicenow_channel.py',
+    'test_demo_saved_replay.py',
+    'test_demo_v4.py',
+    'test_demo_kit.py',
+    'test_demo_image_preflight.py',
+    'test_demo_engine_fixes.py',
     'test_round24_parallel_capture.py',
     'test_round24_legacy_native.py',
     'test_round24_retained_schema.py',
@@ -42,7 +50,7 @@ TEST_MODULES = (
     'test_source_availability.py',
     'test_investigator_frontier.py', 'test_fixture_failure_scenarios.py', 'test_fixture_source_latency.py',
     'test_operational_run_selection.py', 'test_operational_intake.py', 'test_calculation_intake.py', 'test_control_meter_reporting.py',
-    'test_normal_audit.py',
+    'test_normal_audit.py', 'test_admission_policy.py', 'test_no_ticket_hardcoding.py',
     'test_worker_capture_publication.py', 'test_worker_lifecycle.py', 'test_smoke_demo_expectation.py',
     'test_streaming_tape.py', 'test_smoke_run_bound_capture.py',
     'test_connection_rotation.py', 'test_facts_ledger.py', 'test_runtime_facts_microsoft.py',
@@ -67,9 +75,13 @@ TEST_MODULES = (
     'test_runner_replay_materialize.py',
 )
 
-# Every Round26 provider/intake regression travels with the fixed-image gate.
-TEST_MODULES += tuple(p.name for p in sorted((ROOT/'scripts').glob('test_round26*.py'))
-                      if p.name not in TEST_MODULES)
+# Current provider/intake/query regressions travel with the fixed-image gate.
+for pattern in ('test_round26*.py','test_round27*.py','test_round28*.py'):
+    TEST_MODULES += tuple(p.name for p in sorted((ROOT/'scripts').glob(pattern))
+                          if p.name not in TEST_MODULES)
+TEST_MODULES += tuple(name for name in ('test_nvidia_free_provider.py','test_openrouter_provider.py','test_regression_features.py','test_round27_static_batch.py',
+                                     'test_free_dev_grading.py','test_grading_packet_transport.py')
+                      if name not in TEST_MODULES)
 
 
 def partition(entries, shard, shards):

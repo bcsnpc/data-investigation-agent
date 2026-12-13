@@ -4,6 +4,7 @@ SQLGlot owns syntax/CTE/alias qualification. An explicit AST allowlist is the
 security boundary, not a keyword regex. Native SQL remains the calculation engine.
 """
 from . import proposal_limits as limits
+
 import re
 from sqlglot import parse, exp
 from sqlglot.errors import OptimizeError
@@ -14,7 +15,7 @@ VERSION = 'bounded-tsql-v5'
 NODES = set('Select From Table Identifier TableAlias Column Alias Star Where Group Having Order Ordered Limit Join With CTE Subquery Paren And Or Not EQ NEQ GT GTE LT LTE Is In Between Like ILike Add Sub Mul Div Mod Neg Literal Null Boolean Parameter Var Distinct Case If Cast TryCast DataType DataTypeParam Count Sum Avg Min Max Coalesce Nullif Abs Round Floor Ceil DateAdd DateDiff CurrentDate CurrentTimestamp Extract Window RowNumber Partition Offset Concat CurrentSchema'.split())
 MAX_JOINS=4
 MAX_SELECTS=8
-NODES.update(('Upper','Lower','Trim'))
+NODES.update(('Upper','Lower','Trim','Left','Right','Length','Replace','Reverse','StrPosition'))
 NODES.update(('JSONExtract','JSONExtractScalar','JSONPath','JSONPathRoot',
               'JSONPathKey','JSONPathSubscript','JSONPathWildcard'))
 
@@ -151,6 +152,13 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     tree=statements[0]
     if any(len(path.sql(dialect='tsql'))>literal_limit+2 for path in tree.find_all(exp.JSONPath)):
         raise ValueError('JSON path budget exceeded')
+    # T-SQL N'...' is a data literal, not an executable function. Normalize
+    # it into the existing bounded NVarChar parameter path before checking
+    # nodes, lengths or parameter counts; never emit its text as SQL code.
+    for literal in list(tree.find_all(exp.National)):
+        if set(literal.args)!={'this'} or not isinstance(literal.this,str):
+            raise ValueError('Unsupported national string literal')
+        literal.replace(exp.Literal.string(literal.this))
     if len(list(tree.walk()))>1200:raise ValueError('SQL syntax budget exceeded')
     unsupported=sorted({type(n).__name__ for n in tree.walk()}-NODES)
     if allow_convert and 'Convert' in unsupported:unsupported.remove('Convert')
@@ -160,12 +168,11 @@ def compile_query(query, objects, *, max_rows=limits.QUERY_ROWS, allow_views=Fal
     if allow_temporal_all and 'Tuple' in unsupported:
         if all(isinstance(n.parent, exp.Version) and temporal_read(n.parent)
                for n in tree.find_all(exp.Tuple)):unsupported.remove('Tuple')
-    # OPENJSON is a lateral read of an already-bound expression. No other table
-    # function, remote source, explicit WITH schema or lateral operator is added.
+    # OPENJSON reads only an expression bound to an approved source. Do not admit
+    # other table functions, explicit WITH schemas or lateral operators.
     json_nodes=json_read_nodes(tree)
     unsupported=[n for n in unsupported if n not in json_nodes]
-    # Explicitly bounded scalar primitives. ISJSON validates a local expression;
-    # arbitrary/user-defined functions remain rejected.
+    # Explicit bounded read-only scalar primitives.
     # No arbitrary/user-defined function becomes executable through Anonymous.
     if 'Anonymous' in unsupported:
         functions=list(tree.find_all(exp.Anonymous))

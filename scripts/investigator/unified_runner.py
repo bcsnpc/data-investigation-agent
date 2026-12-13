@@ -15,7 +15,7 @@ from .run_capture import DurableCapture,blob_sink
 
 VERSION='dia-runner-estate-v1'
 KINDS=frozenset({'investigation','legacy-baseline','verification','probe','scan','replay','prepare','smoke','authorization-check','value-verification','collect-facts','facts-dispatcher','ledger-investigation','guided-investigation','enrichment-batch','access-check'})
-PUBLIC_ENV=frozenset(('DIA_RUNTIME_ANTHROPIC_JSON','DIA_RUNTIME_AI_JSON','DIA_PLATFORM_GATEWAY_POLICY','DIA_CLOUD_SLIM_RECORDING_JSON',
+PUBLIC_ENV=frozenset(('DIA_RUNTIME_ANTHROPIC_JSON','DIA_RUNTIME_AI_JSON','DIA_PLATFORM_GATEWAY_POLICY','DIA_CLOUD_SLIM_RECORDING_JSON','DIA_DEMO_PROGRESS','DIA_LOG_CHANNEL',
     'INVESTIGATOR_STATE_BACKEND','INVESTIGATOR_PG_HOST','INVESTIGATOR_PG_DATABASE','INVESTIGATOR_PG_USER',
     'AZURE_CLIENT_ID','DIA_GATEWAY_HTTP_IDENTITY','DIA_GATEWAY_SQL_IDENTITY','DIA_GATEWAY_MODEL_IDENTITY',
     'DIA_GATEWAY_STATE_IDENTITY','DIA_PLATFORM_CONTROL_RECEIPTS','DIA_GATEWAY_AUDIT_FILE','DIA_LIVE_ACCESS_DISABLED'))
@@ -32,6 +32,7 @@ def load(path):
     if not isinstance(value,dict) or not required<=set(value)<=required|{'bootstrap','run_id','input','platform_cost_observation','deployment','environment','per_execution','schedule','access_check','explain','investigator_spec'} or value['version']!=VERSION:raise ValueError('RUNNER_ESTATE_SCHEMA')
     if 'per_execution' in value and type(value['per_execution'])is not bool:raise ValueError('RUNNER_PER_EXECUTION_FLAG')
     if not isinstance(value.get('environment',{}),dict) or not set(value.get('environment',{}))<=PUBLIC_ENV or any(not isinstance(v,str) for v in value.get('environment',{}).values()):raise ValueError('RUNNER_PUBLIC_ENVIRONMENT')
+    if value.get('environment',{}).get('DIA_LOG_CHANNEL','portal') not in ('portal','teams','servicenow'):raise ValueError('RUNNER_LOG_CHANNEL')
     if 'run_id' in value and not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}',value['run_id']):raise ValueError('RUN_ID_INVALID')
     if not re.fullmatch(r'[^\s]+@sha256:[0-9a-f]{64}',value['image']):raise ValueError('RUNNER_PINNED_IMAGE_REQUIRED')
     if 'bootstrap' in value:validate_bootstrap_header(value['bootstrap'])
@@ -313,7 +314,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
                 nonlocal attempt
                 attempt+=1
                 root=ctx.root/('attempt-'+str(attempt));root.mkdir()
-                view=SimpleNamespace(root=root,record=ctx.record,readback=ctx.readback,started_at=started_at,
+                view=SimpleNamespace(root=root,record=ctx.record,readback=ctx.readback,started_at=started_at,console=ctx.console,
                     access_result=getattr(ctx,'access_result',None),
                     step=lambda name,fn:retry(lambda:ctx.step(name,fn),record=ctx.record,sleep=sleep))
                 return ctx.step(check['kind'],lambda:registry[check['kind']](plan,view))
@@ -334,6 +335,7 @@ def _run(config,target,*,registry=None,put=None,sleep=time.sleep,run_id=None):
             exit_code,exit_reason=delivery_exit(check['kind'],result)
             ctx.record('worker-exit',{'exit_code':exit_code,'reason':exit_reason,'last_step':last_step,
                                      'result':ref,'stage':'EXIT_INTENT_BEFORE_FINAL_SEAL'})
+            ctx.record('worker-completed',{'status':'COMPLETED'})
             ctx.record('status',{'status':'COMPLETED','partial':False,'result':ref})
             seal=ctx.seal()
             try:timing=ctx.publish_timing(seal)

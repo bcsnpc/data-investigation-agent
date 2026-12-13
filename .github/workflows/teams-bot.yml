@@ -1,0 +1,46 @@
+name: Teams channel offline qualification
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the qualified bot image only; never deploy
+        type: boolean
+        default: false
+  push:
+    branches: [teams-bot]
+permissions:
+  contents: read
+jobs:
+  teams:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      DIA_LIVE_ACCESS_DISABLED: '1'
+      PYTHONPATH: scripts
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Install isolated Teams dependencies
+        run: pip install -r apps/teams-bot/requirements.txt
+      - name: Test channel and SDK authentication without estate or model calls
+        run: |
+          python -m unittest discover -s scripts -p test_teams_channel.py
+          python apps/teams-bot/test_sdk.py
+      - name: Build separate bot image; no deployment
+        run: |
+          docker build -f apps/teams-bot/Dockerfile -t dia-teams-bot:${GITHUB_SHA} .
+          docker run --rm --network=none --read-only --cap-drop=ALL --entrypoint python dia-teams-bot:${GITHUB_SHA} -c "import sys; sys.path.insert(0,'apps/teams-bot'); import main; print('Teams imports passed; no engine or model client')"
+      - name: Publish bot image only when explicitly dispatched
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/dia-teams-bot:${GITHUB_SHA}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "dia-teams-bot:${GITHUB_SHA}" "$IMAGE"
+          docker push "$IMAGE"
+          docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"

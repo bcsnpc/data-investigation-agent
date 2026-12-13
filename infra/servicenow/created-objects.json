@@ -1,0 +1,472 @@
+{
+  "instance": "https://dev463539.service-now.com",
+  "integration_enabled": true,
+  "objects": [
+    {
+      "table": "sys_properties",
+      "sys_id": "7c6463ef93f41310adc736befaba1083",
+      "name": "glide.oauth.inbound.client.credential.grant_type.enabled",
+      "value": "true",
+      "prior": "absent",
+      "revoke": "Disable the integration, then restore this property to its prior absent/default-false state after checking for other consumers."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "5fa6e32f93381310adc736befaba109b",
+      "name": "DIA \u2013 Data Investigation",
+      "revoke": "Reassign any remaining incidents, then remove this task-created group only."
+    },
+    {
+      "table": "sys_user",
+      "sys_id": "36c6a72393381310adc736befaba109f",
+      "name": "dia.integration",
+      "identity_type": "Machine",
+      "web_service_access_only_verified": true,
+      "password_set": false,
+      "revoke": "Deactivate this user and revoke its OAuth tokens before removing task-created role bindings."
+    },
+    {
+      "table": "sys_user_role",
+      "sys_id": "c327636f93381310adc736befaba1071",
+      "name": "dia_integration",
+      "elevated": false,
+      "acls_created": true,
+      "revoke": "Remove task-created assignments and ACLs before removing this role."
+    },
+    {
+      "table": "sys_user_has_role",
+      "sys_id": "8f47676f93381310adc736befaba10ff",
+      "user": "36c6a72393381310adc736befaba109f",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this exact task-created role assignment."
+    },
+    {
+      "table": "oauth_entity",
+      "sys_id": "0e43077f93709310adc736befaba10c0",
+      "name": "dia-servicenow-connector",
+      "grant": "client_credentials",
+      "scope_restriction": "Securely scoped",
+      "token_test": "HTTP 200, Bearer, 1799 seconds",
+      "revoke": "Deactivate this dedicated client and revoke its tokens; remove only this task-created client and its secret versions."
+    },
+    {
+      "table": "sys_auth_scope",
+      "sys_id": "b8e7cfb793b09310adc736befaba10b0",
+      "name": "dia_incident_channel",
+      "revoke": "Remove task-created API and OAuth-client associations, then this scope.",
+      "active": true
+    },
+    {
+      "table": "sys_api_access_scope",
+      "sys_id": "9c774b7793b09310adc736befaba1036",
+      "name": "DIA incident channel reads",
+      "active": false,
+      "api_path": "now/table",
+      "http_method": "GET",
+      "apply_all_methods": false,
+      "disable_client_restriction": true,
+      "revoke": "Deactivate, then remove this exact task-created mapping. Existing unrestricted clients are not subjected to this new scope."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "a8e1df3b93f09310adc736befaba10e6",
+      "name": "incident",
+      "operation": "read",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "28e15b7b93f09310adc736befaba10c4",
+      "acl": "a8e1df3b93f09310adc736befaba10e6",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "e4e15b7b93f09310adc736befaba10d3",
+      "name": "incident.*",
+      "operation": "read",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "2ce15b7b93f09310adc736befaba10db",
+      "acl": "e4e15b7b93f09310adc736befaba10d3",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "a8e15b7b93f09310adc736befaba10e8",
+      "name": "incident",
+      "operation": "write",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "7ce15b7b93f09310adc736befaba10f0",
+      "acl": "a8e15b7b93f09310adc736befaba10e8",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "f8e15b7b93f09310adc736befaba10fd",
+      "name": "incident.comments",
+      "operation": "write",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "bce19b7b93f09310adc736befaba1005",
+      "acl": "f8e15b7b93f09310adc736befaba10fd",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "3ce19b7b93f09310adc736befaba1012",
+      "name": "incident.work_notes",
+      "operation": "write",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "fce19b7b93f09310adc736befaba101a",
+      "acl": "3ce19b7b93f09310adc736befaba1012",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "7ce19b7b93f09310adc736befaba1027",
+      "name": "incident.state",
+      "operation": "write",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "30e19b7b93f09310adc736befaba1030",
+      "acl": "7ce19b7b93f09310adc736befaba1027",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "bce19b7b93f09310adc736befaba103c",
+      "name": "incident.assignment_group",
+      "operation": "write",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "70e19b7b93f09310adc736befaba1045",
+      "acl": "bce19b7b93f09310adc736befaba103c",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "b4e19b7b93f09310adc736befaba105e",
+      "name": "sys_attachment",
+      "operation": "read",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "78e19b7b93f09310adc736befaba1066",
+      "acl": "b4e19b7b93f09310adc736befaba105e",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_security_acl",
+      "sys_id": "c5e19b7b93f09310adc736befaba1073",
+      "name": "sys_attachment.*",
+      "operation": "read",
+      "revoke": "Deactivate and remove this task-created ACL after disabling the connector."
+    },
+    {
+      "table": "sys_security_acl_role",
+      "sys_id": "89e19b7b93f09310adc736befaba107b",
+      "acl": "c5e19b7b93f09310adc736befaba1073",
+      "role": "c327636f93381310adc736befaba1071",
+      "revoke": "Remove this task-created ACL-role binding before removing its ACL."
+    },
+    {
+      "table": "sys_api_access_scope",
+      "sys_id": "cc3297bb93f09310adc736befaba104e",
+      "name": "Superseded Table API PATCH mapping",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": false
+    },
+    {
+      "table": "sys_api_access_policy",
+      "sys_id": "71a257f793f09310adc736befaba1020",
+      "name": "DIA machine Table API boundary",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": false
+    },
+    {
+      "table": "sys_security_machine_identity_access_control",
+      "sys_id": "75a257fb93f09310adc736befaba10a1",
+      "name": "Superseded machine table boundary",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": false
+    },
+    {
+      "table": "sys_security_machine_identity_access_config",
+      "sys_id": "bda257fb93f09310adc736befaba10a8",
+      "name": "Binding to inactive machine boundary",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records."
+    },
+    {
+      "table": "sys_ws_definition",
+      "sys_id": "77135bfb93f09310adc736befaba10c7",
+      "name": "DIA incident channel",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": true
+    },
+    {
+      "table": "sys_ws_operation",
+      "sys_id": "3713d33f93f09310adc736befaba1031",
+      "name": "Read DIA incident",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": true
+    },
+    {
+      "table": "sys_ws_operation",
+      "sys_id": "7713d33f93f09310adc736befaba103a",
+      "name": "Update DIA incident",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": true
+    },
+    {
+      "table": "sys_api_access_scope",
+      "sys_id": "75435b3f93f09310adc736befaba1022",
+      "name": "DIA dedicated incident GET",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": true
+    },
+    {
+      "table": "sys_api_access_scope",
+      "sys_id": "f9435b3f93f09310adc736befaba1027",
+      "name": "DIA dedicated incident PATCH",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": true
+    },
+    {
+      "table": "sys_api_access_scope",
+      "sys_id": "71435b3f93f09310adc736befaba102d",
+      "name": "DIA dedicated Attachment API GET",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records.",
+      "active": true
+    },
+    {
+      "table": "incident",
+      "sys_id": "c83297bb93f09310adc736befaba1054",
+      "name": "INC0010001 synthetic allowed probe",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records."
+    },
+    {
+      "table": "incident",
+      "sys_id": "803297bb93f09310adc736befaba1058",
+      "name": "INC0010002 synthetic outside probe",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records."
+    },
+    {
+      "table": "sys_attachment",
+      "sys_id": "0204df7f93f09310adc736befaba10e4",
+      "name": "Allowed synthetic attachment probe",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records."
+    },
+    {
+      "table": "sys_attachment",
+      "sys_id": "8204df7f93f09310adc736befaba10e9",
+      "name": "Outside synthetic attachment probe",
+      "revoke": "Disable processing first; remove only this task-created record after its dependent records."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "62f813f793349310adc736befaba1021",
+      "name": "DIA - Data Engineering",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "6ef813f793349310adc736befaba1025",
+      "name": "DIA - Business owner",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_user_group",
+      "sys_id": "eef813f793349310adc736befaba1028",
+      "name": "DIA - Platform team",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "62f813f793349310adc736befaba102c",
+      "name": "dia_data_discrepancy",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "b2f813f793349310adc736befaba1048",
+      "name": "dia_numbers",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "f6f813f793349310adc736befaba1062",
+      "name": "dia_missing",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "fef813f793349310adc736befaba1085",
+      "name": "dia_duplicates",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "32f813f793349310adc736befaba109d",
+      "name": "dia_stale",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_choice",
+      "sys_id": "43f813f793349310adc736befaba10b4",
+      "name": "dia_other",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "83f813f793349310adc736befaba10cb",
+      "name": "dia.servicenow.enabled",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "a3f853f793349310adc736befaba109c",
+      "name": "dia.servicenow.endpoint",
+      "revoke": "Disable processing; remove this exact task-created record only after dependent incidents/rules have been handled."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "9e2bd3fb93349310adc736befaba1060",
+      "name": "dia.servicenow.credential",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_properties",
+      "sys_id": "ea2b17fb93349310adc736befaba105d",
+      "name": "dia.servicenow.routing_groups",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_script_include",
+      "sys_id": "b22b57fb93349310adc736befaba1008",
+      "name": "DIAChannelOutbound",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_rest_message",
+      "sys_id": "cb2b57fb93349310adc736befaba1020",
+      "name": "DIA intake",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sysevent_register",
+      "sys_id": "4f2b57fb93349310adc736befaba1031",
+      "name": "dia.servicenow.dispatch",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sysevent_script_action",
+      "sys_id": "0f2b57fb93349310adc736befaba103c",
+      "name": "DIA asynchronous dispatch",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_script",
+      "sys_id": "4b2b57fb93349310adc736befaba105d",
+      "name": "DIA queue new incident",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_script",
+      "sys_id": "032b57fb93349310adc736befaba108f",
+      "name": "DIA queue caller journal",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sysauto_script",
+      "sys_id": "832b57fb93349310adc736befaba1098",
+      "name": "DIA connector wakeup",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "sys_rest_message_fn",
+      "sys_id": "872b57fb93349310adc736befaba109e",
+      "name": "post",
+      "revoke": "Disable processing first; remove this task-created record only."
+    },
+    {
+      "table": "basic_auth_credentials",
+      "sys_id": "9bbad7bb93349310adc736befaba1020",
+      "name": "DIA webhook signing",
+      "revoke": "Disable outbound processing then remove this credential; do not print its password."
+    },
+    {
+      "table": "oauth_entity_auth_scope_mapping",
+      "sys_id": "316a4bfb93b09310adc736befaba1057",
+      "name": "DIA OAuth application scope association",
+      "revoke": "Remove this task-created application/scope association before the OAuth entity."
+    },
+    {
+      "table": "incident",
+      "sys_id": "0ff1a33b93749310adc736befaba101c",
+      "name": "INC0010003 ask-back acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    },
+    {
+      "table": "incident",
+      "sys_id": "e083efbb93749310adc736befaba10f4",
+      "name": "INC0010004 denied caller acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    },
+    {
+      "table": "incident",
+      "sys_id": "2ea6e37393b49310adc736befaba10bf",
+      "name": "INC0010005 Coastal live acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    },
+    {
+      "table": "incident",
+      "sys_id": "b069673793b49310adc736befaba1089",
+      "name": "INC0010006 explicit saved-answer acceptance",
+      "revoke": "Retain incident and journals as acceptance evidence; no teardown deletion."
+    }
+  ],
+  "automatic_role_readback": {
+    "name": "snc_required_script_writer_permission",
+    "assignment_sys_id": "c3572b6f93381310adc736befaba105b",
+    "inherited": true,
+    "description": "Platform prerequisite for script-field access; does not grant script write access on its own.",
+    "explicitly_granted_by_task": false
+  },
+  "oauth_application_created": true,
+  "azure_resources_created": true,
+  "mfa_changed": false,
+  "existing_record_changes": [
+    {
+      "table": "sys_user",
+      "sys_id": "6816f79cc0a8016401c5a33be04be441",
+      "field": "email",
+      "before": "admin@example.com",
+      "after": "leelamounika14@gmail.com",
+      "owner_approved": true
+    }
+  ]
+}
