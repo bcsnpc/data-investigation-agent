@@ -5,7 +5,7 @@ from ..estate_graph_contract import digest
 
 
 class MicrosoftOnboarding:
-    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None,read_reuse=None):
+    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None,read_reuse=None,read_reuse_entries=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
         import os
@@ -14,6 +14,7 @@ class MicrosoftOnboarding:
         self.configuration=None;self.native=None;self.factory=None;self.meter=None
         self.workspace_permissions=workspace_permissions
         self.read_reuse=read_reuse
+        self.read_reuse_entries=read_reuse_entries
     def config(self):
         from ..estate_manifest import validate
         from ..installed_usage_preflight import require_policy
@@ -315,5 +316,9 @@ class MicrosoftOnboarding:
     def traversal(self):
         from ..onboarding_traversal import traverse
         from ..onboarding_visual_plan import plans
+        if self.read_reuse_entries is not None:
+            from .onboarding_read_reuse import ReadReuse
+            self.read_reuse=ReadReuse(self.read_reuse_entries,assets=self.assets,
+                nodes=list(self.native.graph_nodes.values()),configuration=self.configuration)
         def plan(catalog,target):return plans(self.native,catalog,target)
         return traverse(self.factory,self.native,self.manifest,self.reader,default_plan=plan,read_reuse=self.read_reuse)

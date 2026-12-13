@@ -14,6 +14,7 @@ def main(argv=None):
     parser.add_argument('--scan-config')
     parser.add_argument('--scan-run',help='Fresh execution receipt from the existing approved native scan job.')
     parser.add_argument('--workspace-permissions',help='Fresh native IAM observation from the existing authorized operator; no investigator elevation.')
+    parser.add_argument('--readability-cache',help='Captured native qualification receipts and their retained metadata/config contexts. Only matching readability is reused, never result values.')
     parser.add_argument('--max-requests',type=int,default=100,help='Code-only onboarding request bound, 1 to 1000; shared SCAN limits also apply.')
     parser.add_argument('--output',required=True)
     parser.add_argument('--initialize-retained-catalog',action='store_true',help='Register/reproject the supplied trusted installation metadata before a first native scan; not fresh collection evidence.')
@@ -42,7 +43,16 @@ def main(argv=None):
             if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ValueError('ONBOARDING_COLLECTOR_HASH_DIFFERS')
         collector=json.loads(raw)
     workspace_permissions=json.loads(Path(args.workspace_permissions).read_text(encoding='utf-8-sig')) if args.workspace_permissions else None
-    adapter=ports[next(iter(implementations))](manifest,{**spec,'max_requests':args.max_requests},assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector,scan_run=args.scan_run,workspace_permissions=workspace_permissions)
+    reuse=None
+    if args.readability_cache:
+        raw=Path(args.readability_cache).read_bytes()
+        if len(raw)>64*1024*1024:raise ValueError('ONBOARDING_READ_REUSE_BYTE_BOUND')
+        cache=json.loads(raw)
+        if (set(cache)!={'version','entries'} or cache['version']!='onboarding-readability-cache/1' or
+                not isinstance(cache['entries'],list) or not 1<=len(cache['entries'])<=16):
+            raise ValueError('ONBOARDING_READ_REUSE_SHAPE')
+        reuse=cache['entries']
+    adapter=ports[next(iter(implementations))](manifest,{**spec,'max_requests':args.max_requests},assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector,scan_run=args.scan_run,workspace_permissions=workspace_permissions,read_reuse_entries=reuse)
     from investigator.build_phase import operating_mode
     with operating_mode(category='SCAN'):
         try:
