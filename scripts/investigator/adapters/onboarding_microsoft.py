@@ -101,6 +101,8 @@ class MicrosoftOnboarding:
             # This mode stops before any native schema/data query.
             route=self.native.prepare(key,read_schema=False)
             settings=route['config']['sql'] if route['kind']=='SOURCE_SQL' else route['config']['fabric']['sql_reader']
+            audit_target={'server':settings['server'],'database':route['database']}
+            checked('sql_permission_audit',audit_target,lambda target=audit_target:self.gateway.sql_control(sql_identity,target['server'],target['database'],'PERMISSION_AUDIT'))
             for obj in route['objects']:
                 m=obj['metadata'];name='['+m['schema_name'].replace(']',']]')+'].['+m['name'].replace(']',']]')+']'
                 target={'server':settings['server'],'database':route['database'],'object':name}
@@ -142,7 +144,7 @@ class MicrosoftOnboarding:
         self._catalog()
         from ..investigative_queries import validate
         from ..onboarding_probes import table_query
-        checks=[];probed=set()
+        checks=[];probed=set();permission_audits={}
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
@@ -155,6 +157,17 @@ class MicrosoftOnboarding:
                 if not candidates:raise ValueError('ACCESS_LAYER_HAS_NO_QUERYABLE_OBJECT')
                 selected=sorted(candidates,key=lambda o:o['id'])[0]
                 nodes=self.native.object_nodes(selected['id'])
+                route=self.native.prepare(identity,nodes,read_schema=False) if self.native is not None else self.factory.prepare(identity,nodes)
+                if route.get('kind') in ('SOURCE_SQL','FABRIC_SQL'):
+                    if identity not in permission_audits:
+                        from .sql_permissions_audit import run as audit_permissions
+                        settings=route['config']['sql'] if route['kind']=='SOURCE_SQL' else route['config']['fabric']['sql_reader']
+                        reader=settings['auth'] if route['kind']=='SOURCE_SQL' else settings
+                        permission_audits[identity]=self._metered(lambda:audit_permissions(settings['server'],route.get('database',settings.get('database')),reader))
+                    audit=permission_audits[identity]
+                    if audit['status']!='NO_WRITE_RIGHTS_FOUND':
+                        return {'status':'FAIL','reason':'ACCESS_WRITE_PERMISSION_FOUND' if audit['status']=='WRITE_RIGHTS_FOUND' else 'ACCESS_PERMISSION_AUDIT_UNVERIFIED',
+                                'layer':layer['role'],'permission_audit':audit,'checks':checks}
                 route=self.factory.prepare(identity,nodes)
                 obj=next(o for o in route['objects'] if o['id']==selected['id'])
                 query=table_query(route,obj)

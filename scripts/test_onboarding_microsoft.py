@@ -23,7 +23,7 @@ class MicrosoftStageTests(unittest.TestCase):
         table={'id':'table','metadata':{'schema_name':'dbo','name':'Entries','type_desc':'USER_TABLE','columns':[{'name':'id','data_type':'int'}]}}
         route={'container':'database','asset_ids':['table'],'objects':[table],'dialect':'T-SQL'}
         ports=MicrosoftOnboarding({'layers':[{'asset_id':'database','role':'APPLICATION'}]}, {}, [],state=None,gateway=None)
-        ports.native=SimpleNamespace(routes={'route':route},object_nodes=lambda identity:{identity})
+        ports.native=SimpleNamespace(routes={'route':route},object_nodes=lambda identity:{identity},prepare=lambda *args,**kwargs:route)
         ports.factory=SimpleNamespace(prepare=lambda identity,nodes:route)
         ports.reader=lambda *args,**kwargs:{'rows':[{'id':'private-row-value'}]}
         result=ports.access()

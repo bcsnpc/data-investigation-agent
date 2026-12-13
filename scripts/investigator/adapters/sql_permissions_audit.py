@@ -1,0 +1,62 @@
+"""Fixed own-session permission control through the existing SQL worker."""
+import json
+import sys
+from pathlib import Path
+
+
+def is_write(permission):
+    return (permission in ('INSERT','UPDATE','DELETE','EXECUTE','CONTROL','ALTER','TAKE OWNERSHIP','IMPERSONATE')
+            or permission.startswith(('CREATE ','ALTER ','IMPERSONATE ','ADMINISTER ')))
+
+
+def explain(effective,sources):
+    """Keep native sources; unknown inheritance is never guessed or called clean."""
+    if effective.get('status') not in ('AVAILABLE','TRUNCATED') or sources.get('status') not in ('AVAILABLE','TRUNCATED'):
+        return {'status':'UNVERIFIED','reason':'PERMISSION_METADATA_INCOMPLETE','effective':effective,'sources':sources}
+    records=sources['records'];findings=[]
+    for right in effective['rights']:
+        if not is_write(right['permission_name']):continue
+        origins=[]
+        for row in records:
+            kind=row['record_kind'];name=row['principal_name']
+            fixed=(kind=='TOKEN' and (name=='db_owner' or name=='db_datawriter' and right['permission_name'] in ('INSERT','UPDATE','DELETE')
+                   or name in ('db_ddladmin','db_securityadmin','db_accessadmin') and right['permission_name'].startswith(('ALTER','CREATE','CONTROL','TAKE'))))
+            scope=(row['scope_class']=='DATABASE' or row['scope_class']=='SCHEMA' and right['scope_name'].startswith('['+str(row['scope_name'])+'].' )
+                   or row['scope_name']==right['scope_name'])
+            grant=(kind in ('GRANT','OBJECT_OWNER','SCHEMA_OWNER','DATABASE_OWNER') and row['permission_state'] in ('GRANT','GRANT_WITH_GRANT_OPTION','IMPLICIT_OWNERSHIP')
+                   and row['permission_name'] in (right['permission_name'],'CONTROL') and scope)
+            if not (fixed or grant):continue
+            source_kind=('public' if name=='public' else 'group' if row['principal_type']=='EXTERNAL_GROUP'
+                         else 'role' if row['principal_type']=='DATABASE_ROLE' else 'ownership' if kind.endswith('_OWNER') else 'direct')
+            origins.append({'kind':source_kind,**row})
+        findings.append({**right,'sources':origins,'source_status':'RECORDED' if origins else 'UNVERIFIED'})
+    for row in records:
+        if row['record_kind']=='GRANT' and row['permission_state']=='GRANT_WITH_GRANT_OPTION' and not is_write(row['permission_name']):
+            findings.append({'scope_class':row['scope_class'],'scope_name':row['scope_name'],
+                'permission_name':'GRANT OPTION '+row['permission_name'],'sources':[{'kind':'direct',**row}],'source_status':'RECORDED'})
+    complete=effective['status']=='AVAILABLE' and sources['status']=='AVAILABLE'
+    return {'status':'WRITE_RIGHTS_FOUND' if findings else 'NO_WRITE_RIGHTS_FOUND' if complete else 'UNVERIFIED','findings':findings,'complete':complete,
+            'effective':effective,'sources':sources}
+
+
+def run(server,database,reader):
+    from .vault_user_cache import credential
+    from ..physical_reads import run as physical_run
+    from .sql_permission_sources import validate_result
+    auth=credential(reader)
+    payload={'server':server,'database':database,'authentication':auth,'control_mode':'PERMISSION_AUDIT'}
+    worker=Path(__file__).resolve().parents[2]/'managed_sql_worker.py'
+    completed=physical_run([sys.executable,str(worker)],input=json.dumps(payload),timeout=120,
+                           capture_output=True,text=True,encoding='utf-8')
+    try:value=json.loads(completed.stdout)
+    except (ValueError,TypeError):return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_UNAVAILABLE'}
+    if completed.returncode or value.get('status')!='PERMISSION_AUDIT' or value.get('database_name')!=database:
+        return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_UNAVAILABLE'}
+    effective=value.get('effective',{})
+    if not isinstance(effective,dict) or not isinstance(effective.get('rights',[]),list) or len(effective.get('rights',[]))>500:
+        return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_INVALID'}
+    for row in effective.get('rights',[]):
+        if not isinstance(row,dict) or set(row)!={'scope_class','scope_name','permission_name'} or any(not isinstance(v,str) or len(v)>512 for v in row.values()):
+            return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_INVALID'}
+    return {**explain(effective,validate_result(value.get('sources'))),
+            'identity':{'mode':auth['mode'],'tenant_id':auth['tenant_id'],'principal_id':auth['principal_id']}}

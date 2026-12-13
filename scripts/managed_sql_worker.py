@@ -151,8 +151,10 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
     connection_string = _connection_string(payload)
     control = payload.get('control_mode')
     if control:
-        if control not in ('PREWARM', 'SELF_REPORT'):
+        if control not in ('PREWARM', 'SELF_REPORT','PERMISSION_AUDIT'):
             raise ValueError('Unsupported SQL control')
+        if control=='PERMISSION_AUDIT' and set(payload)-{'server','database','authentication','control_mode'}:
+            raise ValueError('Permission audit accepts no query or data parameters')
         authorize_sql_control(payload['server'], payload['database'], control)
     else:
         payload = authorize_sql_payload(payload)
@@ -192,6 +194,12 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
             protocol.done('sql_identity')
             if control == 'SELF_REPORT':
                 return {'status':'REACHABLE','login_name':str(identity[0]),'database_name':str(identity[1])}
+            if control=='PERMISSION_AUDIT':
+                from investigator.adapters.sql_permission_sources import audit,read as sources
+                protocol.before('metadata_read');effective=audit(cursor);protocol.done('metadata_read')
+                protocol.before('metadata_read');provenance=sources(cursor,None);protocol.done('metadata_read')
+                return {'status':'PERMISSION_AUDIT','login_name':str(identity[0]),'database_name':str(identity[1]),
+                        'effective':effective,'sources':provenance}
             for kind, obj, query, args in [('sql_database_permissions', None, DB_GUARD, [])] + [
                     ('sql_object_permissions', obj, OBJECT_GUARD, [obj]) for obj in payload['read_only_objects']]:
                 if protocol.before(kind, obj, guard=True):

@@ -315,7 +315,7 @@ class Gateway:
         matches=[item for item in permissions.get('sql',[]) if item['server']==server and item['database']==database]
         if len(matches)!=1 or control not in matches[0].get('controls',[]):
             _deny('SQL_CONTROL_NOT_ALLOWED',identity=identity,operation=control)
-        if control not in ('PREWARM','SELF_REPORT','CATALOG'):
+        if control not in ('PREWARM','SELF_REPORT','CATALOG','PERMISSION_AUDIT'):
             _deny('SQL_CONTROL_UNKNOWN',identity=identity,operation=control)
         return matches[0]
 

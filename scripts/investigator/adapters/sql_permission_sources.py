@@ -16,7 +16,7 @@ CASE WHEN d.class=0 THEN DB_NAME() WHEN d.class=3 THEN SCHEMA_NAME(d.major_id)
 ELSE QUOTENAME(OBJECT_SCHEMA_NAME(d.major_id))+'.'+QUOTENAME(OBJECT_NAME(d.major_id)) END COLLATE DATABASE_DEFAULT,NULL,NULL
 FROM sys.database_permissions AS d JOIN sys.user_token AS t ON t.principal_id=d.grantee_principal_id
 JOIN sys.database_principals AS p ON p.principal_id=t.principal_id
-WHERE d.class=0 OR d.class=3 AND d.major_id=SCHEMA_ID(OBJECT_SCHEMA_NAME(OBJECT_ID(?)))
+WHERE ? IS NULL OR d.class=0 OR d.class=3 AND d.major_id=SCHEMA_ID(OBJECT_SCHEMA_NAME(OBJECT_ID(?)))
 OR d.class=1 AND d.major_id=OBJECT_ID(?)
 UNION ALL
 SELECT 'MEMBERSHIP',r.principal_id,r.name COLLATE DATABASE_DEFAULT,r.type_desc COLLATE DATABASE_DEFAULT,
@@ -32,11 +32,55 @@ SELECT 'OBJECT_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc
 FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id=o.schema_id
 JOIN sys.database_principals AS p ON p.principal_id=COALESCE(o.principal_id,s.principal_id)
 WHERE o.object_id=OBJECT_ID(?) AND p.principal_id IN (SELECT principal_id FROM sys.user_token)
+UNION ALL
+SELECT 'SCHEMA_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+'CONTROL','IMPLICIT_OWNERSHIP','SCHEMA',s.name COLLATE DATABASE_DEFAULT,NULL,NULL
+FROM sys.schemas AS s JOIN sys.database_principals AS p ON p.principal_id=s.principal_id
+WHERE p.principal_id IN (SELECT principal_id FROM sys.user_token)
+UNION ALL
+SELECT 'DATABASE_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+'CONTROL','IMPLICIT_OWNERSHIP','DATABASE',DB_NAME() COLLATE DATABASE_DEFAULT,NULL,NULL
+FROM sys.database_principals AS p WHERE p.name='dbo'
+AND p.principal_id IN (SELECT principal_id FROM sys.user_token)
 ) AS sources ORDER BY record_kind,principal_id,permission_name,scope_class,scope_name"""
 
 COLUMNS = ('record_kind','principal_id','principal_name','principal_type','permission_name',
            'permission_state','scope_class','scope_name','via_id','via_name')
-KINDS = frozenset(('TOKEN','GRANT','MEMBERSHIP','OBJECT_OWNER'))
+KINDS = frozenset(('TOKEN','GRANT','MEMBERSHIP','OBJECT_OWNER','SCHEMA_OWNER','DATABASE_OWNER'))
+
+# This control is operator-only and accepts no proposed query or data object.
+# A database reader can see metadata for objects on which it has permissions.
+EFFECTIVE = """SELECT TOP (501) scope_class,scope_name,permission_name FROM (
+SELECT 'DATABASE' AS scope_class,DB_NAME() COLLATE DATABASE_DEFAULT AS scope_name,
+permission_name COLLATE DATABASE_DEFAULT AS permission_name
+FROM sys.fn_my_permissions(NULL,'DATABASE')
+WHERE permission_name NOT IN ('CONNECT','SELECT','VIEW DEFINITION','VIEW DATABASE STATE',
+'VIEW DATABASE PERFORMANCE STATE','VIEW DATABASE SECURITY STATE','VIEW PERFORMANCE DEFINITION','VIEW SECURITY DEFINITION')
+UNION ALL
+SELECT 'OBJECT',(QUOTENAME(s.name)+'.'+QUOTENAME(o.name)) COLLATE DATABASE_DEFAULT,
+p.permission_name COLLATE DATABASE_DEFAULT
+FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id=o.schema_id
+CROSS APPLY sys.fn_my_permissions(QUOTENAME(s.name)+'.'+QUOTENAME(o.name),'OBJECT') AS p
+WHERE o.is_ms_shipped=0 AND p.permission_name NOT IN ('SELECT','VIEW DEFINITION')
+) AS effective ORDER BY scope_class,scope_name,permission_name"""
+
+
+def audit(cursor):
+    """Whole-database own-session effective rights; no application data values."""
+    try:
+        cursor.execute(EFFECTIVE)
+        rights=[]
+        while True:
+            row=cursor.fetchone()
+            if row is None:break
+            if len(rights)==500:return {'status':'TRUNCATED','rights':rights}
+            if len(row)!=3 or any(not isinstance(v,str) or len(v)>512 or any(c in v for c in '\r\n\0') for v in row):
+                return {'status':'UNAVAILABLE','reason':'PERMISSION_METADATA_SHAPE_INVALID'}
+            rights.append(dict(zip(('scope_class','scope_name','permission_name'),row)))
+        if cursor.nextset():return {'status':'UNAVAILABLE','reason':'PERMISSION_METADATA_EXTRA_RESULT'}
+        return {'status':'AVAILABLE','rights':rights}
+    except Exception:
+        return {'status':'UNAVAILABLE','reason':'EFFECTIVE_PERMISSION_METADATA_NOT_READABLE'}
 
 
 def validate_result(value):
@@ -66,7 +110,7 @@ def validate_result(value):
 def read(cursor, obj):
     """A refused guard stays refused even if provenance cannot be collected."""
     try:
-        cursor.execute(QUERY, obj, obj, obj)
+        cursor.execute(QUERY, obj, obj, obj, obj)
         records = []
         while True:
             row = cursor.fetchone()

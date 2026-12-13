@@ -1,0 +1,41 @@
+import unittest
+from investigator.adapters.sql_permissions_audit import explain
+from investigator.adapters.sql_permission_sources import COLUMNS
+
+
+def record(**values):
+    return {**dict.fromkeys(COLUMNS),**values}
+
+
+class AuditTests(unittest.TestCase):
+    def test_direct_group_role_and_public_sources_are_not_confused(self):
+        effective={'status':'AVAILABLE','rights':[{'scope_class':'OBJECT','scope_name':'[dbo].[Entries]','permission_name':'INSERT'}]}
+        for principal_type,name,kind in [('EXTERNAL_USER','application','direct'),('EXTERNAL_GROUP','shared-readers','group'),('DATABASE_ROLE','writer-role','role'),('DATABASE_ROLE','public','public')]:
+            sources={'status':'AVAILABLE','records':[record(record_kind='GRANT',principal_id=7,principal_name=name,principal_type=principal_type,permission_name='INSERT',permission_state='GRANT',scope_class='OBJECT_OR_COLUMN',scope_name='[dbo].[Entries]')]}
+            result=explain(effective,sources)
+            self.assertEqual(result['status'],'WRITE_RIGHTS_FOUND')
+            self.assertEqual(result['findings'][0]['sources'][0]['kind'],kind)
+        result=explain(effective,{'status':'AVAILABLE','records':[]})
+        self.assertEqual(result['findings'][0]['source_status'],'UNVERIFIED')
+
+    def test_fixed_role_and_ownership_sources(self):
+        effective={'status':'AVAILABLE','rights':[{'scope_class':'OBJECT','scope_name':'[dbo].[Entries]','permission_name':'UPDATE'}]}
+        role=record(record_kind='TOKEN',principal_name='db_datawriter',principal_type='DATABASE_ROLE')
+        result=explain(effective,{'status':'AVAILABLE','records':[role]})
+        self.assertEqual(result['findings'][0]['sources'][0]['kind'],'role')
+        owner=record(record_kind='SCHEMA_OWNER',principal_name='application',principal_type='EXTERNAL_USER',permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='dbo')
+        result=explain(effective,{'status':'AVAILABLE','records':[owner]})
+        self.assertEqual(result['findings'][0]['sources'][0]['kind'],'ownership')
+
+    def test_missing_or_truncated_metadata_never_means_read_only(self):
+        for status in ('TRUNCATED','UNAVAILABLE'):
+            result=explain({'status':status,'rights':[]},{'status':'AVAILABLE','records':[]})
+            self.assertEqual(result['status'],'UNVERIFIED')
+
+    def test_select_grant_option_is_reported_without_calling_select_a_data_write(self):
+        grant=record(record_kind='GRANT',principal_name='application',principal_type='EXTERNAL_USER',permission_name='SELECT',permission_state='GRANT_WITH_GRANT_OPTION',scope_class='SCHEMA',scope_name='dbo')
+        result=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[grant]})
+        self.assertEqual(result['findings'][0]['permission_name'],'GRANT OPTION SELECT')
+
+
+if __name__=='__main__':unittest.main()
