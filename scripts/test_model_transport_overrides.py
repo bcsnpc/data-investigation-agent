@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 from test_round28_xmla import W,M,P,T,setting,reader
 from investigator.adapters.dax_transport import select,validate_overrides
-from investigator.onboarding_model_transport import assess
+from investigator.adapters.model_transport_readiness import assess
 from metadata_config import worker_configuration
 
 OTHER='55555555-5555-4555-8555-555555555555'

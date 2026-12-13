@@ -1,5 +1,5 @@
 """Assess retained native facts, without requesting elevated metadata access."""
-from .adapters.dax_transport import select
+from .dax_transport import select
 
 
 def assess(assets, configuration):
