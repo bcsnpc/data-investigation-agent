@@ -46,7 +46,18 @@ def read(config, request, token, *, timeout_seconds, run=None):
     except subprocess.TimeoutExpired:
         raise TimeoutError('XMLA native completion uncertain') from None
     # Raw native errors can contain credential/connection details: never expose them.
-    if completed.returncode:raise RuntimeError('XMLA native query failed')
+    if completed.returncode:
+        # Whitelisted native codes and a fixed stage only; never relay messages.
+        import re
+        try:failure=json.loads(completed.stdout)
+        except (ValueError,TypeError):failure={}
+        stage=failure.get('stage')
+        stage=stage if stage in ('input','connection','query') else 'not_recorded'
+        codes=failure.get('codes',[])
+        codes=[c for c in codes[:10] if isinstance(c,str) and re.fullmatch(r'AADSTS\d{5,6}|0x[0-9A-Fa-f]{8}',c)] if isinstance(codes,list) else []
+        error=RuntimeError('XMLA native query failed')
+        error.native_diagnostic={'stage':stage,'codes':codes}
+        raise error
     if len(completed.stdout.encode('utf-8')) > 2*1024*1024:raise ValueError('XMLA response exceeds budget')
     from decimal import Decimal
     response=json.loads(completed.stdout,parse_float=Decimal)

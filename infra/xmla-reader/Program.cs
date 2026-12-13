@@ -14,6 +14,7 @@ static string Connection(string workspace, string model, int timeout)
     return builder.ConnectionString;
 }
 
+string stage = "input";
 try
 {
     if (args.Length == 1 && args[0] == "--self-test")
@@ -42,10 +43,12 @@ try
     var expires = DateTimeOffset.FromUnixTimeSeconds(claims.RootElement.GetProperty("exp").GetInt64());
     using var connection = new AdomdConnection(Connection(r.GetProperty("workspace").GetString()!, r.GetProperty("model").GetString()!, timeout));
     connection.AccessToken = new Microsoft.AnalysisServices.AccessToken(token, expires, null);
+    stage = "connection";
     connection.Open();
     using var command = connection.CreateCommand();
     command.CommandTimeout = timeout;
     command.CommandText = query;
+    stage = "query";
     using var reader = command.ExecuteReader();
     var rows = new List<Dictionary<string, object?>>();
     while (reader.Read())
@@ -62,9 +65,11 @@ try
     Console.WriteLine(result);
     return 0;
 }
-catch
+catch (Exception error)
 {
     // Native messages can contain tokens or connection details. Never emit them.
-    Console.WriteLine("{\"error\":\"XMLA_NATIVE_QUERY_FAILED\"}");
+    var codes = System.Text.RegularExpressions.Regex.Matches(error.ToString(),
+        @"\b(?:AADSTS\d{5,6}|0x[0-9A-Fa-f]{8})\b").Select(m => m.Value).Distinct().Take(10).ToArray();
+    Console.WriteLine(JsonSerializer.Serialize(new { error = "XMLA_NATIVE_QUERY_FAILED", stage, codes }));
     return 1;
 }

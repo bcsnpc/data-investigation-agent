@@ -38,6 +38,17 @@ def token(**overrides):
 class XmlaConnectorTests(unittest.TestCase):
     def request(self):return dict(workspace=W,native_model_id=M,query='EVALUATE ROW("ok", 1)')
 
+    def test_native_failure_exposes_only_fixed_stage_and_numeric_codes(self):
+        from run_native_diagnostic import worker_failure
+        runner=Mock(return_value=SimpleNamespace(returncode=1,stdout=json.dumps(dict(
+            error='XMLA_NATIVE_QUERY_FAILED',stage='query',codes=['0x1234ABCD','password=do-not-return'],
+            message='token=do-not-return')),stderr='secret native message'))
+        with patch('sys.platform','linux'),patch.object(Path,'is_file',return_value=True),allow_native('XMLA_EVALUATE',workspace=W,model=M):
+            with self.assertRaises(RuntimeError) as caught:xmla_query.read(setting(),self.request(),'token',timeout_seconds=30,run=runner)
+        result=worker_failure(caught.exception)
+        self.assertEqual(result['native_stage'],'query');self.assertEqual(result['native_codes'],['0x1234ABCD'])
+        self.assertNotIn('do-not-return',str(result));self.assertNotIn('secret native',str(result))
+
     def test_engine_route_passes_only_installed_setting_and_default_stays_rest(self):
         dax=Mock(return_value={'results':[{'tables':[{'rows':[{'[ok]':1}]}]}]})
         config={'fabric':{'auth':{'tenant_id':T},'native_reader':reader()}}
