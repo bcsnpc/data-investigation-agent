@@ -41,6 +41,14 @@ class ReadinessTests(unittest.TestCase):
             def config(self):raise RuntimeError('password=example credential and data row')
         r=qualify({},Broken(),engine='code')
         self.assertNotIn('password',str(r));self.assertEqual(len(r['stages']),1)
+    def test_report_does_not_claim_zero_visual_coverage_when_traversal_did_not_run(self):
+        from investigator.estate_onboarding import markdown
+        receipt=qualify({},Ports('access'),engine='code')
+        page=markdown('Estate',receipt)
+        self.assertIn('| traversal | NOT_RUN |',page)
+        self.assertIn('Visual coverage: not measured.',page)
+        self.assertNotIn('0 / 0',page)
+
     def test_zero_visuals_cannot_pass(self):
         class Empty(Ports):
             def traversal(self):return {'status':'PASS','coverage':{'visuals':0,'fully_traversable':0,'gaps':[]}}

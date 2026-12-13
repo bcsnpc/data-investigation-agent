@@ -96,7 +96,7 @@ def engine_hash():
     import hashlib
     from pathlib import Path
     root=Path(__file__).resolve().parents[1]
-    files=[root/'cloud_guided_investigator.py',root/'onboard_estate.py']
+    files=[root/'cloud_guided_investigator.py',root/'onboard_estate.py',root/'investigator/build_phase_policy.json']
     files+=sorted((root/'investigator').rglob('*.py'))
     h=hashlib.sha256()
     for path in files:

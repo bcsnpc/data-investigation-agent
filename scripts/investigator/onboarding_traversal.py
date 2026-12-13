@@ -10,6 +10,17 @@ def traverse(factory,native,manifest,probe,*,default_plan):
     visuals=[n for n in catalog.nodes.values() if n['kind']=='VISUAL']
     gaps=[];complete=0;checks=[]
     roles={row['asset_id']:row['role'] for row in manifest['layers']}
+    assets=getattr(native,'assets',{}) if native is not None else {}
+    def ancestors(identities):
+        reached=set(identities);pending=list(reached)
+        while pending:
+            parent=assets.get(pending.pop(),{}).get('parent_id')
+            if parent and parent not in reached:reached.add(parent);pending.append(parent)
+        return reached
+    def layer_for(identity):
+        matches={roles[i] for i in ancestors({identity}) if i in roles}
+        return next(iter(matches)) if len(matches)==1 else 'UNDECLARED'
+
     for visual in sorted(visuals,key=lambda n:n['id']):
         label=visual['id'];failed=False
         try:
@@ -28,7 +39,7 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                 if not routes:raise ValueError('TRAVERSAL_QUERY_ROUTE_MISSING')
                 reached={n.get('properties',{}).get('asset_id') for n in path['nodes']}
                 expected={row['role'] for row in manifest['layers']}
-                observed={roles[i] for i in reached if i in roles}
+                observed={roles[i] for i in ancestors(reached) if i in roles}
                 for role in sorted(expected-observed):
                     gaps.append({'visual':label,'layer':role,'reason':'TRAVERSAL_DECLARED_LAYER_NOT_REACHED'});failed=True
                 for identity in routes:
@@ -48,12 +59,12 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                             bound=validate(query,route,rows=1)
                             result=probe(identity,bound,timeout_seconds=30)
                             count=len(result.get('rows',[]))
-                            checks.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
+                            checks.append({'visual':label,'layer':layer_for(obj['id']),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
                             # This checks access, never claims a translated filter or aligned quantity.
                             # Missing cross-layer scope translation remains an explicit gap.
-                            if not count:gaps.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
+                            if not count:gaps.append({'visual':label,'layer':layer_for(obj['id']),'reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
                             if plan.get('scope_evidence',{}).get('restrictions'):
-                                gaps.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'reason':'TRAVERSAL_LOWER_LAYER_DEFAULT_SCOPE_NOT_COMPILED'});failed=True
+                                gaps.append({'visual':label,'layer':layer_for(obj['id']),'reason':'TRAVERSAL_LOWER_LAYER_DEFAULT_SCOPE_NOT_COMPILED'});failed=True
             if not failed:complete+=1
         except Exception as error:
             # Errors may contain sensitive endpoints/values. Keep a fixed code only.

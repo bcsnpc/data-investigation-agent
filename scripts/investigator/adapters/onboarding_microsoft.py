@@ -171,7 +171,13 @@ class MicrosoftOnboarding:
         from scan_estate_graph import execute
         result=execute(self.scan_config)
         collections=[result,*result.get('sql_collectors',[]),*result.get('container_schema_collectors',[])]
-        if any(c.get('listing_complete') is not True or any(o.get('status')=='UNAVAILABLE' for o in c.get('owners',[])) for c in collections):
+        expected={'fabric://'+self.scan_config['workspace']+'/'+key for key in self.scan_config['owners']}
+        for group in self.scan_config.get('sql',[]):expected.update(group['objects'])
+        observed={o['owner']:o.get('status') for collection in collections for o in collection.get('owners',[])}
+        # Incomplete listings forbid inferring deletion; they do not mean that
+        # an explicitly configured owner was unobserved. Require every owner.
+        allowed={'RESCANNED','UNCHANGED_SIGNAL','UNCHANGED_DEFINITION','SEEDED'}
+        if not expected or not expected<=observed.keys() or any(observed[o] not in allowed for o in expected):
             return {'status':'FAIL','reason':'FRESH_SCAN_NOT_COMPLETE'}
         from ..graph_asset_catalog import AssetCatalog
         from ..estate_graph_repository import GraphRepository
