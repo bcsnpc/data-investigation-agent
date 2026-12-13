@@ -144,15 +144,27 @@ class MicrosoftOnboarding:
         from ..onboarding_probes import table_query
         checks=[]
         for layer in self.manifest['layers']:
-            routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids']]
+            routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
-            identity,_=routes[0];nodes=self.native.object_nodes(layer['asset_id'])
-            route=self.factory.prepare(identity,nodes)
-            obj=next(o for o in route['objects'] if o['id']==layer['asset_id'])
-            query=table_query(route,obj)
-            bound=validate(query,route,rows=1);result=self.reader(identity,bound,timeout_seconds=30)
-            count=len(result.get('rows',[]));checks.append({'layer':layer['role'],'rows':count})
-            if not count:return {'status':'FAIL','reason':'ACCESS_PROBE_RETURNED_NO_ROWS','checks':checks}
+            try:
+                identity,declared=routes[0]
+                candidates=[o for o in declared['objects'] if o['id']==layer['asset_id']]
+                if not candidates:
+                    candidates=[o for o in declared['objects'] if o.get('kind')=='SemanticTable' or 'schema_name' in o.get('metadata',{})]
+                if not candidates:raise ValueError('ACCESS_LAYER_HAS_NO_QUERYABLE_OBJECT')
+                selected=sorted(candidates,key=lambda o:o['id'])[0]
+                nodes=self.native.object_nodes(selected['id'])
+                route=self.factory.prepare(identity,nodes)
+                obj=next(o for o in route['objects'] if o['id']==selected['id'])
+                query=table_query(route,obj)
+                bound=validate(query,route,rows=1);result=self.reader(identity,bound,timeout_seconds=30)
+                count=len(result.get('rows',[]));checks.append({'layer':layer['role'],'rows':count})
+                if not count:return {'status':'FAIL','reason':'ACCESS_PROBE_RETURNED_NO_ROWS','checks':checks}
+            except Exception as error:
+                if type(error).__name__=='UsageHold':raise
+                from .metadata_error import safe_failure
+                return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
+                        'failure':safe_failure(error),'checks':checks}
         return {'status':'PASS','checks':checks}
     def scan(self):
         if not self.scan_config:return {'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'}

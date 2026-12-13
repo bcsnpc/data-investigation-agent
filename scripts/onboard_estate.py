@@ -12,10 +12,12 @@ def main(argv=None):
     parser.add_argument('--spec',required=True,help='Installed runtime metadata spec; no ticket is read.')
     parser.add_argument('--assets',required=True)
     parser.add_argument('--scan-config')
+    parser.add_argument('--max-requests',type=int,default=100,help='Code-only onboarding request bound, 1 to 100; shared SCAN limits also apply.')
     parser.add_argument('--output',required=True)
     parser.add_argument('--publish-readiness',action='store_true')
     parser.add_argument('--enable-config',help='Write mode=live only after qualification succeeds.')
     args=parser.parse_args(argv)
+    if not 1<=args.max_requests<=100:raise ValueError('ONBOARDING_PHYSICAL_REQUEST_BOUND')
     manifest=load(args.manifest)
     spec=json.loads(Path(args.spec).read_text(encoding='utf-8-sig'))
     retained=json.loads(Path(args.assets).read_text(encoding='utf-8-sig'))
@@ -35,7 +37,7 @@ def main(argv=None):
             import hashlib
             if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ValueError('ONBOARDING_COLLECTOR_HASH_DIFFERS')
         collector=json.loads(raw)
-    adapter=ports[next(iter(implementations))](manifest,spec,assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector)
+    adapter=ports[next(iter(implementations))](manifest,{**spec,'max_requests':args.max_requests},assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector)
     from investigator.build_phase import operating_mode
     with operating_mode(category='SCAN'):
         try:result=qualify(manifest,adapter,engine=engine_hash())
