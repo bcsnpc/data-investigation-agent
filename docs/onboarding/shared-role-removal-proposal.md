@@ -1,6 +1,6 @@
-# Shared SQL role finding ? approval required
+# Superseded membership proposal ? do not apply
 
-Not applied. Do not change the shared role or schema owner.
+Withdrawn by the owner on 13 December 2026. Not applied. Preserve every membership. The approved replacement is a dependency-checked ownership change of read-role-owned schemas to dbo, with recorded rollback statements. The remainder of this page is historical proposal detail, not an executable instruction.
 
 Own-session audits in ordersops and cricket_src show these effective permissions on schema [db_datareader]: ALTER, CONTROL, CREATE SEQUENCE, DELETE, EXECUTE, INSERT, TAKE OWNERSHIP and UPDATE. Native provenance identifies SCHEMA_OWNER, principal db_datareader (DATABASE_ROLE), CONTROL through IMPLICIT_OWNERSHIP. This is not a grant on the application tables. The role is shared, so the owner's stop-before-change instruction applies.
 

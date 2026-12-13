@@ -9,11 +9,37 @@ def is_write(permission):
             or permission.startswith(('CREATE ','ALTER ','IMPERSONATE ','ADMINISTER ','EXECUTE ')))
 
 
+def read_role_schema_findings(records):
+    """Schema ownership confers CONTROL even when the role is intended to read.
+
+    Native role hierarchy is followed without recursive SQL, which is not
+    supported by every configured SQL surface. No role-name word matching.
+    """
+    read_roles={r['principal_id'] for r in records if r['record_kind']=='ROLE_READ_CAPABILITY'
+                or r['principal_type']=='DATABASE_ROLE' and r['principal_name']=='db_datareader'}
+    parents={}
+    for row in records:
+        if row['record_kind']=='ROLE_PARENT':parents.setdefault(row['principal_id'],set()).add(row['via_id'])
+    findings=[]
+    for row in records:
+        if row['record_kind']!='ROLE_SCHEMA_OWNER':continue
+        seen=set();pending=[row['principal_id']]
+        while pending:
+            role=pending.pop()
+            if role in seen:continue
+            seen.add(role);pending.extend(parents.get(role,()))
+        if seen.intersection(read_roles):
+            findings.append({'scope_class':'SCHEMA','scope_name':'['+row['scope_name'].replace(']',']]')+']',
+                'permission_name':'SCHEMA_OWNERSHIP','reason':'READ_ROLE_OWNS_SCHEMA','source_status':'RECORDED',
+                'sources':[{'kind':'role',**row}],'read_role_ids':sorted(seen.intersection(read_roles))})
+    return findings
+
+
 def explain(effective,sources):
     """Keep native sources; unknown inheritance is never guessed or called clean."""
     if effective.get('status') not in ('AVAILABLE','TRUNCATED') or sources.get('status') not in ('AVAILABLE','TRUNCATED'):
         return {'status':'UNVERIFIED','reason':'PERMISSION_METADATA_INCOMPLETE','effective':effective,'sources':sources}
-    records=sources['records'];findings=[]
+    records=sources['records'];findings=read_role_schema_findings(records)
     for right in effective['rights']:
         if not is_write(right['permission_name']):continue
         origins=[]

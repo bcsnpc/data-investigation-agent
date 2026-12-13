@@ -42,11 +42,28 @@ SELECT 'DATABASE_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_de
 'CONTROL','IMPLICIT_OWNERSHIP','DATABASE',DB_NAME() COLLATE DATABASE_DEFAULT,NULL,NULL
 FROM sys.database_principals AS p WHERE p.name='dbo'
 AND p.principal_id IN (SELECT principal_id FROM sys.user_token)
+UNION ALL
+SELECT 'ROLE_SCHEMA_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+'CONTROL','IMPLICIT_OWNERSHIP','SCHEMA',s.name COLLATE DATABASE_DEFAULT,NULL,NULL
+FROM sys.schemas AS s JOIN sys.database_principals AS p ON p.principal_id=s.principal_id
+WHERE p.type='R'
+UNION ALL
+SELECT 'ROLE_READ_CAPABILITY',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+'SELECT','GRANT',NULL,NULL,NULL,NULL
+FROM sys.database_principals AS p WHERE p.type='R' AND EXISTS (
+SELECT 1 FROM sys.database_permissions AS d WHERE d.grantee_principal_id=p.principal_id
+AND d.permission_name='SELECT' AND d.state IN ('G','W'))
+UNION ALL
+SELECT 'ROLE_PARENT',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
+NULL,NULL,NULL,NULL,r.principal_id,r.name COLLATE DATABASE_DEFAULT
+FROM sys.database_role_members AS m JOIN sys.database_principals AS p ON p.principal_id=m.member_principal_id
+JOIN sys.database_principals AS r ON r.principal_id=m.role_principal_id WHERE p.type='R'
 ) AS sources ORDER BY record_kind,principal_id,permission_name,scope_class,scope_name"""
 
 COLUMNS = ('record_kind','principal_id','principal_name','principal_type','permission_name',
            'permission_state','scope_class','scope_name','via_id','via_name')
-KINDS = frozenset(('TOKEN','GRANT','MEMBERSHIP','OBJECT_OWNER','SCHEMA_OWNER','DATABASE_OWNER'))
+KINDS = frozenset(('TOKEN','GRANT','MEMBERSHIP','OBJECT_OWNER','SCHEMA_OWNER','DATABASE_OWNER',
+                   'ROLE_SCHEMA_OWNER','ROLE_READ_CAPABILITY','ROLE_PARENT'))
 
 # This control is operator-only and accepts no proposed query or data object.
 # A database reader can see metadata for objects on which it has permissions.

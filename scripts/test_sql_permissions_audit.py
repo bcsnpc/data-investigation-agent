@@ -8,6 +8,31 @@ def record(**values):
 
 
 class AuditTests(unittest.TestCase):
+    def test_schema_owned_by_a_read_role_is_flagged_without_dia_membership(self):
+        owner=record(record_kind='ROLE_SCHEMA_OWNER',principal_id=8,principal_name='analytics',principal_type='DATABASE_ROLE',
+                     permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='reporting')
+        capability=record(record_kind='ROLE_READ_CAPABILITY',principal_id=8,principal_name='analytics',principal_type='DATABASE_ROLE',
+                          permission_name='SELECT',permission_state='GRANT')
+        effective={'status':'AVAILABLE','rights':[]}
+        result=explain(effective,{'status':'AVAILABLE','records':[owner,capability]})
+        self.assertEqual(result['status'],'WRITE_RIGHTS_FOUND')
+        self.assertEqual(result['findings'][0]['reason'],'READ_ROLE_OWNS_SCHEMA')
+        self.assertEqual(result['findings'][0]['sources'][0]['principal_name'],'analytics')
+        # Removing ownership, rather than changing role membership, clears it.
+        self.assertEqual(explain(effective,{'status':'AVAILABLE','records':[capability]})['status'],'NO_WRITE_RIGHTS_FOUND')
+
+    def test_builtin_and_inherited_read_roles_are_detected_without_role_name_matching(self):
+        owner=record(record_kind='ROLE_SCHEMA_OWNER',principal_id=8,principal_name='report_consumers',principal_type='DATABASE_ROLE',
+                     permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='empty_area')
+        parent=record(record_kind='ROLE_PARENT',principal_id=8,principal_name='report_consumers',principal_type='DATABASE_ROLE',
+                      via_id=9,via_name='db_datareader')
+        built_in=record(record_kind='ROLE_SCHEMA_OWNER',principal_id=9,principal_name='db_datareader',principal_type='DATABASE_ROLE',
+                        permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='db_datareader')
+        result=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner,parent,built_in]})
+        self.assertEqual({f['scope_name'] for f in result['findings']},{'[empty_area]','[db_datareader]'})
+        # A suggestive name alone is not permission evidence.
+        self.assertEqual(explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner]})['status'],'NO_WRITE_RIGHTS_FOUND')
+
     def test_schema_control_and_group_grant_option_preserve_native_source(self):
         effective={'status':'AVAILABLE','rights':[{'scope_class':'SCHEMA','scope_name':'[a]]b]','permission_name':'ALTER'}]}
         owner=record(record_kind='SCHEMA_OWNER',principal_name='owner-role',principal_type='DATABASE_ROLE',
