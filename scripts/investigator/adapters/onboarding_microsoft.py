@@ -188,11 +188,9 @@ class MicrosoftOnboarding:
         if self.scan_run:
             if not isinstance(self.scan_run,str) or not 1<=len(self.scan_run)<=200:raise ValueError('FRESH_SCAN_RECEIPT_REFERENCE_REQUIRED')
             result=self.state.get('graph_scan_run',self.scan_run)['body']
-            from ..shared_state import sha
-            from datetime import datetime,timezone
-            observed=datetime.fromisoformat(result['observed_at'].replace('Z','+00:00'))
-            age=(datetime.now(timezone.utc)-observed).total_seconds()
-            if result.get('run_id')!=self.scan_run or result.get('estate')!=self.spec['graph']['estate'] or result.get('config_hash')!=sha(self.scan_config) or not 0<=age<=600 or result.get('graph_snapshot_hash')!=sha(self.state.get('graph_asset_catalog',self.spec['graph']['estate'])['body']):
+            from ..onboarding_scans import matches
+            if not matches(result,self.scan_run,self.spec['graph']['estate'],self.scan_config,
+                           self.state.get('graph_asset_catalog',self.spec['graph']['estate'])['body']):
                 return {'status':'FAIL','reason':'FRESH_SCAN_RECEIPT_DOES_NOT_MATCH'}
         else:result=execute(self.scan_config)
         collections=[result,*result.get('sql_collectors',[]),*result.get('container_schema_collectors',[])]

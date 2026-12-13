@@ -61,3 +61,6 @@ The ordered stage runner calls connector ports for config, routes, access, scan 
 ## December request allocation
 
 The owner approved moving 3,000 unused physical investigation requests to scans for December 2026 only. SCAN is 5,500, INVESTIGATION is 3,405, and the protected RESTORATION reserve is 95. The total remains 9,000. The source policy and shared authoritative policy must both agree. January returns to the existing defaults. This does not increase AI dollar limits or authorize investigations during onboarding.
+
+
+Fresh scan handover uses the scanner's recorded completion time, not the beginning of a potentially long collection. The scanner writes this timestamp only after all collection steps finish. The ten-minute handover window, exact estate/config/run and graph snapshot checks remain in force. Legacy receipts without a completion timestamp keep their original observation-time limit; no completion time is invented for an old receipt.
