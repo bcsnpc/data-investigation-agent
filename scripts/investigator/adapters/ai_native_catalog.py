@@ -232,9 +232,9 @@ class NativeCatalog:
                 'container_name':parent.get('name'),'role':roles.get(asset['id'])}
         return catalog
 
-    def candidate_query(self,catalog,target,proposal):
+    def candidate_query(self,catalog,target,proposal,**options):
         from .intake_candidate_scope import plan
-        return plan(self,catalog,target,proposal)
+        return plan(self,catalog,target,proposal,**options)
 
     def declared_continuations(self,path):
         """Literal partition + retained native endpoint ownership, never a label match."""

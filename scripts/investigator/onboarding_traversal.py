@@ -10,43 +10,46 @@ def traverse(factory,native,manifest,probe,*,default_plan):
     gaps=[];complete=0;checks=[]
     roles={row['asset_id']:row['role'] for row in manifest['layers']}
     for visual in sorted(visuals,key=lambda n:n['id']):
-        label=visual['label'];failed=False
+        label=visual['id'];failed=False
         try:
             # The native scope compiler must address saved report/page/visual/slicer filters.
             plan=default_plan(catalog,visual['id'])
-            path=factory.resolve_path(factory.target_path(plan['intake']))
-            if path.get('truncated'):raise ValueError('TRAVERSAL_PATH_TRUNCATED')
-            nodes={n['id'] for n in path['nodes']}
-            routes=[i for i,r in factory.routes.items() if nodes.intersection(r['path_nodes'])]
-            if not routes:raise ValueError('TRAVERSAL_QUERY_ROUTE_MISSING')
-            reached={n.get('properties',{}).get('asset_id') for n in path['nodes']}
-            expected={row['role'] for row in manifest['layers']}
-            observed={roles[i] for i in reached if i in roles}
-            for role in sorted(expected-observed):
-                gaps.append({'visual':label,'layer':role,'reason':'TRAVERSAL_DECLARED_LAYER_NOT_REACHED'});failed=True
-            for identity in routes:
-                route=factory.prepare(identity,nodes)
-                if not route['objects']:raise ValueError('TRAVERSAL_EMPTY_QUERY_CATALOG')
-                if identity==plan['layer']:
-                    bound=validate(plan['query'],route,rows=1)
-                    result=probe(identity,bound,timeout_seconds=30)
-                    count=len(result.get('rows',[]))
-                    checks.append({'visual':label,'layer':'SEMANTIC','rows':count,'scope':'SAVED_DEFAULT','validation':'allowed'})
-                    if not count:gaps.append({'visual':label,'layer':'SEMANTIC','reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
-                else:
-                    for obj in route['objects']:
-                        meta=obj.get('metadata',{})
-                        if 'schema_name' not in meta:continue
-                        query='SELECT TOP 1 * FROM ['+meta['schema_name'].replace(']',']]')+'].['+meta['name'].replace(']',']]')+']'
-                        bound=validate(query,route,rows=1)
+            plans=plan if isinstance(plan,list) else [plan]
+            if not plans:raise ValueError('TRAVERSAL_DEFAULT_PLANS_MISSING')
+            for plan in plans:
+                path=factory.resolve_path(factory.target_path(plan['intake']))
+                if path.get('truncated'):raise ValueError('TRAVERSAL_PATH_TRUNCATED')
+                nodes={n['id'] for n in path['nodes']}
+                routes=[i for i,r in factory.routes.items() if nodes.intersection(r['path_nodes'])]
+                if not routes:raise ValueError('TRAVERSAL_QUERY_ROUTE_MISSING')
+                reached={n.get('properties',{}).get('asset_id') for n in path['nodes']}
+                expected={row['role'] for row in manifest['layers']}
+                observed={roles[i] for i in reached if i in roles}
+                for role in sorted(expected-observed):
+                    gaps.append({'visual':label,'layer':role,'reason':'TRAVERSAL_DECLARED_LAYER_NOT_REACHED'});failed=True
+                for identity in routes:
+                    route=factory.prepare(identity,nodes)
+                    if not route['objects']:raise ValueError('TRAVERSAL_EMPTY_QUERY_CATALOG')
+                    if identity==plan['layer']:
+                        bound=validate(plan['query'],route,rows=1)
                         result=probe(identity,bound,timeout_seconds=30)
                         count=len(result.get('rows',[]))
-                        checks.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
-                        # This checks access, never claims a translated filter or aligned quantity.
-                        # Missing cross-layer scope translation remains an explicit gap.
-                        if not count:gaps.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
-                        if plan.get('scope_evidence',{}).get('restrictions'):
-                            gaps.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'reason':'TRAVERSAL_LOWER_LAYER_DEFAULT_SCOPE_NOT_COMPILED'});failed=True
+                        checks.append({'visual':label,'layer':'SEMANTIC','rows':count,'scope':'SAVED_DEFAULT','validation':'allowed'})
+                        if not count:gaps.append({'visual':label,'layer':'SEMANTIC','reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
+                    else:
+                        for obj in route['objects']:
+                            meta=obj.get('metadata',{})
+                            if 'schema_name' not in meta:continue
+                            query='SELECT TOP 1 * FROM ['+meta['schema_name'].replace(']',']]')+'].['+meta['name'].replace(']',']]')+']'
+                            bound=validate(query,route,rows=1)
+                            result=probe(identity,bound,timeout_seconds=30)
+                            count=len(result.get('rows',[]))
+                            checks.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
+                            # This checks access, never claims a translated filter or aligned quantity.
+                            # Missing cross-layer scope translation remains an explicit gap.
+                            if not count:gaps.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
+                            if plan.get('scope_evidence',{}).get('restrictions'):
+                                gaps.append({'visual':label,'layer':roles.get(obj['id'],'UNDECLARED'),'reason':'TRAVERSAL_LOWER_LAYER_DEFAULT_SCOPE_NOT_COMPILED'});failed=True
             if not failed:complete+=1
         except Exception as error:
             # Errors may contain sensitive endpoints/values. Keep a fixed code only.

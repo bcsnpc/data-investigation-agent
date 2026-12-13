@@ -8,7 +8,7 @@ class MicrosoftOnboarding:
     def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
-        self.configuration=None;self.native=None;self.factory=None
+        self.configuration=None;self.native=None;self.factory=None;self.meter=None
     def config(self):
         from ..estate_manifest import validate
         from ..installed_usage_preflight import require_policy
@@ -21,7 +21,17 @@ class MicrosoftOnboarding:
         if not declared<=ids:return {'status':'FAIL','reason':'CONFIG_DECLARED_ASSET_NOT_IN_RETAINED_SCAN'}
         graph=self.spec['graph']
         if not graph.get('allowed_objects') or not graph.get('identity'):return {'status':'FAIL','reason':'CONFIG_GRAPH_ADMISSION_MISSING'}
+        from scan_estate_graph import Meter
+        self.meter=Meter(self.state,{'environment':self.manifest['environment']},self.spec['max_requests'],reporting_mirror=False,enforce_limit=True)
         return {'status':'PASS','declared_assets':len(declared)}
+    def _metered(self,call):
+        from ..physical_reads import scope
+        def physical(kind,operation):
+            if self.meter.used>=self.spec['max_requests']:raise ValueError('ONBOARDING_PHYSICAL_CAP_REACHED')
+            return self.meter(operation)
+        with scope(physical):return physical('onboarding-native',call)
+    def close(self):
+        if self.meter:self.meter.close()
     def gateway_routes(self):
         identity=self.spec['graph']['identity'];checks=[];missing=[]
         def route(method,url,body=None):
@@ -57,7 +67,7 @@ class MicrosoftOnboarding:
         from ..guided_investigator_installation import Factory
         graph_spec=self.spec['graph']
         graph=GraphAPI(GraphRepository(self.state),self.gateway,identity=graph_spec['identity'],estate=graph_spec['estate'],allowed_objects=graph_spec['allowed_objects'],max_nodes=200,max_edges=500,max_bytes=256000)
-        http=MetadataHttp(metadata_tokens(self.configuration))
+        http=MetadataHttp(metadata_tokens(self.configuration),meter=self._metered)
         def endpoint(container):
             workspace,item=container['id'].removeprefix('fabric://').split('/')
             plural='lakehouses' if container['kind']=='Lakehouse' else 'warehouses'
@@ -67,8 +77,12 @@ class MicrosoftOnboarding:
         from fabric_sql_surface import read
         from run_source_diagnostic import transport
         self.native=NativeCatalog.from_graph(graph,assets=self.assets,configuration=self.configuration,endpoint=endpoint,
-            sql_read=lambda config,database,query:read(config,database,query),source_read=transport,record=lambda _:None)
-        self.reader=NativeQueries(self.native.routes)
+            sql_read=lambda config,database,query:self._metered(lambda:read(config,database,query)),
+            source_read=lambda config,query:self._metered(lambda:transport(config,query)),record=lambda _:None)
+        raw_reader=NativeQueries(self.native.routes)
+        def reader(*args,**kwargs):return self._metered(lambda:raw_reader(*args,**kwargs))
+        reader.routes=raw_reader.routes
+        self.reader=reader
         def no_model(*args,**kwargs):raise ValueError('ONBOARDING_AI_FORBIDDEN')
         self.factory=Factory(state=self.state,graph=graph,routes=self.native.routes,native=self.reader,
             context_for=self.native.context,triage_for=no_model,model_for=no_model,reserve=no_model,persist=no_model,
@@ -119,5 +133,9 @@ class MicrosoftOnboarding:
     def traversal(self):
         from ..onboarding_traversal import traverse
         def plan(catalog,target):
-            return self.native.candidate_query(catalog,target,{'description':'','details':{}})
+            reports=catalog.reports_for(target)
+            if len(reports)!=1:raise ValueError('ONBOARDING_VISUAL_REPORT_NOT_UNIQUE')
+            visuals=[v for p in catalog.pages(reports[0]['id']) for v in catalog.visuals(reports[0]['id'],p['id']) if v['id']==target]
+            if len(visuals)!=1 or not visuals[0].get('measures'):raise ValueError('ONBOARDING_VISUAL_MEASURES_ABSENT')
+            return [self.native.candidate_query(catalog,target,{'description':'','details':{}},measure_id=m['id'],total=True) for m in visuals[0]['measures']]
         return traverse(self.factory,self.native,self.manifest,self.reader,default_plan=plan)

@@ -5,7 +5,7 @@ from .semantic_graph import analyze
 
 def dependencies(assets, selected):
     """Resolve retained DAX references within each exact model, including nested measures."""
-    index={a['id']:a for a in assets}
+    index={a['id']:a for a in assets if isinstance(a.get('id'),str)}
     reached=set(selected)&index.keys()
     models=set()
     for identity in reached:
@@ -16,8 +16,10 @@ def dependencies(assets, selected):
     pending=[]
     references={}
     for model in models:
-        tables={a['id'] for a in assets if a['kind']=='SemanticTable' and a.get('parent_id')==model}
-        members=[a for a in assets if a['id'] in tables or a.get('parent_id') in tables]
+        tables={a['id'] for a in assets if a['kind']=='SemanticTable' and a.get('name') and a.get('parent_id')==model}
+        members=[a for a in assets if a.get('name') and (a.get('id') in tables or a.get('parent_id') in tables)]
+        from .estate_graph_contract import digest
+        members=[{**a,'metadata':a.get('metadata',{}),'content_hash':a.get('content_hash',digest(a.get('metadata',{})))} for a in members]
         references.update(analyze(members)['measures'])
     pending=list(reached)
     while pending:
@@ -33,7 +35,7 @@ def dependencies(assets, selected):
 
 def relationship_paths(assets, selected):
     """Keep literal active relationship paths between selected tables, never a name match across models."""
-    tables={a['id']:a for a in assets if a['kind']=='SemanticTable'}
+    tables={a['id']:a for a in assets if a.get('id') and a['kind']=='SemanticTable' and a.get('name')}
     result=set(selected)
     by_model={}
     for identity in result&tables.keys():by_model.setdefault(tables[identity]['parent_id'],set()).add(identity)
@@ -56,7 +58,7 @@ def relationship_paths(assets, selected):
 
 def filter_members(assets, selected):
     """Read native field declarations in selected visuals, their ancestors and page slicers."""
-    index={a['id']:a for a in assets};scope=set(selected)&index.keys();pages=set();models=set()
+    index={a['id']:a for a in assets if isinstance(a.get('id'),str)};scope=set(selected)&index.keys();pages=set();models=set()
     for identity in list(scope):
         a=index[identity]
         while a.get('parent_id') in index:
@@ -67,7 +69,7 @@ def filter_members(assets, selected):
     for a in assets:
         visual=a.get('metadata',{}).get('visual',{})
         if a['kind']=='ReportVisual' and a.get('parent_id') in pages and visual.get('visualType')=='slicer':scope.add(a['id'])
-    tables={a['id']:a for a in assets if a['kind']=='SemanticTable' and a.get('parent_id') in models}
+    tables={a['id']:a for a in assets if a.get('id') and a['kind']=='SemanticTable' and a.get('name') and a.get('parent_id') in models}
     result=set()
     def walk(value):
         if isinstance(value,dict):

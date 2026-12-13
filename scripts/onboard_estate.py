@@ -27,7 +27,10 @@ def main(argv=None):
     if len(implementations)!=1 or not implementations<=ports.keys():raise ValueError('ONBOARDING_ADAPTER_NOT_INSTALLED')
     scan=json.loads(Path(args.scan_config).read_text(encoding='utf-8-sig')) if args.scan_config else None
     adapter=ports[next(iter(implementations))](manifest,spec,assets,state=configured_state(),gateway=current(),scan_config=scan)
-    result=qualify(manifest,adapter,engine=engine_hash())
+    from investigator.build_phase import operating_mode
+    with operating_mode(category='SCAN'):
+        try:result=qualify(manifest,adapter,engine=engine_hash())
+        finally:adapter.close()
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(result,indent=2),encoding='utf-8')
     output.with_suffix('.md').write_text(markdown('Estate',result),encoding='utf-8')

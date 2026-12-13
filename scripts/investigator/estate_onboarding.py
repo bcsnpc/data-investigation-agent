@@ -31,7 +31,13 @@ def qualify(manifest,ports,*,engine):
             if result['status']!='PASS':return receipt
         except Exception as error:
             # Native exceptions can contain endpoints, connection details or rows.
-            receipt['stages'].append({'stage':name,'status':'FAIL','reason':'ONBOARDING_'+name.upper()+'_FAILED','error_type':type(error).__name__})
+            codes={'INSTALLED_USAGE_ENVIRONMENT_NOT_FOUND','REPORTING_MIRROR_OPT_OUT_REQUIRES_UNTAPED_BUILD_CONTROL',
+                   'EXISTING_SHARED_USAGE_PINS_REQUIRED','GRAPH_SHARED_USAGE_APPROVAL_PIN_DIFFERS',
+                   'ONBOARDING_PHYSICAL_CAP_REACHED','NATIVE_ENDPOINT_METADATA_UNAVAILABLE',
+                   'NATIVE_ENDPOINT_LEAVES_INSTALLED_READER','NATIVE_ENDPOINT_ABSENT_FROM_DISCOVERY',
+                   'CANDIDATE_VISUAL_CALCULATION_NOT_UNIQUE','CANDIDATE_DECLARED_SCOPE_UNSUPPORTED'}
+            reason=str(error) if str(error) in codes else 'ONBOARDING_'+name.upper()+'_FAILED'
+            receipt['stages'].append({'stage':name,'status':'FAIL','reason':reason,'error_type':type(error).__name__})
             return receipt
     receipt['status']='READY'
     return receipt
@@ -45,7 +51,7 @@ def require_ready(manifest,receipt,*,engine,exceptions=()):
     if any(s.get('status')!='PASS' for s in stages[:-1]):raise ValueError('ONBOARDING_PREREQUISITE_FAILED')
     coverage=receipt.get('coverage',{})
     if coverage.get('visuals',0)<=0:raise ValueError('ONBOARDING_VISUAL_COVERAGE_REQUIRED')
-    if receipt.get('status')=='READY' and coverage.get('fully_traversable')==coverage['visuals'] and not coverage.get('gaps'):return
+    if receipt.get('status')=='READY' and stages[-1].get('status')=='PASS' and coverage.get('fully_traversable')==coverage['visuals'] and not coverage.get('gaps'):return
     accepted={}
     for row in exceptions:
         if set(row)!={'visual','layer','reason','acceptance_reason'} or not isinstance(row['acceptance_reason'],str) or not row['acceptance_reason'].strip():
