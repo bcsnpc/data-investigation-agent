@@ -2,6 +2,7 @@
 from copy import deepcopy
 from .guided_intake import Catalog
 from .investigative_queries import validate
+from .onboarding_probes import table_query
 
 
 def traverse(factory,native,manifest,probe,*,default_plan):
@@ -12,6 +13,9 @@ def traverse(factory,native,manifest,probe,*,default_plan):
     for visual in sorted(visuals,key=lambda n:n['id']):
         label=visual['id'];failed=False
         try:
+            if native is not None:
+                native.opened.clear()
+                factory.routes=deepcopy(factory.registry)
             # The native scope compiler must address saved report/page/visual/slicer filters.
             plan=default_plan(catalog,visual['id'])
             plans=plan if isinstance(plan,list) else [plan]
@@ -40,7 +44,7 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                         for obj in route['objects']:
                             meta=obj.get('metadata',{})
                             if 'schema_name' not in meta:continue
-                            query='SELECT TOP 1 * FROM ['+meta['schema_name'].replace(']',']]')+'].['+meta['name'].replace(']',']]')+']'
+                            query=table_query(route,obj)
                             bound=validate(query,route,rows=1)
                             result=probe(identity,bound,timeout_seconds=30)
                             count=len(result.get('rows',[]))

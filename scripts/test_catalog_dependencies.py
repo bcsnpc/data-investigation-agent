@@ -46,6 +46,11 @@ class DependencyTests(unittest.TestCase):
         refs=filter_members(self.assets,{'visual','total'})
         self.assertEqual(refs,{'Region/key','Bridge/key'})
         self.assertIn('Region',dependencies(self.assets,refs|{'total'}))
+    def test_filter_aliases_are_local_to_each_native_declaration(self):
+        def declaration(table):
+            return {'From':[{'Name':'d','Entity':table}], 'Where':[{'Column':{'Expression':{'SourceRef':{'Source':'d'}},'Property':'key'}}]}
+        self.assets += [asset('report','Report',None,'Report',filters=[declaration('Region'),declaration('Bridge')]),asset('page','ReportPage','report','Page'),asset('visual','ReportVisual','page','Visual')]
+        self.assertEqual(filter_members(self.assets,{'visual','total'}),{'Region/key','Bridge/key'})
     def test_real_catalog_preparation_opens_referenced_tables_only(self):
         nodes=[dict(id='node:'+a['id'],kind='TABLE' if a['kind']=='SemanticTable' else 'MEASURE',properties={'asset_id':a['id']}) for a in self.assets]
         catalog=NativeCatalog(assets=self.assets,graph_nodes=nodes,configuration={},endpoint=lambda _:None,sql_read=lambda *a:None,record=lambda _:None)

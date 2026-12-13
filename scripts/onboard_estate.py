@@ -14,6 +14,7 @@ def main(argv=None):
     parser.add_argument('--scan-config')
     parser.add_argument('--output',required=True)
     parser.add_argument('--publish-readiness',action='store_true')
+    parser.add_argument('--enable-config',help='Write mode=live only after qualification succeeds.')
     args=parser.parse_args(argv)
     manifest=load(args.manifest)
     spec=json.loads(Path(args.spec).read_text(encoding='utf-8-sig'))
@@ -26,22 +27,48 @@ def main(argv=None):
     ports={'microsoft':MicrosoftOnboarding}
     if len(implementations)!=1 or not implementations<=ports.keys():raise ValueError('ONBOARDING_ADAPTER_NOT_INSTALLED')
     scan=json.loads(Path(args.scan_config).read_text(encoding='utf-8-sig')) if args.scan_config else None
-    adapter=ports[next(iter(implementations))](manifest,spec,assets,state=configured_state(),gateway=current(),scan_config=scan)
+    collector=None
+    if spec.get('collector'):
+        reference=spec['collector'];path=reference['path'] if isinstance(reference,dict) else reference
+        raw=Path(path).read_bytes()
+        if isinstance(reference,dict) and reference.get('sha256'):
+            import hashlib
+            if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ValueError('ONBOARDING_COLLECTOR_HASH_DIFFERS')
+        collector=json.loads(raw)
+    adapter=ports[next(iter(implementations))](manifest,spec,assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector)
     from investigator.build_phase import operating_mode
     with operating_mode(category='SCAN'):
         try:result=qualify(manifest,adapter,engine=engine_hash())
         finally:adapter.close()
+    from investigator.estate_onboarding import require_ready,runtime_inputs
+    accepted=False
+    try:
+        require_ready(manifest,result,engine=engine_hash(),exceptions=manifest.get('onboarding_exceptions',()))
+        if result.get('runtime_pins')!=runtime_inputs(configured_state(),manifest,spec,current()):
+            raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')
+        accepted=True
+        if result['status']!='READY':result['status']='READY_WITH_ACCEPTED_EXCEPTIONS'
+    except ValueError as error:
+        if result['status']=='READY':
+            result['status']='NOT_READY'
+            result['acceptance_error']=str(error)
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(result,indent=2),encoding='utf-8')
     output.with_suffix('.md').write_text(markdown('Estate',result),encoding='utf-8')
     if args.publish_readiness:
-        from investigator.estate_onboarding import require_ready
-        require_ready(manifest,result,engine=engine_hash(),exceptions=manifest.get('onboarding_exceptions',()))
+        # A failed authoritative attempt invalidates the previous ready receipt too.
         state=configured_state();key=digest(manifest)
         try:revision=state.get('estate_onboarding',key)['revision']
-        except KeyError:revision=0
+        except KeyError:revision=None
         state.put('estate_onboarding',key,result,revision=revision)
+    if args.enable_config:
+        if not accepted:raise ValueError('ESTATE_CANNOT_ENABLE_BEFORE_READY')
+        if not args.publish_readiness:raise ValueError('ESTATE_ENABLE_REQUIRES_PUBLISHED_READINESS')
+        path=Path(args.enable_config);value=json.loads(path.read_text(encoding='utf-8-sig'))
+        if value.get('version')!='estate-config/1' or value.get('id')!=spec['graph']['estate']:
+            raise ValueError('ESTATE_ENABLE_CONFIG_IDENTITY_DIFFERS')
+        value['mode']='live';path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({'status':result['status'],'stages':[{k:r[k] for k in ('stage','status')} for r in result['stages']],'coverage':result['coverage']}))
-    return 0 if result['status']=='READY' else 2
+    return 0 if accepted else 2
 
 if __name__=='__main__':raise SystemExit(main())

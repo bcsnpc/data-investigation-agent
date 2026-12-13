@@ -49,9 +49,13 @@ class NativeCatalog:
                                   if a['kind'] in ('SemanticTable','SemanticColumn','Measure')]
                 route['asset_ids']=[a['id'] for a in route['objects']]
             elif kind=='SqlDatabase':
-                expected='sql://'+self.config['sql']['server']+'/'+self.config['sql']['database']
+                from .sql_connections import for_asset
+                try:route['config']=for_asset(self.config,parent)
+                except ValueError:continue
+                selected=route['config']
+                expected='sql://'+selected['sql']['server']+'/'+selected['sql']['database']
                 if parent!=expected:continue
-                route.update(kind='SOURCE_SQL',dialect='T-SQL',database=self.config['sql']['database'])
+                route.update(kind='SOURCE_SQL',dialect='T-SQL',database=selected['sql']['database'])
                 route['objects']=[{'id':a['id'],'metadata':deepcopy(a['metadata'])} for a in objects]
             elif kind in ('Lakehouse','Warehouse'):
                 route.update(kind='FABRIC_SQL',dialect='T-SQL')
@@ -70,7 +74,7 @@ class NativeCatalog:
         return set(self.nodes[identity])|{node for a in self.assets.values() if a.get('parent_id')==identity for node in self.nodes[a['id']]}
 
     def associated_nodes(self,path):
-        """Literal native containment, not a same-name dependency inference.
+        """Native containment and exact retained references, never a label guess.
 
         A stored-column visual need not traverse a calculated dependency to
         its table. The small intake index omits columns, so attach its known
@@ -100,10 +104,11 @@ class NativeCatalog:
                 pending.append(parent)
         present={n['id'] for n in path['nodes']}
         return [deepcopy(n) for n in self.graph_nodes.values() if n['id'] not in present
-                  and n.get('kind') in ('TABLE','VIEW','MODEL','PIPELINE','COPY_ACTIVITY','NOTEBOOK','PROCEDURE')
+                  and n.get('kind') in ('TABLE','VIEW','MODEL','MEASURE','COLUMN','CALCULATED_COLUMN','PIPELINE','COPY_ACTIVITY','NOTEBOOK','PROCEDURE')
                 and n.get('properties',{}).get('asset_id') in ancestors]
 
-    def prepare(self, identity, nodes=None):
+    def prepare(self, identity, nodes=None, *,read_schema=True):
+        if type(read_schema)is not bool:raise ValueError('NATIVE_SCHEMA_READ_FLAG_BOOLEAN_REQUIRED')
         if identity not in self.routes:raise ValueError('NATIVE_LAYER_NOT_DECLARED')
         route=self.routes[identity]
         selected={a['id'] for a in route['objects'] if nodes is None or set(nodes).intersection(self.object_nodes(a['id']))}
@@ -171,6 +176,7 @@ class NativeCatalog:
             route['database']=endpoint['name']
             route['endpoint_evidence']=deepcopy(observed)
         else:props={'connectionString':route['config']['sql']['server']}
+        if not read_schema:return projected()
         if route['kind']=='FABRIC_SQL':
             for obj in pending:
                 metadata=obj['metadata']
@@ -306,6 +312,8 @@ class NativeCatalog:
                 'graph_nodes':list(ids),'definition_asset':definition['id'],'definition_hash':definition['content_hash'],
                 'partition_source':deepcopy(source),'literal_expression':expression,'native_ownership':witnesses,
                 'qualification':'Declared route only; value agreement and aligned snapshots are not implied.'})
+        from ..import_bindings import bridges
+        result.extend(bridges(list(self.assets.values()),list(self.graph_nodes.values()),path,self.config))
         return [*result,*self.manifest_continuations(path,result)]
 
     def manifest_continuations(self,path,bridges):

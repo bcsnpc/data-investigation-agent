@@ -5,9 +5,12 @@ from ..estate_graph_contract import digest
 
 
 class MicrosoftOnboarding:
-    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None):
+    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
+        import os
+        self.http_identity=http_identity or os.environ.get('DIA_GATEWAY_HTTP_IDENTITY')
+        self.collector=collector
         self.configuration=None;self.native=None;self.factory=None;self.meter=None
     def config(self):
         from ..estate_manifest import validate
@@ -32,29 +35,76 @@ class MicrosoftOnboarding:
         with scope(physical):return physical('onboarding-native',call)
     def close(self):
         if self.meter:self.meter.close()
+    def readiness_pins(self):
+        from ..estate_onboarding import runtime_inputs
+        return runtime_inputs(self.state,self.manifest,self.spec,self.gateway)
+    def budget_status(self):
+        if self.meter is None:return {}
+        monthly=self.meter.before.get('monthly',{})
+        result={'month':monthly.get('month_utc'),'scan_used':monthly.get('used',{}).get('SCAN'),
+                'source_scan_limit':monthly.get('limits',{}).get('SCAN'),
+                'total_used':monthly.get('total'),'source_total_limit':monthly.get('total_limit')}
+        try:policy=self.state.get('build_phase_policy','monthly-physical')['body']
+        except KeyError:return result
+        key='default_limits' if policy.get('limits_effective_month') and policy['limits_effective_month']!=result['month'] else 'limits'
+        result['authoritative_scan_limit']=policy.get(key,{}).get('SCAN')
+        return result
+    def history_routes(self):
+        """Only native fact subjects configured for this worker produce history calls."""
+        result=[]
+        for subject in (self.collector or {}).get('subjects',{}).values():
+            workspace,item=subject['workspace'],subject['item']
+            if subject['kind']=='MODEL':
+                base='https://api.powerbi.com/v1.0/myorg/groups/'+workspace+'/datasets/'+item
+                result += [('GET',base+suffix,'model_history') for suffix in ('','/refreshes?$top=20','/refreshSchedule')]
+            elif subject['kind']=='JOB':
+                result.append(('GET','https://api.fabric.microsoft.com/v1/workspaces/'+workspace+'/items/'+item+'/jobs/instances','job_history'))
+        return result
     def gateway_routes(self):
-        identity=self.spec['graph']['identity'];checks=[];missing=[]
-        def route(method,url,body=None):
-            try:self.gateway.http(identity,method,url,body=body)
-            except Exception:missing.append({'method':method,'route_hash':digest(url)})
-            else:checks.append({'method':method,'route_hash':digest(url)})
-        for a in self.assets:
-            if a['kind'] not in ('SemanticModel','Report','Lakehouse','Warehouse','DataPipeline','Notebook','CopyJob'):continue
-            parts=a['id'].removeprefix('fabric://').split('/')
-            if len(parts)!=2:continue
-            workspace,item=parts
-            base='https://api.fabric.microsoft.com/v1/workspaces/'+workspace
-            if a['kind']=='SemanticModel':
-                p='https://api.powerbi.com/v1.0/myorg/groups/'+workspace+'/datasets/'+item
-                for suffix in ('','/refreshes?$top=20','/refreshSchedule'):route('GET',p+suffix)
-                route('POST',base+'/semanticModels/'+item+'/getDefinition')
-            elif a['kind']=='Report':
-                route('GET','https://api.powerbi.com/v1.0/myorg/groups/'+workspace+'/reports/'+item+'/pages')
-                route('POST',base+'/reports/'+item+'/getDefinition')
-            elif a['kind'] in ('Lakehouse','Warehouse'):
-                plural='lakehouses' if a['kind']=='Lakehouse' else 'warehouses'
-                route('GET',base+'/'+plural+'/'+item)
-            else:route('GET',base+'/items/'+item+'/jobs/instances')
+        import os
+        identity=self.http_identity;checks=[];missing=[]
+        if not identity:return {'status':'FAIL','reason':'GATEWAY_HTTP_CHANNEL_NOT_CONFIGURED'}
+        def checked(kind,target,operation):
+            try:operation()
+            except Exception:missing.append({'operation':kind,'route_hash':digest(target)})
+            else:checks.append({'operation':kind,'route_hash':digest(target)})
+        for method,url,kind in self.history_routes():
+            checked(kind,url,lambda method=method,url=url:self.gateway.http(identity,method,url))
+        graph=self.spec['graph']
+        for offset in range(0,len(graph['allowed_objects']),1000):
+            batch=graph['allowed_objects'][offset:offset+1000]
+            checked('lineage',batch,lambda batch=batch:self.gateway.graph_objects(graph['estate'],batch,identity=graph['identity']))
+        # Report definitions are read from the installed retained-definition store,
+        # not a newly invented provider getDefinition request under the query reader.
+        raw=os.environ.get('DIA_CLOUD_SLIM_RECORDING_JSON')
+        if not raw:return {'status':'FAIL','reason':'REPORT_METADATA_STORE_NOT_CONFIGURED'}
+        storage=json.loads(raw)
+        for field,container in (('snapshot_channel','snapshots'),('tape_channel','tapes')):
+            grant={'account_url':storage['account_url'],'container':container}
+            if grant not in self.gateway.policy['identities'].get(storage[field],{}).get('platform_cas',[]):
+                missing.append({'operation':'retained_definitions','route_hash':digest(grant)})
+            else:checks.append({'operation':'retained_definitions','route_hash':digest(grant)})
+        self._catalog()
+        sql_identity=os.environ.get('DIA_GATEWAY_SQL_IDENTITY')
+        for key,declared in self.native.routes.items():
+            if declared['kind']=='DAX':
+                transport=declared['config']['fabric'].get('dax_transport',{})
+                target={'workspace':declared['workspace'],'model':declared['model']}
+                if transport.get('mode')=='xmla':
+                    checked('model_query',target,lambda target=target:self.gateway.native_control(identity,'XMLA_EVALUATE',target,'EVALUATE ROW("probe",1)'))
+                else:
+                    url='https://api.powerbi.com/v1.0/myorg/groups/'+target['workspace']+'/datasets/'+target['model']+'/executeQueries'
+                    body={'queries':[{'query':'EVALUATE ROW("probe",1)'}],'serializerSettings':{'includeNulls':True}}
+                    checked('model_query',url,lambda url=url,body=body:self.gateway.http(identity,'POST',url,body=body))
+                continue
+            # Endpoint identity resolution uses the exact existing preparation port.
+            # This mode stops before any native schema/data query.
+            route=self.native.prepare(key,read_schema=False)
+            settings=route['config']['sql'] if route['kind']=='SOURCE_SQL' else route['config']['fabric']['sql_reader']
+            for obj in route['objects']:
+                m=obj['metadata'];name='['+m['schema_name'].replace(']',']]')+'].['+m['name'].replace(']',']]')+']'
+                target={'server':settings['server'],'database':route['database'],'object':name}
+                checked('sql_query',target,lambda target=target,name=name:self.gateway.sql(sql_identity,target['server'],target['database'],'SELECT TOP 1 * FROM '+name,objects=[name],max_rows=1,timeout=30))
         return {'status':'FAIL' if missing else 'PASS','checked':len(checks),'missing':missing}
     def _catalog(self):
         if self.native is not None:return
@@ -91,19 +141,15 @@ class MicrosoftOnboarding:
     def access(self):
         self._catalog()
         from ..investigative_queries import validate
+        from ..onboarding_probes import table_query
         checks=[]
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids']]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
             identity,_=routes[0];nodes=self.native.object_nodes(layer['asset_id'])
             route=self.factory.prepare(identity,nodes)
-            if route['dialect']=='DAX':
-                table=next((o for o in route['objects'] if o['id']==layer['asset_id']),None)
-                if not table:return {'status':'FAIL','reason':'ACCESS_MODEL_TABLE_NOT_OPENED','layer':layer['role']}
-                query="EVALUATE TOPN(1,'"+table['name'].replace("'","''")+"')"
-            else:
-                obj=next(o for o in route['objects'] if o['id']==layer['asset_id']);m=obj['metadata']
-                query='SELECT TOP 1 * FROM ['+m['schema_name'].replace(']',']]')+'].['+m['name'].replace(']',']]')+']'
+            obj=next(o for o in route['objects'] if o['id']==layer['asset_id'])
+            query=table_query(route,obj)
             bound=validate(query,route,rows=1);result=self.reader(identity,bound,timeout_seconds=30)
             count=len(result.get('rows',[]));checks.append({'layer':layer['role'],'rows':count})
             if not count:return {'status':'FAIL','reason':'ACCESS_PROBE_RETURNED_NO_ROWS','checks':checks}

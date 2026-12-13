@@ -18,7 +18,7 @@ python scripts/onboard_estate.py --manifest <manifest.json> --spec <runtime-meta
 
 The spec locates runtime metadata only. The command never reads its ticket reference and never constructs an AI client. A successful run exits with code 0. A failed qualification exits with code 2 and keeps the report.
 
-Add `--publish-readiness` only when publishing the qualified result to existing shared application state. No estate data is written. The worker requires a result matching its manifest and installed code before intake. Changing either invalidates the result.
+Add `--publish-readiness` only when publishing the qualified result to existing shared application state. No estate data is written. The worker requires a result matching its manifest, installed code, graph scope, metadata references, routes and usage-policy binding before intake. Changing those inputs invalidates the result. A later failed published attempt invalidates the earlier ready result too.
 
 Do not run this command under an owner account as a substitute for the installed reader. A successful owner connection does not establish worker access.
 
@@ -44,6 +44,8 @@ A scan failure means the discovery configuration or scan result is incomplete. F
 
 A traversal failure names the visual and missing layer. Check literal DAX references, default filters, partition source identities and retained producer bindings. A disconnected measure table is supported; its storage location does not define its data inputs.
 
+Add `--publish-readiness --enable-config <estate-config.json>` to write `mode=live` only after the result is accepted. A failed or unpublished result cannot enable the config. The runtime check still protects against a manual file edit.
+
 ## Explicit exceptions
 
 An owner can accept a specific traversal gap in the manifest's `onboarding_exceptions` list. Each item must identify the visual, layer and exact gap code, and include a plain acceptance reason. No blanket exception is supported. Exceptions cannot waive config, gateway, access or scan failures. Do not add an exception automatically to make a report green.
@@ -51,3 +53,7 @@ An owner can accept a specific traversal gap in the manifest's `onboarding_excep
 ## Adding a future platform
 
 The ordered stage runner calls connector ports for config, routes, access, scan and traversal. Register a new adapter in the CLI only after its own validator, identity and probe contracts exist. Microsoft ports do not supply defaults for another platform. No additional connector is included here.
+
+## December request allocation
+
+The owner approved moving 3,000 unused physical investigation requests to scans for December 2026 only. SCAN is 5,500, INVESTIGATION is 3,405, and the protected RESTORATION reserve is 95. The total remains 9,000. The source policy and shared authoritative policy must both agree. January returns to the existing defaults. This does not increase AI dollar limits or authorize investigations during onboarding.

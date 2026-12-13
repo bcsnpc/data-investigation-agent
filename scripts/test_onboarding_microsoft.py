@@ -11,13 +11,13 @@ class Gateway:
 
 class MicrosoftStageTests(unittest.TestCase):
     def test_bounded_history_route_is_checked_before_access(self):
-        gateway=Gateway();ports=MicrosoftOnboarding({}, {'graph':{'identity':'reader'}},
-            [{'id':'fabric://workspace/model','kind':'SemanticModel'}],state=None,gateway=gateway)
-        result=ports.gateway_routes()
-        self.assertEqual(result['status'],'FAIL')
-        self.assertTrue(any(url.endswith('refreshes?$top=20') for _,url in gateway.seen))
-        self.assertEqual(len(result['missing']),1)
-        self.assertNotIn('https:',str(result))
+        gateway=Gateway();ports=MicrosoftOnboarding({}, {}, [],state=None,gateway=gateway,http_identity='reader',collector={'subjects':{'model-node':{'kind':'MODEL','workspace':'workspace','item':'model'}}})
+        routes=ports.history_routes()
+        self.assertTrue(any(url.endswith('refreshes?$top=20') for _,url,_ in routes))
+        self.assertEqual(len(routes),3)
+        # The route inventory comes from configured native fact subjects, not every retained item.
+        ports.collector=None
+        self.assertEqual(ports.history_routes(),[])
     def test_no_scan_configuration_cannot_relabel_old_inventory_as_fresh(self):
         ports=MicrosoftOnboarding({}, {}, [],state=None,gateway=None)
         self.assertEqual(ports.scan(),{'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'})

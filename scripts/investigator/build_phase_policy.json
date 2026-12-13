@@ -95,6 +95,15 @@
           "RESTORATION": 95
         },
         "approval": "Owner approved 2026-11-01: 5,500 additional investigation requests; model caps unchanged"
+      },
+      "2026-12": {
+        "total_limit": 9000,
+        "limits": {
+          "SCAN": 5500,
+          "INVESTIGATION": 3405,
+          "RESTORATION": 95
+        },
+        "approval": "Owner approved December-only reallocation of 3000 unused investigation requests to scan; total and model caps unchanged"
       }
     }
   }

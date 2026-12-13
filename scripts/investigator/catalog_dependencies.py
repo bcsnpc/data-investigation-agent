@@ -71,21 +71,24 @@ def filter_members(assets, selected):
         if a['kind']=='ReportVisual' and a.get('parent_id') in pages and visual.get('visualType')=='slicer':scope.add(a['id'])
     tables={a['id']:a for a in assets if a.get('id') and a['kind']=='SemanticTable' and a.get('name') and a.get('parent_id') in models}
     result=set()
-    def walk(value):
+    def walk(value,aliases=None):
+        aliases=dict(aliases or {})
         if isinstance(value,dict):
-            yield value
-            for child in value.values():yield from walk(child)
+            if isinstance(value.get('From'),list):
+                local={}
+                for entry in value['From']:
+                    if isinstance(entry,dict) and isinstance(entry.get('Name'),str) and isinstance(entry.get('Entity'),str):
+                        local.setdefault(entry['Name'],set()).add(entry['Entity'])
+                aliases.update(local)
+            yield value,aliases
+            for child in value.values():yield from walk(child,aliases)
         elif isinstance(value,list):
-            for child in value:yield from walk(child)
+            for child in value:yield from walk(child,aliases)
     for identity in scope:
         asset=index[identity]
         if asset['kind'] not in ('Report','ReportPage','ReportVisual'):continue
         value=asset.get('metadata',{})
-        aliases={}
-        for part in walk(value):
-            for entry in part.get('From',[]) if isinstance(part.get('From'),list) else []:
-                if isinstance(entry,dict) and isinstance(entry.get('Name'),str) and isinstance(entry.get('Entity'),str):aliases.setdefault(entry['Name'],set()).add(entry['Entity'])
-        for part in walk(value):
+        for part,aliases in walk(value):
             for native,kind in (('Column','SemanticColumn'),('Measure','Measure')):
                 member=part.get(native)
                 if not isinstance(member,dict):continue

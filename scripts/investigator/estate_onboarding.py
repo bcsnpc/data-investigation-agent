@@ -27,6 +27,8 @@ def qualify(manifest,ports,*,engine):
                 receipt['coverage']=coverage
                 if coverage['fully_traversable']!=coverage['visuals'] or coverage.get('gaps'):
                     result['status']='FAIL'
+            if name=='config' and result['status']=='PASS' and hasattr(ports,'readiness_pins'):
+                receipt['runtime_pins']=ports.readiness_pins()
             receipt['stages'].append({'stage':name,**result})
             if result['status']!='PASS':return receipt
         except Exception as error:
@@ -36,8 +38,15 @@ def qualify(manifest,ports,*,engine):
                    'ONBOARDING_PHYSICAL_CAP_REACHED','NATIVE_ENDPOINT_METADATA_UNAVAILABLE',
                    'NATIVE_ENDPOINT_LEAVES_INSTALLED_READER','NATIVE_ENDPOINT_ABSENT_FROM_DISCOVERY',
                    'CANDIDATE_VISUAL_CALCULATION_NOT_UNIQUE','CANDIDATE_DECLARED_SCOPE_UNSUPPORTED'}
+            codes.update({'MONTHLY_REQUEST_POLICY_NOT_PROVISIONED','AUTHORITATIVE_RESTORATION_RESET_NOT_APPLIED',
+                          'AUTHORITATIVE_MONTHLY_PHYSICAL_SCAN_EXHAUSTED','MONTHLY_PLATFORM_EXHAUSTED',
+                          'MONTHLY_PHYSICAL_SCAN_EXHAUSTED',
+                          'Daily usage limit','Estate manifest round physical allowance exhausted; restoration capacity reserved'})
             reason=str(error) if str(error) in codes else 'ONBOARDING_'+name.upper()+'_FAILED'
             receipt['stages'].append({'stage':name,'status':'FAIL','reason':reason,'error_type':type(error).__name__})
+            if type(error).__name__=='UsageHold' and hasattr(ports,'budget_status'):
+                try:receipt['budget_status']=ports.budget_status()
+                except Exception:receipt['budget_status_unavailable']=True
             return receipt
     receipt['status']='READY'
     return receipt
@@ -46,6 +55,8 @@ def qualify(manifest,ports,*,engine):
 def require_ready(manifest,receipt,*,engine,exceptions=()):
     if receipt.get('version')!=VERSION or receipt.get('pins')!=pins(manifest,engine):
         raise ValueError('LATEST_MATCHING_ONBOARDING_REQUIRED')
+    if receipt.get('status') not in ('READY','NOT_READY','READY_WITH_ACCEPTED_EXCEPTIONS'):
+        raise ValueError('ONBOARDING_STATUS_INVALID')
     stages=receipt.get('stages',[])
     if [s.get('stage') for s in stages]!=list(STAGES):raise ValueError('ONBOARDING_STAGES_INCOMPLETE')
     if any(s.get('status')!='PASS' for s in stages[:-1]):raise ValueError('ONBOARDING_PREREQUISITE_FAILED')
@@ -58,6 +69,8 @@ def require_ready(manifest,receipt,*,engine,exceptions=()):
             raise ValueError('ONBOARDING_EXCEPTION_REASON_REQUIRED')
         accepted[(row['visual'],row['layer'],row['reason'])]=row['acceptance_reason']
     gaps=coverage.get('gaps',[])
+    if len({g['visual'] for g in gaps})!=coverage['visuals']-coverage.get('fully_traversable',0):
+        raise ValueError('ONBOARDING_COVERAGE_ACCOUNTING_DIFFERS')
     if not gaps or set(accepted)!={(g['visual'],g['layer'],g['reason']) for g in gaps}:
         raise ValueError('ONBOARDING_GAPS_NOT_EXPLICITLY_ACCEPTED')
 
@@ -65,9 +78,14 @@ def require_ready(manifest,receipt,*,engine,exceptions=()):
 def markdown(label,receipt):
     lines=['# '+label+' readiness','', 'Status: '+receipt['status'], '',
            'This is a code-only onboarding result. It is not a ticket answer.','',
-           '| Stage | Result |','| --- | --- |']
-    for row in receipt['stages']:lines.append('| '+row['stage']+' | '+row['status']+' |')
-    c=receipt['coverage'];lines+=['',f"Fully traversable visuals: {c['fully_traversable']} / {c['visuals']}.",'']
+           '| Stage | Result | Reason |','| --- | --- | --- |']
+    stages={row['stage']:row for row in receipt['stages']}
+    for name in STAGES:
+        row=stages.get(name,{'status':'NOT_RUN','reason':'An earlier prerequisite failed.'})
+        lines.append('| '+name+' | '+row['status']+' | '+row.get('reason','')+' |')
+    c=receipt['coverage']
+    if 'traversal' not in stages:lines+=['','Visual coverage: not measured. Traversal did not run.','']
+    else:lines+=['',f"Fully traversable visuals: {c['fully_traversable']} / {c['visuals']}.",'']
     for g in c['gaps']:lines.append('- '+g['visual']+' / '+g['layer']+': '+g['reason'])
     lines+=['','Receipt pins: `'+digest(receipt['pins'])+'`.','']
     return '\n'.join(lines)
@@ -87,8 +105,23 @@ def engine_hash():
     return h.hexdigest()
 
 
-def require_installed_ready(state,manifest):
+def runtime_inputs(state,manifest,spec,gateway):
+    rights={}
+    for identity,permissions in gateway.policy.get('identities',{}).items():
+        if permissions.get('role')=='model':continue
+        rights[identity]={k:v for k,v in permissions.items() if k in ('role','sql','native_controls','graph','platform_cas','platform_databases')}
+        rights[identity]['http']=[v for v in permissions.get('http',[]) if v.get('purpose')!='platform_blob']
+    return {'usage_policy_hash':digest(state.get('usage_policy',manifest['environment'])['body']),
+            'route_policy_hash':digest(rights),'graph_scope_hash':digest(spec['graph']),
+            'assets_reference_hash':digest(spec['assets']),
+            'collector_reference_hash':digest(spec.get('collector'))}
+
+
+def require_installed_ready(state,manifest,*,spec):
     try:receipt=state.get('estate_onboarding',digest(manifest))['body']
     except KeyError as error:raise ValueError('LATEST_MATCHING_ONBOARDING_REQUIRED') from error
     require_ready(manifest,receipt,engine=engine_hash(),exceptions=manifest.get('onboarding_exceptions',()))
+    from .live_gateway import current
+    if receipt.get('runtime_pins')!=runtime_inputs(state,manifest,spec,current()):
+        raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')
     return receipt
