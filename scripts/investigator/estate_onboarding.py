@@ -30,6 +30,7 @@ def qualify(manifest,ports,*,engine):
             if name in ('config','scan') and result['status']=='PASS' and hasattr(ports,'readiness_pins'):
                 receipt['runtime_pins']=ports.readiness_pins()
             receipt['stages'].append({'stage':name,**result})
+            receipt.setdefault('exceptions',[]).extend({'stage':name,**e} for e in result.get('exceptions',[]))
             if result['status']!='PASS':return receipt
         except Exception as error:
             # Native exceptions can contain endpoints, connection details or rows.
@@ -104,6 +105,10 @@ def markdown(label,receipt):
                     ' / '+str(s.get('permission_name','fixed database role'))+' / '+str(s.get('scope_name','database role membership')) for s in origins)
                 lines.append('| '+' | '.join(cell(x) for x in (audit.get('database','not recorded'),finding.get('scope_name','not recorded'),
                     finding.get('permission_name','not recorded'),source or 'UNVERIFIED — no matching native grant source'))+' |')
+    if receipt.get('exceptions'):
+        lines+=['','## Accepted non-blocking exceptions','']
+        for e in receipt['exceptions']:
+            lines.append('- '+str(e.get('stage',''))+' / '+str(e.get('visual',e.get('database',e.get('owner','audit'))))+': '+str(e.get('reason','not recorded'))+'; '+str(e.get('acceptance_reason','Audit hygiene; successful reads and source traversal remain required.')))
     lines+=['','Receipt pins: `'+digest(receipt['pins'])+'`.','']
     return '\n'.join(lines)
 

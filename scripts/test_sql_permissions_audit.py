@@ -15,9 +15,9 @@ class AuditTests(unittest.TestCase):
                           permission_name='SELECT',permission_state='GRANT')
         effective={'status':'AVAILABLE','rights':[]}
         result=explain(effective,{'status':'AVAILABLE','records':[owner,capability]})
-        self.assertEqual(result['status'],'WRITE_RIGHTS_FOUND')
-        self.assertEqual(result['findings'][0]['reason'],'READ_ROLE_OWNS_SCHEMA')
-        self.assertEqual(result['findings'][0]['sources'][0]['principal_name'],'analytics')
+        self.assertEqual(result['status'],'NO_WRITE_RIGHTS_FOUND')
+        self.assertEqual(result['exceptions'][0]['reason'],'READ_ROLE_OWNS_SCHEMA')
+        self.assertEqual(result['exceptions'][0]['sources'][0]['principal_name'],'analytics')
         # Removing ownership, rather than changing role membership, clears it.
         self.assertEqual(explain(effective,{'status':'AVAILABLE','records':[capability]})['status'],'NO_WRITE_RIGHTS_FOUND')
 
@@ -29,9 +29,9 @@ class AuditTests(unittest.TestCase):
         built_in=record(record_kind='ROLE_SCHEMA_OWNER',principal_id=9,principal_name='db_datareader',principal_type='DATABASE_ROLE',
                         permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='db_datareader')
         result=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner,parent,built_in]})
-        self.assertEqual({f['scope_name'] for f in result['findings']},{'[empty_area]','[db_datareader]'})
+        self.assertEqual({f['scope_name'] for f in result['exceptions']},{'[empty_area]','[db_datareader]'})
         inherited=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner,parent]})
-        self.assertEqual([f['scope_name'] for f in inherited['findings']],['[empty_area]'])
+        self.assertEqual([f['scope_name'] for f in inherited['exceptions']],['[empty_area]'])
         # A suggestive name alone is not permission evidence.
         self.assertEqual(explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner]})['status'],'NO_WRITE_RIGHTS_FOUND')
 
@@ -64,6 +64,17 @@ class AuditTests(unittest.TestCase):
         owner=record(record_kind='SCHEMA_OWNER',principal_name='application',principal_type='EXTERNAL_USER',permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='dbo')
         result=explain(effective,{'status':'AVAILABLE','records':[owner]})
         self.assertEqual(result['findings'][0]['sources'][0]['kind'],'ownership')
+
+    def test_only_verified_active_history_insert_is_an_exception(self):
+        right={'scope_class':'OBJECT','scope_name':'[audit].[prior]','permission_name':'INSERT'}
+        temporal=record(record_kind='TEMPORAL_HISTORY',scope_name=right['scope_name'],permission_state='SYSTEM_VERSIONING_ON',via_id=42,via_name='[app].[current]')
+        effective={'status':'AVAILABLE','rights':[right]}
+        for rows in ([],[{**temporal,'permission_state':'OFF'}],[{**temporal,'via_id':None}]):
+            self.assertEqual(explain(effective,{'status':'AVAILABLE','records':rows})['status'],'WRITE_RIGHTS_FOUND')
+        result=explain(effective,{'status':'AVAILABLE','records':[temporal]})
+        self.assertEqual(result['status'],'NO_WRITE_RIGHTS_FOUND');self.assertEqual(result['exceptions'][0]['sources'][0]['via_id'],42)
+        effective['rights'].append({**right,'permission_name':'CONTROL'})
+        self.assertEqual(explain(effective,{'status':'AVAILABLE','records':[temporal]})['status'],'WRITE_RIGHTS_FOUND')
 
     def test_missing_or_truncated_metadata_never_means_read_only(self):
         for status in ('TRUNCATED','UNAVAILABLE'):

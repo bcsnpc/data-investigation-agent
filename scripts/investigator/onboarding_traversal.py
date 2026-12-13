@@ -8,7 +8,7 @@ from .onboarding_probes import table_query
 def traverse(factory,native,manifest,probe,*,default_plan):
     catalog=Catalog(factory.graph.intake_catalog())
     visuals=[n for n in catalog.nodes.values() if n['kind']=='VISUAL']
-    gaps=[];complete=0;checks=[]
+    gaps=[];complete=0;checks=[];exceptions=[];probe_cache={}
     roles={row['asset_id']:row['role'] for row in manifest['layers']}
     assets=getattr(native,'assets',{}) if native is not None else {}
     def ancestors(identities):
@@ -32,6 +32,8 @@ def traverse(factory,native,manifest,probe,*,default_plan):
             plans=plan if isinstance(plan,list) else [plan]
             if not plans:raise ValueError('TRAVERSAL_DEFAULT_PLANS_MISSING')
             for plan in plans:
+                if plan.get('exception'):exceptions.append(plan['exception'])
+                if plan.get('non_data'):continue
                 path=factory.resolve_path(factory.target_path(plan['intake']))
                 if path.get('truncated'):raise ValueError('TRAVERSAL_PATH_TRUNCATED')
                 nodes={n['id'] for n in path['nodes']}
@@ -47,9 +49,11 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                     if not route['objects']:raise ValueError('TRAVERSAL_EMPTY_QUERY_CATALOG')
                     if identity==plan['layer']:
                         bound=validate(plan['query'],route,rows=1)
-                        result=probe(identity,bound,timeout_seconds=30)
+                        key=(identity,repr(bound))
+                        if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)
+                        result=probe_cache[key]
                         count=len(result.get('rows',[]))
-                        checks.append({'visual':label,'layer':'SEMANTIC','rows':count,'scope':'SAVED_DEFAULT','validation':'allowed'})
+                        checks.append({'visual':label,'layer':'SEMANTIC','rows':count,'scope':plan.get('probe_scope','SAVED_DEFAULT'),'validation':'allowed'})
                         if not count:gaps.append({'visual':label,'layer':'SEMANTIC','reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
                     else:
                         for obj in route['objects']:
@@ -57,7 +61,9 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                             if 'schema_name' not in meta:continue
                             query=table_query(route,obj)
                             bound=validate(query,route,rows=1)
-                            result=probe(identity,bound,timeout_seconds=30)
+                            key=(identity,repr(bound))
+                            if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)
+                            result=probe_cache[key]
                             count=len(result.get('rows',[]))
                             checks.append({'visual':label,'layer':layer_for(obj['id']),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
                             # This checks access, never claims a translated filter or aligned quantity.
@@ -73,4 +79,4 @@ def traverse(factory,native,manifest,probe,*,default_plan):
             reason=code if re.fullmatch(r'[A-Z][A-Z0-9_]{1,100}',code) else 'TRAVERSAL_FAILED_'+type(error).__name__.upper()
             gaps.append({'visual':label,'layer':'TRAVERSAL','reason':reason})
     return {'status':'PASS' if visuals and not gaps else 'FAIL',
-            'coverage':{'visuals':len(visuals),'fully_traversable':complete,'gaps':gaps},'probes':checks}
+            'exceptions':exceptions,'coverage':{'visuals':len(visuals),'fully_traversable':complete,'gaps':gaps},'probes':checks}

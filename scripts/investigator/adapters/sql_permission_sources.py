@@ -58,12 +58,20 @@ SELECT 'ROLE_PARENT',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc 
 NULL,NULL,NULL,NULL,r.principal_id,r.name COLLATE DATABASE_DEFAULT
 FROM sys.database_role_members AS m JOIN sys.database_principals AS p ON p.principal_id=m.member_principal_id
 JOIN sys.database_principals AS r ON r.principal_id=m.role_principal_id WHERE p.type='R'
+UNION ALL
+SELECT 'TEMPORAL_HISTORY',USER_ID(),USER_NAME() COLLATE DATABASE_DEFAULT,'DATABASE_USER',
+'INSERT','SYSTEM_VERSIONING_ON','OBJECT',
+(QUOTENAME(s.name)+'.'+QUOTENAME(t.name)) COLLATE DATABASE_DEFAULT,c.object_id,
+(QUOTENAME(SCHEMA_NAME(c.schema_id))+'.'+QUOTENAME(c.name)) COLLATE DATABASE_DEFAULT
+FROM sys.tables t JOIN sys.schemas s ON s.schema_id=t.schema_id
+JOIN sys.tables c ON c.history_table_id=t.object_id
+WHERE t.temporal_type=1 AND c.temporal_type=2
 ) AS sources ORDER BY record_kind,principal_id,permission_name,scope_class,scope_name"""
 
 COLUMNS = ('record_kind','principal_id','principal_name','principal_type','permission_name',
            'permission_state','scope_class','scope_name','via_id','via_name')
 KINDS = frozenset(('TOKEN','GRANT','MEMBERSHIP','OBJECT_OWNER','SCHEMA_OWNER','DATABASE_OWNER',
-                   'ROLE_SCHEMA_OWNER','ROLE_READ_CAPABILITY','ROLE_PARENT'))
+                   'ROLE_SCHEMA_OWNER','ROLE_READ_CAPABILITY','ROLE_PARENT','TEMPORAL_HISTORY'))
 
 # This control is operator-only and accepts no proposed query or data object.
 # A database reader can see metadata for objects on which it has permissions.

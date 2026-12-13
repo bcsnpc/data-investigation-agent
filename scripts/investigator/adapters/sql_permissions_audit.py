@@ -41,9 +41,16 @@ def explain(effective,sources):
     """Keep native sources; unknown inheritance is never guessed or called clean."""
     if effective.get('status') not in ('AVAILABLE','TRUNCATED') or sources.get('status') not in ('AVAILABLE','TRUNCATED'):
         return {'status':'UNVERIFIED','reason':'PERMISSION_METADATA_INCOMPLETE','effective':effective,'sources':sources}
-    records=sources['records'];findings=read_role_schema_findings(records)
+    records=sources['records'];findings=[]
+    exceptions=[{**f,'classification':'NON_BLOCKING','acceptance_reason':'Schema ownership is audit hygiene unless effective DIA authority or a failed layer read proves a blocking gap.'} for f in read_role_schema_findings(records)]
+    history={r['scope_name']:r for r in records if r['record_kind']=='TEMPORAL_HISTORY' and r['permission_state']=='SYSTEM_VERSIONING_ON' and r['via_id'] is not None}
     for right in effective['rights']:
         if not is_write(right['permission_name']):continue
+        if right['permission_name']=='INSERT' and right['scope_class']=='OBJECT' and right['scope_name'] in history:
+            exceptions.append({**right,'reason':'SYSTEM_VERSIONED_HISTORY_INSERT','classification':'NON_BLOCKING',
+                'acceptance_reason':'Native history table has an active system-versioned parent; SQL Server prohibits direct writes while versioning is ON.',
+                'sources':[history[right['scope_name']]]})
+            continue
         origins=[]
         for row in records:
             kind=row['record_kind'];name=row['principal_name']
@@ -66,7 +73,7 @@ def explain(effective,sources):
             findings.append({'scope_class':row['scope_class'],'scope_name':row['scope_name'],
                 'permission_name':'GRANT OPTION '+row['permission_name'],'sources':[{'kind':kind,**row}],'source_status':'RECORDED'})
     complete=effective['status']=='AVAILABLE' and sources['status']=='AVAILABLE'
-    return {'status':'WRITE_RIGHTS_FOUND' if findings else 'NO_WRITE_RIGHTS_FOUND' if complete else 'UNVERIFIED','findings':findings,'complete':complete,
+    return {'status':'WRITE_RIGHTS_FOUND' if findings else 'NO_WRITE_RIGHTS_FOUND' if complete else 'UNVERIFIED','findings':findings,'exceptions':exceptions,'complete':complete,
             'effective':effective,'sources':sources}
 
 

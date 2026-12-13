@@ -27,8 +27,12 @@ DB_GUARD = """SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(N
 WHERE permission_name NOT IN ('CONNECT','SELECT','VIEW DEFINITION','VIEW DATABASE STATE',
 'VIEW DATABASE PERFORMANCE STATE','VIEW DATABASE SECURITY STATE',
 'VIEW PERFORMANCE DEFINITION','VIEW SECURITY DEFINITION')"""
-OBJECT_GUARD = """SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(?,'OBJECT')
-WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION')"""
+OBJECT_GUARD = """DECLARE @guard_object nvarchar(776)=?;
+SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(@guard_object,'OBJECT')
+WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION')
+AND NOT (permission_name='INSERT' AND EXISTS (
+SELECT 1 FROM sys.tables h JOIN sys.tables c ON c.history_table_id=h.object_id
+WHERE h.object_id=OBJECT_ID(@guard_object) AND h.temporal_type=1 AND c.temporal_type=2))"""
 IDENTITY = 'SELECT SUSER_SNAME() AS login_name, DB_NAME() AS database_name'
 TYPES = {str:'String', int:'Int64', float:'Double', Decimal:'Decimal', bool:'Boolean',
          datetime.datetime:'DateTime', datetime.date:'DateTime', bytes:'Byte[]'}
