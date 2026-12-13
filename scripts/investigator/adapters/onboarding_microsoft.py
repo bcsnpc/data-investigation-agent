@@ -212,13 +212,14 @@ class MicrosoftOnboarding:
         exceptions=[{'reason':'WORKSPACE_PERMISSION_AUDIT_HYGIENE','classification':'NON_BLOCKING','evidence':workspace_audit}] if workspace_audit['status']!='PASS' and not workspace_writes else []
         exceptions+=inventory.get('exceptions',[])
         exceptions+=[{'database':a.get('database'),**e} for a in inventory['audits'] for e in a['permission_audit'].get('exceptions',[])]
+        audit_context={'permission_inventory':inventory,'workspace_permissions':workspace_audit,'exceptions':exceptions}
         if inventory['status']!='PASS' or workspace_writes:
             write=any(a['permission_audit']['status']=='WRITE_RIGHTS_FOUND' for a in inventory['audits'])
             return {'status':'FAIL','reason':'ACCESS_WRITE_PERMISSION_FOUND' if write else 'ACCESS_PERMISSION_AUDIT_UNVERIFIED',
                     'permission_inventory':inventory,'workspace_permissions':workspace_audit,'exceptions':exceptions,'checks':checks}
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
-            if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
+            if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role'],**audit_context}
             try:
                 identity,declared=routes[0]
                 if (identity,layer['role']) in probed:continue
@@ -255,7 +256,7 @@ class MicrosoftOnboarding:
                     if label is not None:failure['read_only_guard']['unexpected_permission']=label
                 if getattr(error,'stage',None) in ('setup','token','connect','query','unknown'):failure['stage']=error.stage
                 return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
-                        'failure':failure,'checks':checks}
+                        'failure':failure,'checks':checks,**audit_context}
         return {'status':'PASS','checks':checks,**({'exceptions':exceptions} if exceptions else {}),**({'permission_inventory':inventory} if inventory['audits'] else {}),
                 **({'workspace_permissions':workspace_audit} if workspace_audit.get('workspaces') else {})}
     def scan(self):
