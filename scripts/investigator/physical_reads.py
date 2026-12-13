@@ -23,7 +23,7 @@ def worker_frame(value):
             or value['worker_event']not in ('START','HEARTBEAT','EXIT')
             or type(value['pid'])is not int or value['pid']<=0
             or value['last_action']not in ('setup','token','connect','query','sql_identity',
-                'sql_database_permissions','sql_object_permissions','sql_quantity')):
+                'sql_database_permissions','sql_object_permissions','sql_quantity','metadata_read')):
         raise ValueError('WORKER_TELEMETRY_INVALID')
     return value
 
@@ -40,6 +40,8 @@ def decode_completion(raw,kind,*,guard=False):
     if done.get('physical_read')!='DONE' or done.get('kind')!=kind:
         if done.get('error') or done.get('status')=='UNAVAILABLE':return None
         raise RuntimeError('Physical request completion unavailable')
+    if guard and done.get('status')=='REFUSED' and done.get('guard_passed') is False:
+        return done
     if done.get('status')!='AVAILABLE':raise RuntimeError('Physical request failed')
     if guard and done.get('guard_passed') is not True:raise RuntimeError('Guard success not established')
     return done
@@ -175,6 +177,8 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
                 continue
             return value
     final=None
+    refused_guard=False
+    refusal_metadata_reads=0
     try:
         child.stdin.write(input+'\n');child.stdin.flush()
         while True:
@@ -183,6 +187,10 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
                 child.wait(timeout=5)
                 return subprocess.CompletedProcess(command,child.returncode,raw,'')
             kind=message.get('kind')
+            if refused_guard:
+                if kind!='metadata_read' or refusal_metadata_reads:
+                    raise ValueError('Only one permission-source metadata read may follow a refused guard')
+                refusal_metadata_reads+=1
             if kind not in ('sql_identity','sql_database_permissions','sql_object_permissions',
                             'sql_quantity','onelake_listing','onelake_commit','metadata_read'):
                 raise ValueError('Unknown physical request')
@@ -198,12 +206,15 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
                 continue
             established=None
             def send():
-                nonlocal final,established
+                nonlocal final,established,refused_guard
                 child.stdin.write('ALLOW\n');child.stdin.flush()
                 raw_done=line();done=decode_completion(raw_done,kind,guard=cacheable)
                 if done is None:
                     final=raw_done
                     return {'status':'UNAVAILABLE','request_kind':kind}
+                if done.get('status')=='REFUSED':
+                    refused_guard=True
+                    return {'status':'REFUSED','request_kind':kind}
                 if cacheable:
                     established=str(uuid4())
                 return {'status':'AVAILABLE','request_kind':kind,'guard_receipt':established}

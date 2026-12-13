@@ -68,6 +68,9 @@ def traverse(factory,native,manifest,probe,*,default_plan):
             if not failed:complete+=1
         except Exception as error:
             # Errors may contain sensitive endpoints/values. Keep a fixed code only.
-            gaps.append({'visual':label,'layer':'TRAVERSAL','reason':'TRAVERSAL_FAILED_'+type(error).__name__.upper()})
+            import re
+            code=str(error)
+            reason=code if re.fullmatch(r'[A-Z][A-Z0-9_]{1,100}',code) else 'TRAVERSAL_FAILED_'+type(error).__name__.upper()
+            gaps.append({'visual':label,'layer':'TRAVERSAL','reason':reason})
     return {'status':'PASS' if visuals and not gaps else 'FAIL',
             'coverage':{'visuals':len(visuals),'fully_traversable':complete,'gaps':gaps},'probes':checks}

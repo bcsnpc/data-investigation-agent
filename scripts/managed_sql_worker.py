@@ -97,6 +97,10 @@ class Protocol:
             self.emit({'physical_read':'DONE','kind':kind,'status':'AVAILABLE',
                        **({'guard_passed':True} if guard else {})})
 
+    def refused(self,kind):
+        if self.metered:
+            self.emit({'physical_read':'DONE','kind':kind,'status':'REFUSED','guard_passed':False})
+
 
 def bind_parameters(query, parameters):
     """Replace compiler @parameters outside SQL quoted tokens, never literals."""
@@ -194,7 +198,16 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
                     cursor.execute(query, *args)
                     row = cursor.fetchone()
                     if not row or row[0] != 0 or cursor.fetchone() is not None or cursor.nextset():
-                        raise ReadOnlyGuardRefused(kind,identity[0],payload['database'],row)
+                        refusal=ReadOnlyGuardRefused(kind,identity[0],payload['database'],row)
+                        protocol.refused(kind)
+                        try:
+                            protocol.before('metadata_read')
+                            from investigator.adapters.sql_permission_sources import read as permission_sources
+                            refusal.details['sources']=permission_sources(cursor,obj)
+                            protocol.done('metadata_read')
+                        except Exception:
+                            refusal.details['sources']={'status':'UNAVAILABLE','reason':'PERMISSION_SOURCE_COLLECTION_REFUSED'}
+                        raise refusal
                     protocol.done(kind, guard=True)
             query, values = bind_parameters(payload['query'], payload.get('parameters', []))
             columns = payload['result_columns']

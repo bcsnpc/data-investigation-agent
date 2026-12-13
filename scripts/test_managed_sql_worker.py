@@ -81,7 +81,8 @@ class Tests(unittest.TestCase):
     def test_permissions_refuse_before_quantity(self):
         with self.assertRaisesRegex(worker.ReadOnlyGuardRefused,'permission guard')as rejected:
             self.run_worker(Cursor(permission=1))
-        self.assertEqual(len(self.cursor.calls),2)
+        from investigator.adapters.sql_permission_sources import QUERY
+        self.assertEqual([q for q,_ in self.cursor.calls],[worker.IDENTITY,worker.DB_GUARD,QUERY])
         self.assertEqual(rejected.exception.details['guard'],'sql_database_permissions')
         self.assertEqual(rejected.exception.details['principal'],'reader')
         self.assertEqual(rejected.exception.details['unexpected_permission_count'],1)

@@ -172,6 +172,8 @@ class MicrosoftOnboarding:
                 guard=getattr(error,'read_only_guard',{})
                 if isinstance(guard,dict) and guard.get('guard') in ('sql_database_permissions','sql_object_permissions'):
                     failure['read_only_guard']={'guard':guard['guard']}
+                    from .sql_permission_sources import validate_result
+                    if 'sources' in guard:failure['read_only_guard']['sources']=validate_result(guard['sources'])
                     count=guard.get('unexpected_permission_count')
                     if type(count)is int and 0<=count<=10000:failure['read_only_guard']['unexpected_permission_count']=count
                     from .sql_guard_diagnostics import permission_label

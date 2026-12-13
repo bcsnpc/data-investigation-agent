@@ -23,6 +23,8 @@ class SourceReadError(RuntimeError):
         self.read_only_guard={}
         if isinstance(guard,dict) and guard.get('guard') in ('sql_database_permissions','sql_object_permissions'):
             self.read_only_guard['guard']=guard['guard']
+            from investigator.adapters.sql_permission_sources import validate_result
+            if 'sources' in guard:self.read_only_guard['sources']=validate_result(guard['sources'])
             count=guard.get('unexpected_permission_count')
             if type(count)is int and 0<=count<=10000:self.read_only_guard['unexpected_permission_count']=count
             from investigator.adapters.sql_guard_diagnostics import permission_label
