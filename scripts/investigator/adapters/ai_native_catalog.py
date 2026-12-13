@@ -41,6 +41,8 @@ class NativeCatalog:
                        **({'content_hash_basis':a['content_hash_basis']} if a.get('content_hash_basis') else {})} for a in objects]}
             if kind=='SemanticModel':
                 ws,model=parent.removeprefix('fabric://').split('/')
+                from .dax_transport import select
+                route['config']['fabric']=select(route['config']['fabric'],ws,model)
                 route.update(kind='DAX',dialect='DAX',workspace=ws,model=model)
                 members=[a for a in self.assets.values() if a['parent_id']==parent or
                          a['parent_id'] in route['asset_ids']]

@@ -91,6 +91,15 @@ def markdown(label,receipt):
     if 'traversal' not in stages:lines+=['','Visual coverage: not measured. Traversal did not run.','']
     else:lines+=['',f"Fully traversable visuals: {c['fully_traversable']} / {c['visuals']}.",'']
     for g in c['gaps']:lines.append('- '+g['visual']+' / '+g['layer']+': '+g['reason'])
+    transports=stages.get('config',{}).get('model_transports',[])
+    if transports:
+        import json
+        lines+=['','## Semantic query transport','',
+                'Missing native connection metadata is unverified. Proposed bindings require owner approval; onboarding never applies them.','']
+        for transport in transports:
+            lines.append('- `'+transport['model']+'`: '+transport['status']+' ('+transport['transport']+').')
+            if transport.get('proposal'):
+                lines+=['','```json',json.dumps(transport['proposal'],sort_keys=True,indent=2),'```','']
     audits=stages.get('access',{}).get('permission_inventory',{}).get('audits',[])
     if audits:
         def cell(value):return str(value).replace('|','\\|').replace('\n',' ').replace('\r',' ')

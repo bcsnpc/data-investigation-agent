@@ -27,7 +27,12 @@ class MicrosoftOnboarding:
         if not graph.get('allowed_objects') or not graph.get('identity'):return {'status':'FAIL','reason':'CONFIG_GRAPH_ADMISSION_MISSING'}
         from scan_estate_graph import Meter
         self.meter=Meter(self.state,{'environment':self.manifest['environment']},self.spec['max_requests'],reporting_mirror=False,enforce_limit=True)
-        return {'status':'PASS','declared_assets':len(declared)}
+        from ..onboarding_model_transport import assess
+        transports=assess(self.assets,self.configuration)
+        blocked=any(row['status']=='XMLA_APPROVAL_REQUIRED' for row in transports)
+        return {'status':'FAIL' if blocked else 'PASS','declared_assets':len(declared),
+                'model_transports':transports,
+                **({'reason':'MODEL_TRANSPORT_REQUIRES_APPROVED_XMLA_BINDING'} if blocked else {})}
     def initialize_catalog(self):
         """Register installed retained metadata without claiming a fresh collection.
 
