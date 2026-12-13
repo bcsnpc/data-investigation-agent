@@ -28,5 +28,18 @@ class VisualPlanTests(unittest.TestCase):
         with patch('investigator.adapters.estate_graph_static.StaticGraph.model_for_report',return_value='fabric://workspace/model'):
             with self.assertRaisesRegex(ValueError,'ONBOARDING_PROJECTION_NOT_RESOLVED'):plans(n,c,'visual-node')
 
+    def test_combined_visual_has_one_bounded_query_and_keeps_visual_path(self):
+        fields=[{kind:{'Expression':{'SourceRef':{'Entity':'Entries'}},'Property':name}}
+                for kind,name in [('Column','units'),('Measure','Total')]]
+        n,c=self.fixture({'visualType':'tableEx','query':{'queryState':{
+            'Values':{'projections':[{'field':field} for field in fields]}}}})
+        with patch('investigator.adapters.estate_graph_static.StaticGraph.model_for_report',return_value='fabric://workspace/model'):
+            result=plans(n,c,'visual-node')
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]['intake'],{'visual':'visual-node'})
+        self.assertIn('SUMMARIZECOLUMNS',result[0]['query'])
+        self.assertIn('[Total]',result[0]['query']);self.assertIn('[units]',result[0]['query'])
+        self.assertTrue(result[0]['query'].startswith('EVALUATE TOPN(1,'))
+
 if __name__=='__main__':unittest.main()
 

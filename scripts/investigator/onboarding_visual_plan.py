@@ -42,19 +42,25 @@ def plans(native,catalog,target):
     if not fields:raise ValueError('ONBOARDING_DATA_VISUAL_BINDINGS_MISSING')
     routes=[i for i,r in native.routes.items() if r['dialect']=='DAX' and r['container']==model_id]
     if len(routes)!=1:raise ValueError('CANDIDATE_MODEL_ROUTE_NOT_UNIQUE')
-    route=native.routes[routes[0]];result=[]
-    for asset in {a['id']:a for a in fields}.values():
+    route=native.routes[routes[0]]
+    fields=list({a['id']:a for a in fields}.values())
+    columns=[];measures=[]
+    for index,asset in enumerate(fields):
         if asset['kind']=='Measure':
-            query='EVALUATE ROW("probe",['+asset['name'].replace(']',']]')+'])'
+            measures += ['"probe'+str(index)+'"','['+asset['name'].replace(']',']]')+']']
         else:
             table=native.assets[asset['parent_id']]['name']
-            query="EVALUATE TOPN(1,SELECTCOLUMNS('"+table.replace("'","''")+"',\"probe\",'"+table.replace("'","''")+"'["+asset['name'].replace(']',']]')+']))'
-        bound=compile_query(query,route['objects'],max_rows=1)
-        references=sorted({n for aid in bound['asset_ids'] for n in native.object_nodes(aid)})
-        if not references:raise ValueError('CANDIDATE_COMPILED_REFERENCES_NOT_IN_GRAPH')
-        target_nodes=native.object_nodes(asset['id'])
-        if not target_nodes:raise ValueError('ONBOARDING_BINDING_NOT_IN_GRAPH')
-        result.append({'layer':routes[0],'query':query,'reference_nodes':references,'intake':{'table':sorted(target_nodes)[0]},
-            'probe_scope':'CONNECTIVITY_ONLY','scope_evidence':{},'exception':{'visual':target,'reason':'CONNECTIVITY_NOT_FILTER_REPRODUCTION','classification':'NON_BLOCKING',
-            'acceptance_reason':'Validated bound projection and layer access; this code-only probe is not a reconstruction of a ticket or live filter state.'}})
-    return result
+            columns.append("'"+table.replace("'","''")+"'["+asset['name'].replace(']',']]')+']')
+    if columns:
+        expression='SUMMARIZECOLUMNS('+','.join(columns+measures)+')'
+        query='EVALUATE TOPN(1,'+expression+','+','.join(c+',ASC' for c in columns)+')'
+    else:
+        query='EVALUATE ROW('+','.join(measures)+')'
+    bound=compile_query(query,route['objects'],max_rows=1)
+    references=sorted({n for aid in bound['asset_ids'] for n in native.object_nodes(aid)})
+    if not references:raise ValueError('CANDIDATE_COMPILED_REFERENCES_NOT_IN_GRAPH')
+    if any(not native.object_nodes(asset['id']) for asset in fields):
+        raise ValueError('ONBOARDING_BINDING_NOT_IN_GRAPH')
+    return [{'layer':routes[0],'query':query,'reference_nodes':references,'intake':{'visual':target},
+        'probe_scope':'CONNECTIVITY_ONLY','scope_evidence':{},'exception':{'visual':target,'reason':'CONNECTIVITY_NOT_FILTER_REPRODUCTION','classification':'NON_BLOCKING',
+        'acceptance_reason':'Validated all bound projections together and layer access; this code-only probe is not a reconstruction of a ticket or live filter state.'}}]

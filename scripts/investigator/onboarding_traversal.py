@@ -22,7 +22,7 @@ def traverse(factory,native,manifest,probe,*,default_plan):
         return next(iter(matches)) if len(matches)==1 else 'UNDECLARED'
 
     for visual in sorted(visuals,key=lambda n:n['id']):
-        label=visual['id'];failed=False
+        label=visual['id'];failed=False;probed_layers=set()
         try:
             if native is not None:
                 native.opened.clear()
@@ -65,12 +65,17 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                         for obj in route['objects']:
                             meta=obj.get('metadata',{})
                             if 'schema_name' not in meta:continue
+                            layer=layer_for(obj['id'])
+                            # Access auditing checks every configured object. Qualification
+                            # needs only one connectivity probe per known layer/visual.
+                            layer_key=layer if layer!='UNDECLARED' else (identity,obj['id'])
+                            if layer_key in probed_layers:continue
                             query=table_query(route,obj)
                             bound=validate(query,route,rows=1)
                             key=(identity,repr(bound))
                             if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)
                             result=probe_cache[key]
-                            count=len(result.get('rows',[]))
+                            count=len(result.get('rows',[]));probed_layers.add(layer_key)
                             checks.append({'visual':label,'layer':layer_for(obj['id']),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
                             # This checks access, never claims a translated filter or aligned quantity.
                             # Missing cross-layer scope translation remains an explicit gap.

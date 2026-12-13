@@ -53,6 +53,23 @@ class TraversalTests(unittest.TestCase):
         f=SimpleNamespace(graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[],'edges':[]}))
         r=traverse(f,None,{'layers':[]},lambda *a:None,default_plan=lambda *a:None)
         self.assertEqual(r['status'],'FAIL');self.assertEqual(r['coverage']['visuals'],0)
+
+    def test_shared_layer_objects_use_one_probe_per_visual(self):
+        from unittest.mock import Mock,patch
+        visual={'id':'visual','kind':'VISUAL','label':'Card','properties':{}}
+        objects=[{'id':key,'metadata':{'schema_name':'dbo','name':key,'columns':[{'name':'id'}]}}
+                 for key in ('first','second')]
+        route={'kind':'SOURCE_SQL','dialect':'T-SQL','path_nodes':['source'],'asset_ids':['db'],'objects':objects}
+        path={'nodes':[{'id':'source','properties':{'asset_id':'db'}}],'edges':[],'truncated':False}
+        factory=SimpleNamespace(graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[visual],'edges':[]}),
+            routes={'source':route},target_path=lambda _:path,resolve_path=lambda _:path,prepare=lambda *a:route)
+        native=SimpleNamespace(assets={key:{'parent_id':'db'} for key in ('first','second')},opened={})
+        factory.registry=factory.routes
+        probe=Mock(return_value={'rows':[{}]})
+        with patch('investigator.onboarding_traversal.validate',side_effect=lambda q,*a,**k:q):
+            result=traverse(factory,native,{'layers':[{'asset_id':'db','role':'APPLICATION'}]},probe,
+                default_plan=lambda *a:dict(intake={},layer='model',query='unused'))
+        self.assertEqual(result['status'],'PASS');self.assertEqual(probe.call_count,1)
     def test_unsupported_default_scope_is_a_gap_not_unfiltered_fallback(self):
         graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[{'id':'visual','kind':'VISUAL','label':'Card','properties':{}}],'edges':[]})
         def unsupported(*args):raise ValueError('CANDIDATE_DECLARED_SCOPE_UNSUPPORTED')
