@@ -213,7 +213,10 @@ class BrowserNavigationTests(unittest.TestCase):
         text=self.page.locator('#answer').inner_text()
         self.assertIn('92 of the 149',text);self.assertIn('0.67',text)
         self.assertIn('0.62',self.page.locator('#title').inner_text())
-        self.assertEqual(self.page.locator('.trail-value').all_text_contents(),['0.6174','0.6174'])
+        # This saved capture has a model result, not a captured report value.
+        # The portal must not duplicate the model result into a report node.
+        self.assertEqual(self.page.locator('.trail-value').all_text_contents(),['0.6174'])
+        self.assertNotIn('Reported by user',text)
         output=Path('.local/demo-kit/ui-screens-v5/ratio');output.mkdir(parents=True,exist_ok=True)
         self.page.screenshot(path=str(output/'ticket8-answer.png'),full_page=True)
         self.page.locator('.lineage-link').click()
