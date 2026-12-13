@@ -1,6 +1,6 @@
 # Estate write-permission audit
 
-Status: incomplete. This is a permission audit, not a ticket answer or a readiness approval.
+Status: native write findings and accepted audit exceptions are separated below. Final estate readiness additionally requires successful layer reads and visual-to-source traversal. This audit is not a ticket answer.
 
 ## Verified changes
 
@@ -26,7 +26,7 @@ The schema-level audit found ownership-derived authority on [db_datareader] in o
 
 Fresh worker access audits confirm cricket_src has no write findings and the corrected hospital source databases have no remaining schema-ownership findings. The separate history-table observations remain. The new global rule also flags read-role-owned schemas in Fabric SQL endpoints; those schemas were not included in the four-database ownership approval. A global ownership warning is not proof the current DIA principal belongs to that role.
 
-Unresolved permission entries:
+Accepted native permission-function contradictions:
 
 | Database | Native object | Effective permission | Grant source |
 | --- | --- | --- | --- |
@@ -37,11 +37,11 @@ Unresolved permission entries:
 | hn_clinical | app.order_line_history | INSERT | UNVERIFIED; explicit direct DENY INSERT is present |
 | hn_clinical | app.patient_history | INSERT | UNVERIFIED; explicit direct DENY INSERT is present |
 
-Clinical metadata confirms these three are history tables linked to active system-versioned parents, with ALTER absent. Microsoft documents that direct history changes are blocked while system versioning is on, regardless of permissions. That explains a restriction on execution; it does not identify the grant responsible for the contradictory permission-function output. The audit therefore does not invent a source or waive the finding. The read-only guard remains unchanged. Do not remove a DENY or turn off system versioning to make the audit pass.
+Native metadata now confirms all six entries are history tables (temporal_type=1) linked to active system-versioned parents (temporal_type=2). The DIA identity has CONTROL on neither the history nor current table. Direct history writes are prohibited while versioning is ON; the owner approved these as non-blocking exceptions. The guard recognizes only this native condition for INSERT; ordinary writes and CONTROL/ALTER remain blocking. No grant source is invented. No DENY or versioning setting was changed. See blocking-and-exceptions.md for each verified current/history pair.
 
 ## Workspace and item observations
 
-Native role lists for the three current workspaces contain no group or public write assignment. Ninety item access inventories were retrieved. One hospital Dataflow permission request returned 404, so coverage remains incomplete. The API reports effective Execute access on a practice Activator item for DIA principals, but does not identify whether it is inherited or individually granted. This is UNVERIFIED provenance, not evidence of a direct grant. Further source verification is required before removing it. A fresh read after the code-reader downgrade confirms its Write permission is gone; all three DIA principals now show Read, Execute and ViewOutput on that item. Execute provenance is still unverified.
+Native role lists for the three current workspaces contain no group or public write assignment. Ninety item access inventories were retrieved. One hospital Dataflow permission request returned 404, so permission-provenance coverage remains incomplete; this is a non-blocking audit exception unless a required read fails. The API reports effective Execute access on a practice Activator item for DIA principals, but does not identify whether it is inherited or individually granted. This is UNVERIFIED provenance, not evidence of a direct grant. Further source verification is required before removing it. A fresh read after the code-reader downgrade confirms its Write permission is gone; all three DIA principals now show Read, Execute and ViewOutput on that item. Execute provenance is still unverified.
 
 Directory group enumeration was unavailable under the existing observer session. No additional consent or directory role was granted. An unknown membership must not be treated as absence of membership. No other user's assignment has been changed. A separate native SQL metadata observer checked the named current/legacy DIA principals in ordersops, hospital application databases and cricket_src; it found no explicit write GRANT. Its Fabric SQL observations were unavailable (native 18456), so it is not a substitute for the worker's own-session checks or a completed all-identity audit. A separate native EXECUTE AS audit of the legacy orderops_investigator SQL user found only the same history-table INSERT anomaly, with no shared-schema write authority. REVERT completed; no permission was changed.
 
