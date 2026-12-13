@@ -24,6 +24,25 @@ class TraversalTests(unittest.TestCase):
         with patch('investigator.onboarding_traversal.validate',side_effect=lambda query,*a,**k:query):
             result=traverse(factory,None,{'layers':[]},lambda *a,**k:{'rows':[]},default_plan=plan)
         self.assertEqual(result['coverage']['gaps'][0]['reason'],'TRAVERSAL_SOURCE_NOT_REACHED')
+    def test_identical_visual_probes_share_results_but_different_scope_does_not(self):
+        from unittest.mock import Mock,patch
+        visuals=[{'id':key,'kind':'VISUAL','label':key,'properties':{}}for key in ('one','two','different')]
+        source={'id':'source','kind':'TABLE','label':'Entries','properties':{'asset_id':'source'}}
+        route={'kind':'SOURCE_SQL','path_nodes':['source'],'objects':[{'id':'source'}]}
+        graph=SimpleNamespace(intake_catalog=lambda:{'nodes':visuals,'edges':[]})
+        path={'nodes':[source],'edges':[],'truncated':False}
+        factory=SimpleNamespace(graph=graph,routes={'route':route},target_path=lambda _:path,
+                                resolve_path=lambda _:path,prepare=lambda *args:route)
+        def plan(catalog,identity):
+            return {'intake':{},'layer':'route','query':'other-filter'if identity=='different'else'same-filter'}
+        probe=Mock(return_value={'rows':[{}]})
+        with patch('investigator.onboarding_traversal.validate',side_effect=lambda query,*a,**k:query):
+            result=traverse(factory,None,{'layers':[]},probe,default_plan=plan)
+        self.assertEqual(result['status'],'PASS')
+        self.assertEqual(result['coverage']['fully_traversable'],3)
+        self.assertEqual(probe.call_count,2)
+        self.assertTrue(all(call.kwargs['timeout_seconds']==30 for call in probe.call_args_list))
+
     def test_no_visuals_is_not_ready(self):
         f=SimpleNamespace(graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[],'edges':[]}))
         r=traverse(f,None,{'layers':[]},lambda *a:None,default_plan=lambda *a:None)
