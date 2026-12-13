@@ -399,3 +399,9 @@ Source coverage does not prove identical runtime settings. Live image digests, e
 ## Live readback
 
 The live revision still sends all traffic to its existing portal image. The cricket worker uses source 8305dddc834869f901492bb52fcd87912c5156ee. The other two configured workers use source 9ba7b8eddf2bf5ee44b8d53ce647557d6c53a0b2. Both worker commits are ancestors of the portal source pin. No code or deployment file from the older worker is absent from this integration. The newer implementation supersedes earlier versions of those files; this is source coverage, not a claim that historical images have identical bytes.
+
+## Main verification after squash merge
+
+PR #461 was squash-merged into `main` as `d4a1969b1c4f463620dcac57dbe2af371b26cd2d`, after required checks, the complete offline suite and all eight image shards passed (workflow run `49074004705`). The deployed portal source has zero missing or different code/deployment/CI paths in that main commit. The two deployed worker sources have zero missing paths; their four and seven older file versions are superseded by the deployed portal fixes already in main. Nothing remains to import from these live source revisions.
+
+**main matches live: yes** ? all deployed code and deployment files are represented in main. Runtime-only settings and historical image bytes are not asserted to be identical. No portal revision, worker image, job definition or traffic split was changed by this reconciliation.

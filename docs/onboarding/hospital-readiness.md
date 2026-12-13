@@ -21,6 +21,6 @@ Last refused layer: APPLICATION.
 
 Diagnostic: SourceReadError in run_source_diagnostic.py. Source transport unavailable
 
-Read-only guard: sql_object_permissions; unexpected permission count: 1. No permission was changed and the guard was not relaxed.
+Read-only guard: sql_object_permissions; unexpected permission count: 1; the safe diagnostic identifies `INSERT`. No permission was changed and the guard was not relaxed.
 
 No exception has been accepted. No tickets, investigations or AI calls were run. This is a qualification result, not a deployment approval. Later code changes require a fresh matching receipt.
