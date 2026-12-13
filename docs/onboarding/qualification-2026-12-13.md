@@ -46,3 +46,12 @@ The original full receipts are retained. No successful visual was queried again 
 Known governed requests through those follow-ups: 1,375. Subsequent current-runtime qualification and post-deployment totals must be reported separately from this subtotal. No ticket or AI call was made.
 
 Readability reuse retains the original receipt hash and current metadata/access context hash. It cannot supply ticket values or authorize an investigation. Changed filters, measure, reader, transport, schema or transformation definitions invalidate reuse. Current-runtime qualification uses a separate graph namespace and readiness key, preserving the old live context until promotion.
+
+
+## Current pinned runtime qualification
+
+At code b5cdb75c, practice passed all 83 items, hospital all 36 and cricket all 88. All five stages passed with zero blocking gaps. Original physical visual-read receipts were reused only under matching metadata/access context; no successful visual data probe was silently rerun. Current access checks included every discovered model transport.
+
+Practice used 237 governed requests and cricket 136 in their successful candidate qualification. These include access and metadata requests, not fresh reads of every visual. Hospital and the final monthly observation are retained in its native receipt. Separate failed setup/access attempts remain charged and are not hidden or refunded. The initial cross-namespace scan mismatch was fixed generically. One cricket shared-state lock timeout and one hospital native query transport error were followed by serial successful access checks, without changing native permissions or relaxing validation.
+
+All exact-image bundle preflights passed with no intake, ticket, AI or estate query. See release-status.md for pinned images and the captured rollback point. Final production traffic and post-deploy observations are recorded in PR #460.

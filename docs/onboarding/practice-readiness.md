@@ -1,31 +1,34 @@
 # Practice readiness
 
-Status: NOT_READY.
+Status: READY in the qualified candidate runtime. Production promotion is not claimed by this receipt.
 
-This is a code-only qualification, not a ticket result. No investigation or AI call was made. The live portal and worker default image remain unchanged.
+Code: `b5cdb75c`. Native execution: `job-dia-worker-waiw45u`. All 83 of 83 visuals and slicers are accounted for. Blocking gaps: 0.
 
-| Stage | Latest full native result |
+| Stage | Result |
 | --- | --- |
-| Config | PASS |
-| Gateway routes | PASS |
-| Access | PASS |
-| Scan | PASS, with non-blocking collection exceptions |
-| Traversal | FAIL: 14 of 78 visuals and slicers fully traversable |
+| config | PASS |
+| gateway_routes | PASS |
+| access | PASS |
+| scan | PASS |
+| traversal | PASS |
 
-The receipt contains 75 missing-source-path findings and 36 HTTP 401 findings. These are per-binding findings, so their sum is not the number of failed visuals. There are 64 failed visuals overall.
+This was code-only qualification: no ticket and no AI call. Config, exact gateway scope, native access and scan-receipt bindings were checked. Successful visual reads were reused from original native receipts only when their target, definitions, filters, reader, transport, schema and transformation context matched. Reused checks have no returned values and cannot become ticket evidence.
 
-One already-failed visual per affected model was queried for diagnosis. Each returned `401 / PowerBINotAuthorizedException`, with definite rejection. The three affected native models are Warehouse Operations 0fd86f, f28cf2 and 23619e. They use Automatic connections. The working e1b8e1 model uses ShareableCloud. The existing reader security group already has ReadExplore on all six models; no Build grant was changed.
+## Accepted non-blocking exceptions
 
-Microsoft excludes service principals with SSO from Execute Queries. The owner approved exact, read-only XMLA controls and explicit model-scoped bindings for these three already-admitted models only. It changes no model connection, identity, native role, data or capacity. It must not become an automatic permission fallback. See [Microsoft's Execute Queries limitations](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/execute-queries-in-group).
+| Exception | Count | Meaning |
+| --- | ---: | --- |
+| CONNECTIVITY_NOT_FILTER_REPRODUCTION | 71 | One-row connectivity evidence is not proof of a user filter selection or a ticket number. |
+| DECLARED_LITERAL_DEFINITION_ORIGIN | 69 | Actual literal notebook or calculated-table definition is the declared origin. No upstream application copy or execution is invented. |
+| READ_ROLE_OWNS_SCHEMA | 14 | Fabric schema ownership warning. It does not prove the DIA reader belongs to the owner role; no effective DIA write finding was returned. |
+| SCAN_OWNER_UNAVAILABLE | 36 | Some metadata owner types were not collected by that API. Explicit retained definitions and required source paths remain checked; no unavailable definition is invented. |
+| SCAN_RECEIPT_AGE | 1 | Retained collection receipt matches its original config and snapshot. Current runtime and access are qualified separately. |
+| STATIC_PRESENTATION_VISUAL | 12 | Native presentation item has no data binding and no required source path. |
+| SYSTEM_VERSIONED_HISTORY_INSERT | 1 | Verified active system-versioned history table; direct history INSERT is prohibited. No ALTER/CONTROL authority was found. |
+| WORKSPACE_PERMISSION_AUDIT_HYGIENE | 1 | Native IAM provenance is incomplete; it is not represented as a clean all-identity audit. Required native reads and effective-write checks are independent. |
 
-The failed/new-only native follow-up passed all 69 selected visuals. Together with the prior successful items, all 83 current visuals and slicers are accounted for. No relationship is inferred from matching labels or equal values. Final pinned-runtime activation remains pending.
+Only Warehouse Operations 0fd86f, f28cf2 and 23619e use the owner-approved per-model XMLA bindings. The same existing reader is used. Other models keep their transport. All three passed native bounded reads; no SSO setting, identity, native role, data or capacity was changed. The earlier isolated XMLA error was unclassified and is not assigned an invented cause.
 
-Non-blocking exceptions include fourteen Fabric read-role schema ownership warnings with no current DIA write right, one verified active temporal history INSERT anomaly, unsupported metadata owner kinds, and incomplete permission provenance. See permission-audit.md and blocking-and-exceptions.md.
+The original full receipt and failed/new-only follow-ups remain unchanged. See qualification-2026-12-13.md for their separate counts. Source ownership corrections, successful loader verification, temporal history evidence and standing scanner roles are recorded in permission-audit.md and schema-owner-correction.md.
 
-The full qualification used 385 SCAN requests. The original failed-visual diagnostics used three more. A second, approved XMLA diagnostic used three: 23619e and f28cf2 passed. An isolated retry of only 0fd86f then passed with one bounded row, using one additional request. The earlier error was unclassified; its cause is not asserted. The 69 failed/new visual follow-up used 242 requests and passed. Successful visuals will not be queried again merely to diagnose these failures.
-
-## Transport and origin follow-up
-
-Transport overrides are validated against the exact workspace, model and existing reader scope. Other models retain their prior transport. Config qualification reports retained Automatic/SSO or RLS incompatibility for service principals, with an unapplied exact XMLA-control proposal. Model security-role definitions alone do not prove the reader is a role member. A positive native effective-identity requirement blocks; otherwise a fresh bounded access probe verifies the configured reader. Missing native connection observations are unverified; onboarding does not grant item-write access to collect them.
-
-The retained practice notebooks seed several Bronze tables from literal inputs. Their declared origin is the notebook, not an inferred application-database copy. The graph now records a literal source with an exact definition citation, no data values and no execution claim. A literal calculated table is handled in the same way. These are explicit exceptions; no upstream database lineage is fabricated. The latest offline metadata has 83 visual/slicer assets, including items outside the earlier scoped 78-item native qualification. An offline path result is not a new native read receipt.
+Activation is hash-pinned to the manifest, current engine, data-route policy, graph scope/snapshot and input references. Candidate metadata and its readiness receipt do not overwrite the old live context. See release-status.md for the eventual production and rollback state.

@@ -1,23 +1,32 @@
 # Hospital readiness
 
-Status: NOT_READY.
+Status: READY in the qualified candidate runtime. Production promotion is not claimed by this receipt.
 
-This is a code-only qualification, not a ticket result. No investigation or AI call was made. The live portal and worker default image remain unchanged.
+Code: `b5cdb75c`. Native execution: `job-dia-worker-kbx1ycd`. All 36 of 36 visuals and slicers are accounted for. Blocking gaps: 0.
 
-| Stage | Latest full native result |
+| Stage | Result |
 | --- | --- |
-| Config | PASS |
-| Gateway routes | PASS |
-| Access | PASS |
-| Scan | PASS, with non-blocking collection exceptions |
-| Traversal | FAIL: 4 of 36 visuals fully traversable |
+| config | PASS |
+| gateway_routes | PASS |
+| access | PASS |
+| scan | PASS |
+| traversal | PASS |
 
-The four completed items are static presentation visuals. The 32 data visuals produced 65 missing-source-path findings across their bindings. The original probe paths reached only the semantic layer.
+This was code-only qualification: no ticket and no AI call. Config, exact gateway scope, native access and scan-receipt bindings were checked. Successful visual reads were reused from original native receipts only when their target, definitions, filters, reader, transport, schema and transformation context matched. Reused checks have no returned values and cannot become ticket evidence.
 
-Saved metadata identifies parameterized M connections, SQL-inventoried warehouse tables, omitted source-connection observations, and retained native SQL modules not connected to their target tables. Generic fixes now resolve literal M parameters, exact native catalog aliases, native copy destinations and conservative INSERT SELECT table dependencies. Native execution and column mappings are explicitly not established by these code declarations.
+## Accepted non-blocking exceptions
 
-Read-only owner API observations captured the two source connection addresses and the native warehouse/lakehouse catalog properties. These exports are retained privately; no credential was printed or added to git. Offline checks against the fresh retained metadata now reach application tables for all 32 data visuals when their fields are traversed together. The subsequent failed-only native follow-up passed all 32 data visuals, using 229 SCAN requests. With the four prior static items, all 36 are accounted for. Final current-runtime activation is still pending; the original full receipt is retained unchanged.
+| Exception | Count | Meaning |
+| --- | ---: | --- |
+| BOUNDED_READ_ACCEPTED_EMPTY | 1 | A validated layer read succeeded with zero rows. This is not a missing read permission. |
+| CONNECTIVITY_NOT_FILTER_REPRODUCTION | 32 | One-row connectivity evidence is not proof of a user filter selection or a ticket number. |
+| PERMISSION_AUDIT_UNVERIFIED | 2 | This observation could not inventory permission provenance. Earlier native ownership/write audit evidence remains recorded in permission-audit.md. |
+| READ_ROLE_OWNS_SCHEMA | 2 | Fabric schema ownership warning. It does not prove the DIA reader belongs to the owner role; no effective DIA write finding was returned. |
+| SCAN_OWNER_UNAVAILABLE | 7 | Some metadata owner types were not collected by that API. Explicit retained definitions and required source paths remain checked; no unavailable definition is invented. |
+| SCAN_RECEIPT_AGE | 1 | Retained collection receipt matches its original config and snapshot. Current runtime and access are qualified separately. |
+| STATIC_PRESENTATION_VISUAL | 4 | Native presentation item has no data binding and no required source path. |
+| WORKSPACE_PERMISSION_AUDIT_HYGIENE | 1 | Native IAM provenance is incomplete; it is not represented as a clean all-identity audit. Required native reads and effective-write checks are independent. |
 
-Non-blocking exceptions include two Fabric read-role schema ownership warnings without current DIA writes, five verified active temporal history INSERT anomalies, seven unsupported metadata owner kinds, incomplete IAM provenance, and one accepted empty layer read. See blocking-and-exceptions.md.
+The original full receipt and failed/new-only follow-ups remain unchanged. See qualification-2026-12-13.md for their separate counts. Source ownership corrections, successful loader verification, temporal history evidence and standing scanner roles are recorded in permission-audit.md and schema-owner-correction.md.
 
-The full qualification used 220 SCAN requests. No full estate rerun was started after the resource-protection steer.
+Activation is hash-pinned to the manifest, current engine, data-route policy, graph scope/snapshot and input references. Candidate metadata and its readiness receipt do not overwrite the old live context. See release-status.md for the eventual production and rollback state.

@@ -60,7 +60,7 @@ The ordered stage runner calls connector ports for config, routes, access, scan 
 
 ## December request allocation
 
-The owner approved moving 3,000 unused physical investigation requests to scans for December 2026 only. SCAN is 5,500, INVESTIGATION is 3,405, and the protected RESTORATION reserve is 95. The total remains 9,000. The source policy and shared authoritative policy must both agree. January returns to the existing defaults. This does not increase AI dollar limits or authorize investigations during onboarding.
+For December 2026, the owner first approved moving 3,000 unused investigation requests to scans, then approved 4,000 additional SCAN requests. The final limits are SCAN 9,500, INVESTIGATION 3,405 and protected RESTORATION 95, total 13,000. The source policy and shared authoritative policy must both agree. January returns to the existing defaults. This does not increase AI dollar limits or authorize investigations during onboarding.
 
 
 Fresh scan handover uses the scanner's recorded completion time, not the beginning of a potentially long collection. The scanner writes this timestamp only after all collection steps finish. Exact estate/config/run and graph snapshot checks remain in force. Age is reported as hygiene; no completion time is invented for an old receipt.
@@ -104,3 +104,5 @@ A basic item scan can omit native endpoint properties or source connection metad
 The access stage tests the configured transport for every discovered model with a bounded, catalog-bound column query before visual traversal. A rejection stops access qualification and records a review request; it never tries another identity or silently changes transport. Automatic SSO observed for a service principal produces an exact XMLA target proposal requiring owner approval. Missing connection metadata remains unverified.
 
 RLS and OLS require a separate reader/security review. XMLA is not offered as a service-principal security bypass. See Microsoft's [Execute Queries limitations](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/execute-queries-in-group) and [XMLA model-role limitations](https://learn.microsoft.com/en-us/power-bi/enterprise/service-premium-connect-tools).
+
+Retained scans are verified against their original collection namespace, configuration and snapshot. A candidate namespace is a separately pinned projection; its existence never makes an unrelated collection receipt valid.
