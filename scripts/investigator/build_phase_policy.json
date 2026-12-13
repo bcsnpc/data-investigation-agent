@@ -104,13 +104,13 @@
         "approval": "Owner approved 2026-11-21: 6,000 additional November investigation requests for Round27; all other limits unchanged"
       },
       "2026-12": {
-        "total_limit": 9000,
+        "total_limit": 13000,
         "limits": {
-          "SCAN": 5500,
+          "SCAN": 9500,
           "INVESTIGATION": 3405,
           "RESTORATION": 95
         },
-        "approval": "Owner approved December-only reallocation of 3000 unused investigation requests to scan; total and model caps unchanged"
+        "approval": "Owner approved December-only addition of 4000 SCAN requests after prior reallocation; investigation, restoration and model caps unchanged"
       }
     }
   },
