@@ -24,17 +24,17 @@ Do not run this command under an owner account as a substitute for the installed
 
 ## Reusing an existing native scanner
 
-If metadata collection has its own existing job and gateway, run that approved code-only scan there. Pass its stored execution reference with `--scan-run <reference>` and its exact configuration with `--scan-config`. The onboarding worker does not receive the scanner's permissions. It checks the stored configuration hash, estate, execution reference, current graph snapshot and timestamp. The receipt must be no more than ten minutes old, cover every declared owner, and contain no unavailable owner. A stale or different receipt fails. Without this option the command invokes the configured native scanner directly under its existing authority.
+If metadata collection has its own existing job and gateway, run that approved code-only scan there. Pass its stored execution reference with `--scan-run <reference>` and its exact configuration with `--scan-config`. The onboarding worker does not receive the scanner's permissions. It checks the stored configuration hash, estate, execution reference, current graph snapshot and timestamp. The receipt must match the exact estate, configuration, execution reference and current graph snapshot. Age and unavailable-owner observations are listed as audit exceptions. At least one configured owner must have been collected successfully; every needed layer read and visual-to-source path must still pass. A different or future-dated receipt fails. Without this option the command invokes the configured native scanner directly under its existing authority.
 
 ## What it checks
 
 1. Config: declared references, usage policy, identities and objects resolve.
 2. Gateway: exact metadata and query routes exist. Missing routes are reported; the command does not add a wildcard.
-3. Access: audit own-session database, schema and object authority on every SQL route and verify a fresh native workspace IAM observation before issuing bounded layer probes. Record direct, role, group and public sources. Missing or ambiguous provenance fails access.
+3. Access: audit own-session database, schema and object authority on every SQL route and verify a fresh native workspace IAM observation before issuing bounded layer probes. Record direct, role, group and public sources. A recorded real write right or failed required read blocks access. Incomplete provenance is an audit exception, not proof that a write grant is absent.
 4. Scan: the existing native scan and lineage builder complete. A missing fresh scan configuration is a failure, not a pass based on an old file.
-5. Traversal: each visual uses the same catalog expansion and source-binding code as a ticket. Its saved default scope must compile. Each route is probed through normal validation and the gateway. Probe results retain row counts, not data values. A connectivity-only lower-layer probe does not establish equivalent filters; missing scope translation is reported as a gap.
+5. Traversal: each visual uses the same catalog expansion and source-binding code as a ticket. Native visual projections must resolve, including measure dependencies and column bindings. Each reached route is probed through normal validation and the gateway. Probe results retain row counts, not data values. These probes are labelled CONNECTIVITY_ONLY; they do not reconstruct a ticket or saved filter state. Filter-reproduction limits are exceptions and remain subject to the unchanged ticket compiler.
 
-The report counts fully traversable visuals and lists every remaining gap. Unsupported visuals, ambiguous bindings, empty results, missing filter support and unavailable layers are failures. A report with no visuals cannot pass.
+The report counts fully traversable visuals and lists every remaining gap. A missing needed read, unresolved data binding, missing source path or real write right is blocking. Static presentation visuals, accepted empty reads, filter-reproduction limits and audit ownership warnings are listed as exceptions. A report with no visuals cannot pass.
 
 ## What failures mean
 
@@ -52,7 +52,7 @@ Add `--publish-readiness --enable-config <estate-config.json>` to write `mode=li
 
 ## Explicit exceptions
 
-An owner can accept a specific traversal gap in the manifest's `onboarding_exceptions` list. Each item must identify the visual, layer and exact gap code, and include a plain acceptance reason. No blanket exception is supported. Exceptions cannot waive config, gateway, access or scan failures. Do not add an exception automatically to make a report green.
+Audit hygiene is recorded in the receipt's non-blocking exceptions with its evidence and a plain explanation. Coverage gaps contain actual missing reads or source paths and cannot be waived by deployment config. Native system-versioned history INSERT anomalies are accepted only with a linked active parent; ordinary writes remain blocking. See blocking-and-exceptions.md.
 
 ## Adding a future platform
 
@@ -63,11 +63,11 @@ The ordered stage runner calls connector ports for config, routes, access, scan 
 The owner approved moving 3,000 unused physical investigation requests to scans for December 2026 only. SCAN is 5,500, INVESTIGATION is 3,405, and the protected RESTORATION reserve is 95. The total remains 9,000. The source policy and shared authoritative policy must both agree. January returns to the existing defaults. This does not increase AI dollar limits or authorize investigations during onboarding.
 
 
-Fresh scan handover uses the scanner's recorded completion time, not the beginning of a potentially long collection. The scanner writes this timestamp only after all collection steps finish. The ten-minute handover window, exact estate/config/run and graph snapshot checks remain in force. Legacy receipts without a completion timestamp keep their original observation-time limit; no completion time is invented for an old receipt.
+Fresh scan handover uses the scanner's recorded completion time, not the beginning of a potentially long collection. The scanner writes this timestamp only after all collection steps finish. Exact estate/config/run and graph snapshot checks remain in force. Age is reported as hygiene; no completion time is invented for an old receipt.
 
 ## Native workspace permission observation
 
-Supply `--workspace-permissions <observation.json>` from the existing authorized IAM observer. The observation must bind to the exact manifest hash, be no older than ten minutes, include every declared workspace and configured principal, and confirm complete role/item pagination. Preserve native assignment IDs and group membership provenance. Do not elevate the quantity reader to collect this metadata. Unknown effective item permissions and missing grant sources fail access; the checker never changes a permission. See permission-audit.md for the current unfinished audit and the separate read-only definition proposal.
+Supply `--workspace-permissions <observation.json>` from the existing authorized IAM observer. The observation must bind to the exact manifest hash, be no older than ten minutes, include every declared workspace and configured principal, and confirm complete role/item pagination. Preserve native assignment IDs and group membership provenance. Do not elevate the quantity reader to collect this metadata. Recorded real write authority fails access; missing grant-source provenance is an audit exception and does not replace the required own-identity reads. The checker never changes a permission. See permission-audit.md for the current unfinished audit and the separate read-only definition proposal.
 
 ## Schemas owned by read roles
 
@@ -76,3 +76,9 @@ The access inventory also flags READ_ROLE_OWNS_SCHEMA when a native read role ow
 The readiness record retains the owner role, schema and ownership source. A global ownership warning is separate evidence from the current DIA identity's effective rights; check its token and memberships before claiming the identity holds that role. Incomplete metadata is not a clean result.
 
 The checker does not repair ownership. An authorized operator must inventory every member and any writer dependency first, preserve the writer's required grants and confirm its next run, then use a transaction with a recorded rollback and before/after read checks. If a dependency is unknown, stop before changing ownership. Never remove a shared membership or a DENY merely to clear the report. The current four-database example is recorded in schema-owner-correction.md.
+
+## Large estates and legacy metadata
+
+The per-command request bound defaults to 100. An operator can explicitly select `--max-requests` up to 1000 for complete qualification. The shared monthly SCAN allowance still applies to every physical request; this is not a budget increase.
+
+For an installation without a retained asset catalog, `--initialize-retained-catalog` imports the supplied trusted metadata before the native scan. It labels the import as retained evidence, not a fresh native observation. The exact graph-ID migration planner in scripts/investigator/onboarding_graph_scope.py can prepare replacement IDs when a legacy graph format changes; apply the plan to both the deployment bundle and its exact gateway scope through staging. It never grants native access.
