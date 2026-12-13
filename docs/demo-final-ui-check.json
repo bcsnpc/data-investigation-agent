@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "viewport": "1366x768",
+  "reports": [
+    {
+      "ticket": "form-v2-fixture-quantity-v1",
+      "speed": "5",
+      "mode": "Replay",
+      "verdict": "Deviation",
+      "url": "http://127.0.0.1:8787/#dd447ce78469405892993a46f20290fa",
+      "evidence_expands": true,
+      "horizontal_overflow": false,
+      "javascript_errors": []
+    },
+    {
+      "ticket": "HN-011",
+      "speed": "1",
+      "mode": "Replay",
+      "verdict": "As designed",
+      "url": "http://127.0.0.1:8787/#f1d8dbde9e2848ffbb6aa49b71e956b3",
+      "evidence_expands": true,
+      "horizontal_overflow": false,
+      "javascript_errors": []
+    }
+  ],
+  "model_calls": 0,
+  "estate_reads": 0,
+  "recordings": "Four qualified live recordings; raw tapes and earlier recordings retained"
+}

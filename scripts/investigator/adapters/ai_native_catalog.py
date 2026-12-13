@@ -49,9 +49,13 @@ class NativeCatalog:
                                   if a['kind'] in ('SemanticTable','SemanticColumn','Measure')]
                 route['asset_ids']=[a['id'] for a in route['objects']]
             elif kind=='SqlDatabase':
-                expected='sql://'+self.config['sql']['server']+'/'+self.config['sql']['database']
+                from .sql_connections import for_asset
+                try: route['config'] = for_asset(self.config, parent)
+                except ValueError: continue
+                selected = route['config']
+                expected='sql://'+selected['sql']['server']+'/'+selected['sql']['database']
                 if parent!=expected:continue
-                route.update(kind='SOURCE_SQL',dialect='T-SQL',database=self.config['sql']['database'])
+                route.update(kind='SOURCE_SQL',dialect='T-SQL',database=selected['sql']['database'])
                 route['objects']=[{'id':a['id'],'metadata':deepcopy(a['metadata'])} for a in objects]
             elif kind in ('Lakehouse','Warehouse'):
                 route.update(kind='FABRIC_SQL',dialect='T-SQL')
@@ -143,7 +147,8 @@ class NativeCatalog:
                     metadata['schema_basis']='RETAINED_EXACT_NATIVE_CATALOG'
                     metadata['schema_qualification']='Retained native table schema, not a fresh observation. Native read-only enforcement and query errors remain unchanged.'
         pending=[a for a in route['objects'] if a['id'] in self.opened[identity] and
-                 (not a['metadata'].get('columns') or route['kind']=='SOURCE_SQL' and not a['metadata'].get('fresh_native_schema')and not retained_source_table(a))]
+                 (not a['metadata'].get('columns') or route['kind']=='SOURCE_SQL'
+                  and not a['metadata'].get('native_schema_attempted'))]
         if not pending and (route['kind']!='FABRIC_SQL'or 'database'in route):return projected()
         parent=route['container'];container=self.assets[parent]
         if route['kind']=='FABRIC_SQL':
@@ -187,11 +192,31 @@ class NativeCatalog:
             def execute(db,q):
                 if route['kind']=='FABRIC_SQL':return self.sql_read(route['config'],db,q)
                 return self.source_read(route['config'],dict(q,response_mode='records',require_read_only=True))
-            result=read_many(route['config'],requests,execute=execute,attestation_required=False,surface=route['kind'],include_views=True)
+            # A retained source schema can predate newly enabled native history.
+            # Refresh only opened, exact objects, once. Optional metadata
+            # transport failure must not erase an otherwise usable old schema;
+            # malformed proofs, read-only and budget refusals still propagate.
+            from run_source_diagnostic import SourceReadError, SourceReadTimeout
+            try:
+                result=read_many(route['config'],requests,execute=execute,attestation_required=False,surface=route['kind'],include_views=True)
+            except (SourceReadError, SourceReadTimeout, ConnectionError, TimeoutError) as error:
+                recoverable_number = getattr(error, 'error_number', None)
+                if (route['kind'] != 'SOURCE_SQL' or not all(retained_source_table(obj) for obj in batch)
+                        or isinstance(error, SourceReadError) and recoverable_number not in
+                        (-2, 229, 18456, 40613, 40615, 40197, 40501, 42119, 10928, 10929, 10053, 10054, 10060)):
+                    raise
+                for obj in batch:
+                    obj['metadata']['native_schema_attempted']=True
+                    obj['metadata']['schema_qualification']='Retained native schema only; fresh catalog read failed. Unknown columns remain unavailable.'
+                    self.record({'event':'NATIVE_QUERY_SCHEMA_UNAVAILABLE','asset_id':obj['id'],
+                                 'error_kind':type(error).__name__,'sql_error_number':recoverable_number,
+                                 'fallback':'RETAINED_EXACT_NATIVE_CATALOG_NOT_FRESH'})
+                continue
             for obj in batch:
                 columns,proof=result[obj['id']]
                 obj['metadata']['columns']=columns
                 obj['metadata']['fresh_native_schema']=True
+                obj['metadata']['native_schema_attempted']=True
                 self.record({'event':'NATIVE_QUERY_SCHEMA','asset_id':obj['id'],'proof':proof})
         self.ready.add(identity)
         return projected()
@@ -337,6 +362,9 @@ class NativeCatalog:
         assets={a for a,nodes in self.nodes.items() if ids.intersection(nodes)}
         assets.update(n.get('provenance',{}).get('source_id') for n in path['nodes'] if n.get('provenance',{}).get('source_id') in self.assets)
         containers={self.assets[a]['parent_id'] for a in assets}
+        # Only the exact native containers reached by this path may contribute
+        # sibling scope definitions. A workspace owner is never a model binding.
+        containers.update(a for a in assets if self.assets[a]['kind'] in ('SemanticModel','Report','DataPipeline','Notebook'))
         definitions=[{'id':a['id'],'kind':a['kind'],'name':a['name'],'metadata':deepcopy(a['metadata']),
                       'content_hash':a['content_hash'],'provenance':a.get('provenance'),
                       **({'content_hash_basis':a['content_hash_basis']} if a.get('content_hash_basis') else {})}
@@ -352,18 +380,12 @@ class NativeCatalog:
         opened=set().union(*self.opened.values()) if self.opened else set()
         semantic_tables={self.assets[i]['name'] for i in opened if self.assets.get(i,{}).get('kind')=='SemanticTable'}
         definitions=[a for a in definitions if a['kind']!='SemanticTable' or a['id'] in opened]
-        for definition in definitions:
-            if definition['kind']!='DefinitionPart' or definition['name']!='model.bim' or not semantic_tables:continue
-            raw=definition['metadata'].get('content')
-            try:document=json.loads(raw)
-            except (ValueError,TypeError):continue
-            model=document.get('model')
-            if not isinstance(model,dict):continue
-            model['tables']=[t for t in model.get('tables',[]) if t['name'] in semantic_tables]
-            definition['metadata']['content']=json.dumps(document,ensure_ascii=False)
-            definition['projection']={'kind':'PATH_TABLES_WITH_RELATED_SCHEMA','tables':sorted(semantic_tables),
-                                      'original_content_hash':definition['content_hash'],
-                                      'original_retained_unchanged':True}
+        table_names_by_model=defaultdict(set)
+        for identity in opened:
+            table=self.assets.get(identity,{})
+            if table.get('kind')=='SemanticTable':table_names_by_model[table['parent_id']].add(table['name'])
+        definitions=[a for a in definitions if a['kind']!='SemanticRelationship' or
+                     {a['metadata'].get('fromTable'),a['metadata'].get('toTable')} <= table_names_by_model[self.assets[a['id']]['parent_id']]]
         text='\n'.join(str(a['metadata'].get('content','')) for a in definitions if a['kind']=='DefinitionPart')
         references=[{'id':a['id'],'kind':a['kind'],'name':a['name'],'metadata':deepcopy(a['metadata'])}
                     for a in self.assets.values() if a['kind'] in ('SQLEndpoint','Lakehouse','Warehouse','SourceConnection')

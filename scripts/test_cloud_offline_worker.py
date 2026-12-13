@@ -13,6 +13,10 @@ class CloudOfflineWorkerTests(unittest.TestCase):
         self.assertIn('mkdir /results /work /inputs',dockerfile)
         self.assertIn('chown dia:dia /results /work /inputs',dockerfile)
         self.assertIn('USER 10001:10001',dockerfile)
+        self.assertIn('COPY infra/xmla-reader/ /app/infra/xmla-reader/',dockerfile)
+        self.assertIn('COPY apps/servicenow-connector/ /app/apps/servicenow-connector/',dockerfile)
+        self.assertTrue(admitted('apps/servicenow-connector/channel.py'))
+        self.assertFalse(admitted('apps/servicenow-connector/credentials.json'))
 
     def test_public_build_context_excludes_private_and_untyped_material(self):
         for name in ['.local/tape.json', 'acceptance/answer.json', 'scripts/reader-secret.txt',
@@ -25,6 +29,8 @@ class CloudOfflineWorkerTests(unittest.TestCase):
             self.assertTrue(admitted(name), name)
         self.assertTrue(admitted('infra/scripts/WorkerResponseBounds.json'))
         self.assertTrue(admitted('scripts/investigator/build_phase_policy.json'))
+        self.assertTrue(admitted('scripts/investigator/regression_features.json'))
+        self.assertTrue(admitted('scripts/investigator/regression_baseline_prompts.json'))
         self.assertFalse(admitted('scripts/investigator/private-budget-ledger.json'))
         self.assertTrue(admitted('acceptance/model_steps/intake-resolution-policy.json'))
         self.assertTrue(admitted('scripts/investigator/windows_ocr.ps1'))
@@ -32,6 +38,9 @@ class CloudOfflineWorkerTests(unittest.TestCase):
         self.assertTrue(admitted('apps/investigator-workspace/essentials.js'))
         self.assertFalse(admitted('apps/investigator-workspace/credentials.json'))
         self.assertFalse(admitted('apps/investigator-workspace/.local/private.js'))
+        self.assertTrue(admitted('infra/xmla-reader/Program.cs'))
+        self.assertTrue(admitted('infra/xmla-reader/Dia.XmlaReader.csproj'))
+        self.assertFalse(admitted('infra/xmla-reader/private.json'))
 
     def test_eight_shards_cover_each_entry_once(self):
         entries = list(range(63))
@@ -56,10 +65,13 @@ class CloudOfflineWorkerTests(unittest.TestCase):
         self.assertTrue(required<=set(TEST_MODULES))
         with self.assertRaises(ValueError): partition(entries, 8, 8)
 
-    def test_round26_fixed_image_gate_includes_every_current_round_module(self):
-        required={p.name for p in (Path(__file__).parent).glob('test_round26*.py')}
+    def test_fixed_image_gate_includes_every_current_round_module(self):
+        required={p.name for pattern in ('test_round26*.py','test_round27*.py')
+                  for p in (Path(__file__).parent).glob(pattern)}
         self.assertTrue(required)
         self.assertTrue(required<=set(TEST_MODULES))
+        self.assertTrue({'test_nvidia_free_provider.py','test_openrouter_provider.py',
+                         'test_regression_features.py','test_round27_dax_ordering.py'}<=set(TEST_MODULES))
 
     def test_full_image_publication_requires_complete_source_regression(self):
         workflow=(Path(__file__).parents[1]/'.github/workflows/cloud-worker.yml').read_text()

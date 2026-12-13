@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-01T07:15:47.776765+00:00",
+  "command": ".\\dia-demo.ps1 -Ticket form-v2-screenshot-record-01-v1",
+  "script_sha256": "211e3221d50e1e549f1af3f900f4a77d3f2855a52c716df3adbe47fcc1a8fa5f",
+  "mode": "live",
+  "shell_exit_code": 0,
+  "case_id": "5572de59f3044c06aa2e782a7091b66e",
+  "execution": "job-dia-worker-u2js9zi",
+  "run_id": "ef042331-b4b1-43b1-8aa9-bcbd880810ed",
+  "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+  "azure_status": "Succeeded",
+  "status": "COMPLETED",
+  "verdict": "As designed",
+  "engine_wall_seconds": 255.54853130799984,
+  "api_wall_seconds": 299.24,
+  "model_calls": 4,
+  "query_count": 3,
+  "cost_microdollars": 688481,
+  "capture_seal": "4f479cc6b452db4fa6838acea01ccc167fe713a947bc0c576a4f428089a94509",
+  "same_ui_api": [
+    "POST /v1/investigations",
+    "GET status_url",
+    "GET result_url"
+  ],
+  "runner": "AzureCLIUser -> RunHarness -> dia run -> job-dia-worker",
+  "comparison": "matches earlier graded result",
+  "basis": "Source, lakehouse and model return the same 15 scoped records; movement 2 uniquely holds 17 units. No calculation or aggregation in selected visual. Snapshot and freshness limits stated.",
+  "pending_demo_claims": 0
+}

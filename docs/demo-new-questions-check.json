@@ -1,0 +1,364 @@
+{
+  "at": "2026-12-01T19:02:10.445408+00:00",
+  "focused_tests": {
+    "passed": 21,
+    "failed": 0
+  },
+  "new_presets": {
+    "status": "PASS",
+    "reports": [
+      {
+        "ticket": "demo-new-healthnet-people",
+        "mode": "Replay",
+        "verdict": "As designed",
+        "raw_result_unchanged": true,
+        "visible_text_clean": true,
+        "dropdown_group": "New questions",
+        "javascript_errors": [],
+        "screenshot": "D:\\data_investigation_agent\\.local\\demo-kit\\new-questions\\replay-check\\demo-new-healthnet-people.png"
+      },
+      {
+        "ticket": "demo-new-practice-missing",
+        "mode": "Replay",
+        "verdict": "As designed",
+        "raw_result_unchanged": true,
+        "visible_text_clean": true,
+        "dropdown_group": "New questions",
+        "javascript_errors": [],
+        "screenshot": "D:\\data_investigation_agent\\.local\\demo-kit\\new-questions\\replay-check\\demo-new-practice-missing.png"
+      },
+      {
+        "ticket": "demo-new-practice-late",
+        "mode": "Replay",
+        "verdict": "As designed",
+        "raw_result_unchanged": true,
+        "visible_text_clean": true,
+        "dropdown_group": "New questions",
+        "javascript_errors": [],
+        "screenshot": "D:\\data_investigation_agent\\.local\\demo-kit\\new-questions\\replay-check\\demo-new-practice-late.png"
+      }
+    ],
+    "model_calls": 0,
+    "live_admissions": 0
+  },
+  "original_presets": {
+    "status": "PASS",
+    "model_calls": 0,
+    "live_admissions": 0,
+    "reports": [
+      {
+        "ticket": "form-v2-fixture-quantity-v1",
+        "states": {
+          "Source app": {
+            "state": "checked",
+            "value": "7,661"
+          },
+          "Bronze": {
+            "state": "checked",
+            "value": "7,661"
+          },
+          "Silver": {
+            "state": "checked",
+            "value": "7,661"
+          },
+          "Gold": {
+            "state": "changed",
+            "value": "8,765"
+          },
+          "Model": {
+            "state": "checked",
+            "value": "8,765"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "live_states": {
+          "Source app": {
+            "state": "checked",
+            "value": "7,661"
+          },
+          "Bronze": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Model": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "verdict": "Deviation",
+        "visible_text_clean": true,
+        "raw_result_unchanged": true,
+        "queries_expand": true,
+        "javascript_errors": [],
+        "post_mode": "replay",
+        "screenshots": [
+          "form-v2-fixture-quantity-v1-live.png",
+          "form-v2-fixture-quantity-v1-result.png"
+        ]
+      },
+      {
+        "ticket": "form-v2-record-absent-everywhere-v1",
+        "states": {
+          "Source app": {
+            "state": "checked",
+            "value": "0"
+          },
+          "Bronze": {
+            "state": "checked",
+            "value": "0"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Model": {
+            "state": "checked",
+            "value": "0"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "live_states": {
+          "Source app": {
+            "state": "checked",
+            "value": "0"
+          },
+          "Bronze": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Model": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "verdict": "As designed",
+        "visible_text_clean": true,
+        "raw_result_unchanged": true,
+        "queries_expand": true,
+        "javascript_errors": [],
+        "post_mode": "replay",
+        "screenshots": [
+          "form-v2-record-absent-everywhere-v1-live.png",
+          "form-v2-record-absent-everywhere-v1-result.png"
+        ]
+      },
+      {
+        "ticket": "form-v2-screenshot-record-01-v1",
+        "states": {
+          "Source app": {
+            "state": "checked",
+            "value": "17"
+          },
+          "Bronze": {
+            "state": "checked",
+            "value": "17"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Model": {
+            "state": "checked",
+            "value": "17"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "live_states": {
+          "Source app": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Bronze": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Model": {
+            "state": "checked",
+            "value": "17"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "verdict": "As designed",
+        "visible_text_clean": true,
+        "raw_result_unchanged": true,
+        "queries_expand": true,
+        "javascript_errors": [],
+        "post_mode": "replay",
+        "screenshots": [
+          "form-v2-screenshot-record-01-v1-live.png",
+          "form-v2-screenshot-record-01-v1-result.png"
+        ]
+      },
+      {
+        "ticket": "HN-011",
+        "states": {
+          "Source app": {
+            "state": "checked",
+            "value": "1,939.26"
+          },
+          "Bronze": {
+            "state": "checked",
+            "value": "1,939.26"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "checked",
+            "value": "1,939.26"
+          },
+          "Model": {
+            "state": "checked",
+            "value": "1,939.26"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "live_states": {
+          "Source app": {
+            "state": "checked",
+            "value": "\u2014"
+          },
+          "Bronze": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Silver": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Gold": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Model": {
+            "state": "unchecked",
+            "value": "\u2014"
+          },
+          "Report": {
+            "state": "unchecked",
+            "value": "\u2014"
+          }
+        },
+        "verdict": "As designed",
+        "visible_text_clean": true,
+        "raw_result_unchanged": true,
+        "queries_expand": true,
+        "javascript_errors": [],
+        "post_mode": "replay",
+        "screenshots": [
+          "HN-011-live.png",
+          "HN-011-result.png"
+        ]
+      }
+    ]
+  },
+  "model_calls": 0,
+  "live_admissions": 0,
+  "screenshots": [
+    {
+      "path": ".local\\demo-kit\\new-questions\\replay-check\\demo-new-healthnet-people.png",
+      "sha256": "3dbbe546a5934b90e76be154b0ed39744a298e629ff67ef566b27f6333d86345"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\replay-check\\demo-new-practice-late.png",
+      "sha256": "5cf84550f06e664de93c2cbbf81a606564f9177c0e4064f66511e3d4fae669e3"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\replay-check\\demo-new-practice-missing.png",
+      "sha256": "397524fbb7d099854a5466fb4c6af098a5ae55d89e50c331acc620b355d3fd64"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\form-v2-fixture-quantity-v1-live.png",
+      "sha256": "df339e40d0218faafdcf15d03264f7ad571b1293c78efa091eecf48937ad219d"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\form-v2-fixture-quantity-v1-result.png",
+      "sha256": "e366de6dbee432707754b0d4c44c3f6e77190c19f77077b508a8cf782b099dae"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\form-v2-record-absent-everywhere-v1-live.png",
+      "sha256": "60b55328fb91aba13e6c3ef343e4b3ef2763170b692064fdebd3ae7e00026d73"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\form-v2-record-absent-everywhere-v1-result.png",
+      "sha256": "954d35e2e0b4a922bbf48b52c1bbe3163041c99faeaab7c4c74d915dd2d32a46"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\form-v2-screenshot-record-01-v1-live.png",
+      "sha256": "c6fb0a4145c132b0fd401799fe8a1feb210e6829bd3e57efdd8e6f50b01fc7d7"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\form-v2-screenshot-record-01-v1-result.png",
+      "sha256": "5c29cdd5dc5c92da992c61a628a04d0ff420a93fc9938cdf254d9ee2c0716116"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\HN-011-live.png",
+      "sha256": "fa6ede3a2f3d5399094a5363ec50710953333552e423330baac921bf8f3ffdcd"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\HN-011-result.png",
+      "sha256": "33c7b55d9ab6c2447652cfb283b877efe66ef702aa40daa4c9b2f4f9029d3351"
+    },
+    {
+      "path": ".local\\demo-kit\\new-questions\\baseline-display-check\\mobile-result.png",
+      "sha256": "9b902a522cfa99eab3851b4b60d5b05fc313f34d52a7e2185aacaeaf2b8f0afc"
+    }
+  ],
+  "worker_image_changed": false
+}

@@ -1,0 +1,17 @@
+{
+  "status": "SUCCESS",
+  "workflow": 46767669297,
+  "source": "ae0e625bc552e7b95d71c0eba3368acf95399674",
+  "image": "ghcr.io/bcsnpc/data-investigation-agent/offline-worker@sha256:a526d490eec166977dce73c714e55d2ffbd49e92d7d546620a53ef44d7a818e2",
+  "tag": "dia-demo-2026-12b",
+  "full": {
+    "tests": 6355,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 54,
+    "passed": 6301
+  },
+  "shards": 8,
+  "fallback_digest": "sha256:6886edf9de728fdfff8d3019875c4fffe44aa5f4a637f057403466866bdf0e55",
+  "fallback_unchanged": true
+}
