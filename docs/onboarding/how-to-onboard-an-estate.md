@@ -1,0 +1,53 @@
+# How to onboard an estate
+
+Onboarding proves that DIA can follow the estate's reports and read the relevant layers. It does not solve a ticket. It makes no model calls.
+
+## What the owner supplies
+
+Supply an estate manifest, its installed runtime metadata spec, a retained discovery inventory and the approved native scan configuration. The manifest names the existing read-only identities, endpoints, model and report bindings, layer roles, usage policy and budgets. Credential references point to the key vault. Do not put secret values in these files.
+
+The existing identities must already have the required read access. This command never creates an identity or grants permission. It does not alter source data, notebooks, reports or models.
+
+## One command
+
+Run inside the existing installed worker identity and gateway environment:
+
+```powershell
+python scripts/onboard_estate.py --manifest <manifest.json> --spec <runtime-metadata.json> --assets <retained-assets.json> --scan-config <approved-scan.json> --output <readiness.json>
+```
+
+The spec locates runtime metadata only. The command never reads its ticket reference and never constructs an AI client. A successful run exits with code 0. A failed qualification exits with code 2 and keeps the report.
+
+Add `--publish-readiness` only when publishing the qualified result to existing shared application state. No estate data is written. The worker requires a result matching its manifest and installed code before intake. Changing either invalidates the result.
+
+Do not run this command under an owner account as a substitute for the installed reader. A successful owner connection does not establish worker access.
+
+## What it checks
+
+1. Config: declared references, usage policy, identities and objects resolve.
+2. Gateway: exact metadata and query routes exist. Missing routes are reported; the command does not add a wildcard.
+3. Access: the installed read-only reader can issue a bounded query at each declared layer.
+4. Scan: the existing native scan and lineage builder complete. A missing fresh scan configuration is a failure, not a pass based on an old file.
+5. Traversal: each visual uses the same catalog expansion and source-binding code as a ticket. Its saved default scope must compile. Each route is probed through normal validation and the gateway. Probe results retain row counts, not data values. A connectivity-only lower-layer probe does not establish equivalent filters; missing scope translation is reported as a gap.
+
+The report counts fully traversable visuals and lists every remaining gap. Unsupported visuals, ambiguous bindings, empty results, missing filter support and unavailable layers are failures. A report with no visuals cannot pass.
+
+## What failures mean
+
+A config failure means that a name or binding does not resolve. Correct the deployment configuration; do not add a fallback to another estate or usage policy.
+
+A gateway failure means a required exact route is absent. Compare the route with the worker's real API request, including bounded query parameters. Add only a separately authorized read route, then rerun onboarding.
+
+An access failure means the existing reader could not complete its bounded read. Check its existing grant and endpoint. Do not test with an owner identity or silently widen access.
+
+A scan failure means the discovery configuration or scan result is incomplete. Fix collection and keep its evidence. Existing scan warnings are not proof of full coverage.
+
+A traversal failure names the visual and missing layer. Check literal DAX references, default filters, partition source identities and retained producer bindings. A disconnected measure table is supported; its storage location does not define its data inputs.
+
+## Explicit exceptions
+
+An owner can accept a specific traversal gap in the manifest's `onboarding_exceptions` list. Each item must identify the visual, layer and exact gap code, and include a plain acceptance reason. No blanket exception is supported. Exceptions cannot waive config, gateway, access or scan failures. Do not add an exception automatically to make a report green.
+
+## Adding a future platform
+
+The ordered stage runner calls connector ports for config, routes, access, scan and traversal. Register a new adapter in the CLI only after its own validator, identity and probe contracts exist. Microsoft ports do not supply defaults for another platform. No additional connector is included here.

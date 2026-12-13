@@ -1,0 +1,31 @@
+import json,shutil,subprocess,unittest
+from pathlib import Path
+
+
+@unittest.skipUnless(shutil.which('node'),'Node is required for the real display helper')
+class ScopeDisplayTests(unittest.TestCase):
+    def label(self,q,scope=None):
+        path=Path(__file__).resolve().parents[1]/'apps/demo-kit/scope-label.js'
+        js='const label=require('+json.dumps(str(path))+');process.stdout.write(label('+json.dumps(q)+','+json.dumps(scope)+'));'
+        return subprocess.check_output(['node','-e',js],text=True)
+    def test_unfiltered_recreation_never_becomes_selected_scope(self):
+        self.assertEqual(self.label({'purpose':'recreate','text':'EVALUATE ROW("value",[Quantity])'}),'Unfiltered model total')
+    def test_query_with_filter_is_not_proof_it_has_the_right_filters(self):
+        self.assertIn('not confirmed',self.label({'text':'EVALUATE CALCULATETABLE(ROW("value",[Quantity]), Other[key]=1)'}))
+    def test_exact_target_measure_filters_and_ask_back_required(self):
+        scope={'target':'visual','measure':'quantity','filters':[{'column':'region','values':['West']}],'ask_back_choice':'chosen-visual'}
+        proof={'verified':True,**scope}
+        self.assertEqual(self.label({'scope_evidence':proof},scope),'Selected report scope')
+        for field,value in [('target','other'),('measure','other'),('filters',[]),('ask_back_choice','other')]:
+            self.assertIn('not confirmed',self.label({'scope_evidence':{**proof,field:value}},scope))
+
+class ScopePatchTests(unittest.TestCase):
+    def test_only_known_deployed_label_is_patched(self):
+        from patch_scope_display import patch
+        original="el('p','','Selected report scope: '+(b===null?'BLANK':fmt(b))+'.')"
+        changed=patch(original,'/* helper */')
+        self.assertIn('diaScopeLabel(comparison.model.query)',changed)
+        with self.assertRaises(ValueError):patch('unknown portal version','helper')
+        with self.assertRaises(ValueError):patch(original+original,'helper')
+
+if __name__=='__main__':unittest.main()

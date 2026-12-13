@@ -1,0 +1,49 @@
+import unittest
+from copy import deepcopy
+from investigator.estate_onboarding import qualify,require_ready,STAGES
+
+
+class Ports:
+    def __init__(self,fail=None):self.calls=[];self.fail=fail
+    def __getattr__(self,name):
+        if name not in STAGES:raise AttributeError(name)
+        def call():
+            self.calls.append(name)
+            if name==self.fail:return {'status':'FAIL','reason':'MISSING_NATIVE_ROUTE'}
+            row={'status':'PASS'}
+            if name=='traversal':row['coverage']={'visuals':2,'fully_traversable':2,'gaps':[]}
+            return row
+        return call
+
+
+class ReadinessTests(unittest.TestCase):
+    def test_order_and_full_coverage(self):
+        ports=Ports();receipt=qualify({'environment':'shared'},ports,engine='code')
+        self.assertEqual(ports.calls,list(STAGES));self.assertEqual(receipt['status'],'READY')
+        require_ready({'environment':'shared'},receipt,engine='code')
+    def test_stop_first_failure_and_do_not_skip_a_stage(self):
+        for stage in STAGES:
+            ports=Ports(stage);r=qualify({},ports,engine='code')
+            self.assertEqual(ports.calls,list(STAGES[:STAGES.index(stage)+1]));self.assertEqual(r['status'],'NOT_READY')
+            with self.assertRaises(ValueError):require_ready({},r,engine='code')
+    def test_changed_config_or_engine_invalidates_readiness(self):
+        r=qualify({'environment':'shared'},Ports(),engine='one')
+        for m,e in [({},'one'),({'environment':'shared'},'two')]:
+            with self.assertRaisesRegex(ValueError,'LATEST_MATCHING'):require_ready(m,r,engine=e)
+    def test_exception_must_accept_exact_gap_with_plain_reason(self):
+        r=qualify({},Ports(),engine='code');gap={'visual':'Visual','layer':'SOURCE','reason':'SCOPE_NOT_COMPILED'}
+        r['status']='NOT_READY';r['stages'][-1]['status']='FAIL';r['coverage']={'visuals':2,'fully_traversable':1,'gaps':[gap]}
+        with self.assertRaises(ValueError):require_ready({},r,engine='code')
+        require_ready({},r,engine='code',exceptions=[{**gap,'acceptance_reason':'Source scope is outside this demonstration.'}])
+        with self.assertRaises(ValueError):require_ready({},r,engine='code',exceptions=[{**gap,'acceptance_reason':' '}])
+    def test_native_error_does_not_leak_private_diagnostics(self):
+        class Broken(Ports):
+            def config(self):raise RuntimeError('password=example credential and data row')
+        r=qualify({},Broken(),engine='code')
+        self.assertNotIn('password',str(r));self.assertEqual(len(r['stages']),1)
+    def test_zero_visuals_cannot_pass(self):
+        class Empty(Ports):
+            def traversal(self):return {'status':'PASS','coverage':{'visuals':0,'fully_traversable':0,'gaps':[]}}
+        self.assertEqual(qualify({},Empty(),engine='code')['status'],'NOT_READY')
+
+if __name__=='__main__':unittest.main()

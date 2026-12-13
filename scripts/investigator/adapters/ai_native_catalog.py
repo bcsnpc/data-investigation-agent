@@ -77,6 +77,10 @@ class NativeCatalog:
         table/model ancestors using retained native parent identities.
         """
         reached={n.get('properties',{}).get('asset_id') for n in path['nodes']}
+        from ..catalog_dependencies import dependencies,filter_members,relationship_paths
+        reached.update(filter_members(list(self.assets.values()),reached))
+        reached=dependencies(list(self.assets.values()),reached)
+        reached=relationship_paths(list(self.assets.values()),reached)
         # A producing expression is owned by the retained definition part,
         # even when the derived step has no separate inventory asset. Keep
         # that literal owner available for native job history; it is not a
@@ -85,7 +89,7 @@ class NativeCatalog:
             if node.get('kind')in ('QUERY_STEP','PROCEDURE','FILTER')and node.get('properties',{}).get('expression'):
                 source=node.get('provenance',{}).get('source_id')
                 if self.assets.get(source,{}).get('kind')=='DefinitionPart':reached.add(source)
-        pending=list(reached);ancestors=set()
+        pending=list(reached);ancestors=set(reached)
         while pending:
             identity=pending.pop();asset=self.assets.get(identity,{})
             parent=asset.get('parent_id')
@@ -111,6 +115,11 @@ class NativeCatalog:
                 columns={a['id']for a in route['objects']if a['kind']=='SemanticColumn'and nodes.intersection(self.object_nodes(a['id']))}
                 inputs={a['id']for a in route['objects']if a['kind']=='SemanticTable'and nodes.intersection(self.nodes[a['id']])}
                 inputs.update(a['parent_id']for a in route['objects']if a['id']in columns)
+                from ..catalog_dependencies import dependencies,relationship_paths
+                resolved=dependencies(list(self.assets.values()),inputs|columns|measures)
+                measures.update(a['id'] for a in route['objects'] if a['kind']=='Measure' and a['id'] in resolved)
+                inputs.update(a['id'] for a in route['objects'] if a['kind']=='SemanticTable' and a['id'] in resolved)
+                inputs=relationship_paths(list(self.assets.values()),inputs)
                 input_names={a['name']for a in route['objects']if a['id']in inputs}
                 dimensions={a['metadata'].get('toTable')for a in self.assets.values()
                     if a['kind']=='SemanticRelationship'and a.get('parent_id')==route['container']and a['metadata'].get('fromTable')in input_names}

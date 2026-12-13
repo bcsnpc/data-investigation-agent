@@ -116,7 +116,9 @@ SCHEMA=obj({
              'fallback_scope':{'enum':['ANY_GAP','INTAKE_ONLY']}}, optional=('input_characters_per_request','fallback_scope','agent_deployment'))]},
     'fixture_states':array(obj({'id':STRING,'description':STRING,
         'arithmetic':{'type':'string','minLength':1,'maxLength':2000},
-        'evidence':array(STRING)}))}, optional=('scope_boundaries','fixture_states','lineage_proposer','assistant_proposer','retention','recording','intake','ownership','execution','investigation'))
+    'evidence':array(STRING)})),
+    'onboarding_exceptions':array(obj({'visual':STRING,'layer':STRING,'reason':STRING,'acceptance_reason':STRING}))
+    }, optional=('onboarding_exceptions','scope_boundaries','fixture_states','lineage_proposer','assistant_proposer','retention','recording','intake','ownership','execution','investigation'))
 
 
 def validate(value):
