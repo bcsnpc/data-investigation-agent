@@ -89,6 +89,21 @@ def markdown(label,receipt):
     if 'traversal' not in stages:lines+=['','Visual coverage: not measured. Traversal did not run.','']
     else:lines+=['',f"Fully traversable visuals: {c['fully_traversable']} / {c['visuals']}.",'']
     for g in c['gaps']:lines.append('- '+g['visual']+' / '+g['layer']+': '+g['reason'])
+    audits=stages.get('access',{}).get('permission_inventory',{}).get('audits',[])
+    if audits:
+        def cell(value):return str(value).replace('|','\\|').replace('\n',' ').replace('\r',' ')
+        lines+=['','## SQL permission sources','','These are own-session native permission observations. Unknown provenance is not a read-only pass.','',
+                '| Database | Object or scope | Permission | Source |','| --- | --- | --- | --- |']
+        for audit in audits:
+            result=audit['permission_audit'];findings=result.get('findings',[])
+            if not findings:
+                lines.append('| '+cell(audit.get('database','not recorded'))+' | — | '+cell(result['status'])+' | '+cell(result.get('reason','Native own-session permission audit'))+' |')
+            for finding in findings:
+                origins=finding.get('sources',[])
+                source='; '.join(str(s.get('kind','not recorded'))+': '+str(s.get('principal_name','not recorded'))+
+                    ' / '+str(s.get('permission_name','fixed database role'))+' / '+str(s.get('scope_name','database role membership')) for s in origins)
+                lines.append('| '+' | '.join(cell(x) for x in (audit.get('database','not recorded'),finding.get('scope_name','not recorded'),
+                    finding.get('permission_name','not recorded'),source or 'UNVERIFIED — no matching native grant source'))+' |')
     lines+=['','Receipt pins: `'+digest(receipt['pins'])+'`.','']
     return '\n'.join(lines)
 

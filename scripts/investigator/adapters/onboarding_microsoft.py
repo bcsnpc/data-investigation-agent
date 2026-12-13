@@ -213,7 +213,7 @@ class MicrosoftOnboarding:
                 if getattr(error,'stage',None) in ('setup','token','connect','query','unknown'):failure['stage']=error.stage
                 return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
                         'failure':failure,'checks':checks}
-        return {'status':'PASS','checks':checks}
+        return {'status':'PASS','checks':checks,**({'permission_inventory':inventory} if inventory['audits'] else {})}
     def scan(self):
         if not self.scan_config:return {'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'}
         from scan_estate_graph import execute,validate as validate_scan

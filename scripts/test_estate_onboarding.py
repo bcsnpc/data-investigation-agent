@@ -84,4 +84,15 @@ class ReadinessTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'LATEST_RUNTIME_ONBOARDING_REQUIRED'):
                 require_installed_ready(state,manifest,spec=spec)
 
+    def test_readiness_report_keeps_exact_grant_source_and_unknown_provenance(self):
+        from investigator.estate_onboarding import markdown
+        receipt=qualify({},Ports(),engine='code')
+        stage=next(s for s in receipt['stages'] if s['stage']=='access')
+        stage['permission_inventory']={'audits':[{'database':'example','permission_audit':{'status':'WRITE_RIGHTS_FOUND','findings':[
+            {'scope_name':'[dbo].[Entries]','permission_name':'UPDATE','sources':[{'kind':'role','principal_name':'shared-writer','permission_name':'UPDATE','scope_name':'dbo'}]},
+            {'scope_name':'[dbo].[Other]','permission_name':'INSERT','sources':[]}]}}]}
+        page=markdown('Estate',receipt)
+        self.assertIn('role: shared-writer / UPDATE / dbo',page)
+        self.assertIn('UNVERIFIED — no matching native grant source',page)
+
 if __name__=='__main__':unittest.main()

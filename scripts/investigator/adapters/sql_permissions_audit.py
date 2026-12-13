@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 def is_write(permission):
-    return (permission in ('INSERT','UPDATE','DELETE','EXECUTE','CONTROL','ALTER','TAKE OWNERSHIP','IMPERSONATE')
-            or permission.startswith(('CREATE ','ALTER ','IMPERSONATE ','ADMINISTER ')))
+    return (permission in ('INSERT','UPDATE','DELETE','EXECUTE','CONTROL','ALTER','TAKE OWNERSHIP','IMPERSONATE','SEND','RECEIVE')
+            or permission.startswith(('CREATE ','ALTER ','IMPERSONATE ','ADMINISTER ','EXECUTE ')))
 
 
 def explain(effective,sources):
@@ -21,7 +21,8 @@ def explain(effective,sources):
             kind=row['record_kind'];name=row['principal_name']
             fixed=(kind=='TOKEN' and (name=='db_owner' or name=='db_datawriter' and right['permission_name'] in ('INSERT','UPDATE','DELETE')
                    or name in ('db_ddladmin','db_securityadmin','db_accessadmin') and right['permission_name'].startswith(('ALTER','CREATE','CONTROL','TAKE'))))
-            scope=(row['scope_class']=='DATABASE' or row['scope_class']=='SCHEMA' and right['scope_name'].startswith('['+str(row['scope_name'])+'].' )
+            schema='['+str(row['scope_name']).replace(']',']]')+']'
+            scope=(row['scope_class']=='DATABASE' or row['scope_class']=='SCHEMA' and (right['scope_name']==schema or right['scope_name'].startswith(schema+'.'))
                    or row['scope_name']==right['scope_name'])
             grant=(kind in ('GRANT','OBJECT_OWNER','SCHEMA_OWNER','DATABASE_OWNER') and row['permission_state'] in ('GRANT','GRANT_WITH_GRANT_OPTION','IMPLICIT_OWNERSHIP')
                    and row['permission_name'] in (right['permission_name'],'CONTROL') and scope)
@@ -32,8 +33,10 @@ def explain(effective,sources):
         findings.append({**right,'sources':origins,'source_status':'RECORDED' if origins else 'UNVERIFIED'})
     for row in records:
         if row['record_kind']=='GRANT' and row['permission_state']=='GRANT_WITH_GRANT_OPTION' and not is_write(row['permission_name']):
+            kind=('public' if row['principal_name']=='public' else 'group' if row['principal_type']=='EXTERNAL_GROUP'
+                  else 'role' if row['principal_type']=='DATABASE_ROLE' else 'direct')
             findings.append({'scope_class':row['scope_class'],'scope_name':row['scope_name'],
-                'permission_name':'GRANT OPTION '+row['permission_name'],'sources':[{'kind':'direct',**row}],'source_status':'RECORDED'})
+                'permission_name':'GRANT OPTION '+row['permission_name'],'sources':[{'kind':kind,**row}],'source_status':'RECORDED'})
     complete=effective['status']=='AVAILABLE' and sources['status']=='AVAILABLE'
     return {'status':'WRITE_RIGHTS_FOUND' if findings else 'NO_WRITE_RIGHTS_FOUND' if complete else 'UNVERIFIED','findings':findings,'complete':complete,
             'effective':effective,'sources':sources}

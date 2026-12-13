@@ -8,6 +8,17 @@ def record(**values):
 
 
 class AuditTests(unittest.TestCase):
+    def test_schema_control_and_group_grant_option_preserve_native_source(self):
+        effective={'status':'AVAILABLE','rights':[{'scope_class':'SCHEMA','scope_name':'[a]]b]','permission_name':'ALTER'}]}
+        owner=record(record_kind='SCHEMA_OWNER',principal_name='owner-role',principal_type='DATABASE_ROLE',
+                     permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='a]b')
+        result=explain(effective,{'status':'AVAILABLE','records':[owner]})
+        self.assertEqual(result['findings'][0]['sources'][0]['principal_name'],'owner-role')
+        grant=record(record_kind='GRANT',principal_name='shared',principal_type='EXTERNAL_GROUP',
+                     permission_name='SELECT',permission_state='GRANT_WITH_GRANT_OPTION',scope_class='SCHEMA',scope_name='dbo')
+        result=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[grant]})
+        self.assertEqual(result['findings'][0]['sources'][0]['kind'],'group')
+
     def test_direct_group_role_and_public_sources_are_not_confused(self):
         effective={'status':'AVAILABLE','rights':[{'scope_class':'OBJECT','scope_name':'[dbo].[Entries]','permission_name':'INSERT'}]}
         for principal_type,name,kind in [('EXTERNAL_USER','application','direct'),('EXTERNAL_GROUP','shared-readers','group'),('DATABASE_ROLE','writer-role','role'),('DATABASE_ROLE','public','public')]:
