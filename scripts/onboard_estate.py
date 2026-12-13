@@ -16,6 +16,7 @@ def main(argv=None):
     parser.add_argument('--workspace-permissions',help='Fresh native IAM observation from the existing authorized operator; no investigator elevation.')
     parser.add_argument('--max-requests',type=int,default=100,help='Code-only onboarding request bound, 1 to 1000; shared SCAN limits also apply.')
     parser.add_argument('--output',required=True)
+    parser.add_argument('--initialize-retained-catalog',action='store_true',help='Register/reproject the supplied trusted installation metadata before a first native scan; not fresh collection evidence.')
     parser.add_argument('--publish-readiness',action='store_true')
     parser.add_argument('--enable-config',help='Write mode=live only after qualification succeeds.')
     args=parser.parse_args(argv)
@@ -43,7 +44,10 @@ def main(argv=None):
     adapter=ports[next(iter(implementations))](manifest,{**spec,'max_requests':args.max_requests},assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector,scan_run=args.scan_run,workspace_permissions=workspace_permissions)
     from investigator.build_phase import operating_mode
     with operating_mode(category='SCAN'):
-        try:result=qualify(manifest,adapter,engine=engine_hash())
+        try:
+            initialization=adapter.initialize_catalog() if args.initialize_retained_catalog else None
+            result=qualify(manifest,adapter,engine=engine_hash())
+            if initialization and initialization.get('classification')=='NON_BLOCKING':result.setdefault('exceptions',[]).append({'stage':'scan',**initialization})
         finally:adapter.close()
     from investigator.estate_onboarding import require_ready,runtime_inputs
     accepted=False

@@ -10,6 +10,25 @@ class Gateway:
 
 
 class MicrosoftStageTests(unittest.TestCase):
+    def test_transient_read_retry_is_metered_and_denials_are_not_retried(self):
+        from unittest.mock import Mock,patch
+        from urllib.error import URLError,HTTPError
+        from types import SimpleNamespace
+        ports=MicrosoftOnboarding({}, {'max_requests':20}, [],state=None,gateway=None)
+        events=[]
+        def meter(call):events.append('admitted');return call()
+        ports.meter=SimpleNamespace(used=0,__call__=meter)
+        class Meter:
+            used=0
+            def __call__(self,call):events.append('admitted');return call()
+        ports.meter=Meter();operation=Mock(side_effect=[URLError('temporary'),{'ok':True}])
+        with patch('time.sleep'):
+            self.assertEqual(ports._metered(operation),{'ok':True})
+        self.assertEqual(len(events),2)
+        operation=Mock(side_effect=HTTPError('https://example.invalid',403,'forbidden',{},None))
+        with self.assertRaises(HTTPError):ports._metered(operation)
+        self.assertEqual(operation.call_count,1)
+
     def test_permission_failure_does_not_hide_other_database_rights_or_read_data(self):
         from types import SimpleNamespace
         from unittest.mock import Mock,patch
