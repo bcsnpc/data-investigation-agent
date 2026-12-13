@@ -41,7 +41,7 @@ Clinical metadata confirms these three are history tables linked to active syste
 
 Native role lists for the three current workspaces contain no group or public write assignment. Ninety item access inventories were retrieved. One hospital Dataflow permission request returned 404, so coverage remains incomplete. The API reports effective Execute access on a practice Activator item for DIA principals, but does not identify whether it is inherited or individually granted. This is UNVERIFIED provenance, not evidence of a direct grant. Further source verification is required before removing it. The old code-reader item observation was taken before its downgrade and must be refreshed.
 
-Directory group enumeration was unavailable under the existing observer session. No additional consent or directory role was granted. An unknown membership must not be treated as absence of membership. No other user's assignment has been changed.
+Directory group enumeration was unavailable under the existing observer session. No additional consent or directory role was granted. An unknown membership must not be treated as absence of membership. No other user's assignment has been changed. A separate native SQL metadata observer checked the named current/legacy DIA principals in ordersops, hospital application databases and cricket_src; it found no explicit write GRANT. Its Fabric SQL observations were unavailable (native 18456), so it is not a substitute for the worker's own-session checks or a completed all-identity audit.
 
 ## Standing definition-reader write roles outside the three current estates
 
@@ -68,4 +68,4 @@ Prefer deployment-owned exports from Git: PBIP report definitions and TMDL seman
 
 Alternatively, evaluate Fabric/Power BI's admin scanner API using an existing approved metadata-only identity and the narrow tenant settings needed for detailed model metadata. Confirm coverage for each item type first: model metadata is not a substitute for notebook or pipeline source. Propose exact permissions separately before applying them. Neither alternative was built or granted here.
 
-Sources: Microsoft Fabric get-item-definition permissions; Fabric admin item-access details; SQL temporal table security. The native IAM observations and removal receipts are retained privately with the onboarding operator records.
+Sources: [Fabric definition API permissions](https://learn.microsoft.com/en-us/rest/api/fabric/core/items/get-item-definition), [native item access details](https://learn.microsoft.com/en-us/rest/api/fabric/admin/items/list-item-access-details), and [SQL temporal table security](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal/security). The native IAM observations and removal receipts are retained privately with the onboarding operator records.
