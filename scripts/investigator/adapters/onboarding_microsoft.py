@@ -156,6 +156,8 @@ class MicrosoftOnboarding:
         from ..guided_investigator_installation import Factory
         graph_spec=self.spec['graph']
         graph=GraphAPI(GraphRepository(self.state),self.gateway,identity=graph_spec['identity'],estate=graph_spec['estate'],allowed_objects=graph_spec['allowed_objects'],max_nodes=200,max_edges=500,max_bytes=256000)
+        from functools import partial
+        graph.intake_catalog=partial(graph.intake_catalog,include_slicers=True)
         from ..onboarding_graph_cache import memoize
         graph=memoize(graph)
         http=MetadataHttp(metadata_tokens(self.configuration),meter=self._metered)

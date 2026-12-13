@@ -48,12 +48,13 @@ class GraphAPI:
                              if e['source']in selected and e['target']in selected]
         return self._bounded(result)
 
-    def intake_catalog(self):
+    def intake_catalog(self,*,include_slicers=False):
         """Names and containment for all admitted scanned reports, not a path.
 
         This projects metadata only. Investigation context still uses the
         ticket's bounded upstream path. Gateway authority is unchanged.
         """
+        if type(include_slicers)is not bool:raise ValueError('INTAKE_SLICER_FLAG_BOOLEAN_REQUIRED')
         admitted=sorted(self.allowed)
         for start in range(0,len(admitted),1000):
             self.gateway.graph_objects(self.estate,admitted[start:start+1000],identity=self.identity)
@@ -62,6 +63,7 @@ class GraphAPI:
             edge_kinds={'CONTAINS','COMPUTED_FROM'},edge_targets=self.allowed)
         if retained['truncated']:raise ValueError('INTAKE_CATALOG_TRUNCATED')
         kinds={'REPORT','PAGE','VISUAL','MEASURE','SOURCE','TABLE','VIEW','MODEL','PIPELINE','COPY_ACTIVITY','NOTEBOOK','REFRESH_SCHEDULE'}
+        if include_slicers:kinds.add('SLICER')
         nodes=[{'id':n['id'],'kind':n['kind'],'label':n['label'],'owner':n['owner'],
                 'properties':{k:v for k,v in n['properties'].items() if k in ('workspace','last_activity','asset_id','system_of_record')}}
                for n in retained['nodes'] if n['id'] in self.allowed and n['kind'] in kinds]
