@@ -30,6 +30,8 @@ class AuditTests(unittest.TestCase):
                         permission_name='CONTROL',permission_state='IMPLICIT_OWNERSHIP',scope_class='SCHEMA',scope_name='db_datareader')
         result=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner,parent,built_in]})
         self.assertEqual({f['scope_name'] for f in result['findings']},{'[empty_area]','[db_datareader]'})
+        inherited=explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner,parent]})
+        self.assertEqual([f['scope_name'] for f in inherited['findings']],['[empty_area]'])
         # A suggestive name alone is not permission evidence.
         self.assertEqual(explain({'status':'AVAILABLE','rights':[]},{'status':'AVAILABLE','records':[owner]})['status'],'NO_WRITE_RIGHTS_FOUND')
 

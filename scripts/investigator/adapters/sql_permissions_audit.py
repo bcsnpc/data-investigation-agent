@@ -19,7 +19,9 @@ def read_role_schema_findings(records):
                 or r['principal_type']=='DATABASE_ROLE' and r['principal_name']=='db_datareader'}
     parents={}
     for row in records:
-        if row['record_kind']=='ROLE_PARENT':parents.setdefault(row['principal_id'],set()).add(row['via_id'])
+        if row['record_kind']=='ROLE_PARENT':
+            parents.setdefault(row['principal_id'],set()).add(row['via_id'])
+            if row['via_name']=='db_datareader':read_roles.add(row['via_id'])
     findings=[]
     for row in records:
         if row['record_kind']!='ROLE_SCHEMA_OWNER':continue
