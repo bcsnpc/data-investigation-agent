@@ -113,6 +113,8 @@ def _run(plan,context):
     config=configuration(manifest)
     state=configured_state()
     if state is None or state.backend!='postgresql':raise ValueError('GUIDED_SHARED_STATE_REQUIRED')
+    from investigator.installed_usage_preflight import require_policy
+    require_policy(state,manifest)
     if manifest.get('recording',{}).get('tape_class','EXACT')!='EXACT':
         raise ValueError('GUIDED_PROJECTED_STORAGE_NOT_INSTALLED_NO_RAW_FALLBACK')
     root=Path(context.root);root.mkdir(parents=True,exist_ok=True)

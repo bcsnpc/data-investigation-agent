@@ -32,6 +32,7 @@ def patch(root):
     html = root / 'index.html'
     value = html.read_text(encoding='utf8')
     needle = '<div class="field"><label for="ticket-estate">Estate</label>'
+    if value.count(needle)==0 and value.count('<div class="field" hidden><label for="ticket-estate">Estate</label>')==1:return
     if value.count(needle) != 1: raise ValueError('PORTAL_FORM_PATCH_BASE_CHANGED')
     html.write_text(value.replace(needle, '<div class="field" hidden><label for="ticket-estate">Estate</label>'), encoding='utf8')
 
