@@ -214,7 +214,7 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
                     return {'status':'UNAVAILABLE','request_kind':kind}
                 if done.get('status')=='REFUSED':
                     refused_guard=True
-                    return {'status':'REFUSED','request_kind':kind}
+                    return {'status':'UNAVAILABLE','request_kind':kind,'guard_passed':False}
                 if cacheable:
                     established=str(uuid4())
                 return {'status':'AVAILABLE','request_kind':kind,'guard_receipt':established}

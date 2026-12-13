@@ -40,7 +40,13 @@ def validate_result(value):
     if not isinstance(value,dict) or value.get('status') not in ('AVAILABLE','TRUNCATED','UNAVAILABLE'):
         return {'status':'UNAVAILABLE','reason':'PERMISSION_METADATA_SHAPE_INVALID'}
     if value['status']=='UNAVAILABLE':
-        return {'status':'UNAVAILABLE','reason':'PERMISSION_SOURCE_METADATA_NOT_READABLE'}
+        reasons={'PERMISSION_METADATA_SHAPE_INVALID','PERMISSION_METADATA_EXTRA_RESULT',
+                 'PERMISSION_SOURCE_METADATA_NOT_READABLE','PERMISSION_SOURCE_COLLECTION_REFUSED'}
+        result={'status':'UNAVAILABLE','reason':value.get('reason') if value.get('reason') in reasons else 'PERMISSION_SOURCE_METADATA_NOT_READABLE'}
+        import re
+        if isinstance(value.get('sqlstate'),str) and re.fullmatch(r'[A-Z0-9]{5}',value['sqlstate']):result['sqlstate']=value['sqlstate']
+        if type(value.get('sql_error_number')) is int and -2147483648<=value['sql_error_number']<=2147483647:result['sql_error_number']=value['sql_error_number']
+        return result
     records=value.get('records')
     if not isinstance(records,list) or len(records)>500:
         return {'status':'UNAVAILABLE','reason':'PERMISSION_METADATA_SHAPE_INVALID'}
@@ -76,5 +82,11 @@ def read(cursor, obj):
         if cursor.nextset():
             return {'status':'UNAVAILABLE','reason':'PERMISSION_METADATA_EXTRA_RESULT'}
         return {'status':'AVAILABLE','records':records}
-    except Exception:
-        return {'status':'UNAVAILABLE','reason':'PERMISSION_SOURCE_METADATA_NOT_READABLE'}
+    except Exception as error:
+        import re
+        result={'status':'UNAVAILABLE','reason':'PERMISSION_SOURCE_METADATA_NOT_READABLE'}
+        args=getattr(error,'args',())
+        if args and isinstance(args[0],str) and re.fullmatch(r'[A-Z0-9]{5}',args[0]):result['sqlstate']=args[0]
+        numbers=re.findall(r'\((-?\d{1,10})\)',str(args[1])) if len(args)>1 else []
+        if numbers and -2147483648<=int(numbers[-1])<=2147483647:result['sql_error_number']=int(numbers[-1])
+        return result
