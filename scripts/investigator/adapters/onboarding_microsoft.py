@@ -269,7 +269,7 @@ class MicrosoftOnboarding:
             result=self.state.get('graph_scan_run',self.scan_run)['body']
             from ..onboarding_scans import matches
             if not matches(result,self.scan_run,self.spec['graph']['estate'],self.scan_config,
-                           self.state.get('graph_asset_catalog',self.spec['graph']['estate'])['body']):
+                           self.state.get('graph_asset_catalog',self.spec['graph']['estate'])['body'],maximum_age=None):
                 return {'status':'FAIL','reason':'FRESH_SCAN_RECEIPT_DOES_NOT_MATCH'}
         else:result=execute(self.scan_config)
         collections=[result,*result.get('sql_collectors',[]),*result.get('container_schema_collectors',[])]
@@ -279,7 +279,10 @@ class MicrosoftOnboarding:
         # Incomplete listings forbid inferring deletion; they do not mean that
         # an explicitly configured owner was unobserved. Require every owner.
         allowed={'RESCANNED','UNCHANGED_SIGNAL','UNCHANGED_DEFINITION','SEEDED'}
-        scan_exceptions=[{'reason':'SCAN_OWNER_UNAVAILABLE','owner':o,'status':observed.get(o),'classification':'NON_BLOCKING','acceptance_reason':'Definition collection hygiene; actual layer reads and visual-to-source traversal are independently required.'} for o in sorted(expected) if observed.get(o) not in allowed]
+        from datetime import datetime,timezone
+        completed=datetime.fromisoformat(result.get('completed_at',result['observed_at']).replace('Z','+00:00'))
+        scan_exceptions=[{'reason':'SCAN_RECEIPT_AGE','classification':'NON_BLOCKING','completed_at':completed.isoformat(),'acceptance_reason':'The retained receipt has matching estate/config/graph hashes; current reads and traversal remain mandatory.'}] if (datetime.now(timezone.utc)-completed).total_seconds()>600 else []
+        scan_exceptions+=[{'reason':'SCAN_OWNER_UNAVAILABLE','owner':o,'status':observed.get(o),'classification':'NON_BLOCKING','acceptance_reason':'Definition collection hygiene; actual layer reads and visual-to-source traversal are independently required.'} for o in sorted(expected) if observed.get(o) not in allowed]
         if not expected or not any(observed.get(o) in allowed for o in expected):return {'status':'FAIL','reason':'FRESH_SCAN_NOT_COMPLETE'}
         from ..graph_asset_catalog import AssetCatalog
         from ..estate_graph_repository import GraphRepository

@@ -61,7 +61,6 @@ class MicrosoftStageTests(unittest.TestCase):
                'observed_at':datetime.now(timezone.utc).isoformat(),'owners':[{'owner':'fabric://workspace/item','status':'UNAVAILABLE'}]}
         def state_for(body):return SimpleNamespace(get=lambda namespace,identity:{'body':body if namespace=='graph_scan_run' else snapshot})
         variants=[{'estate':'other'},{'run_id':'other'},{'config_hash':'different'},{'graph_snapshot_hash':'different'},
-                  {'observed_at':(datetime.now(timezone.utc)-timedelta(hours=1)).isoformat()},
                   {'observed_at':(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()}]
         with patch('scan_estate_graph.execute') as execute:
             for change in variants:

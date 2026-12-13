@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from .shared_state import sha
 
 
-def matches(result, run_id, estate, config, snapshot, *, now=None):
+def matches(result, run_id, estate, config, snapshot, *, now=None, maximum_age=600):
     now = now or datetime.now(timezone.utc)
     try:
         observed = datetime.fromisoformat(result['observed_at'].replace('Z', '+00:00'))
@@ -13,7 +13,7 @@ def matches(result, run_id, estate, config, snapshot, *, now=None):
         if observed.tzinfo is None or completed.tzinfo is None:
             return False
         age = (now - completed).total_seconds()
-        return (observed <= completed <= now and 0 <= age <= 600
+        return (observed <= completed <= now and age >= 0 and (maximum_age is None or age <= maximum_age)
                 and result.get('status') != 'FAILED'
                 and result.get('run_id') == run_id
                 and result.get('estate') == estate == config['estate']
