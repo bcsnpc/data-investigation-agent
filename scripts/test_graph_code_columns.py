@@ -5,6 +5,19 @@ asset,part=static_tests.asset,static_tests.part
 
 class CodeColumnsTests(unittest.TestCase):
     def build(self,assets):return static_tests.StaticTests().build(assets)
+
+    def test_literal_origin_is_not_an_invented_database_read_or_stored_data(self):
+        code="a=spark.createDataFrame([[987654321]],'amount int')\na.write.format('delta').mode('overwrite').save('store/out')"
+        assets=[asset('lake','Lakehouse','Lake'),asset('book','Notebook','Book'),
+            part('code','book','code.py',code),asset('out','LakehouseTable','out','lake',{'location':'store/out'})]
+        graph=self.build(assets)
+        origin=next(n for n in graph['nodes'] if n['properties'].get('origin_kind')=='NOTEBOOK_LITERAL')
+        self.assertFalse(origin['properties']['execution_established'])
+        self.assertFalse(origin['properties']['upstream_database_established'])
+        self.assertNotIn('987654321',str(origin));self.assertNotIn('rows',origin['properties'])
+        assets[-1]['metadata']['location']='other/out'
+        graph=self.build(assets)
+        self.assertFalse(any(n['properties'].get('origin_kind')=='NOTEBOOK_LITERAL' for n in graph['nodes']))
     def notebook(self):
         code="""from pyspark.sql import functions as F
 a = spark.read.format('delta').load('store/a')

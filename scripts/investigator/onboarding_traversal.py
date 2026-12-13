@@ -48,7 +48,14 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                                and (not declared_sources or declared_sources.intersection(
                                    ancestors(set(factory.routes[i].get('asset_ids',[]))|reached)))]
                 source_nodes=[n for n in path['nodes'] if n.get('properties',{}).get('system_of_record')]
-                if not source_routes and not source_nodes:
+                literal_sources=[n for n in path['nodes'] if n.get('kind')=='SOURCE' and
+                                 n.get('properties',{}).get('origin_kind') in ('NOTEBOOK_LITERAL','DAX_LITERAL') and
+                                 n.get('provenance',{}).get('source')=='STATIC_DEFINITION']
+                if literal_sources:
+                    exceptions.append({'visual':label,'reason':'DECLARED_LITERAL_DEFINITION_ORIGIN',
+                        'classification':'NON_BLOCKING','acceptance_reason':
+                        'The retained definition declares a literal input. No upstream application copy or definition execution is claimed.'})
+                if not source_routes and not source_nodes and not literal_sources:
                     gaps.append({'visual':label,'layer':'APPLICATION','reason':'TRAVERSAL_SOURCE_NOT_REACHED'});failed=True
                 for identity in routes:
                     route=factory.prepare(identity,nodes)

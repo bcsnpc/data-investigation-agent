@@ -431,6 +431,15 @@ class StaticGraph:
                 if source.get('type')=='m' and isinstance(expression,str):
                     at={**proof,'span':{'kind':'JSON_POINTER','path':f'/model/tables/{index}/partitions/{number}/source/expression'}}
                     self.power_query(model,expression,at)
+                if source.get('type')=='calculated' and len(table.get('partitions',[]))==1:
+                    from ..literal_dax_table import declared_columns
+                    columns=declared_columns(expression)
+                    tables=[a['id'] for a in self.assets.values() if a['kind']=='SemanticTable' and a['parent_id']==model and a['name']==table['name']]
+                    if columns and len(tables)==1:
+                        at={**proof,'span':{'kind':'JSON_POINTER','path':f'/model/tables/{index}/partitions/{number}/source/expression'}}
+                        origin=self.add('SOURCE','Literal calculated-table input',[model,'literal-table',index],at,
+                            {'origin_kind':'DAX_LITERAL','declared_columns':columns,'execution_established':False,'upstream_database_established':False})
+                        self.link('COMPUTED_FROM',self.by_asset[tables[0]],origin,at)
             if table.get('calculationGroup') is not None:
                 at={**proof,'span':{'kind':'JSON_POINTER','path':f'/model/tables/{index}/calculationGroup'}}
                 node=self.add('CALCULATION_GROUP',table['name'],[model,'calculationGroup',index],at)
