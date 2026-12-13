@@ -33,3 +33,16 @@ No HTTP 429 or capacity-throttle failure was observed in these qualification rec
 PR #460 remains draft. Cricket's native full qualification passed; practice and hospital retain blocking source/read gaps. Generic fixes and failed-visual follow-up are in progress. No readiness gate was waived, and no later engine hash was attached to an older receipt. The current live revision remains the rollback point for any future staged release.
 
 The approved XMLA follow-up queried only the three affected practice models. Two returned one bounded row; the third returned a native error and remains under diagnosis. No model connection, SSO setting, native role or identity was changed. A separate owner metadata read obtained 14 native catalog observations; it queried no estate rows and is separate from the governed worker SCAN counter.
+
+
+## Failed/new-only follow-up
+
+The original full receipts are retained. No successful visual was queried again to diagnose another failure.
+
+- Hospital: 32 previously failed data visuals passed in `job-dia-worker-2s0o1lz`, using 229 SCAN requests. Four earlier static items complete the 36-item inventory.
+- Practice: 64 failed plus five newly discovered visuals passed in `job-dia-worker-9zj2tgj`, using 242 requests. The current inventory is 83 items. Original and current inventories share the same 78 native identities; five were added and none retired.
+- Three-model REST diagnosis used three requests. Approved XMLA diagnosis used three; two passed. Only the remaining failed model was retried, and passed, using one request.
+
+Known governed requests through those follow-ups: 1,375. Subsequent current-runtime qualification and post-deployment totals must be reported separately from this subtotal. No ticket or AI call was made.
+
+Readability reuse retains the original receipt hash and current metadata/access context hash. It cannot supply ticket values or authorize an investigation. Changed filters, measure, reader, transport, schema or transformation definitions invalidate reuse. Current-runtime qualification uses a separate graph namespace and readiness key, preserving the old live context until promotion.
