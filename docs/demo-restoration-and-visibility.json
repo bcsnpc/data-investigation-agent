@@ -1,0 +1,55 @@
+{
+  "observed_at_utc": "2026-12-01T05:19:07.682952+00:00",
+  "restoration_status": "ORIGINAL360_COPY_HASH_AND_MODEL7661_VERIFIED",
+  "source_hash": {
+    "original_rows_sha256": "0a78462d4e4dfd7bf66aeda89cd4d4757f2149fb00d61a14a597922216049a0b",
+    "original_schema_sha256": "bf740fed4ff464295e4ccc9642380fc576dc5013411a1c2e8f2fd91ba822bbbd",
+    "temporal_period_columns_excluded_explicitly": true
+  },
+  "source_hash_after": {
+    "original_rows_sha256": "0a78462d4e4dfd7bf66aeda89cd4d4757f2149fb00d61a14a597922216049a0b",
+    "original_schema_sha256": "bf740fed4ff464295e4ccc9642380fc576dc5013411a1c2e8f2fd91ba822bbbd",
+    "temporal_period_columns_excluded_explicitly": true
+  },
+  "restoration_job": {
+    "id": "9c82e7fc-d8d2-4563-b228-5a84e87b990f",
+    "itemId": "b4871498-bd35-45be-916c-9a642568012c",
+    "jobType": "Pipeline",
+    "invokeType": "Manual",
+    "status": "Completed",
+    "failureReason": null,
+    "rootActivityId": "146f7506-071d-4e24-bc20-ebc98bdd90f8",
+    "startTimeUtc": "2026-12-01T05:16:13.2640895",
+    "endTimeUtc": "2026-12-01T05:18:01.2933333"
+  },
+  "restoration_physical_requests": 13,
+  "model_visibility_execution": "job-dia-worker-6gqw9nb",
+  "model_visibility_capture_sha256": "369fc80c51d405542c0b4f9c758ffdcfe77654fb2e47e5ebc7ba6068d4904608",
+  "reads": [
+    {
+      "model": "3484a2bc-98c5-4cef-be5c-a6215484075e",
+      "query": "EVALUATE ROW(\"rows\", COUNTROWS(Activity), \"quantity\", [Handled Quantity])",
+      "rows": [
+        {
+          "[quantity]": 8765,
+          "[rows]": 406
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "model": "0c89889c-6fe6-49ab-91e9-4b00a51070e6",
+      "query": "EVALUATE ROW(\"rows\", COUNTROWS(Movements), \"quantity\", [Movement Units])",
+      "rows": [
+        {
+          "[quantity]": 7661,
+          "[rows]": 360
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "limitation": "Aggregate visibility at the unfiltered admitted fixture scope; not a global assertion that RLS is absent.",
+  "ai_calls": 0,
+  "ticket_runs": 0
+}

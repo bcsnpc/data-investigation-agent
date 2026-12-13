@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-12-01T19:13:58.058119+00:00",
+  "source": "Azure CLI ARM sql db show",
+  "server": "sql-orderops-9696025",
+  "resource_group": "rg-investigator-dev",
+  "database": "ordersops",
+  "readback": {
+    "name": "ordersops",
+    "status": "Paused",
+    "useFreeLimit": true,
+    "freeLimitExhaustionBehavior": "AutoPause"
+  },
+  "query": "az sql db show -g rg-investigator-dev -s sql-orderops-9696025 -n ordersops --query \"{name:name,status:status,useFreeLimit:useFreeLimit,freeLimitExhaustionBehavior:freeLimitExhaustionBehavior}\"",
+  "qualification": "Paused status alone does not prove allowance exhaustion or SQL error 42119. No wake-up query or resume was attempted.",
+  "model_calls": 0,
+  "ticket_runs": 0,
+  "business_data_queries": 0,
+  "injections": 0,
+  "paid_sql_enabled": false,
+  "status": "STOPPED_BY_OWNER_PAUSED_DATABASE_RULE"
+}

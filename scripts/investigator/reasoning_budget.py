@@ -55,14 +55,15 @@ class RateCard:
 class TicketBudget:
     def __init__(self,state,*,case_id,owner,rate,clock=time.time,actual_usage_limit=None,purpose=None,provider='anthropic'):
         if not case_id or not owner:raise ValueError('CASE_AND_WORKER_REQUIRED')
-        if actual_usage_limit is not None and (type(actual_usage_limit)is not int or actual_usage_limit!=3_000_000):
+        from .admission_policy import ticket_limit_microdollars
+        if actual_usage_limit is not None and (type(actual_usage_limit)is not int or actual_usage_limit!=ticket_limit_microdollars()):
             raise ValueError('OWNER_DIAGNOSTIC_LIMIT_REQUIRED')
         self.state,self.case_id,self.owner,self.rate,self.clock=state,case_id,owner,rate,clock
         from .provider_budget import policy
         policy(provider)
         self.provider = provider
         purpose=purpose or PURPOSE.get()
-        if purpose not in ('INTAKE','INTAKE_FALLBACK','INVESTIGATOR','INVESTIGATOR_FALLBACK','SCREENSHOT','SUMMARY','ENRICHMENT','WRITER','GRADING','SMOKE'):raise ValueError('MODEL_PURPOSE_REQUIRED')
+        if purpose not in ('INTAKE','INTAKE_FALLBACK','INVESTIGATOR','INVESTIGATOR_FALLBACK','EVALUATOR','SCREENSHOT','SUMMARY','ENRICHMENT','WRITER','GRADING','SMOKE'):raise ValueError('MODEL_PURPOSE_REQUIRED')
         self.purpose=purpose
         self.actual_usage_limit=actual_usage_limit
         self.reservations={}
@@ -167,7 +168,8 @@ class TicketBudget:
         return result
 
     def _account(self):
-        from .provider_budget import ensure_account
+        from .provider_budget import ensure_account,check_credit
+        check_credit(self.provider,self.clock(),owner=self.owner,purpose=self.purpose)
         return ensure_account(self.state, self.provider, self.clock())
 
     def _ceiling(self):

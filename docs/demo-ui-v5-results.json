@@ -1,0 +1,60 @@
+{
+  "qualification_source": "65520dc10b605caaa8fe0a39848660c6e7186562",
+  "workflow": 46809933384,
+  "full_suite": {
+    "passed": 6316,
+    "skipped": 61
+  },
+  "image_shards": "8/8",
+  "focused_tests": 44,
+  "saved_replay_records": 39,
+  "replay_raw_unchanged": true,
+  "new_live_runs": [
+    {
+      "ticket": "coastal",
+      "case_id": "e98bbd36063c470498dc7b4054306965",
+      "status": "COMPLETED",
+      "verdict": "Deviation",
+      "matches_earlier": true,
+      "seconds": 336.03,
+      "ui_seconds": 345.56,
+      "cost_microdollars": 981291,
+      "questions": 1,
+      "javascript_errors": [],
+      "lineage_nodes": 13,
+      "visible_content_passed": true,
+      "earlier_case_id": "2100e291cb8f4aa3a49643f73067ec7f",
+      "earlier_verdict": "Deviation",
+      "earlier_investigation_seconds": 179.453810798,
+      "earlier_cost_microdollars": 967883,
+      "investigation_seconds": 287.73209739900005,
+      "queries": 9
+    },
+    {
+      "ticket": "quantity",
+      "case_id": "cb0f2276e6f747839ae8114383ac4ed7",
+      "status": "COMPLETED",
+      "verdict": "Deviation",
+      "matches_earlier": true,
+      "seconds": 197.32,
+      "ui_seconds": 202.79,
+      "cost_microdollars": 480460,
+      "questions": 0,
+      "javascript_errors": [],
+      "lineage_nodes": 11,
+      "visible_content_passed": true,
+      "earlier_case_id": "99a6af314754409db36e060e04d45227",
+      "earlier_verdict": "Deviation",
+      "earlier_investigation_seconds": 279.093852881,
+      "earlier_cost_microdollars": 677616,
+      "investigation_seconds": 152.48365959300003,
+      "queries": 8
+    }
+  ],
+  "task_live_cost_microdollars": 1461751,
+  "demo_total_microdollars": 27033319,
+  "demo_stop_microdollars": 35000000,
+  "image": "dia-demo-2026-12d",
+  "engine_changed": false,
+  "open_admissions": 0
+}

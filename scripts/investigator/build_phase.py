@@ -230,7 +230,16 @@ def round24_limits(now):
     current = policy['october'] if month == '2026-10' else policy['default']
     override = POLICY.get('round26', {}).get('monthly_physical_overrides', {}).get(month)
     if override:
-        return {**current, 'total_limit': override['total_limit'], 'limits': dict(override['limits'])}
+        current = {**current, 'total_limit': override['total_limit'], 'limits': dict(override['limits'])}
+    transfer = POLICY.get('monthly_scan_transfers', {}).get(month)
+    if transfer and now >= datetime.fromisoformat(transfer['effective_at']).timestamp():
+        limits = dict(current['limits'])
+        limits['SCAN'] += transfer['requests']
+        limits['INVESTIGATION'] -= transfer['requests']
+        if (limits['INVESTIGATION'] < 0 or limits['RESTORATION'] != RESTORATION_REQUESTS
+                or sum(limits.values()) != current['total_limit']):
+            raise ValueError('SCAN_TRANSFER_MUST_PRESERVE_TOTAL_AND_RESERVE')
+        current = {**current, 'limits': limits}
     return current
 
 

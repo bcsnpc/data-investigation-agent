@@ -3,6 +3,7 @@
 The installation owns graph-to-native route bindings, schemas, model/key/budget
 factories and read-only collectors. A case only contributes IntakeRequest/1.
 """
+
 from copy import deepcopy
 from .ai_investigation import Investigator
 from .investigative_queries import Queries
@@ -42,6 +43,14 @@ class Factory:
         return Resolver(catalog=catalog,model=None,record=lambda _:None).check(origin['text'],
             {'proposal':intake,'provenance':origin['provenance'],'figure_mentions':origin['figure_mentions']})
 
+    def check_form_intake(self,request,catalog):
+        from .form_candidate_admission import check
+        from .guided_intake_candidates import probe_target
+        def probe(target,proposal,queries):
+            return probe_target(self,catalog,target,proposal,self.native,
+                lambda event:self.persist('form-check:'+digest(request),event),queries)
+        return check(request,catalog,probe=probe)
+
     def prepare(self, identity, nodes=None):
         if self.prepare_route:
             route=self.prepare_route(identity,nodes)
@@ -50,6 +59,40 @@ class Factory:
             self.routes[identity]=deepcopy(route)
             if hasattr(self.native,'routes'):self.native.routes[identity]=deepcopy(route)
         return self.routes[identity]
+
+    def prepare_declared_source_comparison(self,path,context,available,layers):
+        """Activate an existing exact comparator, never invent a lineage edge."""
+        source=context.get('system_of_record')
+        if not isinstance(source,dict) or source.get('declared') is not True:return None
+        source['admitted_in_case']=False
+        if source.get('reachable') is not True:return None
+        identity,asset=source.get('layer'),source.get('asset_id')
+        def unavailable(reason):
+            source.update(reachable=False,admission_reason=reason)
+            if not isinstance(context.get('warnings'),list):context['warnings']=[]
+            context['warnings'].append('Declared source comparison unavailable: '+reason)
+        route=self.routes.get(identity)
+        if not route or asset not in route.get('asset_ids',[]):
+            unavailable('EXACT_REGISTERED_SOURCE_BINDING_MISSING');return None
+        if identity in layers and any(a.get('id')==asset for a in layers[identity].get('objects',[])):
+            source['admitted_in_case']=True;return None
+        candidates=[n for n in self.graph.intake_catalog()['nodes']
+                    if n.get('kind')in ('TABLE','VIEW') and isinstance(n.get('properties'),dict)
+                    and n['properties'].get('asset_id')==asset]
+        if len(candidates)!=1 or candidates[0]['id']not in self.graph.allowed or candidates[0]['id']not in route['path_nodes']:
+            unavailable('EXACT_ADMITTED_SOURCE_NODE_NOT_UNIQUE');return None
+        node=candidates[0]
+        prepared=self.prepare(identity,{n['id']for n in path['nodes']}|{node['id']})
+        if not any(a.get('id')==asset for a in prepared['objects']):
+            unavailable('EXACT_SOURCE_SCHEMA_NOT_PREPARED');return None
+        material={'dialect':prepared['dialect'],'objects':deepcopy(prepared['objects']),'label':prepared['label'],
+                  **({'endpoint_evidence':deepcopy(prepared['endpoint_evidence'])}if prepared.get('endpoint_evidence')else{})}
+        available[identity]=deepcopy(material);layers[identity]=deepcopy(material)
+        source['admitted_in_case']=True
+        context.setdefault('declared_source_comparisons',[]).append({'node':node['id'],'asset_id':asset,
+            'layer':identity,'basis':'EXACT_INSTALLATION_SOURCE_AND_EXISTING_NATIVE_ROUTE',
+            'lineage_established':False,'quantity_read_performed_by_activation':False})
+        return deepcopy(node)
 
     def attach_native_ancestors(self,path):
         extra=self.associated_nodes(path) if self.associated_nodes else []
@@ -60,12 +103,8 @@ class Factory:
     def target_path(self, intake):
         catalog=self.graph.intake_catalog()
         def associated(path):
-            path=self.attach_native_ancestors(path)
-            owners={n.get('owner') for n in path['nodes'] if n.get('owner')}
-            present={n['id'] for n in path['nodes']}
-            additions=[n for n in catalog['nodes'] if n['kind']=='MODEL' and n['id'] not in present
-                       and (n.get('owner') in owners or n.get('properties',{}).get('asset_id') in owners)]
-            return {**path,'nodes':[*path['nodes'],*additions]}
+            # Workspace/definition ownership is not a report-to-model binding.
+            return self.attach_native_ancestors(path)
         if intake.get('table') or intake.get('measure'):
             return associated(self.graph.path_to_source(intake.get('table') or intake['measure']))
         if intake.get('visual'):return associated(self.graph.path_to_source(intake['visual']))
@@ -75,6 +114,11 @@ class Factory:
         choices=Catalog(catalog)
         pages=[{'id':intake['page']}] if intake.get('page') else choices.pages(intake['report'])
         visuals=[v for page in pages for v in choices.visuals(intake['report'],page['id'])]
+        ranked=choices.ranked(intake.get('description',''),'VISUAL',within={v['id'] for v in visuals})
+        named_visuals={v['id'] for v in ranked if v['confidence'] in ('NAMED','NORMALIZED')}
+        if named_visuals:visuals=[v for v in visuals if v['id'] in named_visuals]
+        # A report-only question is not authority to prepare every model/table.
+        # Keep a bounded shortlist; truncation is explicit and forbids uniqueness.
         measures={m['id'] for visual in visuals for m in visual.get('measures',[])}
         named=[r for r in choices.ranked(intake.get('description',''),'MEASURE',within=measures) if r['confidence']=='NAMED']
         if len(named)==1:
@@ -115,6 +159,8 @@ class Factory:
         choices=Catalog(catalog)
         pages=[{'id':intake['page']}] if intake.get('page') else choices.pages(intake['report'])
         visuals=[v for page in pages for v in choices.visuals(intake['report'],page['id'])]
+        if named_visuals:visuals=[v for v in visuals if v['id'] in named_visuals]
+        candidate_total=len(visuals);visuals=visuals[:3]
         nodes={n['id']:deepcopy(n) for n in catalog['nodes'] if n['id'] in {intake['report'],*[p['id'] for p in pages]}}
         edges={};stops=[];unavailable={};truncated=False
         for visual in visuals:
@@ -127,7 +173,8 @@ class Factory:
             if edge['source'] in nodes and edge['target'] in nodes:edges[edge.get('id') or digest(edge)]=edge
         return associated({'nodes':list(nodes.values()),'edges':list(edges.values()),'stops':stops,
                 'unavailable_owners':unavailable,'truncated':truncated,
-                'target_selection':'Report/page resolved; visual remains optional. Candidate measures are not a selected replacement visual.'})
+                'candidate_count':candidate_total,'candidate_paths_exhaustive':candidate_total<=3,
+                'target_selection':'Report/page resolved; visual remains optional; at most three candidate paths. No replacement visual is selected; incomplete checks cannot establish uniqueness.'})
 
     def resolve_path(self,path):
         path=self.attach_native_ancestors(deepcopy(path))
@@ -161,62 +208,86 @@ class Factory:
     def __call__(self,case):
         from time import monotonic
         route_started=monotonic()
-        if self.begin_case:self.begin_case()
-        self.routes=deepcopy(self.registry)
-        intake=deepcopy(case['intake'])
-        root=intake.get('visual') or intake.get('page') or intake.get('report') or intake.get('table') or intake['measure']
-        path=self.target_path(intake)
-        # Catalog containment projections need not carry persisted edge IDs.
-        # Give those edges a local identity without rewriting retained graph
-        # records or losing them from later case-file/handoff composition.
-        path={**path,'edges':[deepcopy(e) if e.get('id') else
-            {**deepcopy(e),'id':'derived:'+digest(e),'id_basis':'DERIVED_PROJECTED_EDGE_CONTENT'} for e in path['edges']]}
-        path=self.resolve_path(path)
+        from .worker_observation import span,record
+        observe=lambda event:self.persist(case['id'],event)
+        with span(observe,'lineage_load',estate=case['estate']):
+            if self.begin_case:self.begin_case()
+            self.routes=deepcopy(self.registry)
+            intake=deepcopy(case['intake'])
+            inventory=case.get('candidate_inventory')
+            if inventory:
+                paths=[self.target_path(candidate['intake'])for candidate in inventory['candidates']]
+                nodes={node['id']:node for part in paths for node in part['nodes']}
+                edges={edge.get('id')or digest(edge):edge for part in paths for edge in part['edges']}
+                path={'nodes':list(nodes.values()),'edges':list(edges.values()),
+                      'stops':[stop for part in paths for stop in part.get('stops',[])],
+                      'target_selection':'Unselected plausible candidates; preserve each retained scope separately.'}
+            else:path=self.target_path(intake)
+            # Catalog containment projections need not carry persisted edge IDs.
+            # Give those edges a local identity without rewriting retained graph
+            # records or losing them from later case-file/handoff composition.
+            path={**path,'edges':[deepcopy(e) if e.get('id') else
+                {**deepcopy(e),'id':'derived:'+digest(e),'id_basis':'DERIVED_PROJECTED_EDGE_CONTENT'} for e in path['edges']]}
+            path=self.resolve_path(path)
+        record(observe,'WORKER_LINEAGE',estate=case['estate'],objects=len(path['nodes']),duration_seconds=max(0,monotonic()-route_started))
         nodes={n['id'] for n in path['nodes']}
-        routes={i:r for i,r in self.routes.items() if nodes.intersection(r['path_nodes'])}
-        for identity in routes:self.prepare(identity,nodes)
-        available={i:{'dialect':r['dialect'],'objects':deepcopy(r['objects']),'label':r['label'],
-                      **({'endpoint_evidence':deepcopy(r['endpoint_evidence'])} if r.get('endpoint_evidence') else {})}
-                   for i,r in self.routes.items()}
-        layers={i:available[i] for i in routes}
-        context=deepcopy(self.context_for(path,intake))
-        # A context builder cannot replace the selected target/path/intake.
-        context.update(intake=intake,path=deepcopy(path),layers=deepcopy(layers))
-        from .query_context import sheet
-        context['query_dialect_sheets']={i:sheet(layer)for i,layer in layers.items()}
-        context['route_registry_hash']=digest(self.routes)
-        from .facts_ledger import FactLedger
-        scope={k:intake[k] for k in ('report','page','visual','table','measure','details') if k in intake}
-        context['engineer_scope']=scope
-        context['engineer_replies']=FactLedger(self.state).engineer_replies_for_path(case['estate'],sorted(nodes),scope)
-        _safe(canonical(context).encode())
-        save=lambda event:self.persist(case['id'],event)
-        initial_queries=deepcopy(self.intake_queries(case))
-        if initial_queries:
-            context['intake_candidate_query_evidence']=deepcopy(initial_queries)
-            context['candidate_layer_labels']={q['layer']:self.routes[q['layer']]['label']for q in initial_queries if q['layer']in self.routes}
-            context['intake_candidate_scope_note']='These preliminary quantities resolved a target. Alternative targets are not upstream layers or causal explanations for the selected measure.'
+        with span(observe,'schema_context_and_triage',estate=case['estate']):
+            routes={i:r for i,r in self.routes.items() if nodes.intersection(r['path_nodes'])}
+            for identity in routes:self.prepare(identity,nodes)
+            available={i:{'dialect':r['dialect'],'objects':deepcopy(r['objects']),'label':r['label'],
+                          **({'endpoint_evidence':deepcopy(r['endpoint_evidence'])} if r.get('endpoint_evidence') else {})}
+                       for i,r in self.routes.items()}
+            layers={i:available[i] for i in routes}
+            context=deepcopy(self.context_for(path,intake))
+            comparison_node=self.prepare_declared_source_comparison(path,context,available,layers)
+            # A context builder cannot replace the selected target/path/intake.
+            context.update(intake=intake,path=deepcopy(path),layers=deepcopy(layers))
+            context['conclusion_contract']='question-first-v1'
+            context['explicit_target']={field:deepcopy(intake[field]) for field in
+                ('report','page','visual','measure','table') if intake.get(field)}
+            if inventory:context['candidate_inventory']=deepcopy(inventory)
+            from .query_context import sheet
+            context['query_dialect_sheets']={i:{k:v for k,v in sheet(layer).items() if True}for i,layer in layers.items()}
+            context['route_registry_hash']=digest(self.routes)
+            from .facts_ledger import FactLedger
+            scope={k:intake[k] for k in ('report','page','visual','table','measure','details') if k in intake}
+            context['engineer_scope']=scope
+            context['engineer_replies']=FactLedger(self.state).engineer_replies_for_path(case['estate'],sorted(nodes),scope)
             _safe(canonical(context).encode())
-        queries=Queries(layers,execute=self.native,reserve=lambda layer,key:self.reserve(case['id'],layer,key),save=save,
-                        available_layers=available,restored=initial_queries)
-        def expand(extra):
-            extra.update(self.resolve_path(extra))
-            ids={n['id'] for n in extra['nodes']}
-            selected=[i for i,r in self.routes.items() if ids.intersection(r['path_nodes'])]
-            for identity in selected:
-                prepared=self.prepare(identity,ids)
-                queries.available_layers[identity]={'dialect':prepared['dialect'],'objects':deepcopy(prepared['objects']),'label':prepared['label'],
-                    **({'endpoint_evidence':deepcopy(prepared['endpoint_evidence'])} if prepared.get('endpoint_evidence') else {})}
-                if identity in queries.layers:queries.layers[identity]=deepcopy(queries.available_layers[identity])
-            return queries.activate(selected)
-        read_tools=ReadTools(graph=self.graph,path=path,queries=queries,intake=intake,
-                            job_runs=self.job_runs,refresh_history=self.refresh_history,security_definitions=self.security,
-                            definition_reader=self.definition_for,
-                            candidates=(self.candidate_details(self.graph.intake_catalog()) if self.candidate_details else self.graph.intake_catalog()),expand=expand)
-        triage_started=monotonic()
-        triage=self.triage_for(path,case['id']).run()
-        context['phase_timings']={'route_schema_seconds':max(0,triage_started-route_started),'triage_seconds':max(0,monotonic()-triage_started)}
+            save=lambda event:self.persist(case['id'],event)
+            initial_queries=deepcopy([*self.intake_queries(case),*case.get('intake_queries',[])])
+            if case.get('form_candidate_checks'):context['form_candidate_checks']=deepcopy(case['form_candidate_checks'])
+            if initial_queries:
+                context['intake_candidate_query_evidence']=deepcopy(initial_queries)
+                context['candidate_layer_labels']={q['layer']:self.routes[q['layer']]['label']for q in initial_queries if q['layer']in self.routes}
+                context['intake_candidate_scope_note']='These preliminary quantities resolved a target. Alternative targets are not upstream layers or causal explanations for the selected measure.'
+                _safe(canonical(context).encode())
+            queries=Queries(layers,execute=self.native,reserve=lambda layer,key:self.reserve(case['id'],layer,key),save=save,
+                            available_layers=available,restored=initial_queries)
+            def expand(extra):
+                extra.update(self.resolve_path(extra))
+                ids={n['id'] for n in extra['nodes']}
+                selected=[i for i,r in self.routes.items() if ids.intersection(r['path_nodes'])]
+                for identity in selected:
+                    prepared=self.prepare(identity,ids)
+                    queries.available_layers[identity]={'dialect':prepared['dialect'],'objects':deepcopy(prepared['objects']),'label':prepared['label'],
+                        **({'endpoint_evidence':deepcopy(prepared['endpoint_evidence'])} if prepared.get('endpoint_evidence') else {})}
+                    if identity in queries.layers:queries.layers[identity]=deepcopy(queries.available_layers[identity])
+                return queries.activate(selected)
+            read_tools=ReadTools(graph=self.graph,path=path,queries=queries,intake=intake,
+                                job_runs=self.job_runs,refresh_history=self.refresh_history,security_definitions=self.security,
+                                definition_reader=self.definition_for,
+                                candidates=(self.candidate_details(self.graph.intake_catalog()) if self.candidate_details else self.graph.intake_catalog()),expand=expand)
+            if comparison_node is not None:
+                read_tools.nodes[comparison_node['id']]=deepcopy(comparison_node)
+                read_tools.visible.add(comparison_node['id'])
+            read_tools.target_inventory=deepcopy(inventory) if inventory else None
+            triage_started=monotonic()
+            triage=self.triage_for(path,case['id']).run()
+            context['phase_timings']={'route_schema_seconds':max(0,triage_started-route_started),'triage_seconds':max(0,monotonic()-triage_started)}
         model=self.model_for(case['id'])
+        if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
+            save({'event':'DEMO_PATH','context':{k:deepcopy(context[k]) for k in ('path','layers','system_of_record') if k in context}})
         def registry():
             tools=read_tools.registry()
             if intake.get('screenshot') and self.screenshot_reader:
@@ -237,7 +308,9 @@ class Factory:
                                             'schema':schema({}),'run':resolve}
             return tools
         engine=Investigator(queries=queries,model=model,read_tools=registry,
+              evaluator_model=self.model_for_step(case['id'],'EVALUATOR') if self.model_for_step else model,
             checkpoint=self.checkpoint_for(case['id']),case_id=case['id'],context=context,triage=triage,initial_tools_used=len(initial_queries))
+        self.last_engine=engine
         if self.investigator_cascade:
             if not self.model_for_step:raise ValueError('INVESTIGATOR_FALLBACK_CONFIGURATION_REQUIRED')
             from .investigation_cascade import Cascade

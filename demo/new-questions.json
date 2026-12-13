@@ -1,0 +1,35 @@
+[
+  {
+    "id": "demo-new-healthnet-people",
+    "group": "New questions",
+    "label": "HealthNet - People and patient numbers",
+    "request": {
+      "text": "Why does Doctor Productivity show 57,764 Unique Patients when the patient list for those same visits contains 58,332 patient numbers? Are these counting different things?",
+      "estate_id": "healthnet",
+      "requester": "demo-presenter",
+      "mode": "replay"
+    }
+  },
+  {
+    "id": "demo-new-practice-missing",
+    "group": "New questions",
+    "label": "Practice - Missing movement",
+    "request": {
+      "text": "Movement 900099 is missing from Application Load Support. Could you check the stock app too and tell me whether it disappeared between the app and the report?",
+      "estate_id": "practice-fixture",
+      "requester": "demo-presenter",
+      "mode": "replay"
+    }
+  },
+  {
+    "id": "demo-new-practice-late",
+    "group": "New questions",
+    "label": "Practice - Is the stock report late?",
+    "request": {
+      "text": "Is the stock report late? Application Load Support still shows 7,661 units. Has the stock app moved on to a different total, or is that its current total too?",
+      "estate_id": "practice-fixture",
+      "requester": "demo-presenter",
+      "mode": "replay"
+    }
+  }
+]

@@ -13,6 +13,15 @@ from investigator.process_tape import Tape,bytes_of
 HEADER={'entry_point':'runner','context_identity':'fixture-context','config':{},'profile':{},'usage_policy':None,'engine_hash':'fixture-engine','state':{}}
 
 class RunnerTests(unittest.TestCase):
+    def test_demo_progress_environment_reaches_existing_runner_without_opening_other_environment(self):
+        with tempfile.TemporaryDirectory()as d:
+            config=self.config(Path(d));config['environment']={'DIA_DEMO_PROGRESS':'1'}
+            path=Path(d)/'runner.json';path.write_text(json.dumps(config))
+            self.assertEqual(load(path)['environment']['DIA_DEMO_PROGRESS'],'1')
+            config['environment']['UNAPPROVED_DEMO_COMMAND']='run-something'
+            path.write_text(json.dumps(config))
+            with self.assertRaisesRegex(ValueError,'RUNNER_PUBLIC_ENVIRONMENT'):load(path)
+
     def test_manual_release_allocation_is_only_for_unscheduled_smokes(self):
         with tempfile.TemporaryDirectory()as d:
             config=self.config(Path(d));config['per_execution']=True

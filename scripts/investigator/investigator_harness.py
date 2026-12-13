@@ -77,6 +77,18 @@ class RunHarness:
         while True:
             try:state = self.user.poll(run)
             except Exception as error:
+                retryable = getattr(self.user, 'retryable_poll', None)
+                if callable(retryable) and retryable(error) is True:
+                    remaining = timeout_seconds - (self.clock() - started)
+                    if remaining <= 0:
+                        self.log.append('BLOCK', {'stage':'POLL','reason':'RUN_STILL_ACTIVE','run':run})
+                        raise RunStillActive('RUN_STILL_ACTIVE_NO_FOLLOWING_ADMISSION') from error
+                    wait = min(30, remaining)
+                    self.log.append('POLL_RETRY_DELAY', {'error_type':type(error).__name__,
+                        'wait_seconds':wait,'execution_name':run.get('execution_name'),
+                        'resubmitted':False,'deadline_extended':False})
+                    self.sleep(wait)
+                    continue
                 self.log.append('BLOCK',{'stage':'POLL','error_type':type(error).__name__,'reason':str(error)});raise
             self.log.append('POLL', state)
             if state['status'] not in ('Pending', 'Running', 'Processing'):
