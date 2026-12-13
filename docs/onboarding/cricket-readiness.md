@@ -2,6 +2,8 @@
 
 Status: NOT_READY
 
+The stage table below is the last full qualification, not a new ready receipt. The later permission-only verification also failed; see the schema-owner correction section and its linked audit for current findings.
+
 This is a code-only onboarding result. It is not a ticket answer.
 
 | Stage | Result | Reason |

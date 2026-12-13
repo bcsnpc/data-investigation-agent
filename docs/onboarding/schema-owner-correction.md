@@ -57,7 +57,18 @@ The audit has not established a clean all-estate access result. No guard was wea
 
 ## Loader and pipeline verification
 
-The existing practice application-load pipeline completed successfully after the change (13 December, 15:40:36Z to 15:42:14Z). Its CopyApplication and RecordOwnAccounting activities both succeeded. Hospital clinical/billing and cricket daily runtime verification is in progress. These are existing ingestion paths; no pipeline definition or schedule was changed. Do not interpret starting a pipeline as a successful run. Terminal native results will be recorded here.
+All four existing ingestion pipelines completed successfully after the ownership change. Every recorded activity succeeded. Times below are UTC on 13 December 2026. No pipeline definition, connection, schedule or source data was edited by the permission correction. The existing pipelines performed their normal ingestion/accounting operations.
+
+| Existing pipeline | Start UTC | End UTC | Minutes | Activities succeeded | Native result |
+| --- | --- | --- | --- | --- | --- |
+| round_two_application_load_audited_20261003 | 15:40:36 | 15:42:14 | 1.64 | 2 / 2 | Completed |
+| pl_clinical | 15:40:38 | 16:02:43 | 22.09 | 80 / 80 | Completed |
+| pl_billing | 15:40:40 | 15:53:44 | 13.07 | 48 / 48 | Completed |
+| pl_cricket_daily | 15:38:00 | 15:51:20 | 13.33 | 7 / 7 | Completed |
+
+Native job and activity receipts are retained in post-owner-runtime-verification.json and post-owner-activity-status.json. These checks used existing connections and identities, not a replacement owner connection. The application-load pipeline includes its normal CopyJob invocation and accounting activity. No setup/reset loader or app simulator was rerun; none was a non-DIA member of an affected read role. Their existing grants and application/source schema ownership are unchanged.
+
+Runtime success confirms the existing ingestion paths still work. It does not waive the independent access/scan/traversal findings or establish a ready estate.
 
 ## Future estates
 

@@ -68,3 +68,11 @@ Fresh scan handover uses the scanner's recorded completion time, not the beginni
 ## Native workspace permission observation
 
 Supply `--workspace-permissions <observation.json>` from the existing authorized IAM observer. The observation must bind to the exact manifest hash, be no older than ten minutes, include every declared workspace and configured principal, and confirm complete role/item pagination. Preserve native assignment IDs and group membership provenance. Do not elevate the quantity reader to collect this metadata. Unknown effective item permissions and missing grant sources fail access; the checker never changes a permission. See permission-audit.md for the current unfinished audit and the separate read-only definition proposal.
+
+## Schemas owned by read roles
+
+The access inventory also flags READ_ROLE_OWNS_SCHEMA when a native read role owns a schema. Ownership supplies CONTROL; a role intended for SELECT should not own a schema. Detection uses native grants and role inheritance, including the built-in db_datareader role, rather than matching names such as "reader". It applies to any configured estate.
+
+The readiness record retains the owner role, schema and ownership source. A global ownership warning is separate evidence from the current DIA identity's effective rights; check its token and memberships before claiming the identity holds that role. Incomplete metadata is not a clean result.
+
+The checker does not repair ownership. An authorized operator must inventory every member and any writer dependency first, preserve the writer's required grants and confirm its next run, then use a transaction with a recorded rollback and before/after read checks. If a dependency is unknown, stop before changing ownership. Never remove a shared membership or a DENY merely to clear the report. The current four-database example is recorded in schema-owner-correction.md.
