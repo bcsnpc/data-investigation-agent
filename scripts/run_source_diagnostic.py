@@ -25,6 +25,9 @@ class SourceReadError(RuntimeError):
             self.read_only_guard['guard']=guard['guard']
             count=guard.get('unexpected_permission_count')
             if type(count)is int and 0<=count<=10000:self.read_only_guard['unexpected_permission_count']=count
+            from investigator.adapters.sql_guard_diagnostics import permission_label
+            label=permission_label(guard.get('unexpected_permission'))
+            if label is not None:self.read_only_guard['unexpected_permission']=label
 
 
 class SourceReadTimeout(TimeoutError):

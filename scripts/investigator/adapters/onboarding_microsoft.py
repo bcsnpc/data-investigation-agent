@@ -174,6 +174,9 @@ class MicrosoftOnboarding:
                     failure['read_only_guard']={'guard':guard['guard']}
                     count=guard.get('unexpected_permission_count')
                     if type(count)is int and 0<=count<=10000:failure['read_only_guard']['unexpected_permission_count']=count
+                    from .sql_guard_diagnostics import permission_label
+                    label=permission_label(guard.get('unexpected_permission'))
+                    if label is not None:failure['read_only_guard']['unexpected_permission']=label
                 if getattr(error,'stage',None) in ('setup','token','connect','query','unknown'):failure['stage']=error.stage
                 return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
                         'failure':failure,'checks':checks}

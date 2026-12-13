@@ -108,6 +108,13 @@ class Tests(unittest.TestCase):
         result=json.loads(sink.getvalue());self.assertEqual(result['stage'],'query');self.assertEqual(result['read_only_guard']['principal'],'declared-reader');self.assertEqual(result['read_only_guard']['unexpected_permission_count'],2)
         self.assertNotIn('query',result['read_only_guard']);self.assertNotIn('token',sink.getvalue());self.assertNotIn('connection_string',sink.getvalue())
 
+    def test_guard_permission_label_is_closed_and_never_runtime_text(self):
+        for text in ('VIEW CHANGE TRACKING','UPDATE'):
+            error=worker.ReadOnlyGuardRefused('sql_object_permissions','reader','synthetic',(1,text))
+            self.assertEqual(error.details['unexpected_permission'],text)
+        error=worker.ReadOnlyGuardRefused('sql_object_permissions','reader','synthetic',(1,'private-runtime-value'))
+        self.assertNotIn('unexpected_permission',error.details)
+
     def test_gateway_refusal_precedes_token_and_connection(self):
         self.admit.side_effect=ValueError('Denied')
         with self.assertRaisesRegex(ValueError,'Denied'):self.run_worker()

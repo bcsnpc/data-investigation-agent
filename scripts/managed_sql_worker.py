@@ -23,11 +23,11 @@ def metadata_columns_from_cursor(payload):
     if compiled is None:raise ValueError('Dynamic result columns require a metadata-only read')
     return True
 
-DB_GUARD = """SELECT COUNT(*) FROM sys.fn_my_permissions(NULL,'DATABASE')
+DB_GUARD = """SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(NULL,'DATABASE')
 WHERE permission_name NOT IN ('CONNECT','SELECT','VIEW DEFINITION','VIEW DATABASE STATE',
 'VIEW DATABASE PERFORMANCE STATE','VIEW DATABASE SECURITY STATE',
 'VIEW PERFORMANCE DEFINITION','VIEW SECURITY DEFINITION')"""
-OBJECT_GUARD = """SELECT COUNT(*) FROM sys.fn_my_permissions(?,'OBJECT')
+OBJECT_GUARD = """SELECT COUNT(*), MIN(permission_name) FROM sys.fn_my_permissions(?,'OBJECT')
 WHERE permission_name NOT IN ('SELECT','VIEW DEFINITION')"""
 IDENTITY = 'SELECT SUSER_SNAME() AS login_name, DB_NAME() AS database_name'
 TYPES = {str:'String', int:'Int64', float:'Double', Decimal:'Decimal', bool:'Boolean',
@@ -42,6 +42,9 @@ class ReadOnlyGuardRefused(ValueError):
         self.details={'guard':kind,'principal':str(identity)[:256],
                       'database':database,'unexpected_permission_count':count,
                       'reason':'UNRECOGNIZED_EFFECTIVE_PERMISSION_OR_INVALID_GUARD_RESPONSE'}
+        from investigator.adapters.sql_guard_diagnostics import permission_label
+        label=permission_label(row[1] if row and len(row)>1 else None)
+        if label is not None:self.details['unexpected_permission']=label
 
 
 class Protocol:

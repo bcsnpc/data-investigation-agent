@@ -333,7 +333,7 @@ class NativeCatalog:
                 'graph_nodes':list(ids),'definition_asset':definition['id'],'definition_hash':definition['content_hash'],
                 'partition_source':deepcopy(source),'literal_expression':expression,'native_ownership':witnesses,
                 'qualification':'Declared route only; value agreement and aligned snapshots are not implied.'})
-        from ..import_bindings import bridges
+        from .import_bindings import bridges
         result.extend(bridges(list(self.assets.values()),list(self.graph_nodes.values()),path,self.config))
         return [*result,*self.manifest_continuations(path,result)]
 

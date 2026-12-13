@@ -1,5 +1,5 @@
 import unittest
-from investigator.import_bindings import literal_source,bridges
+from investigator.adapters.import_bindings import literal_source,bridges
 from investigator.onboarding_probes import table_query
 from investigator.investigative_queries import validate
 

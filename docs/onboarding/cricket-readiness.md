@@ -1,0 +1,20 @@
+# Cricket readiness
+
+Status: NOT_READY
+
+This is a code-only onboarding result. It is not a ticket answer.
+
+| Stage | Result | Reason |
+| --- | --- | --- |
+| config | PASS |  |
+| gateway_routes | PASS |  |
+| access | PASS |  |
+| scan | FAIL | FRESH_SCAN_CONFIGURATION_REQUIRED |
+| traversal | NOT_RUN | An earlier prerequisite failed. |
+
+Visual coverage: not measured. Traversal did not run.
+
+
+Receipt pins: `2e9665351c70bc3f092f7079f26b7608e9f957a91ed9f191df2dcc621e1c9f30`.
+
+No exception has been accepted. No tickets, investigations or AI calls were run. This is a qualification result, not a deployment approval. Later code changes require a fresh matching receipt.

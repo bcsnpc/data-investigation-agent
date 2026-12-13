@@ -1,6 +1,6 @@
 """Literal Import partition bindings. Unknown M stays unresolved; no label search."""
 import re
-from .estate_graph_contract import digest
+from ..estate_graph_contract import digest
 
 
 NAME=r'[A-Za-z_][A-Za-z0-9_]*'
@@ -34,7 +34,7 @@ def bridges(assets,nodes,path,configuration):
         if not literal:continue
         roots=set();proofs=[]
         expected='sql://'+literal['server']+'/'+literal['database']
-        from .adapters.sql_connections import entries,root
+        from .sql_connections import entries,root
         exact=any(root(connection)==expected for connection in entries(configuration).values())
         if index.get(expected,{}).get('kind')=='SqlDatabase' and exact:
             roots.add(expected);proofs.append({'basis':'EXACT_SQL_DATABASE_ADDRESS','asset':expected})
