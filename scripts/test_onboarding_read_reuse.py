@@ -14,7 +14,7 @@ class ReuseTests(unittest.TestCase):
             asset(visual,'ReportVisual',report,'Card',{}),
             asset('visual-definition','DefinitionPart',report,path,{'content':json.dumps({'measure':'Quantity','filters':[]})}),
             asset('model-definition','DefinitionPart',model,'model.bim',{'content':json.dumps({'model':{'tables':[]}})})]
-        nodes=[{'id':'visual','properties':{'asset_id':visual}}]
+        nodes=[{'id':'visual','kind':'VISUAL','properties':{'asset_id':visual}}]
         config={'fabric':{'workspace_id':W,'auth':{'mode':'fabric_cli','tenant_id':T,'python':'python'},'native_reader':reader()}}
         receipt={'traversal':{'coverage':{'visuals':1,'fully_traversable':1,'gaps':[]},'exceptions':[],
             'probes':[{'visual':'visual','layer':'SEMANTIC','rows':1,'scope':'CONNECTIVITY_ONLY','validation':'allowed'}]}}
@@ -46,6 +46,15 @@ class ReuseTests(unittest.TestCase):
             with self.subTest(change=change):
                 cache=ReadReuse([e],assets=a,nodes=n,configuration=c)
                 self.assertIsNone(cache(None,'visual',plan))
+
+    def test_versioned_graph_uses_exact_native_identity_not_a_display_name(self):
+        a,n,c,e=self.fixture();n[0]['id']='candidate-visual'
+        cache=ReadReuse([e],assets=a,nodes=n,configuration=c)
+        plan=self.plan();plan['intake']={'visual':'candidate-visual'}
+        proof=cache(None,'candidate-visual',plan)
+        self.assertEqual(proof.captured_visual,'visual')
+        n[0]['properties']['asset_id']='same-label-different-native-report'
+        self.assertFalse(ReadReuse([e],assets=a,nodes=n,configuration=c).proofs)
 
     def test_saved_filter_probe_large_result_or_reused_receipt_cannot_be_laundered(self):
         for change in ('scope','rows','recursive'):

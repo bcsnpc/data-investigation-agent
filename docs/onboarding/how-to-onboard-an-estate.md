@@ -82,3 +82,20 @@ The checker does not repair ownership. An authorized operator must inventory eve
 The per-command request bound defaults to 100. An operator can explicitly select `--max-requests` up to 1000 for complete qualification. The shared monthly SCAN allowance still applies to every physical request; this is not a budget increase.
 
 For an installation without a retained asset catalog, `--initialize-retained-catalog` imports the supplied trusted metadata before the native scan. It labels the import as retained evidence, not a fresh native observation. The exact graph-ID migration planner in scripts/investigator/onboarding_graph_scope.py can prepare replacement IDs when a legacy graph format changes; apply the plan to both the deployment bundle and its exact gateway scope through staging. It never grants native access.
+
+
+## Recheck code without repeating successful data probes
+
+The command accepts `--readability-cache <file>`. The file has version `onboarding-readability-cache/1` and an `entries` array. Each entry contains an original native qualification receipt, its retained `assets` and graph `nodes`, and the secret-free adapter `configuration` used for those reads. Use the original physical-read receipts. A receipt that already contains reused checks is not accepted as a new physical-read source.
+
+Reuse is limited to unfiltered connectivity checks with a one-row cap. The native report/visual identity, model and measure definitions, saved report/page/visual content and reader settings must match. A changed target, definition, filter, reader or ask-back choice requires another check. Matching display names are insufficient. Cached readability is not a new query result: reused checks have `rows: null`, `execution: REUSED_READABILITY_PROOF`, and the original receipt and context hashes. Normal ticket queries do not use this cache.
+
+The current code still resolves and validates each visual and its source path. Config, gateway and access checks still run. No existing query validator or readiness pin is bypassed.
+
+## Keep staged metadata separate from the live portal
+
+`onboarding_graph_scope.candidate` derives a versioned graph namespace from the source graph, retained assets and engine hash. Seed that context in the existing metadata store and bind only its exact projected IDs to the existing graph reader. It creates no Azure resource or native database/workspace permission. Keep the live graph namespace intact for rollback.
+
+Readiness storage is keyed by the manifest, engine hash and runtime pins together. A candidate receipt cannot overwrite the live context's receipt. The worker requires that exact matching receipt; there is no fallback to a manifest-only receipt.
+
+A basic item scan can omit native endpoint properties or source connection metadata. The Microsoft adapter retains explicitly supplied native API observations after scanning. It compares immutable identities and endpoint bindings, rejects conflicts and credential-bearing connection observations, and never finds an endpoint by a similar display name. Missing observations still need collection by an already authorized operator.

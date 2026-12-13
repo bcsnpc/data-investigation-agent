@@ -17,6 +17,7 @@ class Proof:
     receipt_hash: str
     context_hash: str
     visual: str
+    captured_visual: str | None = None
 
 
 def fingerprint(assets, configuration, visual_asset):
@@ -50,6 +51,10 @@ class ReadReuse:
     def __init__(self,entries,*,assets,nodes,configuration):
         self.assets,self.configuration=assets,configuration
         self.current={n['id']:n.get('properties',{}).get('asset_id') for n in nodes}
+        by_asset={}
+        for n in nodes:
+            if n.get('kind') in ('VISUAL','SLICER'):
+                by_asset.setdefault(n.get('properties',{}).get('asset_id'),[]).append(n['id'])
         self.proofs={}
         for entry in entries:
             receipt=entry['receipt']
@@ -70,11 +75,14 @@ class ReadReuse:
                 raise ValueError('READ_REUSE_CAPTURE_COVERAGE_INCONSISTENT')
             old={n['id']:n.get('properties',{}).get('asset_id') for n in entry['nodes']}
             for visual in passed:
-                if visual not in old or old[visual]!=self.current.get(visual):continue
+                if visual not in old:continue
+                matches=by_asset.get(old[visual],[])
+                if len(matches)!=1:continue
+                current_visual=matches[0]
                 if visual in static:continue # Existing static path needs no physical probe.
                 previous=fingerprint(entry['assets'],entry['configuration'],old[visual])
-                current=fingerprint(assets,configuration,self.current[visual])
-                if previous==current:self.proofs[visual]=Proof(digest(receipt),current,visual)
+                current=fingerprint(assets,configuration,self.current[current_visual])
+                if previous==current:self.proofs[current_visual]=Proof(digest(receipt),current,current_visual,visual)
 
     def __call__(self,catalog,visual,plan):
         if (plan.get('probe_scope')!='CONNECTIVITY_ONLY' or

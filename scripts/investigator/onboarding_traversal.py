@@ -71,7 +71,7 @@ def traverse(factory,native,manifest,probe,*,default_plan,read_reuse=None):
                             checks.append({'visual':label,'layer':'SEMANTIC','rows':None,
                                 'scope':plan.get('probe_scope'),'validation':'allowed',
                                 'execution':'REUSED_READABILITY_PROOF','receipt_hash':reused.receipt_hash,
-                                'context_hash':reused.context_hash})
+                                'context_hash':reused.context_hash,'captured_visual':reused.captured_visual})
                             continue
                         key=(identity,repr(bound))
                         if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)
@@ -95,7 +95,7 @@ def traverse(factory,native,manifest,probe,*,default_plan,read_reuse=None):
                                 checks.append({'visual':label,'layer':layer,'rows':None,
                                     'scope':'CONNECTIVITY_ONLY','validation':'allowed',
                                     'execution':'REUSED_READABILITY_PROOF','receipt_hash':reused.receipt_hash,
-                                    'context_hash':reused.context_hash})
+                                    'context_hash':reused.context_hash,'captured_visual':reused.captured_visual})
                                 continue
                             key=(identity,repr(bound))
                             if key not in probe_cache:probe_cache[key]=probe(identity,bound,timeout_seconds=30)

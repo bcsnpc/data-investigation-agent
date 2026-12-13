@@ -77,7 +77,8 @@ def main(argv=None):
     output.with_suffix('.md').write_text(markdown('Estate',result),encoding='utf-8')
     if args.publish_readiness:
         # A failed authoritative attempt invalidates the previous ready receipt too.
-        state=configured_state();key=digest(manifest)
+        from investigator.estate_onboarding import readiness_key
+        state=configured_state();key=readiness_key(manifest,engine=engine_hash(),runtime_pins=result.get('runtime_pins',{}))
         try:revision=state.get('estate_onboarding',key)['revision']
         except KeyError:revision=None
         state.put('estate_onboarding',key,result,revision=revision)

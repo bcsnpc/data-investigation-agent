@@ -152,13 +152,24 @@ def runtime_inputs(state,manifest,spec,gateway):
             'collector_reference_hash':digest(spec.get('collector'))}
 
 
+def readiness_key(manifest,*,engine,runtime_pins):
+    """Stage independent runtime contexts without replacing a live receipt."""
+    return digest({'pins':pins(manifest,engine),'runtime_pins':runtime_pins})
+
+
 def require_installed_ready(state,manifest,*,spec):
-    try:receipt=state.get('estate_onboarding',digest(manifest))['body']
+    try:state.get('graph_asset_catalog',spec['graph']['estate'])
+    except KeyError as error:raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED') from error
+    from .live_gateway import current
+    runtime=runtime_inputs(state,manifest,spec,current())
+    if not runtime.get('graph_snapshot_hash'):raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')
+    engine=engine_hash()
+    key=readiness_key(manifest,engine=engine,runtime_pins=runtime)
+    try:receipt=state.get('estate_onboarding',key)['body']
     except KeyError as error:raise ValueError('LATEST_MATCHING_ONBOARDING_REQUIRED') from error
-    require_ready(manifest,receipt,engine=engine_hash(),exceptions=manifest.get('onboarding_exceptions',()))
+    require_ready(manifest,receipt,engine=engine,exceptions=manifest.get('onboarding_exceptions',()))
     if not receipt.get('runtime_pins',{}).get('graph_snapshot_hash'):
         raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')
-    from .live_gateway import current
-    if receipt.get('runtime_pins')!=runtime_inputs(state,manifest,spec,current()):
+    if receipt.get('runtime_pins')!=runtime:
         raise ValueError('LATEST_RUNTIME_ONBOARDING_REQUIRED')
     return receipt

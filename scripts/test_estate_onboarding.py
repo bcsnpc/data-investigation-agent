@@ -96,4 +96,16 @@ class ReadinessTests(unittest.TestCase):
         self.assertIn('role: shared-writer / UPDATE / dbo',page)
         self.assertIn('UNVERIFIED — no matching native grant source',page)
 
+    def test_staging_runtime_receipt_cannot_replace_the_live_context_receipt(self):
+        from investigator.estate_onboarding import readiness_key
+        manifest={'environment':'shared'}
+        live={'graph_scope_hash':'live','graph_snapshot_hash':'captured-live'}
+        staged={'graph_scope_hash':'staged','graph_snapshot_hash':'captured-candidate'}
+        live_key=readiness_key(manifest,engine='live-code',runtime_pins=live)
+        stage_key=readiness_key(manifest,engine='candidate-code',runtime_pins=staged)
+        self.assertNotEqual(live_key,stage_key)
+        records={live_key:'live receipt',stage_key:'candidate receipt'}
+        self.assertEqual(records[live_key],'live receipt')
+        self.assertNotEqual(stage_key,readiness_key(manifest,engine='other-code',runtime_pins=staged))
+
 if __name__=='__main__':unittest.main()
