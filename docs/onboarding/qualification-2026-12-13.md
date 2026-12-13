@@ -9,7 +9,7 @@ All three full code-only qualifications completed. No ticket or AI call was made
 | Cricket | 292 | 88 / 88 |
 | Total | 897 | |
 
-Three additional requests diagnosed one already-failed visual on each affected practice model. The governed December SCAN counter was 6,397 before those requests, against the approved 9,500 limit. The other monthly allocations remain investigation 3,405 and restoration 95; the total is 13,000. AI dollar caps were not changed.
+Six additional requests diagnosed one already-failed visual on each affected practice model. The governed December SCAN counter was 6,397 before the first three requests, against the approved 9,500 limit. The other monthly allocations remain investigation 3,405 and restoration 95; the total is 13,000. AI dollar caps were not changed.
 
 ## Free SQL allowance
 
@@ -31,3 +31,5 @@ No HTTP 429 or capacity-throttle failure was observed in these qualification rec
 ## Release status
 
 PR #460 remains draft. Cricket's native full qualification passed; practice and hospital retain blocking source/read gaps. Generic fixes and failed-visual follow-up are in progress. No readiness gate was waived, and no later engine hash was attached to an older receipt. The current live revision remains the rollback point for any future staged release.
+
+The approved XMLA follow-up queried only the three affected practice models. Two returned one bounded row; the third returned a native error and remains under diagnosis. No model connection, SSO setting, native role or identity was changed. A separate owner metadata read obtained 14 native catalog observations; it queried no estate rows and is separate from the governed worker SCAN counter.

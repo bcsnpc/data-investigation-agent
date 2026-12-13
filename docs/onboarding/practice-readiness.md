@@ -16,10 +16,16 @@ The receipt contains 75 missing-source-path findings and 36 HTTP 401 findings. T
 
 One already-failed visual per affected model was queried for diagnosis. Each returned `401 / PowerBINotAuthorizedException`, with definite rejection. The three affected native models are Warehouse Operations 0fd86f, f28cf2 and 23619e. They use Automatic connections. The working e1b8e1 model uses ShareableCloud. The existing reader security group already has ReadExplore on all six models; no Build grant was changed.
 
-Microsoft excludes service principals with SSO from Execute Queries. A proposal to use exact, read-only XMLA controls for these three already-admitted models is awaiting approval. It changes no model connection, identity, native role, data or capacity. It must not become an automatic permission fallback. See [Microsoft's Execute Queries limitations](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/execute-queries-in-group).
+Microsoft excludes service principals with SSO from Execute Queries. The owner approved exact, read-only XMLA controls and explicit model-scoped bindings for these three already-admitted models only. It changes no model connection, identity, native role, data or capacity. It must not become an automatic permission fallback. See [Microsoft's Execute Queries limitations](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/execute-queries-in-group).
 
 Missing source paths remain blocking. No relationship is inferred from matching labels or equal values.
 
 Non-blocking exceptions include fourteen Fabric read-role schema ownership warnings with no current DIA write right, one verified active temporal history INSERT anomaly, unsupported metadata owner kinds, and incomplete permission provenance. See permission-audit.md and blocking-and-exceptions.md.
 
-The full qualification used 385 SCAN requests. The three failed-visual diagnostics used three more. Successful visuals will not be queried again merely to diagnose these failures.
+The full qualification used 385 SCAN requests. The original failed-visual diagnostics used three more. A second, approved XMLA diagnostic used three: 23619e and f28cf2 passed; 0fd86f returned a native XMLA error and remains blocking. Successful visuals will not be queried again merely to diagnose these failures.
+
+## Transport and origin follow-up
+
+Transport overrides are validated against the exact workspace, model and existing reader scope. Other models retain their prior transport. Config qualification reports retained Automatic/SSO or RLS incompatibility for service principals, with an unapplied exact XMLA-control proposal. Missing native connection observations are unverified; onboarding does not grant item-write access to collect them.
+
+The retained practice notebooks seed several Bronze tables from literal inputs. Their declared origin is the notebook, not an inferred application-database copy. The graph now records a literal source with an exact definition citation, no data values and no execution claim. A literal calculated table is handled in the same way. These are explicit exceptions; no upstream database lineage is fabricated. The latest offline metadata has 83 visual/slicer assets, including items outside the earlier scoped 78-item native qualification. An offline path result is not a new native read receipt.
