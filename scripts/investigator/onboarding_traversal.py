@@ -43,7 +43,10 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                 # An estate may contain independent branches. A visual must
                 # reach its actual source, not every unrelated declared layer.
                 # Access to every configured layer is checked separately.
-                source_routes=[i for i in routes if factory.routes[i].get('kind')=='SOURCE_SQL']
+                declared_sources={row['asset_id']for row in manifest['layers']if row['role']=='APPLICATION'}
+                source_routes=[i for i in routes if factory.routes[i].get('kind')=='SOURCE_SQL'
+                               and (not declared_sources or declared_sources.intersection(
+                                   ancestors(set(factory.routes[i].get('asset_ids',[]))|reached)))]
                 source_nodes=[n for n in path['nodes'] if n.get('properties',{}).get('system_of_record')]
                 if not source_routes and not source_nodes:
                     gaps.append({'visual':label,'layer':'APPLICATION','reason':'TRAVERSAL_SOURCE_NOT_REACHED'});failed=True

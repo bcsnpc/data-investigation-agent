@@ -31,7 +31,18 @@ def bridges(assets,nodes,path,configuration):
         source=parts[0].get('source',{})
         if source.get('type')!='m':continue
         literal=literal_source(source.get('expression'))
-        if not literal:continue
+        parameter_definition=None
+        if not literal:
+            definitions=[a for a in assets if a['kind']=='DefinitionPart'and a.get('parent_id')==table['parent_id']and a['name']=='model.bim']
+            if len(definitions)!=1:continue
+            import json
+            try:expressions=json.loads(definitions[0]['metadata']['content'])['model'].get('expressions',[])
+            except (ValueError,KeyError,TypeError):continue
+            from .literal_m_connection import navigation
+            literal=navigation(expressions,source.get('expression'))
+            if not literal:continue
+            parameter_definition={'asset':definitions[0]['id'],'content_hash':definitions[0]['content_hash'],
+                                  'parameters':literal['parameters']}
         roots=set();proofs=[]
         expected='sql://'+literal['server']+'/'+literal['database']
         from .sql_connections import entries,root
@@ -51,8 +62,12 @@ def bridges(assets,nodes,path,configuration):
                         roots.add(target['id']);proofs.append({'basis':'EXACT_NATIVE_ENDPOINT_RELATION','asset':witness['id']})
         if len(roots)!=1:continue
         root=next(iter(roots));matches=[]
+        from .literal_m_connection import warehouse_sql_catalogs
+        aliases,alias_proofs=warehouse_sql_catalogs(index,root,literal['server'],configuration)
+        physical_roots={root,*aliases};proofs.extend(alias_proofs)
+        if parameter_definition:proofs.append({'basis':'LITERAL_M_PARAMETERS',**parameter_definition})
         for a in assets:
-            if a.get('parent_id')!=root or a['kind'] not in ('SqlObject','WarehouseTable','LakehouseTable'):continue
+            if a.get('parent_id')not in physical_roots or a['kind'] not in ('SqlObject','WarehouseTable','LakehouseTable'):continue
             meta=a.get('metadata',{});name=meta.get('name',a.get('name',''));schema=meta.get('schema_name','dbo')
             if '.' in name:schema,name=name.split('.',1)
             if schema==literal['schema'] and name==literal['table']:matches.append(a)

@@ -24,6 +24,12 @@ class TraversalTests(unittest.TestCase):
         with patch('investigator.onboarding_traversal.validate',side_effect=lambda query,*a,**k:query):
             result=traverse(factory,None,{'layers':[]},lambda *a,**k:{'rows':[]},default_plan=plan)
         self.assertEqual(result['coverage']['gaps'][0]['reason'],'TRAVERSAL_SOURCE_NOT_REACHED')
+        route['kind']='SOURCE_SQL';route['asset_ids']=['warehouse-db']
+        with patch('investigator.onboarding_traversal.validate',side_effect=lambda query,*a,**k:query):
+            result=traverse(factory,None,{'layers':[{'asset_id':'app-db','role':'APPLICATION'},
+                            {'asset_id':'warehouse-db','role':'SERVING'}]},
+                            lambda *a,**k:{'rows':[{}]},default_plan=plan)
+        self.assertEqual(result['coverage']['gaps'][0]['reason'],'TRAVERSAL_SOURCE_NOT_REACHED')
     def test_identical_visual_probes_share_results_but_different_scope_does_not(self):
         from unittest.mock import Mock,patch
         visuals=[{'id':key,'kind':'VISUAL','label':key,'properties':{}}for key in ('one','two','different')]

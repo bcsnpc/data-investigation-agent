@@ -278,12 +278,12 @@ class NativeCatalog:
             definition=definitions[0]
             try:document=json.loads(definition['metadata']['content'])['model']
             except (ValueError,KeyError,TypeError):continue
-            expressions=[e['expression'] for e in document.get('expressions',[]) if e.get('name')==source.get('expressionSource')]
-            if len(expressions)!=1:continue
-            expression=expressions[0];expression='\n'.join(expression) if isinstance(expression,list) else expression
-            match=re.fullmatch(r'\s*let\s+([A-Za-z][A-Za-z0-9_]*)\s*=\s*Sql\.Database\(\s*"([^"\r\n]+)"\s*,\s*"([^"\r\n]+)"\s*\)\s+in\s+\1\s*',expression or '')
-            if not match or match[2]!=self.config['fabric']['sql_reader']['server']:continue
-            workspace=model.rsplit('/',1)[0];endpoint=workspace+'/'+match[3];roots=[];witnesses=[]
+            from .literal_m_connection import connection
+            literal=connection(document.get('expressions',[]),source.get('expressionSource'))
+            if not literal or literal['server']!=self.config['fabric']['sql_reader']['server']:continue
+            expression=next(e['expression']for e in document['expressions']if e['name']==source['expressionSource'])
+            expression='\n'.join(expression)if isinstance(expression,list)else expression
+            workspace=model.rsplit('/',1)[0];endpoint=workspace+'/'+literal['database'];roots=[];witnesses=[]
             native_endpoint=self.assets.get(endpoint,{})
             if native_endpoint.get('kind')=='Warehouse':roots.append(endpoint)
             def digest_matches(expected,asset):
@@ -306,11 +306,19 @@ class NativeCatalog:
                             'Retained inventory digests matched; this is not a current query-bound attestation.')})
             if len(set(roots))!=1:continue
             root=roots[0];physical=[]
+            physical_roots={root}
+            # A Warehouse's immutable item ID is the model's catalog. Its
+            # native catalog name is also a supported SQL database identifier.
+            # Join only that exact native catalog to an installed SQL address;
+            # never search by table/display-label similarity.
+            from .literal_m_connection import warehouse_sql_catalogs
+            aliases,proofs=warehouse_sql_catalogs(self.assets,root,literal['server'],self.config)
+            physical_roots.update(aliases);witnesses.extend(proofs)
             for candidate in self.assets.values():
-                if candidate.get('parent_id')!=root:continue
+                if candidate.get('parent_id')not in physical_roots:continue
                 meta=candidate.get('metadata',{});schema=meta.get('schema_name','dbo');name=meta.get('name',candidate.get('name',''))
                 if '.' in name:schema,name=name.split('.',1)
-                if candidate['kind'] in ('LakehouseTable','WarehouseTable') and schema==source['schemaName'] and name==source['entityName']:
+                if candidate['kind'] in ('LakehouseTable','WarehouseTable','SqlObject') and schema==source['schemaName'] and name==source['entityName']:
                     physical.append(candidate)
             if len(physical)!=1:continue
             ids=self.nodes.get(physical[0]['id'],[])
@@ -320,18 +328,18 @@ class NativeCatalog:
             source_columns={a['metadata'].get('sourceColumn',a.get('name')) for a in semantic_columns
                             if a.get('kind')=='SemanticColumn' and a.get('parent_id')==table['id'] and not a['metadata'].get('expression')}
             for column in self.assets.values():
-                if column.get('parent_id')==physical[0]['id'] and column['kind'] in ('LakehouseColumn','WarehouseColumn') and column['name'] in source_columns:
+                if column.get('parent_id')==physical[0]['id'] and column['kind'] in ('LakehouseColumn','WarehouseColumn','SqlColumn') and column['name'] in source_columns:
                     ids.extend(self.nodes.get(column['id'],[]))
             column_bindings=[]
             for semantic in self.assets.values():
                 if semantic.get('parent_id')!=table['id']or semantic['kind']!='SemanticColumn':continue
                 source_name=semantic['metadata'].get('sourceColumn')
-                physical_columns=[a for a in self.assets.values()if a.get('parent_id')==physical[0]['id']and a['kind']in ('LakehouseColumn','WarehouseColumn')and a['name']==source_name]
+                physical_columns=[a for a in self.assets.values()if a.get('parent_id')==physical[0]['id']and a['kind']in ('LakehouseColumn','WarehouseColumn','SqlColumn')and a['name']==source_name]
                 if source_name and len(physical_columns)==1:column_bindings.append({'semantic_column':semantic['id'],'physical_column':physical_columns[0]['id'],'basis':'EXACT_PARTITION_SOURCE_COLUMN'})
             result.append({'confidence':'DECLARED','semantic_table':table['id'],'physical_table':physical[0]['id'],
                 'column_bindings':column_bindings,
                 'graph_nodes':list(ids),'definition_asset':definition['id'],'definition_hash':definition['content_hash'],
-                'partition_source':deepcopy(source),'literal_expression':expression,'native_ownership':witnesses,
+                'partition_source':deepcopy(source),'literal_expression':expression,'literal_parameters':literal['parameters'],'native_ownership':witnesses,
                 'qualification':'Declared route only; value agreement and aligned snapshots are not implied.'})
         from .import_bindings import bridges
         result.extend(bridges(list(self.assets.values()),list(self.graph_nodes.values()),path,self.config))
