@@ -24,3 +24,7 @@ Diagnostic: SourceReadError in run_source_diagnostic.py. Source transport unavai
 Read-only guard: sql_object_permissions; unexpected permission count: 1; the safe diagnostic identifies `INSERT`. No permission was changed and the guard was not relaxed.
 
 No exception has been accepted. No tickets, investigations or AI calls were run. This is a qualification result, not a deployment approval. Later code changes require a fresh matching receipt.
+
+## Permission follow-up
+
+The follow-up now audits all four configured SQL databases. Application history-table INSERT observations have unverified grant provenance (including direct DENYs in clinical); raw and warehouse reported no writes in the earlier inventory. No SQL grant or DENY was changed. No temporary scanner grant has been used for hospital in this follow-up. Scan and traversal remain blocked by access qualification. See permission-audit.md.

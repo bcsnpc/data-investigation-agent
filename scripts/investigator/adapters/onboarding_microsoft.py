@@ -5,13 +5,14 @@ from ..estate_graph_contract import digest
 
 
 class MicrosoftOnboarding:
-    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None):
+    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
         import os
         self.http_identity=http_identity or os.environ.get('DIA_GATEWAY_HTTP_IDENTITY')
         self.collector=collector;self.scan_run=scan_run
         self.configuration=None;self.native=None;self.factory=None;self.meter=None
+        self.workspace_permissions=workspace_permissions
     def config(self):
         from ..estate_manifest import validate
         from ..installed_usage_preflight import require_policy
@@ -168,11 +169,13 @@ class MicrosoftOnboarding:
         from ..investigative_queries import validate
         from ..onboarding_probes import table_query
         checks=[];probed=set()
+        from .workspace_permission_sources import check as check_workspace_permissions
+        workspace_audit=check_workspace_permissions(self.manifest,self.workspace_permissions)
         inventory=self.permission_inventory()
-        if inventory['status']!='PASS':
+        if inventory['status']!='PASS' or workspace_audit['status']!='PASS':
             write=any(a['permission_audit']['status']=='WRITE_RIGHTS_FOUND' for a in inventory['audits'])
             return {'status':'FAIL','reason':'ACCESS_WRITE_PERMISSION_FOUND' if write else 'ACCESS_PERMISSION_AUDIT_UNVERIFIED',
-                    'permission_inventory':inventory,'checks':checks}
+                    'permission_inventory':inventory,'workspace_permissions':workspace_audit,'checks':checks}
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
@@ -213,7 +216,8 @@ class MicrosoftOnboarding:
                 if getattr(error,'stage',None) in ('setup','token','connect','query','unknown'):failure['stage']=error.stage
                 return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
                         'failure':failure,'checks':checks}
-        return {'status':'PASS','checks':checks,**({'permission_inventory':inventory} if inventory['audits'] else {})}
+        return {'status':'PASS','checks':checks,**({'permission_inventory':inventory} if inventory['audits'] else {}),
+                **({'workspace_permissions':workspace_audit} if workspace_audit.get('workspaces') else {})}
     def scan(self):
         if not self.scan_config:return {'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'}
         from scan_estate_graph import execute,validate as validate_scan

@@ -18,3 +18,7 @@ Visual coverage: not measured. Traversal did not run.
 Receipt pins: `2e9665351c70bc3f092f7079f26b7608e9f957a91ed9f191df2dcc621e1c9f30`.
 
 No exception has been accepted. No tickets, investigations or AI calls were run. This is a qualification result, not a deployment approval. Later code changes require a fresh matching receipt.
+
+## Permission follow-up
+
+Both temporary scanner Contributor assignments were removed and absence verified after their scans. The investigator did not receive this role. All six owners were collected successfully; the second scan reported unchanged definitions. The subsequent every-visual traversal remains incomplete (0 of 57 fully traversable). A later access-only check passed, but is not a complete new qualification or approval to rerun a ticket. See permission-audit.md.

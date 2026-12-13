@@ -30,7 +30,7 @@ If metadata collection has its own existing job and gateway, run that approved c
 
 1. Config: declared references, usage policy, identities and objects resolve.
 2. Gateway: exact metadata and query routes exist. Missing routes are reported; the command does not add a wildcard.
-3. Access: the installed read-only reader can issue a bounded query at each declared layer.
+3. Access: audit own-session database, schema and object authority on every SQL route and verify a fresh native workspace IAM observation before issuing bounded layer probes. Record direct, role, group and public sources. Missing or ambiguous provenance fails access.
 4. Scan: the existing native scan and lineage builder complete. A missing fresh scan configuration is a failure, not a pass based on an old file.
 5. Traversal: each visual uses the same catalog expansion and source-binding code as a ticket. Its saved default scope must compile. Each route is probed through normal validation and the gateway. Probe results retain row counts, not data values. A connectivity-only lower-layer probe does not establish equivalent filters; missing scope translation is reported as a gap.
 
@@ -64,3 +64,7 @@ The owner approved moving 3,000 unused physical investigation requests to scans 
 
 
 Fresh scan handover uses the scanner's recorded completion time, not the beginning of a potentially long collection. The scanner writes this timestamp only after all collection steps finish. The ten-minute handover window, exact estate/config/run and graph snapshot checks remain in force. Legacy receipts without a completion timestamp keep their original observation-time limit; no completion time is invented for an old receipt.
+
+## Native workspace permission observation
+
+Supply `--workspace-permissions <observation.json>` from the existing authorized IAM observer. The observation must bind to the exact manifest hash, be no older than ten minutes, include every declared workspace and configured principal, and confirm complete role/item pagination. Preserve native assignment IDs and group membership provenance. Do not elevate the quantity reader to collect this metadata. Unknown effective item permissions and missing grant sources fail access; the checker never changes a permission. See permission-audit.md for the current unfinished audit and the separate read-only definition proposal.

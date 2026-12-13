@@ -13,6 +13,7 @@ def main(argv=None):
     parser.add_argument('--assets',required=True)
     parser.add_argument('--scan-config')
     parser.add_argument('--scan-run',help='Fresh execution receipt from the existing approved native scan job.')
+    parser.add_argument('--workspace-permissions',help='Fresh native IAM observation from the existing authorized operator; no investigator elevation.')
     parser.add_argument('--max-requests',type=int,default=100,help='Code-only onboarding request bound, 1 to 100; shared SCAN limits also apply.')
     parser.add_argument('--output',required=True)
     parser.add_argument('--publish-readiness',action='store_true')
@@ -38,7 +39,8 @@ def main(argv=None):
             import hashlib
             if hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ValueError('ONBOARDING_COLLECTOR_HASH_DIFFERS')
         collector=json.loads(raw)
-    adapter=ports[next(iter(implementations))](manifest,{**spec,'max_requests':args.max_requests},assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector,scan_run=args.scan_run)
+    workspace_permissions=json.loads(Path(args.workspace_permissions).read_text(encoding='utf-8-sig')) if args.workspace_permissions else None
+    adapter=ports[next(iter(implementations))](manifest,{**spec,'max_requests':args.max_requests},assets,state=configured_state(),gateway=current(),scan_config=scan,collector=collector,scan_run=args.scan_run,workspace_permissions=workspace_permissions)
     from investigator.build_phase import operating_mode
     with operating_mode(category='SCAN'):
         try:result=qualify(manifest,adapter,engine=engine_hash())

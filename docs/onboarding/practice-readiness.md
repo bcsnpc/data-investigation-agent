@@ -21,3 +21,7 @@ Receipt pins: `1127100dbd4cef39018aa9cd4e8ede8bd0988cf60ab961673e7d573f36469f27`
 The retry passed seven configured access probes across every layer. Its fresh-scan prerequisite then refused the retained receipt (`FRESH_SCAN_RECEIPT_DOES_NOT_MATCH`). An earlier native scanner attempt observed unavailable owners; that failed or stale receipt is not accepted as a successful scan.
 
 The operator used only the 16 exact metadata GET additions explicitly approved by the owner. No Azure or Fabric role was added for this practice probe. No ticket, investigation or AI call was run. No readiness exception has been accepted. This receipt predates later documentation changes; deployment still needs fresh matching qualification.
+
+## Permission follow-up
+
+Practice scanner and older code reader direct Contributor assignments were changed to Viewer and verified. No group/public grant or other user changed. The latest metadata scan still contains unavailable owners; it is not a successful scan. The expanded permission audit also retains an unresolved history-table INSERT observation. See permission-audit.md. This estate has not been requalified after these changes.
