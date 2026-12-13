@@ -29,3 +29,10 @@ git diff --exit-code b5cdb75ca22ca94e5c85c41059400ce18dcbbacc origin/main -- scr
 ```
 
 Documentation may differ; code, deployment and CI files used to build the two qualified images must have no difference. The earlier live source reconciliation is recorded in live-source-parity.md.
+
+
+## Inherited observation caught after initial promotion
+
+The first portal checks passed, but an additional read-only admission check found the inherited cost observation older than the existing 24-hour limit. The original portal traffic and worker default image were restored. No ticket was submitted. The existing owner maintenance command collected a fresh native Azure ActualCost observation under the existing cap; no cap, role, identity or scheduled job was changed.
+
+Bundle preflight now checks that same freshness rule, so a valid schema with an expired cost observation cannot pass staging. A separate zero-intake check calls the existing read-only budget admission method for each configured estate, without ticket text, reservations, AI or estate queries. Data/runtime bindings and their qualified engine hash are unchanged by this maintenance. Final revision and post-deploy outcomes are recorded in PR #460 and its follow-up preflight PR.

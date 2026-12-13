@@ -25,6 +25,20 @@ class PreflightTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'fixture_states'):
                 validate_materialized({'manifest':'/inputs/manifest.json'},blueprint,self.estate,root)
 
+    def test_expired_cost_observation_fails_valid_bundle_before_intake(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'manifest.json').write_text(json.dumps(self.manifest))
+            blueprint={'archive':{'sha256':'a'*64},'spec':{}}
+            config={'manifest':'/inputs/manifest.json','platform_cost_observation':{
+                'observed_at':100000-86401,'charged_microdollars':0,'source':'synthetic-cost-query'}}
+            with patch('demo_bundle_preflight.time.time',return_value=100000):
+                with self.assertRaisesRegex(ValueError,'RUNNER_PLATFORM_COST_OBSERVATION_STALE'):
+                    validate_materialized(config,blueprint,self.estate,root)
+                config['platform_cost_observation']['observed_at']=100000-86400
+                result=validate_materialized(config,blueprint,self.estate,root)
+            self.assertEqual((result['ticket_runs'],result['ai_calls'],result['estate_reads']),(0,0,0))
+
     def test_hash_and_path_mismatch_fail_preflight(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);(root/'manifest.json').write_text(json.dumps(self.manifest))

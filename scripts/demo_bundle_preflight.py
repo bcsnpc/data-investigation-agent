@@ -6,6 +6,7 @@ budget mutations or ticket handlers are invoked by validation.
 import base64
 import hashlib
 import json
+import time
 from pathlib import Path
 import zlib
 
@@ -14,6 +15,10 @@ def validate_materialized(config, blueprint, estate, root):
     from investigator.estate_manifest import load
     from investigator.estate_config import validate
     validate(estate)
+    # Mirror the existing admission rule before a deployment can be promoted.
+    observation=config.get("platform_cost_observation")
+    if observation is not None and time.time()-float(observation["observed_at"])>86400:
+        raise ValueError("RUNNER_PLATFORM_COST_OBSERVATION_STALE")
     root=Path(root).resolve()
     def local(path):
         if not isinstance(path,str) or not path.startswith('/inputs/'):
