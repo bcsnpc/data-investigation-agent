@@ -28,6 +28,12 @@ class ReuseTests(unittest.TestCase):
         proof=cache(None,'visual',self.plan())
         self.assertIsInstance(proof,Proof);self.assertEqual(len(proof.receipt_hash),64)
         self.assertNotIn('rows',vars(proof));self.assertNotIn('values',vars(proof))
+        report=a[2]['parent_id'];page=report+'/page/page'
+        a[2]['parent_id']=page
+        a.append(dict(id=page,kind='ReportPage',parent_id=report,name='Page',metadata={}))
+        e['assets']=copy.deepcopy(a)
+        cache=ReadReuse([e],assets=a,nodes=n,configuration=c)
+        self.assertIsInstance(cache(None,'visual',self.plan()),Proof)
 
     def test_measure_filter_reader_or_askback_change_needs_a_new_read(self):
         for change in ('measure','filter','reader','target','ask_back'):

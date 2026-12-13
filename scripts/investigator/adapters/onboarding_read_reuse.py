@@ -22,7 +22,12 @@ class Proof:
 def fingerprint(assets, configuration, visual_asset):
     by={a['id']:a for a in assets}
     asset=by[visual_asset]
-    report=asset['parent_id']
+    from .native_catalog_projection import native_parent
+    report=visual_asset;seen=set()
+    while report in by and by[report]['kind']!='Report':
+        if report in seen:raise ValueError('READ_REUSE_CONTAINMENT_CYCLE')
+        seen.add(report);report=native_parent(by[report])
+    if report not in by:raise ValueError('READ_REUSE_REPORT_NOT_RESOLVED')
     model=StaticGraph.model_for_report(SimpleNamespace(assets=by),report)
     if not model:raise ValueError('READ_REUSE_MODEL_NOT_RESOLVED')
     path=unquote(visual_asset.split('/visual/',1)[1])
