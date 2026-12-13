@@ -28,6 +28,31 @@ class MicrosoftOnboarding:
         from scan_estate_graph import Meter
         self.meter=Meter(self.state,{'environment':self.manifest['environment']},self.spec['max_requests'],reporting_mirror=False,enforce_limit=True)
         return {'status':'PASS','declared_assets':len(declared)}
+    def initialize_catalog(self):
+        """Register installed retained metadata without claiming a fresh collection.
+
+        Existing graph partitions must match exactly. Native scans may refresh
+        this catalog afterward; a seed cannot stand in for layer-read proof.
+        """
+        estate=self.spec['graph']['estate']
+        try:self.state.get('graph_asset_catalog',estate);return {'status':'ALREADY_REGISTERED'}
+        except KeyError:pass
+        from ..graph_asset_catalog import AssetCatalog
+        from ..estate_graph_repository import GraphRepository
+        from .estate_graph_static import extract_partitioned,asset_owners
+        from .blob_artifacts import recording_stores
+        from ..graph_definitions import DefinitionSink
+        import os
+        from datetime import datetime,timezone
+        storage=json.loads(os.environ['DIA_CLOUD_SLIM_RECORDING_JSON'])
+        files,_=recording_stores(storage)
+        sink=DefinitionSink(files,storage['account_url'].rstrip('/')+'/snapshots',recording_class='EXACT')
+        owners=set(asset_owners(self.assets).values())
+        catalog=AssetCatalog(GraphRepository(self.state),sink,extract_partitioned,asset_owners,allowed_owners=owners)
+        catalog.seed(estate,self.assets,observed_at=datetime.now(timezone.utc).isoformat(),existing_graph_only=True)
+        return {'status':'RETAINED_METADATA_REGISTERED','classification':'NON_BLOCKING',
+            'reason':'RETAINED_COLLECTION_TIME_NOT_RECORDED','acceptance_reason':'Registered the installed retained definitions; this is not proof of a fresh native collection.'}
+
     def _metered(self,call):
         from ..physical_reads import scope
         def physical(kind,operation):
