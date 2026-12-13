@@ -5,12 +5,12 @@ from ..estate_graph_contract import digest
 
 
 class MicrosoftOnboarding:
-    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None):
+    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
         import os
         self.http_identity=http_identity or os.environ.get('DIA_GATEWAY_HTTP_IDENTITY')
-        self.collector=collector
+        self.collector=collector;self.scan_run=scan_run
         self.configuration=None;self.native=None;self.factory=None;self.meter=None
     def config(self):
         from ..estate_manifest import validate
@@ -183,8 +183,18 @@ class MicrosoftOnboarding:
         return {'status':'PASS','checks':checks}
     def scan(self):
         if not self.scan_config:return {'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'}
-        from scan_estate_graph import execute
-        result=execute(self.scan_config)
+        from scan_estate_graph import execute,validate as validate_scan
+        validate_scan(self.scan_config)
+        if self.scan_run:
+            if not isinstance(self.scan_run,str) or not 1<=len(self.scan_run)<=200:raise ValueError('FRESH_SCAN_RECEIPT_REFERENCE_REQUIRED')
+            result=self.state.get('graph_scan_run',self.scan_run)['body']
+            from ..shared_state import sha
+            from datetime import datetime,timezone
+            observed=datetime.fromisoformat(result['observed_at'].replace('Z','+00:00'))
+            age=(datetime.now(timezone.utc)-observed).total_seconds()
+            if result.get('run_id')!=self.scan_run or result.get('estate')!=self.spec['graph']['estate'] or result.get('config_hash')!=sha(self.scan_config) or not 0<=age<=600 or result.get('graph_snapshot_hash')!=sha(self.state.get('graph_asset_catalog',self.spec['graph']['estate'])['body']):
+                return {'status':'FAIL','reason':'FRESH_SCAN_RECEIPT_DOES_NOT_MATCH'}
+        else:result=execute(self.scan_config)
         collections=[result,*result.get('sql_collectors',[]),*result.get('container_schema_collectors',[])]
         expected={'fabric://'+self.scan_config['workspace']+'/'+key for key in self.scan_config['owners']}
         for group in self.scan_config.get('sql',[]):expected.update(group['objects'])

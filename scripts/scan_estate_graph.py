@@ -350,7 +350,7 @@ def _execute_one_scoped(config):
         result['coverage_gaps']=[
             {'capability':'runtime_query_monitoring','status':'UNAVAILABLE','reason':'Scheduled runtime-query monitoring collector is not implemented; no monitoring permission or data is inferred.'},
             {'capability':'refresh_pipeline_delta_history','status':'UNAVAILABLE','reason':'Scheduled refresh, run and Delta-history collectors are not implemented. Item/SQL modify dates describe definitions, not data freshness.'}]
-        result.update(physical_requests=meter.used, approval=config['approval'], config_hash=sha(config),
+        result.update(run_id=meter.owner,graph_snapshot_hash=sha(state.get('graph_asset_catalog',config['estate'])['body']),physical_requests=meter.used, approval=config['approval'], config_hash=sha(config),
             usage_before=meter.before,usage_after=meter.usage.snapshot())
         state.put('graph_scan_run', meter.owner, result)
         return result

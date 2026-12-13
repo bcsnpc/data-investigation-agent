@@ -22,6 +22,10 @@ Add `--publish-readiness` only when publishing the qualified result to existing 
 
 Do not run this command under an owner account as a substitute for the installed reader. A successful owner connection does not establish worker access.
 
+## Reusing an existing native scanner
+
+If metadata collection has its own existing job and gateway, run that approved code-only scan there. Pass its stored execution reference with `--scan-run <reference>` and its exact configuration with `--scan-config`. The onboarding worker does not receive the scanner's permissions. It checks the stored configuration hash, estate, execution reference, current graph snapshot and timestamp. The receipt must be no more than ten minutes old, cover every declared owner, and contain no unavailable owner. A stale or different receipt fails. Without this option the command invokes the configured native scanner directly under its existing authority.
+
 ## What it checks
 
 1. Config: declared references, usage policy, identities and objects resolve.

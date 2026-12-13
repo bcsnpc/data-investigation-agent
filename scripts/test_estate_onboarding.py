@@ -49,6 +49,19 @@ class ReadinessTests(unittest.TestCase):
         self.assertIn('Visual coverage: not measured.',page)
         self.assertNotIn('0 / 0',page)
 
+    def test_runtime_pins_ignore_ticket_words_but_track_graph_changes(self):
+        from types import SimpleNamespace
+        from investigator.estate_onboarding import runtime_inputs
+        documents={'usage_policy':{'version':1},'graph_asset_catalog':{'revision':1}}
+        state=SimpleNamespace(get=lambda namespace,identity:{'body':documents[namespace]})
+        gateway=SimpleNamespace(policy={'identities':{'reader':{'role':'reader','http':[]}}})
+        spec={'graph':{'estate':'example','allowed_objects':['node']},'assets':{'path':'assets.json'},'ticket':{'text':'first wording'}}
+        first=runtime_inputs(state,{'environment':'shared'},spec,gateway)
+        spec['ticket']['text']='different wording'
+        self.assertEqual(first,runtime_inputs(state,{'environment':'shared'},spec,gateway))
+        documents['graph_asset_catalog']={'revision':2}
+        self.assertNotEqual(first,runtime_inputs(state,{'environment':'shared'},spec,gateway))
+
     def test_zero_visuals_cannot_pass(self):
         class Empty(Ports):
             def traversal(self):return {'status':'PASS','coverage':{'visuals':0,'fully_traversable':0,'gaps':[]}}

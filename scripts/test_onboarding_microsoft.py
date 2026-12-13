@@ -30,6 +30,28 @@ class MicrosoftStageTests(unittest.TestCase):
         self.assertEqual(result,{'status':'PASS','checks':[{'layer':'APPLICATION','rows':1}]})
         self.assertNotIn('private-row-value',str(result))
 
+    def test_external_scan_receipt_cannot_reuse_stale_or_different_scope(self):
+        from datetime import datetime,timedelta,timezone
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from investigator.shared_state import sha
+        config={'estate':'example','workspace':'workspace','owners':['item'],'authentication':{'mode':'federated_reader'},
+                'storage':{},'definition_uri_prefix':'https://example.invalid/snapshots','budget':{},'max_requests':10,'approval':'Existing metadata-only scan'}
+        snapshot={'revision':1}
+        valid={'run_id':'scan-run','estate':'example','config_hash':sha(config),'graph_snapshot_hash':sha(snapshot),
+               'observed_at':datetime.now(timezone.utc).isoformat(),'owners':[{'owner':'fabric://workspace/item','status':'UNAVAILABLE'}]}
+        def state_for(body):return SimpleNamespace(get=lambda namespace,identity:{'body':body if namespace=='graph_scan_run' else snapshot})
+        variants=[{'estate':'other'},{'run_id':'other'},{'config_hash':'different'},{'graph_snapshot_hash':'different'},
+                  {'observed_at':(datetime.now(timezone.utc)-timedelta(hours=1)).isoformat()},
+                  {'observed_at':(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()}]
+        with patch('scan_estate_graph.execute') as execute:
+            for change in variants:
+                ports=MicrosoftOnboarding({}, {'graph':{'estate':'example'}}, [],state=state_for({**valid,**change}),gateway=None,scan_config=config,scan_run='scan-run')
+                self.assertEqual(ports.scan()['reason'],'FRESH_SCAN_RECEIPT_DOES_NOT_MATCH')
+            ports=MicrosoftOnboarding({}, {'graph':{'estate':'example'}}, [],state=state_for(valid),gateway=None,scan_config=config,scan_run='scan-run')
+            self.assertEqual(ports.scan()['reason'],'FRESH_SCAN_NOT_COMPLETE')
+            execute.assert_not_called()
+
     def test_no_scan_configuration_cannot_relabel_old_inventory_as_fresh(self):
         ports=MicrosoftOnboarding({}, {}, [],state=None,gateway=None)
         self.assertEqual(ports.scan(),{'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'})

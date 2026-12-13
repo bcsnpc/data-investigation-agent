@@ -27,7 +27,7 @@ def qualify(manifest,ports,*,engine):
                 receipt['coverage']=coverage
                 if coverage['fully_traversable']!=coverage['visuals'] or coverage.get('gaps'):
                     result['status']='FAIL'
-            if name=='config' and result['status']=='PASS' and hasattr(ports,'readiness_pins'):
+            if name in ('config','scan') and result['status']=='PASS' and hasattr(ports,'readiness_pins'):
                 receipt['runtime_pins']=ports.readiness_pins()
             receipt['stages'].append({'stage':name,**result})
             if result['status']!='PASS':return receipt
@@ -113,6 +113,7 @@ def runtime_inputs(state,manifest,spec,gateway):
         rights[identity]['http']=[v for v in permissions.get('http',[]) if v.get('purpose')!='platform_blob']
     return {'usage_policy_hash':digest(state.get('usage_policy',manifest['environment'])['body']),
             'route_policy_hash':digest(rights),'graph_scope_hash':digest(spec['graph']),
+            'graph_snapshot_hash':digest(state.get('graph_asset_catalog',spec['graph']['estate'])['body']),
             'assets_reference_hash':digest(spec['assets']),
             'collector_reference_hash':digest(spec.get('collector'))}
 
