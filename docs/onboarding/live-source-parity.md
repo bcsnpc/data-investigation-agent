@@ -395,3 +395,7 @@ Only source hashes and file names were compared; no sealed contents were opened.
 No deployed code or deployment file remains absent or different at these source pins.
 
 Source coverage does not prove identical runtime settings. Live image digests, external configuration and traffic need a separate readback. This PR changes no cloud resources or traffic.
+
+## Live readback
+
+The live revision still sends all traffic to its existing portal image. The cricket worker uses source 8305dddc834869f901492bb52fcd87912c5156ee. The other two configured workers use source 9ba7b8eddf2bf5ee44b8d53ce647557d6c53a0b2. Both worker commits are ancestors of the portal source pin. No code or deployment file from the older worker is absent from this integration. The newer implementation supersedes earlier versions of those files; this is source coverage, not a claim that historical images have identical bytes.
