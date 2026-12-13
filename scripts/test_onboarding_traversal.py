@@ -5,6 +5,25 @@ from investigator.investigation_read_tools import ReadTools
 
 
 class TraversalTests(unittest.TestCase):
+    def test_independent_branch_needs_its_source_not_unrelated_estate_layers(self):
+        from unittest.mock import patch
+        visual={'id':'visual','kind':'VISUAL','label':'Card','properties':{}}
+        node={'id':'source','kind':'TABLE','label':'Entries','properties':{'asset_id':'source'}}
+        route={'kind':'SOURCE_SQL','dialect':'T-SQL','path_nodes':['source'],
+               'objects':[{'id':'source','metadata':{'schema_name':'dbo','name':'Entries','columns':[{'name':'id'}]}}]}
+        graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[visual],'edges':[]})
+        path={'nodes':[node],'edges':[],'truncated':False}
+        factory=SimpleNamespace(graph=graph,routes={'source-route':route},target_path=lambda intake:path,
+                                resolve_path=lambda path:path,prepare=lambda *args:route)
+        plan=lambda *args:{'intake':{},'layer':'model-route','query':'unused'}
+        with patch('investigator.onboarding_traversal.validate',side_effect=lambda query,*a,**k:query):
+            result=traverse(factory,None,{'layers':[{'asset_id':'unrelated','role':'REFINED'}]},
+                            lambda *a,**k:{'rows':[{'id':1}]},default_plan=plan)
+        self.assertEqual(result['status'],'PASS')
+        route['kind']='FABRIC_SQL'
+        with patch('investigator.onboarding_traversal.validate',side_effect=lambda query,*a,**k:query):
+            result=traverse(factory,None,{'layers':[]},lambda *a,**k:{'rows':[]},default_plan=plan)
+        self.assertEqual(result['coverage']['gaps'][0]['reason'],'TRAVERSAL_SOURCE_NOT_REACHED')
     def test_no_visuals_is_not_ready(self):
         f=SimpleNamespace(graph=SimpleNamespace(intake_catalog=lambda:{'nodes':[],'edges':[]}))
         r=traverse(f,None,{'layers':[]},lambda *a:None,default_plan=lambda *a:None)

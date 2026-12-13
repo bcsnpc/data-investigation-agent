@@ -40,10 +40,13 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                 routes=[i for i,r in factory.routes.items() if nodes.intersection(r['path_nodes'])]
                 if not routes:raise ValueError('TRAVERSAL_QUERY_ROUTE_MISSING')
                 reached={n.get('properties',{}).get('asset_id') for n in path['nodes']}
-                expected={row['role'] for row in manifest['layers']}
-                observed={roles[i] for i in ancestors(reached) if i in roles}
-                for role in sorted(expected-observed):
-                    gaps.append({'visual':label,'layer':role,'reason':'TRAVERSAL_DECLARED_LAYER_NOT_REACHED'});failed=True
+                # An estate may contain independent branches. A visual must
+                # reach its actual source, not every unrelated declared layer.
+                # Access to every configured layer is checked separately.
+                source_routes=[i for i in routes if factory.routes[i].get('kind')=='SOURCE_SQL']
+                source_nodes=[n for n in path['nodes'] if n.get('properties',{}).get('system_of_record')]
+                if not source_routes and not source_nodes:
+                    gaps.append({'visual':label,'layer':'APPLICATION','reason':'TRAVERSAL_SOURCE_NOT_REACHED'});failed=True
                 for identity in routes:
                     route=factory.prepare(identity,nodes)
                     if not route['objects']:raise ValueError('TRAVERSAL_EMPTY_QUERY_CATALOG')
@@ -79,6 +82,8 @@ def traverse(factory,native,manifest,probe,*,default_plan):
             reason=code if re.fullmatch(r'[A-Z][A-Z0-9_]{1,100}',code) else 'TRAVERSAL_FAILED_'+type(error).__name__.upper()
             from .process_failure import capture
             failure={k:v for k,v in capture(error).items() if k in ('module','line','errno')}
+            status=getattr(error,'code',getattr(error,'http_status',None))
+            if type(status)is int and 100<=status<=599:failure['http_status']=status
             gaps.append({'visual':label,'layer':'TRAVERSAL','reason':reason,'failure':failure})
     return {'status':'PASS' if visuals and not gaps else 'FAIL',
             'exceptions':exceptions,'coverage':{'visuals':len(visuals),'fully_traversable':complete,'gaps':gaps},'probes':checks}
