@@ -31,6 +31,14 @@ class NativeSqlLineageTests(unittest.TestCase):
         values[-1]['metadata']['content']='CREATE PROCEDURE dbo.LoadRows AS INSERT INTO dbo.ResultRows SELECT id FROM Unknown;'
         parts=extract_partitioned('synthetic',values,sink,observed_at='2026-01-01T00:00:00Z')
         self.assertFalse(any(n['properties'].get('basis')=='RETAINED_NATIVE_INSERT_SELECT'for p in parts for n in p['nodes']))
+        local=serving+'/object/three'
+        values.append(asset(local,'SqlObject',serving,'dbo.SourceRows',{'schema_name':'dbo','name':'SourceRows','type_desc':'USER_TABLE'}))
+        values[4]['metadata']['content']='CREATE PROCEDURE dbo.LoadRows AS INSERT INTO dbo.ResultRows SELECT id FROM SourceRows;'
+        parts=extract_partitioned('synthetic',values,sink,observed_at='2026-01-01T00:00:00Z')
+        self.assertTrue(any(n['properties'].get('basis')=='RETAINED_NATIVE_INSERT_SELECT'for p in parts for n in p['nodes']))
+        values.append(asset(serving+'/object/four','SqlObject',serving,'other.SourceRows',{'schema_name':'other','name':'SourceRows','type_desc':'USER_TABLE'}))
+        parts=extract_partitioned('synthetic',values,sink,observed_at='2026-01-01T00:00:00Z')
+        self.assertFalse(any(n['properties'].get('basis')=='RETAINED_NATIVE_INSERT_SELECT'for p in parts for n in p['nodes']))
 
     def test_copy_to_sql_inventory_requires_native_catalog_endpoint_observation(self):
         native='fabric://workspace/warehouse';database='sql://host/Catalog';source_db='sql://source/App'

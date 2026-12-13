@@ -1,36 +1,23 @@
 # Hospital readiness
 
-Status: NOT_READY
+Status: NOT_READY.
 
-The stage table below is the last full qualification, not a new ready receipt. The later permission-only verification also failed; see the schema-owner correction section and its linked audit for current findings.
+This is a code-only qualification, not a ticket result. No investigation or AI call was made. The live portal and worker default image remain unchanged.
 
-This is a code-only onboarding result. It is not a ticket answer.
+| Stage | Latest full native result |
+| --- | --- |
+| Config | PASS |
+| Gateway routes | PASS |
+| Access | PASS |
+| Scan | PASS, with non-blocking collection exceptions |
+| Traversal | FAIL: 4 of 36 visuals fully traversable |
 
-| Stage | Result | Reason |
-| --- | --- | --- |
-| config | PASS |  |
-| gateway_routes | PASS |  |
-| access | FAIL | ACCESS_LAYER_PROBE_FAILED |
-| scan | NOT_RUN | An earlier prerequisite failed. |
-| traversal | NOT_RUN | An earlier prerequisite failed. |
+The four completed items are static presentation visuals. The 32 data visuals produced 65 missing-source-path findings across their bindings. The original probe paths reached only the semantic layer.
 
-Visual coverage: not measured. Traversal did not run.
+Saved metadata identifies parameterized M connections, SQL-inventoried warehouse tables, omitted source-connection observations, and retained native SQL modules not connected to their target tables. Generic fixes now resolve literal M parameters, exact native catalog aliases, native copy destinations and conservative INSERT SELECT table dependencies. Native execution and column mappings are explicitly not established by these code declarations.
 
+Read-only owner API observations captured the two source connection addresses and the native warehouse/lakehouse catalog properties. These exports are retained privately; no credential was printed or added to git. Offline path checks now reach application tables for several previously disconnected bindings. This is not a new native ready receipt. Remaining paths and only the failed visuals still require qualification.
 
-Receipt pins: `74031ac35685e64475bd2598d2deedc7817c875eb27288939a0744abc31b9eb6`.
+Non-blocking exceptions include two Fabric read-role schema ownership warnings without current DIA writes, five verified active temporal history INSERT anomalies, seven unsupported metadata owner kinds, incomplete IAM provenance, and one accepted empty layer read. See blocking-and-exceptions.md.
 
-Last refused layer: APPLICATION.
-
-Diagnostic: SourceReadError in run_source_diagnostic.py. Source transport unavailable
-
-Read-only guard: sql_object_permissions; unexpected permission count: 1; the safe diagnostic identifies `INSERT`. No permission was changed and the guard was not relaxed.
-
-No exception has been accepted. No tickets, investigations or AI calls were run. This is a qualification result, not a deployment approval. Later code changes require a fresh matching receipt.
-
-## Permission follow-up
-
-The follow-up now audits all four configured SQL databases. Application history-table INSERT observations have unverified grant provenance (including direct DENYs in clinical); raw and warehouse reported no writes in the earlier inventory. No SQL grant or DENY was changed. No temporary scanner grant has been used for hospital in this follow-up. Scan and traversal remain blocked by access qualification. See permission-audit.md.
-
-## Schema-owner correction, 13 December
-
-The approved source-database compatibility-schema ownership correction committed with every affected member's reads preserved and no membership or explicit grant changes. This does not waive remaining access/scan/traversal findings. See schema-owner-correction.md and permission-audit.md for fresh worker audit results and runtime verification. Readiness remains NOT_READY.
+The full qualification used 220 SCAN requests. No full estate rerun was started after the resource-protection steer.

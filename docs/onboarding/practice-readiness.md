@@ -1,35 +1,25 @@
 # Practice readiness
 
-Status: NOT_READY
+Status: NOT_READY.
 
-The stage table below is the last full qualification, not a new ready receipt. The later permission-only verification also failed; see the schema-owner correction section and its linked audit for current findings.
+This is a code-only qualification, not a ticket result. No investigation or AI call was made. The live portal and worker default image remain unchanged.
 
-This is a code-only onboarding result. It is not a ticket answer.
+| Stage | Latest full native result |
+| --- | --- |
+| Config | PASS |
+| Gateway routes | PASS |
+| Access | PASS |
+| Scan | PASS, with non-blocking collection exceptions |
+| Traversal | FAIL: 14 of 78 visuals and slicers fully traversable |
 
-| Stage | Result | Reason |
-| --- | --- | --- |
-| config | PASS |  |
-| gateway_routes | PASS |  |
-| access | PASS |  |
-| scan | FAIL | FRESH_SCAN_RECEIPT_DOES_NOT_MATCH |
-| traversal | NOT_RUN | An earlier prerequisite failed. |
+The receipt contains 75 missing-source-path findings and 36 HTTP 401 findings. These are per-binding findings, so their sum is not the number of failed visuals. There are 64 failed visuals overall.
 
-Visual coverage: not measured. Traversal did not run.
+One already-failed visual per affected model was queried for diagnosis. Each returned `401 / PowerBINotAuthorizedException`, with definite rejection. The three affected native models are Warehouse Operations 0fd86f, f28cf2 and 23619e. They use Automatic connections. The working e1b8e1 model uses ShareableCloud. The existing reader security group already has ReadExplore on all six models; no Build grant was changed.
 
+Microsoft excludes service principals with SSO from Execute Queries. A proposal to use exact, read-only XMLA controls for these three already-admitted models is awaiting approval. It changes no model connection, identity, native role, data or capacity. It must not become an automatic permission fallback. See [Microsoft's Execute Queries limitations](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/execute-queries-in-group).
 
-Receipt pins: `1127100dbd4cef39018aa9cd4e8ede8bd0988cf60ab961673e7d573f36469f27`.
+Missing source paths remain blocking. No relationship is inferred from matching labels or equal values.
 
+Non-blocking exceptions include fourteen Fabric read-role schema ownership warnings with no current DIA write right, one verified active temporal history INSERT anomaly, unsupported metadata owner kinds, and incomplete permission provenance. See permission-audit.md and blocking-and-exceptions.md.
 
-The retry passed seven configured access probes across every layer. Its fresh-scan prerequisite then refused the retained receipt (`FRESH_SCAN_RECEIPT_DOES_NOT_MATCH`). An earlier native scanner attempt observed unavailable owners; that failed or stale receipt is not accepted as a successful scan.
-
-The operator used only the 16 exact metadata GET additions explicitly approved by the owner. No Azure or Fabric role was added for this practice probe. No ticket, investigation or AI call was run. No readiness exception has been accepted. This receipt predates later documentation changes; deployment still needs fresh matching qualification.
-
-## Permission follow-up
-
-Practice scanner and older code reader direct Contributor assignments were changed to Viewer and verified. No group/public grant or other user changed. The latest metadata scan still contains unavailable owners; it is not a successful scan. The expanded permission audit also retains an unresolved history-table INSERT observation. See permission-audit.md. This estate has not been requalified after these changes.
-
-Direct readback from the exact latest scanner execution artifact confirms 25 owners RESCANNED and 33 UNAVAILABLE, not the older 58-owner failure. The fresh receipt has matching config and graph hashes, recorded completion, and reports GRAPH_DEFINITION_KIND_UNAVAILABLE for the remaining owners. It still cannot pass full fresh-scan coverage.
-
-## Schema-owner correction, 13 December
-
-The approved source-database compatibility-schema ownership correction committed with every affected member's reads preserved and no membership or explicit grant changes. This does not waive remaining access/scan/traversal findings. See schema-owner-correction.md and permission-audit.md for fresh worker audit results and runtime verification. Readiness remains NOT_READY.
+The full qualification used 385 SCAN requests. The three failed-visual diagnostics used three more. Successful visuals will not be queried again merely to diagnose these failures.
