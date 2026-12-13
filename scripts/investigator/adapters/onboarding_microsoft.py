@@ -308,8 +308,11 @@ class MicrosoftOnboarding:
             if not isinstance(self.scan_run,str) or not 1<=len(self.scan_run)<=200:raise ValueError('FRESH_SCAN_RECEIPT_REFERENCE_REQUIRED')
             result=self.state.get('graph_scan_run',self.scan_run)['body']
             from ..onboarding_scans import matches
-            if not matches(result,self.scan_run,self.spec['graph']['estate'],self.scan_config,
-                           self.state.get('graph_asset_catalog',self.spec['graph']['estate'])['body'],maximum_age=None):
+            # The collection receipt binds its original collection namespace.
+            # A staged graph is a separately pinned projection, not a new scan.
+            collection_estate=self.scan_config['estate']
+            if not matches(result,self.scan_run,collection_estate,self.scan_config,
+                           self.state.get('graph_asset_catalog',collection_estate)['body'],maximum_age=None):
                 return {'status':'FAIL','reason':'FRESH_SCAN_RECEIPT_DOES_NOT_MATCH'}
         else:result=execute(self.scan_config)
         collections=[result,*result.get('sql_collectors',[]),*result.get('container_schema_collectors',[])]

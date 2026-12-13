@@ -10,6 +10,30 @@ class Gateway:
 
 
 class MicrosoftStageTests(unittest.TestCase):
+    def test_candidate_scan_validates_original_collection_snapshot(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from datetime import datetime,timezone
+        from investigator.shared_state import sha
+        config={'estate':'collection'};snapshot={'retained':'native collection'}
+        receipt={'run_id':'scan-run','estate':'collection','config_hash':sha(config),
+                 'graph_snapshot_hash':sha(snapshot),'observed_at':datetime.now(timezone.utc).isoformat()}
+        seen=[]
+        def get(namespace,identity):
+            seen.append((namespace,identity))
+            if namespace=='graph_scan_run':return {'body':receipt}
+            self.assertEqual(identity,'collection')
+            return {'body':snapshot}
+        ports=MicrosoftOnboarding({}, {'graph':{'estate':'isolated-candidate'}}, [],
+            state=SimpleNamespace(get=get),gateway=None,scan_config=config,scan_run='scan-run')
+        with patch('scan_estate_graph.validate'):
+            # Valid receipt proceeds to collection completeness, not mismatch.
+            config['workspace']='workspace';config['owners']=[];receipt['config_hash']=sha(config)
+            self.assertEqual(ports.scan()['reason'],'FRESH_SCAN_NOT_COMPLETE')
+            receipt['graph_snapshot_hash']='wrong'
+            self.assertEqual(ports.scan()['reason'],'FRESH_SCAN_RECEIPT_DOES_NOT_MATCH')
+        self.assertIn(('graph_asset_catalog','collection'),seen)
+
     def test_model_protocol_refusal_is_caught_before_visuals_without_fallback(self):
         from unittest.mock import Mock
         from types import SimpleNamespace
