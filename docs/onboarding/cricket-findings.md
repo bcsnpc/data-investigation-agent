@@ -23,3 +23,7 @@ Endpoint and small-query probes showed connectivity. They did not prove that eve
 ## Repair boundaries
 
 Resolve exact retained references recursively within the selected model. Retain filter declarations and relationship paths as catalog context. Follow literal source partitions and retained lineage. Activate graph-admitted candidate routes before their checks. Keep native read-only validation and row limits unchanged. Do not replace an unknown dependency with a same-name guess. Missing bindings or unsupported filter syntax remain explicit readiness gaps.
+
+## Display correction
+
+The portal now labels a model query without explicit ticket filters as an unfiltered model total. It does not copy that model value into a Report card. A Report card can show the value supplied by the user, labelled Reported by user. A model query returning blank is described as a model result, without claiming that the selected report scope is blank. These changes affect display only.

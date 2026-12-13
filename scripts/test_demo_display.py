@@ -27,7 +27,7 @@ const trail=v5.numberTrail(graph,[query],null,{});a.equal(trail.items[0].layer,'
         script=r"""
 const a=require('node:assert/strict'),d=require(SOURCE),p=require(FIXTURE);
 const trail=d.numberTrail(p.graph,p.queries,null,p);
-a.deepEqual(trail.items.map(x=>[x.layer,x.name,x.value]),[['Model','Inbound Fraction',0.6174496644295302],['Report','Receipt Share',0.6174496644295302]]);
+a.deepEqual(trail.items.map(x=>[x.layer,x.name,x.value]),[['Model','Inbound Fraction',0.6174496644295302]]);
 const drawer=d.drawerNodes(p.graph,p.queries,null,p);a.equal(drawer.find(x=>x.label==='Handled Quantity').value,149);a.equal(drawer.find(x=>x.label==='Inbound Quantity').value,92);a.equal(drawer.find(x=>x.label==='Inbound Fraction').value,0.6174496644295302);
 const answer=d.answerContent({display:p}).lead.join(' ');
 a.match(answer,/92 of the 149/);a.match(answer,/0.6174/);a.match(answer,/0.62/);a.match(answer,/0.67.*6 of 9/);
@@ -53,7 +53,7 @@ const qs=[{layer:'Source app',purpose:'record',object:'app.events',text:'SELECT 
 {layer:'Model',purpose:'recreate',asset_ids:['measure'],text:'EVALUATE ROW(...)',result:{rows:[{'[Volume]':null,'[Volume_anyday]':9}]}},
 {layer:'Model',purpose:'compare',asset_ids:['measure'],text:'EVALUATE ROW(...)',result:{rows:[{'[Other_scope]':9}]}}];
 const c=d.comparisonSummary(graph,qs);assert.equal(c.model.value,null);assert.equal(c.comparable,false);
-const t=d.numberTrail(graph,qs);assert.equal(t.items.find(x=>x.layer==='Model').value,null);assert.equal(t.items.find(x=>x.layer==='Report').value,null);assert.match(t.summary,/blank/);
+const t=d.numberTrail(graph,qs);assert.equal(t.items.find(x=>x.layer==='Model').value,null);assert.equal(t.items.find(x=>x.layer==='Report'),undefined);assert.match(t.summary,/blank/);
 const original='Bronze and Silver field values were not fetched.';
 const rows=['Bronze','Silver'].map(layer=>({layer,result:{rows:[{quantity:9,day:'2030-04-03'}]}}));
 assert.match(d.checkedLimitations([original],rows)[0],/original answer flags/);

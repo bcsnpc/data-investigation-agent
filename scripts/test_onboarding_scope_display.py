@@ -12,6 +12,11 @@ class ScopeDisplayTests(unittest.TestCase):
         self.assertEqual(self.label({'purpose':'recreate','text':'EVALUATE ROW("value",[Quantity])'}),'Unfiltered model total')
     def test_query_with_filter_is_not_proof_it_has_the_right_filters(self):
         self.assertIn('not confirmed',self.label({'text':'EVALUATE CALCULATETABLE(ROW("value",[Quantity]), Other[key]=1)'}))
+    def test_production_trail_never_copies_unfiltered_model_value_to_report(self):
+        script=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        js="const d=require("+json.dumps(str(script))+"),a=require('assert'); const g={nodes:[{id:'m',asset_id:'metric',kind:'MEASURE',label:'Count'},{id:'v',kind:'VISUAL',label:'Count card'}],edges:[{source:'v',target:'m'}]}; const q={layer:'Model',purpose:'recreate',asset_ids:['metric'],text:'EVALUATE ROW(\"value\",[Count])',result:{rows:[{value:23}]}};let t=d.numberTrail(g,[q],null,{});a.equal(t.items.find(x=>x.layer==='Report'),undefined);a.equal(t.items.find(x=>x.layer==='Model').scopeLabel,'Unfiltered model total');t=d.numberTrail(g,[q],3,{});a.equal(t.items.find(x=>x.layer==='Report').value,3);a.equal(t.items.find(x=>x.layer==='Report').scopeLabel,'Reported by user');"
+        subprocess.check_call(['node','-e',js])
+
     def test_exact_target_measure_filters_and_ask_back_required(self):
         scope={'target':'visual','measure':'quantity','filters':[{'column':'region','values':['West']}],'ask_back_choice':'chosen-visual'}
         proof={'verified':True,**scope}
