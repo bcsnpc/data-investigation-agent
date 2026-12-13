@@ -24,7 +24,8 @@ def main(argv=None):
     manifest=load(args.manifest)
     spec=json.loads(Path(args.spec).read_text(encoding='utf-8-sig'))
     retained=json.loads(Path(args.assets).read_text(encoding='utf-8-sig'))
-    assets=retained['assets'] if isinstance(retained,dict) else retained
+    from investigator.onboarding_metadata import assets as retained_assets
+    assets=retained_assets(retained)
     from investigator.shared_state import configured_state
     from investigator.live_gateway import current
     from investigator.adapters.onboarding_microsoft import MicrosoftOnboarding

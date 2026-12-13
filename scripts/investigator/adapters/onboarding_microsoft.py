@@ -295,7 +295,10 @@ class MicrosoftOnboarding:
         owners={'fabric://'+config['workspace']+'/'+key for key in config['owners']}
         for group in config.get('sql',[]):owners.update(group['objects'])
         inventory=AssetCatalog(GraphRepository(self.state),sink,extract_partitioned,asset_owners,allowed_owners=owners)
+        retained_witnesses=[a for a in self.assets if a['kind']=='NativeItemRelationMetadata']
         _,self.assets,_,_=inventory.snapshot(config['estate'])
+        known={a['id'] for a in self.assets}
+        self.assets.extend(a for a in retained_witnesses if a['id'] not in known)
         # Discard the pre-scan route cache. The same admitted graph is loaded again.
         self.native=None;self.factory=None;self._catalog()
         return {'status':'PASS','source':'NATIVE_SCAN','objects':len(self.native.assets),'exceptions':scan_exceptions}
