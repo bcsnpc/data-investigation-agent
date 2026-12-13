@@ -7,7 +7,7 @@ from .onboarding_probes import table_query
 
 def traverse(factory,native,manifest,probe,*,default_plan):
     catalog=Catalog(factory.graph.intake_catalog())
-    visuals=[n for n in catalog.nodes.values() if n['kind']=='VISUAL']
+    visuals=[n for n in catalog.nodes.values() if n['kind'] in ('VISUAL','SLICER')]
     gaps=[];complete=0;checks=[];exceptions=[];probe_cache={}
     roles={row['asset_id']:row['role'] for row in manifest['layers']}
     assets=getattr(native,'assets',{}) if native is not None else {}
@@ -54,7 +54,7 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                         result=probe_cache[key]
                         count=len(result.get('rows',[]))
                         checks.append({'visual':label,'layer':'SEMANTIC','rows':count,'scope':plan.get('probe_scope','SAVED_DEFAULT'),'validation':'allowed'})
-                        if not count:gaps.append({'visual':label,'layer':'SEMANTIC','reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
+                        if not count:exceptions.append({'visual':label,'layer':'SEMANTIC','reason':'BOUNDED_READ_ACCEPTED_EMPTY','classification':'NON_BLOCKING'})
                     else:
                         for obj in route['objects']:
                             meta=obj.get('metadata',{})
@@ -68,7 +68,7 @@ def traverse(factory,native,manifest,probe,*,default_plan):
                             checks.append({'visual':label,'layer':layer_for(obj['id']),'rows':count,'scope':'CONNECTIVITY_ONLY','validation':'allowed'})
                             # This checks access, never claims a translated filter or aligned quantity.
                             # Missing cross-layer scope translation remains an explicit gap.
-                            if not count:gaps.append({'visual':label,'layer':layer_for(obj['id']),'reason':'TRAVERSAL_PROBE_EMPTY'});failed=True
+                            if not count:exceptions.append({'visual':label,'layer':layer_for(obj['id']),'reason':'BOUNDED_READ_ACCEPTED_EMPTY','classification':'NON_BLOCKING'})
                             if plan.get('scope_evidence',{}).get('restrictions'):
                                 gaps.append({'visual':label,'layer':layer_for(obj['id']),'reason':'TRAVERSAL_LOWER_LAYER_DEFAULT_SCOPE_NOT_COMPILED'});failed=True
             if not failed:complete+=1

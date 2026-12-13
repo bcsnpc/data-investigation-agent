@@ -200,7 +200,7 @@ class MicrosoftOnboarding:
                 bound=validate(query,route,rows=1);result=self.reader(identity,bound,timeout_seconds=30)
                 count=len(result.get('rows',[]));checks.append({'layer':layer['role'],'rows':count})
                 probed.add((identity,layer['role']))
-                if not count:return {'status':'FAIL','reason':'ACCESS_PROBE_RETURNED_NO_ROWS','checks':checks}
+                if not count:exceptions.append({'layer':layer['role'],'reason':'BOUNDED_READ_ACCEPTED_EMPTY','classification':'NON_BLOCKING','acceptance_reason':'The validated read succeeded; an empty table or visible slice is not a missing read permission.'})
             except Exception as error:
                 if type(error).__name__=='UsageHold':raise
                 from .metadata_error import safe_failure
