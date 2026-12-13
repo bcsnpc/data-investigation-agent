@@ -10,6 +10,24 @@ class Gateway:
 
 
 class MicrosoftStageTests(unittest.TestCase):
+    def test_model_protocol_refusal_is_caught_before_visuals_without_fallback(self):
+        from unittest.mock import Mock
+        from types import SimpleNamespace
+        from urllib.error import HTTPError
+        from test_round28_xmla import W,M
+        objects=[dict(id='table',kind='SemanticTable',name='Entries',parent_id='model',metadata={}),
+                 dict(id='column',kind='SemanticColumn',name='id',parent_id='table',metadata={})]
+        route=dict(kind='DAX',dialect='DAX',objects=objects,container='fabric://'+W+'/'+M,
+            workspace=W,model=M,config={'fabric':{}})
+        ports=MicrosoftOnboarding({}, {}, [],state=None,gateway=None)
+        ports.native=SimpleNamespace(routes={'route':route})
+        ports.reader=Mock(side_effect=HTTPError('https://example.invalid',401,'denied',{},None))
+        result=ports.model_transport_access()
+        self.assertEqual(result['reason'],'MODEL_QUERY_TRANSPORT_NOT_USABLE')
+        self.assertEqual(result['failure']['http_status'],401)
+        self.assertFalse(result['transport_review']['applied'])
+        ports.reader.assert_called_once()
+
     def test_transient_read_retry_is_metered_and_denials_are_not_retried(self):
         from unittest.mock import Mock,patch
         from urllib.error import URLError,HTTPError

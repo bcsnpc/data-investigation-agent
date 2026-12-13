@@ -99,3 +99,8 @@ The current code still resolves and validates each visual and its source path. C
 Readiness storage is keyed by the manifest, engine hash and runtime pins together. A candidate receipt cannot overwrite the live context's receipt. The worker requires that exact matching receipt; there is no fallback to a manifest-only receipt.
 
 A basic item scan can omit native endpoint properties or source connection metadata. The Microsoft adapter retains explicitly supplied native API observations after scanning. It compares immutable identities and endpoint bindings, rejects conflicts and credential-bearing connection observations, and never finds an endpoint by a similar display name. Missing observations still need collection by an already authorized operator.
+
+
+The access stage tests the configured transport for every discovered model with a bounded, catalog-bound column query before visual traversal. A rejection stops access qualification and records a review request; it never tries another identity or silently changes transport. Automatic SSO observed for a service principal produces an exact XMLA target proposal requiring owner approval. Missing connection metadata remains unverified.
+
+RLS and OLS require a separate reader/security review. XMLA is not offered as a service-principal security bypass. See Microsoft's [Execute Queries limitations](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/execute-queries-in-group) and [XMLA model-role limitations](https://learn.microsoft.com/en-us/power-bi/enterprise/service-premium-connect-tools).

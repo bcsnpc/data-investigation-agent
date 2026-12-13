@@ -31,7 +31,7 @@ class MicrosoftOnboarding:
         self.meter=Meter(self.state,{'environment':self.manifest['environment']},self.spec['max_requests'],reporting_mirror=False,enforce_limit=True)
         from .model_transport_readiness import assess
         transports=assess(self.assets,self.configuration)
-        blocked=any(row['status']=='XMLA_APPROVAL_REQUIRED' for row in transports)
+        blocked=any(row['status'] in ('XMLA_APPROVAL_REQUIRED','READER_SECURITY_REVIEW_REQUIRED') for row in transports)
         return {'status':'FAIL' if blocked else 'PASS','declared_assets':len(declared),
                 'model_transports':transports,
                 **({'reason':'MODEL_TRANSPORT_REQUIRES_APPROVED_XMLA_BINDING'} if blocked else {})}
@@ -229,6 +229,8 @@ class MicrosoftOnboarding:
             write=any(a['permission_audit']['status']=='WRITE_RIGHTS_FOUND' for a in inventory['audits'])
             return {'status':'FAIL','reason':'ACCESS_WRITE_PERMISSION_FOUND' if write else 'ACCESS_PERMISSION_AUDIT_UNVERIFIED',
                     'permission_inventory':inventory,'workspace_permissions':workspace_audit,'exceptions':exceptions,'checks':checks}
+        transport_checks=self.model_transport_access()
+        if transport_checks['status']!='PASS':return {**audit_context,**transport_checks,'checks':checks}
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role'],**audit_context}
@@ -269,8 +271,35 @@ class MicrosoftOnboarding:
                 if getattr(error,'stage',None) in ('setup','token','connect','query','unknown'):failure['stage']=error.stage
                 return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
                         'failure':failure,'checks':checks,**audit_context}
-        return {'status':'PASS','checks':checks,**({'exceptions':exceptions} if exceptions else {}),**({'permission_inventory':inventory} if inventory['audits'] else {}),
+        return {'status':'PASS','checks':checks,**({'model_transport_checks':transport_checks['models']} if transport_checks['models'] else {}),**({'exceptions':exceptions} if exceptions else {}),**({'permission_inventory':inventory} if inventory['audits'] else {}),
                 **({'workspace_permissions':workspace_audit} if workspace_audit.get('workspaces') else {})}
+    def model_transport_access(self):
+        """Catch unusable model protocols before visual traversal; never fallback."""
+        from ..investigative_queries import validate
+        from ..onboarding_probes import table_query
+        checks=[]
+        for identity,route in self.native.routes.items():
+            if route.get('kind')!='DAX':continue
+            model=route['container'];transport=route['config']['fabric'].get('dax_transport',{}).get('mode','execute_queries')
+            try:
+                tables=[obj for obj in route['objects'] if obj.get('kind')=='SemanticTable' and any(
+                    c.get('kind')=='SemanticColumn' and c.get('parent_id')==obj['id'] for c in route['objects'])]
+                if not tables:raise ValueError('MODEL_PROTOCOL_SCHEMA_NOT_RETAINED')
+                bound=validate(table_query(route,sorted(tables,key=lambda obj:obj['id'])[0]),route,rows=1)
+            except ValueError:
+                return {'status':'FAIL','reason':'MODEL_PROTOCOL_PROBE_NOT_VALIDATED','model':model,'models':checks}
+            try:
+                result=self.reader(identity,bound,timeout_seconds=30)
+                if not 0<=len(result.get('rows',[]))<=1:raise ValueError('MODEL_PROTOCOL_PROBE_RESPONSE_INVALID')
+                checks.append({'model':model,'transport':transport,'status':'PASS','execution':'NATIVE_BOUNDED_MODEL_PROBE'})
+            except Exception as error:
+                from run_native_diagnostic import worker_failure
+                return {'status':'FAIL','reason':'MODEL_QUERY_TRANSPORT_NOT_USABLE','model':model,
+                    'transport':transport,'failure':worker_failure(error),'models':checks,
+                    'transport_review':{'operation':'XMLA_EVALUATE','target':{'workspace':route['workspace'],'model':route['model']},
+                        'applied':False,'required_before_approval':['native connection mode','existing reader Read+Build'],
+                        'note':'Check permissions and SSO/RLS compatibility; this does not authorize a fallback or a grant.'}}
+        return {'status':'PASS','models':checks}
     def scan(self):
         if not self.scan_config:return {'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'}
         from scan_estate_graph import execute,validate as validate_scan

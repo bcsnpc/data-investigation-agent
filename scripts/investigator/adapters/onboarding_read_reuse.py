@@ -20,7 +20,7 @@ class Proof:
     captured_visual: str | None = None
 
 
-def fingerprint(assets, configuration, visual_asset):
+def target(assets,visual_asset):
     by={a['id']:a for a in assets}
     asset=by[visual_asset]
     from .native_catalog_projection import native_parent
@@ -32,6 +32,11 @@ def fingerprint(assets, configuration, visual_asset):
     model=StaticGraph.model_for_report(SimpleNamespace(assets=by),report)
     if not model:raise ValueError('READ_REUSE_MODEL_NOT_RESOLVED')
     path=unquote(visual_asset.split('/visual/',1)[1])
+    return report,model,path
+
+
+def fingerprint(assets, configuration, visual_asset):
+    report,model,path=target(assets,visual_asset)
     pieces=path.split('/visuals/',1)
     page=pieces[0]+'/page.json' if len(pieces)==2 else None
     definitions=[(a['name'],a['metadata']['content']) for a in assets if a['kind']=='DefinitionPart' and
@@ -42,7 +47,12 @@ def fingerprint(assets, configuration, visual_asset):
     workspace,identity=model.removeprefix('fabric://').split('/')
     fabric=select(configuration['fabric'],workspace,identity)
     reader={k:fabric[k] for k in ('auth','native_reader','sql_reader','dax_transport') if k in fabric}
+    physical={'SqlObject','SqlColumn','LakehouseTable','LakehouseColumn','WarehouseTable','WarehouseColumn','NativeSqlModuleMetadata','SourceConnection'}
+    basis=[(a['id'],a['kind'],a.get('parent_id'),a['name'],a.get('metadata',{})) for a in assets if
+        a['kind'] in physical or a['kind']=='DefinitionPart' and
+        (a['name'].endswith(('.py','.sql','.m')) or a['name'] in ('pipeline-content.json','copyjob-content.json'))]
     return digest(dict(visual=visual_asset,model=model,definitions=sorted(definitions),reader=reader,
+        physical_and_transformation_basis=sorted(basis,key=lambda row:row[0]),
         sources={k:configuration[k] for k in ('sql','sql_connections','layer_roles') if k in configuration},
         scope={'kind':'CONNECTIVITY_ONLY','filters':[],'ask_back':None}))
 
@@ -82,7 +92,8 @@ class ReadReuse:
                 if visual in static:continue # Existing static path needs no physical probe.
                 previous=fingerprint(entry['assets'],entry['configuration'],old[visual])
                 current=fingerprint(assets,configuration,self.current[current_visual])
-                if previous==current:self.proofs[current_visual]=Proof(digest(receipt),current,current_visual,visual)
+                if previous==current:
+                    self.proofs[current_visual]=Proof(digest(receipt),current,current_visual,visual)
 
     def __call__(self,catalog,visual,plan):
         if (plan.get('probe_scope')!='CONNECTIVITY_ONLY' or

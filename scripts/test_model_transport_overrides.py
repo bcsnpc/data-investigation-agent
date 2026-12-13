@@ -43,5 +43,14 @@ class TransportTests(unittest.TestCase):
         asset['metadata']={}
         self.assertEqual(assess([asset],dict(fabric=fabric))[0]['status'],'UNVERIFIED')
 
+    def test_service_principal_rls_is_not_offered_xmla_as_a_security_bypass(self):
+        fabric=self.fabric();fabric['auth']['mode']='federated_reader'
+        asset=dict(id='fabric://'+W+'/'+M,kind='SemanticModel',name='Synthetic model',
+                   metadata=dict(isEffectiveIdentityRolesRequired=True))
+        result=assess([asset],dict(fabric=fabric))[0]
+        self.assertEqual(result['status'],'READER_SECURITY_REVIEW_REQUIRED')
+        self.assertNotIn('proposal',result)
+        self.assertFalse(result['applied'])
+
 
 if __name__=='__main__':unittest.main()

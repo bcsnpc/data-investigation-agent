@@ -65,5 +65,14 @@ class ReuseTests(unittest.TestCase):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 ReadReuse([e],assets=a,nodes=n,configuration=c)
 
+    def test_changed_physical_schema_or_transformation_does_not_reuse(self):
+        for kind in ('schema','code'):
+            a,n,c,e=self.fixture()
+            item=dict(id='physical',kind='SqlColumn',parent_id='table',name='amount',metadata={'type':'integer'})
+            if kind=='code':item=dict(id='code',kind='DefinitionPart',parent_id='job',name='notebook-content.py',metadata={'content':'old code'})
+            a.append(item);e['assets'].append(copy.deepcopy(item))
+            item['metadata']={'type':'string'} if kind=='schema' else {'content':'changed code'}
+            self.assertFalse(ReadReuse([e],assets=a,nodes=n,configuration=c).proofs)
+
 
 if __name__=='__main__':unittest.main()
