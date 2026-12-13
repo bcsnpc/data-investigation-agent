@@ -14,11 +14,17 @@ from sql_layer_policy import policy as layer_policy
 
 
 class SourceReadError(RuntimeError):
-    def __init__(self, number=None, kind=None, attempts=None):
+    def __init__(self, number=None, kind=None, attempts=None, *, stage=None, guard=None):
         super().__init__('Source transport unavailable')
         self.error_number = number if type(number) is int else None
         self.error_kind = kind if kind in ('SqlException', 'InvalidOperationException', 'MethodException', 'ArgumentException') else 'TransportError'
         self.connection_attempts = attempts
+        self.stage=stage if stage in ('setup','token','connect','query') else 'unknown'
+        self.read_only_guard={}
+        if isinstance(guard,dict) and guard.get('guard') in ('sql_database_permissions','sql_object_permissions'):
+            self.read_only_guard['guard']=guard['guard']
+            count=guard.get('unexpected_permission_count')
+            if type(count)is int and 0<=count<=10000:self.read_only_guard['unexpected_permission_count']=count
 
 
 class SourceReadTimeout(TimeoutError):
@@ -28,9 +34,11 @@ class SourceReadTimeout(TimeoutError):
 
 
 def read_once(config, request):
+    from investigator.adapters.sql_connections import for_request
+    config = for_request(config, request)
     payload = {'server': config['sql']['server'], 'database': config['sql']['database'],
                'query': request.get('query',''), 'parameters': request.get('parameters',[])}
-    managed = config['sql']['auth'].get('mode') in ('managed_identity','federated_reader')
+    managed = config['sql']['auth'].get('mode') in ('managed_identity','federated_reader','key_vault_user_cache')
     if managed:
         from investigator.adapters.vault_user_cache import credential
         payload['authentication'] = credential(config['sql']['auth'])
@@ -52,7 +60,8 @@ def read_once(config, request):
     result = json.loads(completed.stdout)
     if completed.returncode:
         return {'error':'SQL_READ_FAILED','stage':result.get('stage','unknown'),
-                'sql_error_number':result.get('error_number'),'error_kind':result.get('error_kind')}
+                'sql_error_number':result.get('error_number'),'error_kind':result.get('error_kind'),
+                'read_only_guard':result.get('read_only_guard')}
     return result
 
 
@@ -61,7 +70,7 @@ def transport(config, request):
     if result.get('error') == 'SQL_READ_TIMEOUT' or (result.get('stage')=='query' and result.get('sql_error_number')==-2):
         raise SourceReadTimeout(result['connection_attempts'])
     if result.get('error'):
-        raise SourceReadError(result.get('sql_error_number'),result.get('error_kind'),result['connection_attempts'])
+        raise SourceReadError(result.get('sql_error_number'),result.get('error_kind'),result['connection_attempts'],stage=result.get('stage'),guard=result.get('read_only_guard'))
     return result
 
 

@@ -142,12 +142,13 @@ class MicrosoftOnboarding:
         self._catalog()
         from ..investigative_queries import validate
         from ..onboarding_probes import table_query
-        checks=[]
+        checks=[];probed=set()
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
             try:
                 identity,declared=routes[0]
+                if (identity,layer['role']) in probed:continue
                 candidates=[o for o in declared['objects'] if o['id']==layer['asset_id']]
                 if not candidates:
                     candidates=[o for o in declared['objects'] if o.get('kind')=='SemanticTable' or 'schema_name' in o.get('metadata',{})]
@@ -159,12 +160,23 @@ class MicrosoftOnboarding:
                 query=table_query(route,obj)
                 bound=validate(query,route,rows=1);result=self.reader(identity,bound,timeout_seconds=30)
                 count=len(result.get('rows',[]));checks.append({'layer':layer['role'],'rows':count})
+                probed.add((identity,layer['role']))
                 if not count:return {'status':'FAIL','reason':'ACCESS_PROBE_RETURNED_NO_ROWS','checks':checks}
             except Exception as error:
                 if type(error).__name__=='UsageHold':raise
                 from .metadata_error import safe_failure
+                failure=safe_failure(error)
+                if type(getattr(error,'error_number',None)) is int:failure['sql_error_number']=error.error_number
+                if getattr(error,'error_kind',None) in ('SqlException','InvalidOperationException','MethodException','ArgumentException','TransportError'):
+                    failure['sql_error_kind']=error.error_kind
+                guard=getattr(error,'read_only_guard',{})
+                if isinstance(guard,dict) and guard.get('guard') in ('sql_database_permissions','sql_object_permissions'):
+                    failure['read_only_guard']={'guard':guard['guard']}
+                    count=guard.get('unexpected_permission_count')
+                    if type(count)is int and 0<=count<=10000:failure['read_only_guard']['unexpected_permission_count']=count
+                if getattr(error,'stage',None) in ('setup','token','connect','query','unknown'):failure['stage']=error.stage
                 return {'status':'FAIL','reason':'ACCESS_LAYER_PROBE_FAILED','layer':layer['role'],
-                        'failure':safe_failure(error),'checks':checks}
+                        'failure':failure,'checks':checks}
         return {'status':'PASS','checks':checks}
     def scan(self):
         if not self.scan_config:return {'status':'FAIL','reason':'FRESH_SCAN_CONFIGURATION_REQUIRED'}
