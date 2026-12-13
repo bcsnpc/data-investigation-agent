@@ -30,11 +30,12 @@ class ReadinessTests(unittest.TestCase):
         r=qualify({'environment':'shared'},Ports(),engine='one')
         for m,e in [({},'one'),({'environment':'shared'},'two')]:
             with self.assertRaisesRegex(ValueError,'LATEST_MATCHING'):require_ready(m,r,engine=e)
-    def test_exception_must_accept_exact_gap_with_plain_reason(self):
+    def test_source_gap_cannot_be_waived_by_a_config_exception(self):
         r=qualify({},Ports(),engine='code');gap={'visual':'Visual','layer':'SOURCE','reason':'SCOPE_NOT_COMPILED'}
         r['status']='NOT_READY';r['stages'][-1]['status']='FAIL';r['coverage']={'visuals':2,'fully_traversable':1,'gaps':[gap]}
         with self.assertRaises(ValueError):require_ready({},r,engine='code')
-        require_ready({},r,engine='code',exceptions=[{**gap,'acceptance_reason':'Source scope is outside this demonstration.'}])
+        with self.assertRaisesRegex(ValueError,'BLOCKING_GAPS_REMAIN'):
+            require_ready({},r,engine='code',exceptions=[{**gap,'acceptance_reason':'Source scope is outside this demonstration.'}])
         with self.assertRaises(ValueError):require_ready({},r,engine='code',exceptions=[{**gap,'acceptance_reason':' '}])
     def test_native_error_does_not_leak_private_diagnostics(self):
         class Broken(Ports):

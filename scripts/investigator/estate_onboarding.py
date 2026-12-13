@@ -74,8 +74,9 @@ def require_ready(manifest,receipt,*,engine,exceptions=()):
     gaps=coverage.get('gaps',[])
     if len({g['visual'] for g in gaps})!=coverage['visuals']-coverage.get('fully_traversable',0):
         raise ValueError('ONBOARDING_COVERAGE_ACCOUNTING_DIFFERS')
-    if not gaps or set(accepted)!={(g['visual'],g['layer'],g['reason']) for g in gaps}:
-        raise ValueError('ONBOARDING_GAPS_NOT_EXPLICITLY_ACCEPTED')
+    # Audit hygiene is recorded outside coverage gaps. A missing source/read
+    # path cannot be made ready by a deployment exception.
+    raise ValueError('ONBOARDING_BLOCKING_GAPS_REMAIN')
 
 
 def markdown(label,receipt):
