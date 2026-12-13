@@ -43,6 +43,18 @@ class TransportTests(unittest.TestCase):
         asset['metadata']={}
         self.assertEqual(assess([asset],dict(fabric=fabric))[0]['status'],'UNVERIFIED')
 
+    def test_unassigned_security_definitions_do_not_prove_reader_restriction(self):
+        import json
+        fabric=self.fabric();fabric['auth']['mode']='federated_reader'
+        asset=dict(id='fabric://'+W+'/'+M,kind='SemanticModel',name='Synthetic model',metadata={})
+        part=dict(kind='DefinitionPart',parent_id=asset['id'],name='model.bim',
+                  metadata=dict(content=json.dumps(dict(model=dict(roles=[dict(name='Restricted',
+                    tablePermissions=[dict(name='Sales',filterExpression='FALSE()')])])))))
+        result=assess([asset,part],dict(fabric=fabric))[0]
+        self.assertTrue(result['security_roles_defined'])
+        self.assertEqual(result['status'],'UNVERIFIED')
+        self.assertNotIn('proposal',result)
+
     def test_service_principal_rls_is_not_offered_xmla_as_a_security_bypass(self):
         fabric=self.fabric();fabric['auth']['mode']='federated_reader'
         asset=dict(id='fabric://'+W+'/'+M,kind='SemanticModel',name='Synthetic model',

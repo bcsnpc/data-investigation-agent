@@ -18,17 +18,21 @@ def assess(assets, configuration):
         automatic = isinstance(connections, list) and any(
             row.get('connectivityType') == 'Automatic' for row in connections)
         rls = metadata.get('isEffectiveIdentityRolesRequired') is True
+        defined_security = False
         for part in assets:
             if part.get('kind')=='DefinitionPart' and part.get('parent_id')==asset['id'] and part.get('name')=='model.bim':
                 try:
                     roles=json.loads(part['metadata']['content']).get('model',{}).get('roles',[])
-                    rls=rls or any(t.get('filterExpression') or t.get('metadataPermission')=='none' or
+                    defined_security = defined_security or any(t.get('filterExpression') or t.get('metadataPermission')=='none' or
                         any(c.get('metadataPermission')=='none' for c in t.get('columnPermissions',[]))
                         for role in roles for t in role.get('tablePermissions',[]))
                 except (KeyError,ValueError,TypeError):pass
         binding = select(fabric, workspace, model).get('dax_transport', {})
         report = dict(model=asset['id'], transport=binding.get('mode', 'execute_queries'),
                       status='UNVERIFIED' if connections is None and not rls else 'NO_KNOWN_INCOMPATIBILITY')
+        if defined_security:
+            report['security_roles_defined'] = True
+            report['security_note'] = 'Role definitions alone do not establish the configured reader membership; access is verified by the native model probe.'
         if service and rls:
             report.update(status='READER_SECURITY_REVIEW_REQUIRED',reason='SERVICE_PRINCIPAL_RLS_OLS_UNSUPPORTED',
                 required_setup=['owner review of the reader/security design; XMLA is not a bypass'],applied=False)
