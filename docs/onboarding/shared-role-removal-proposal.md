@@ -4,19 +4,29 @@ Not applied. Do not change the shared role or schema owner.
 
 Own-session audits in ordersops and cricket_src show these effective permissions on schema [db_datareader]: ALTER, CONTROL, CREATE SEQUENCE, DELETE, EXECUTE, INSERT, TAKE OWNERSHIP and UPDATE. Native provenance identifies SCHEMA_OWNER, principal db_datareader (DATABASE_ROLE), CONTROL through IMPLICIT_OWNERSHIP. This is not a grant on the application tables. The role is shared, so the owner's stop-before-change instruction applies.
 
-The narrow proposal is to replace only each audited DIA database user's db_datareader membership with a direct database SELECT grant. Keep that user's existing VIEW DEFINITION and all other read grants. Do not alter db_datareader itself, its schema ownership, any group, public, or any other member. Re-audit the exact DIA user before and after, verify its approved SELECT probes, and stop if its native grants differ from the reviewed precondition.
+The narrow proposal is to replace only these two audited memberships with SELECT on the currently readable user tables and views:
 
-Reviewable statement template, executed only after approval and using the principal name recorded by the native database audit:
+| Database | Native DIA user | Readable tables/views |
+| --- | --- | --- |
+| ordersops | dia-investigator-round19 | 38 |
+| cricket_src | dia-source-reader | 3 |
+
+The object list was read under EXECUTE AS USER for each exact native user, then REVERT was performed. No data rows were read and no grant was applied. Exact SQL proposals are retained privately. Both default to ROLLBACK, so they cannot accidentally commit while being reviewed.
+
+Keep each user's existing VIEW DEFINITION and every other read grant. Do not alter db_datareader itself, its schema ownership, any group, public, or any other member. Re-audit the exact DIA user before and after; stop if its native principal binding or grants differ from the reviewed preconditions.
+
+Statement pattern (one GRANT for each previously readable table/view):
 
 ```sql
 BEGIN TRANSACTION;
-GRANT SELECT TO [audited_DIA_database_user];
+GRANT SELECT ON OBJECT::[observed_schema].[observed_table]
+    TO [audited_DIA_database_user];
 ALTER ROLE [db_datareader] DROP MEMBER [audited_DIA_database_user];
--- Verify membership removal and retained SELECT in this transaction.
--- Roll back on any failed precondition or read-access check.
-COMMIT;
+-- Verify all prior SELECT permissions and absence of write rights.
+-- Approval and successful checks are required before COMMIT.
+ROLLBACK;
 ```
 
-The placeholder is not an executable deployment script. The final commands must name each exact native DIA user and database from the audit, with quoted identifiers. Database SELECT may cover selectable functions as well as tables/views; compare that surface with the existing grants before applying it. If it would widen access, use explicit SELECT grants on the previously readable tables/views instead and record how future-table access will be maintained. Do not grant a permission merely to make a check pass.
+No database-wide SELECT grant is proposed: it could add access to functions beyond the previous role. Current table/view reads are preserved explicitly. Future tables require a separately authorized SELECT grant during onboarding. Hospital principals require their own completed native audit before any proposal is applied there.
 
 This proposal does not waive the separate history-table metadata contradiction, unresolved item Execute provenance, missing Dataflow ACL observation, or unfinished legacy-principal audit. No live investigation, data write or DDL test is authorized by it.

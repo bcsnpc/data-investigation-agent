@@ -20,9 +20,9 @@ The current investigation identity was checked in its own SQL session, through a
 | --- | --- | --- |
 | Practice | Fifteen configured SQL routes | Fourteen Fabric databases reported no write rights. ordersops reported the history-table INSERT described below. |
 | Hospital | hn_clinical, hn_billing, hn_raw, hn_dw | Raw and warehouse reported no write rights. The two application databases reported five history-table INSERT entries. |
-| Cricket | cricket_src, cricket_bronze, cricket_silver, cricket_gold | Access check passed with the read-only reader. A repeat is required to retain the newly expanded schema-level inventory. |
+| Cricket | cricket_src, cricket_bronze, cricket_silver, cricket_gold | The earlier layer-read check passed. The expanded schema-level inventory found the shared-role schema authority described below in cricket_src. Fabric layers reported no writes. |
 
-These observations predate the subsequent schema-level extension to the audit. They are not proof that every legacy identity and every schema has passed the final audit. SQL server administrator readback found no configured DIA principal as the source servers' Entra administrator.
+The subsequent schema-level audit found shared-role authority on [db_datareader] in ordersops and cricket_src: ALTER, CONTROL, CREATE SEQUENCE, DELETE, EXECUTE, INSERT, TAKE OWNERSHIP and UPDATE. Its exact source is SCHEMA_OWNER / db_datareader / DATABASE_ROLE / CONTROL / IMPLICIT_OWNERSHIP. This is distinct from application-table write access. No shared-role or membership change was applied; owner approval is pending on the narrow proposal in shared-role-removal-proposal.md. The hospital source retry returned native availability error 40613 and remains unverified. These are not proof that every legacy identity and every schema has passed the final audit. SQL server administrator readback found no configured DIA principal as the source servers' Entra administrator.
 
 Unresolved permission entries:
 
