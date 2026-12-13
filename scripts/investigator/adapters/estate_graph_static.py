@@ -315,6 +315,8 @@ class StaticGraph:
             except (ValueError,KeyError,TypeError,SyntaxError) as error:
                 self.gap(self.by_asset[parent],'Definition cannot be statically read: '+path+' ('+type(error).__name__+').',
                     'Retain the original definition and use a bounded interpreter with exact code-span citations; verify any inferred links.',proof)
+        from .graph_native_sql_modules import attach as attach_native_modules
+        attach_native_modules(self)
         self.inherited_filters()
         if self.partitioned:
             partitions=[]
