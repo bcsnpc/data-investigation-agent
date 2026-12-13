@@ -31,7 +31,7 @@ SELECT 'OBJECT_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc
 (QUOTENAME(s.name)+'.'+QUOTENAME(o.name)) COLLATE DATABASE_DEFAULT,NULL,NULL
 FROM sys.objects AS o JOIN sys.schemas AS s ON s.schema_id=o.schema_id
 JOIN sys.database_principals AS p ON p.principal_id=COALESCE(o.principal_id,s.principal_id)
-WHERE o.object_id=OBJECT_ID(?) AND p.principal_id IN (SELECT principal_id FROM sys.user_token)
+WHERE (? IS NULL OR o.object_id=OBJECT_ID(?)) AND p.principal_id IN (SELECT principal_id FROM sys.user_token)
 UNION ALL
 SELECT 'SCHEMA_OWNER',p.principal_id,p.name COLLATE DATABASE_DEFAULT,p.type_desc COLLATE DATABASE_DEFAULT,
 'CONTROL','IMPLICIT_OWNERSHIP','SCHEMA',s.name COLLATE DATABASE_DEFAULT,NULL,NULL
@@ -110,7 +110,7 @@ def validate_result(value):
 def read(cursor, obj):
     """A refused guard stays refused even if provenance cannot be collected."""
     try:
-        cursor.execute(QUERY, obj, obj, obj, obj)
+        cursor.execute(QUERY, obj, obj, obj, obj, obj)
         records = []
         while True:
             row = cursor.fetchone()

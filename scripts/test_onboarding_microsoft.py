@@ -10,6 +10,25 @@ class Gateway:
 
 
 class MicrosoftStageTests(unittest.TestCase):
+    def test_permission_failure_does_not_hide_other_database_rights_or_read_data(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        routes={name:{'objects':[{'id':name}]} for name in ('first','second')}
+        def prepare(identity,*args,**kwargs):
+            return {'kind':'SOURCE_SQL','config':{'sql':{'server':'server','database':identity,'auth':{}}}}
+        ports=MicrosoftOnboarding({'layers':[]},{},[],state=None,gateway=None)
+        ports.native=SimpleNamespace(routes=routes,object_nodes=lambda identity:{identity},prepare=prepare)
+        ports._metered=lambda call:call()
+        ports.reader=Mock()
+        with patch('investigator.adapters.sql_permissions_audit.run',side_effect=[
+                {'status':'WRITE_RIGHTS_FOUND','findings':[{'source_status':'UNVERIFIED'}]},
+                {'status':'NO_WRITE_RIGHTS_FOUND'}]) as audit:
+            result=ports.access()
+        self.assertEqual(result['reason'],'ACCESS_WRITE_PERMISSION_FOUND')
+        self.assertEqual([a['database'] for a in result['permission_inventory']['audits']],['first','second'])
+        self.assertEqual(audit.call_count,2)
+        ports.reader.assert_not_called()
+
     def test_bounded_history_route_is_checked_before_access(self):
         gateway=Gateway();ports=MicrosoftOnboarding({}, {}, [],state=None,gateway=gateway,http_identity='reader',collector={'subjects':{'model-node':{'kind':'MODEL','workspace':'workspace','item':'model'}}})
         routes=ports.history_routes()

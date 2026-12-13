@@ -17,7 +17,7 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual(result['records'][0]['principal_type'],'EXTERNAL_GROUP')
         self.assertEqual(result['records'][0]['scope_name'],'app')
         self.assertEqual(validate_result(result),result)
-        self.assertEqual(cursor.execute.call_args.args[1:],('[app].[entries]',)*4)
+        self.assertEqual(cursor.execute.call_args.args[1:],('[app].[entries]',)*5)
         self.assertNotIn('FROM [app].[entries]',cursor.execute.call_args.args[0])
         self.assertEqual(validate_result({'status':'AVAILABLE','records':[{**dict(zip(COLUMNS,row)),'token':'private'}]})['status'],'UNAVAILABLE')
 

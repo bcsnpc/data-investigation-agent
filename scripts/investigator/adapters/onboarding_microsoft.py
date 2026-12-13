@@ -140,11 +140,39 @@ class MicrosoftOnboarding:
             context_for=self.native.context,triage_for=no_model,model_for=no_model,reserve=no_model,persist=no_model,
             job_runs=no_model,refresh_history=no_model,prepare_route=self.native.prepare,
             declared_continuations=self.native.declared_continuations,associated_nodes=self.native.associated_nodes)
+    def permission_inventory(self):
+        """Audit every SQL route before probing data; one refusal cannot hide others."""
+        self._catalog()
+        from .sql_permissions_audit import run as audit_permissions
+        from .metadata_error import safe_failure
+        audits=[]
+        for identity,declared in sorted(self.native.routes.items()):
+            try:
+                objects=declared.get('objects',[])
+                nodes=self.native.object_nodes(objects[0]['id']) if objects else set()
+                route=self.native.prepare(identity,nodes,read_schema=False)
+                if route.get('kind') not in ('SOURCE_SQL','FABRIC_SQL'):continue
+                settings=route['config']['sql'] if route['kind']=='SOURCE_SQL' else route['config']['fabric']['sql_reader']
+                database=route.get('database',settings.get('database'))
+                reader=settings['auth'] if route['kind']=='SOURCE_SQL' else settings
+                result=self._metered(lambda:audit_permissions(settings['server'],database,reader))
+                audits.append({'route':identity,'database':database,'permission_audit':result})
+            except Exception as error:
+                if type(error).__name__=='UsageHold':raise
+                audits.append({'route':identity,'permission_audit':{'status':'UNVERIFIED','failure':safe_failure(error)}})
+        failures=[a for a in audits if a['permission_audit']['status']!='NO_WRITE_RIGHTS_FOUND']
+        return {'status':'FAIL' if failures else 'PASS','audits':audits}
+
     def access(self):
         self._catalog()
         from ..investigative_queries import validate
         from ..onboarding_probes import table_query
-        checks=[];probed=set();permission_audits={}
+        checks=[];probed=set()
+        inventory=self.permission_inventory()
+        if inventory['status']!='PASS':
+            write=any(a['permission_audit']['status']=='WRITE_RIGHTS_FOUND' for a in inventory['audits'])
+            return {'status':'FAIL','reason':'ACCESS_WRITE_PERMISSION_FOUND' if write else 'ACCESS_PERMISSION_AUDIT_UNVERIFIED',
+                    'permission_inventory':inventory,'checks':checks}
         for layer in self.manifest['layers']:
             routes=[(i,r) for i,r in self.native.routes.items() if layer['asset_id'] in r['asset_ids'] or layer['asset_id']==r.get('container')]
             if len(routes)!=1:return {'status':'FAIL','reason':'ACCESS_DECLARED_LAYER_ROUTE_NOT_UNIQUE','layer':layer['role']}
@@ -158,16 +186,6 @@ class MicrosoftOnboarding:
                 selected=sorted(candidates,key=lambda o:o['id'])[0]
                 nodes=self.native.object_nodes(selected['id'])
                 route=self.native.prepare(identity,nodes,read_schema=False) if self.native is not None else self.factory.prepare(identity,nodes)
-                if route.get('kind') in ('SOURCE_SQL','FABRIC_SQL'):
-                    if identity not in permission_audits:
-                        from .sql_permissions_audit import run as audit_permissions
-                        settings=route['config']['sql'] if route['kind']=='SOURCE_SQL' else route['config']['fabric']['sql_reader']
-                        reader=settings['auth'] if route['kind']=='SOURCE_SQL' else settings
-                        permission_audits[identity]=self._metered(lambda:audit_permissions(settings['server'],route.get('database',settings.get('database')),reader))
-                    audit=permission_audits[identity]
-                    if audit['status']!='NO_WRITE_RIGHTS_FOUND':
-                        return {'status':'FAIL','reason':'ACCESS_WRITE_PERMISSION_FOUND' if audit['status']=='WRITE_RIGHTS_FOUND' else 'ACCESS_PERMISSION_AUDIT_UNVERIFIED',
-                                'layer':layer['role'],'permission_audit':audit,'checks':checks}
                 route=self.factory.prepare(identity,nodes)
                 obj=next(o for o in route['objects'] if o['id']==selected['id'])
                 query=table_query(route,obj)
