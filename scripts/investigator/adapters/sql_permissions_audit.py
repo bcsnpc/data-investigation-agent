@@ -51,7 +51,11 @@ def run(server,database,reader):
     try:value=json.loads(completed.stdout)
     except (ValueError,TypeError):return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_UNAVAILABLE'}
     if completed.returncode or value.get('status')!='PERMISSION_AUDIT' or value.get('database_name')!=database:
-        return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_UNAVAILABLE'}
+        result={'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_UNAVAILABLE'}
+        if value.get('stage') in ('setup','token','connect','query','unknown'):result['stage']=value['stage']
+        if type(value.get('error_number')) is int:result['sql_error_number']=value['error_number']
+        if value.get('error_kind') in ('SqlException','InvalidOperationException'):result['error_kind']=value['error_kind']
+        return result
     effective=value.get('effective',{})
     if not isinstance(effective,dict) or not isinstance(effective.get('rights',[]),list) or len(effective.get('rights',[]))>500:
         return {'status':'UNVERIFIED','reason':'PERMISSION_AUDIT_RESPONSE_INVALID'}
