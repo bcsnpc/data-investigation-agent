@@ -106,11 +106,11 @@
       "2026-12": {
         "total_limit": 13000,
         "limits": {
-          "SCAN": 9500,
-          "INVESTIGATION": 3405,
+          "SCAN": 9700,
+          "INVESTIGATION": 3205,
           "RESTORATION": 95
         },
-        "approval": "Owner approved December-only addition of 4000 SCAN requests after prior reallocation; investigation, restoration and model caps unchanged"
+        "approval": "Owner approved 2026-12-13: transfer 200 December investigation requests to SCAN for interrupted code-only qualification; total 13000, protected restoration and AI dollar caps unchanged"
       }
     }
   },
