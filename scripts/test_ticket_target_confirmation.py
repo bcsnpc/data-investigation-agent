@@ -57,6 +57,9 @@ class TargetConfirmationTests(unittest.TestCase):
     def test_stated_filters_reconstruct_scope_without_claiming_slicer_state(self):
         factory,intake,native,f=self.fixture()
         f.modify(f.slicer,lambda doc:doc['visual'].update(syncGroup={'groupName':'synthetic'}))
+        other=f.part('definition/pages/p/visuals/other/visual.json',
+                     {'name':'other','visual':{'visualType':'SyntheticOtherVisual'}})
+        other['parent_id']=f.report['report']['id'];native.assets[other['id']]=other
         with self.assertRaises(TargetNeedsInput):confirm(factory,{'intake':intake})
         stated={**intake,'details':{'filters':[]}}
         confirmation=confirm(factory,{'intake':stated})

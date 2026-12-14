@@ -391,7 +391,7 @@ def _extract(model, measure_id, scope, selected_target=None, *, ticket_scope=Fal
                     'alternatives': alternatives,
                     'non_reproduction_limit': 'An invoked bookmark may produce the reported figure; invocation is unknown.'})
             source_visual = document.get('visual', {})
-            if ticket_scope and source_visual.get('visualType') == 'slicer':
+            if ticket_scope and source_visual and part['id'] != selected_part['id']:
                 # This is a reconstruction of explicitly supplied ticket filters,
                 # not a reading of saved or live interactive slicer selections.
                 # Report/page/selected-visual predicates above remain mandatory.
