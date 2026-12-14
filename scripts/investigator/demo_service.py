@@ -97,6 +97,7 @@ class DemoService(Service):
             retained=getattr(self,'presentations',{}).get(identity)
             if retained is not None:case['display']=deepcopy(retained)
         if (case.get('askback_v4') and case.get('status')=='CLARIFYING' and not case.get('worker_resume_key')
+                and not case.get('saved_input_required')
                 and not case.get('answering_timeout') and time.time()-case.get('question_at',time.time())>=1800):
             fields=case['question']['fields']
             if fields and all(f['choices'] for f in fields):
@@ -117,7 +118,7 @@ class DemoService(Service):
         fields = []
         for field in question.get('fields', []):
             if field.get('field') not in ('report', 'page', 'visual', 'choice'): continue
-            choices = [{'id': str(c['id']), 'name': str(c['name']), **({'detail':str(c['detail'])} if c.get('detail') else {})} for c in field.get('choices', [])[:4]
+            choices = [{'id': str(c['id']), 'name': str(c['name']), **({'detail':str(c['detail'])} if c.get('detail') else {})} for c in field.get('choices', [])
                        if isinstance(c, dict) and c.get('id') and c.get('name')]
             if choices: fields.append({'field': field['field'], 'choices': choices})
         case['question'] = {'id': uuid4().hex, 'text': question['text'], 'fields': fields}
@@ -193,6 +194,7 @@ class DemoService(Service):
                 if len(case['request']['text']) > 100000: raise RequestError('TICKET_TEXT_BOUND')
             case['conversation'].append({'role': 'user', 'text': '; '.join(k + ': ' + v for k, v in selected.items()) or reply_text.strip()})
             case['answered_once'] = True
+            case.pop('saved_input_required',None)
             if case.get('worker_resume_key'):
                 responder = getattr(self.live_runner,'reply',None)
                 if not callable(responder): raise RequestError('WORKER_RESUME_NOT_INSTALLED')
@@ -303,6 +305,7 @@ class DemoService(Service):
                 question = body.get('question') or body.get('intake', {}).get('question')
                 if isinstance(question, dict):
                     case['attempts'][-1].update(status='CLARIFYING', result=present(raw))
+                    case['saved_input_required']=True
                     with self.lock: self._ask(case, question)
                     return
             result = present(raw)

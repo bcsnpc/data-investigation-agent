@@ -89,6 +89,15 @@ class Catalog:
         return self.children(report, 'PAGE')
 
     def named_pages(self, text, report):
+        import re
+        # A page explicitly named as a page outranks incidental occurrences
+        # inside a visual title. This is native metadata, never estate wording.
+        addressed=[p for p in self.pages(report) if re.search(
+            r'(?<!\w)["\x27]?'+re.escape(p['name'])+r'["\x27]?\s+page\b',text,re.I)
+            or re.search(r'\bpage\s*:\s*'+re.escape(p['name'])+r'(?=\s*[.;\n]|$)',text,re.I)]
+        if addressed:
+            width=max(len(p['name']) for p in addressed)
+            return [p for p in addressed if len(p['name'])==width]
         pages=[p for p in self.ranked(text,'PAGE',within={p['id']for p in self.pages(report)})
                if p['confidence']=='NAMED']
         if pages:
@@ -529,10 +538,18 @@ def prefill(text, proposed, catalog, *, provenance=None):
             scope=(catalog.visuals(value['report'],named_pages[0]['id']) if len(named_pages)==1 else all_visuals)
             scope_ids={v['id']for v in scope}
             def mentioned(name):return isinstance(name,str) and bool(name) and name.casefold() in span['quote'].casefold()
-            native=[v for v in all_visuals if mentioned(catalog.nodes[v['id']].get('label'))]
-            if len(named_pages)==1 and any(v['id']not in scope_ids for v in native):
+            # A native title identifies a visual inside the user's page. The
+            # same title on a different page is a different catalog address.
+            native=[v for v in scope if mentioned(catalog.nodes[v['id']].get('label'))]
+            if native:
+                width=max(len(catalog.nodes[v['id']]['label']) for v in native)
+                native=[v for v in native if len(catalog.nodes[v['id']]['label'])==width]
+            elif len(named_pages)==1 and any(
+                    v['id'] not in scope_ids and mentioned(catalog.nodes[v['id']].get('label'))
+                    for v in all_visuals):
+                # No title on the chosen page matched. A different page's
+                # exact title cannot be replaced by a same-measure fallback.
                 raise ValueError('VISUAL_PROVENANCE_OUTSIDE_NAMED_PAGE')
-            native=[v for v in native if v['id']in scope_ids]
             aliases=[v for v in scope if any(mentioned(n)for n in catalog.nodes[v['id']].get('enrichment',{}).get('synonyms',[]))]
             matches=native or aliases
             if len(matches)==1 and matches[0]['id']!=value['visual']:
@@ -558,17 +575,7 @@ def prefill(text, proposed, catalog, *, provenance=None):
             explicit_pages=catalog.named_pages(text,value['report'])
             visuals=(catalog.visuals(value['report'],value['page'])if len(explicit_pages)==1 else
                      [v for p in catalog.pages(value['report'])for v in catalog.visuals(value['report'],p['id'])])
-            report_visuals={v['id'] for p in catalog.pages(value['report'])
-                            for v in catalog.visuals(value['report'],p['id'])}
             scoped_visuals={v['id']for v in visuals}
-            if len(explicit_pages)==1:
-                # Search-aid aliases on another page cannot override a native
-                # page explicitly selected by the user. A contradictory exact
-                # native title still refuses; it is not a licence to swap cells.
-                if any(catalog.nodes[i].get('label','') and
-                       catalog.nodes[i]['label'].casefold()in span['quote'].casefold()
-                       for i in report_visuals-scoped_visuals):
-                    raise ValueError('VISUAL_PROVENANCE_OUTSIDE_NAMED_PAGE')
             named=[r for r in catalog.ranked(text,'VISUAL',within=scoped_visuals)
                    if r['confidence']=='NAMED']
             measures={e['target']for e in catalog.edges if e['source']==value['visual'] and e['kind']=='COMPUTED_FROM'}

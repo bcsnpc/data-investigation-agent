@@ -1,0 +1,11 @@
+# Page-scoped intake and saved questions
+
+A visual title identifies an address inside the report and page named by the user. Repeating that title on other pages does not invalidate the address. A repeated title within the chosen page still needs a choice. Without a page, repeated titles still need a page or visual choice. Longer native titles take precedence over shorter titles contained inside them. Explicit page wording takes precedence over incidental page names in a visual title.
+
+The code-only intake check uses each retained report, page and data visual title to exercise the real intake validator. It makes no model call or estate query. The scan stage records the result for every data visual, including failures and questions, in `intake_check`; the Markdown readiness report lists failures. Static text, shapes, images and slicers are excluded. Column-based data visuals are included from their native visual metadata. Dynamic or unavailable titles are reported as such; the checker does not invent titles.
+
+When a completed worker capture contains NEEDS_INPUT, reopening the investigation restores its question and waiting state before answer projection. Check status uses the same path. The displayed question ID survives refresh. Reading or reopening the question does not submit, retry or start a worker. A saved terminal question waits for an explicit user reply; the existing case reply endpoint continues the same investigation only after that reply. This is distinct from the Retry investigation action, which creates another case.
+
+All catalog choices survive question projection. The portal displays a scrollable list and adds search above eight options. Search hides unmatched choices locally; it does not remove them from the question or change their IDs. Keyboard navigation skips hidden options. No special estate, ticket wording, expected number or verdict participates in these changes.
+
+Tests cover repeated titles across and within pages, missing page selection, visual/page name overlap, twelve-option terminal question restoration, stable question IDs, all choices, search, scrolling and browser refresh without another POST. Release receipts and the PR record the three-estate counts, existing saved-run browser check, live revision and rollback point. No live ticket or model call is required for this release.

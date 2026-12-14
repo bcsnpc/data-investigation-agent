@@ -75,7 +75,7 @@ class RunControl:
         if not re.fullmatch('[0-9a-f]{32}',case['id']):raise ValueError('CASE_ID_INVALID')
         fields=('id','estate_id','requester','requester_object_id','mode','status','started_at',
                 'conversation','question','question_at','worker_resume_key','askback_v4',
-                'answered_once','remaining_microdollars','result_reference','events_reference','image_digest')
+                'answered_once','remaining_microdollars','result_reference','events_reference','image_digest','saved_input_required')
         value={key:case[key] for key in fields if key in case}
         value['request']={k:v for k,v in case.get('request',{}).items() if k!='screenshot'}
         value['attempts']=[{k:v for k,v in attempt.items() if k in ('execution_id','status')} for attempt in case.get('attempts',[])]

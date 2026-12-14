@@ -98,6 +98,64 @@ def restore(row, *, controls, captures, estates, image_tag):
         controls.release(execution_id)
         return case
     from investigator.demo_service import present
+    body=outcome.get('result',outcome)
+    if body.get('status')=='NEEDS_INPUT':
+        # _continue accounts for previous attempts. Durable UI records omit
+        # answers, so rebuild only billing metadata from the sealed capture
+        # and the recorded allowance at this attempt's start.
+        from investigator.admission_policy import deployment_limits
+        limit=deployment_limits('demo').per_ticket_microdollars
+        remaining=case.get('remaining_microdollars',limit)
+        charge=(body.get('cost') or {}).get('charged_microdollars')
+        attempts=case.setdefault('attempts',[])
+        current=next((a for a in attempts if a.get('execution_id')==execution_id),None)
+        if current is None:
+            current={'execution_id':execution_id};attempts.append(current)
+        previous=[a for a in attempts if a is not current]
+        prior=limit-remaining if type(remaining) is int and 0<=remaining<=limit else limit
+        if previous:
+            for a in previous:a.pop('result',None)
+            # An explicitly labelled aggregate of earlier case spend, not an
+            # invented per-model charge. Original captures remain unchanged.
+            previous[0]['result']={'cost':{'charged_microdollars':prior,'basis':'RETAINED_PRIOR_CASE_SPEND'}}
+        elif prior:
+            # Inconsistent retained history must not grant another allowance.
+            charge=limit
+        current.update(status='CLARIFYING',result={'cost':{
+            'charged_microdollars':charge if type(charge) is int and charge>=0 else remaining,
+            'basis':'SEALED_ATTEMPT_CAPTURE' if type(charge) is int and charge>=0 else 'UNCERTAIN_ATTEMPT_RESERVATION'}})
+        question=body.get('question') or (body.get('intake') or {}).get('question')
+        case['conversation']=[message for message in case['conversation']
+            if message.get('role')=='user' or
+            isinstance(message.get('text'),str) and message['text']!='[object Object]']
+        case.pop('result',None)
+        case.pop('worker_resume_key',None)
+        case['status']='CLARIFYING'
+        case['saved_input_required']=True
+        # Preserve the displayed question ID across refresh/check-status so a
+        # reply in another tab cannot silently answer a different question.
+        if isinstance(question,dict) and question.get('text'):
+            # Compare the same allowlisted shape _ask persists, rather than
+            # unrendered producer metadata that would rotate the ID on polls.
+            fields=[]
+            for field in question.get('fields',[]):
+                if field.get('field') not in ('report','page','visual','choice'):continue
+                choices=[{'id':str(c['id']),'name':str(c['name']),
+                          **({'detail':str(c['detail'])} if c.get('detail') else {})}
+                         for c in field.get('choices',[]) if isinstance(c,dict) and c.get('id') and c.get('name')]
+                if choices:fields.append({'field':field['field'],'choices':choices})
+            question={**question,'fields':fields}
+            previous=ui.get('question') or {}
+            if previous.get('text')==question['text'] and previous.get('fields')==question.get('fields',[]):
+                case['question']=previous
+            else:
+                case.pop('question',None)
+                case['_cloud_question']=question
+        else:
+            case.pop('question',None)
+            case['_cloud_question']={'text':'The saved run needs more information before investigation can continue. Please describe the report, page and visual.','fields':[]}
+        controls.release(execution_id)
+        return case
     from investigator.demo_projection import estate_graph
     result=present(outcome);result['display']['graph']=estate_graph(result['display']['graph'],estates[row['estate']])
     result['display']['image_tag']=image_tag
