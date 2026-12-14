@@ -12,6 +12,13 @@ from test_round23_intake_queries import graph
 
 
 class PageScopedTests(unittest.TestCase):
+    def test_portal_image_contains_question_restore_and_choice_changes(self):
+        root=Path(__file__).resolve().parents[1]
+        docker=(root/'infra/servicenow/web-overlay/Dockerfile').read_text()
+        workflow=(root/'.github/workflows/servicenow-images.yml').read_text()
+        for name in ('demo_cloud_installation.py','demo_service.py','demo_cloud_runs.py','demo.css','v4.js'):
+            self.assertIn(name,docker)
+            self.assertIn(name.removesuffix('.py') if name=='demo_service.py' else name,workflow)
     def catalog(self, same_page=False):
         raw=graph()
         raw['nodes']=[n for n in raw['nodes'] if n['id'] not in ('other','otherpage','othercard')]
