@@ -295,8 +295,9 @@ class Factory:
     def __call__(self,case):
         from time import monotonic
         from .ticket_target_confirmation import TargetNeedsInput
+        from .ticket_setup_cache import NeedsRescan
         try:prepared=self.setup(case)
-        except TargetNeedsInput as question:return question
+        except (TargetNeedsInput,NeedsRescan) as question:return question
         context,queries,read_tools,intake,initial_queries,save,path=(prepared[k]for k in
             ('context','queries','read_tools','intake','initial_queries','save','path'))
         triage_started=monotonic()

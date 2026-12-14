@@ -19,6 +19,10 @@ class NeedsRescan(ValueError):
         self.reason = reason
         super().__init__(MESSAGE + ' (' + reason + ')')
 
+    def run(self):
+        return {'status':'BLOCKED','business':MESSAGE,'stop':'ESTATE_RESCAN_REQUIRED',
+                'setup_reason':self.reason}
+
 
 def binding(native):
     return digest({'configuration': {k:v for k,v in native.config.items() if k!='storage'}, 'routes': {

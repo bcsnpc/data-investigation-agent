@@ -7,6 +7,16 @@ from investigator.ticket_setup_cache import build,install,require,prepared,Needs
 
 
 class SetupCacheTests(unittest.TestCase):
+    def test_missing_selected_schema_is_a_plain_early_stop_not_a_model_turn(self):
+        from investigator.guided_investigator_installation import Factory
+        factory=Factory.__new__(Factory)
+        factory.setup=Mock(side_effect=NeedsRescan('TICKET_SETUP_SELECTED_SCHEMA_MISSING'))
+        factory.model_for=Mock(side_effect=AssertionError('must not call AI'))
+        result=factory({'intake':{}}).run()
+        self.assertEqual(result['status'],'BLOCKED')
+        self.assertIn('needs re-scan',result['business'])
+        factory.model_for.assert_not_called()
+
     def fixture(self):
         route={'kind':'SOURCE_SQL','dialect':'T-SQL','container':'source',
                'asset_ids':['table'],'database':'records','objects':[
