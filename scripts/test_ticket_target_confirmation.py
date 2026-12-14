@@ -54,6 +54,17 @@ class TargetConfirmationTests(unittest.TestCase):
             self.assertEqual(answer['question']['fields'][0]['field'],field)
             self.assertTrue(answer['question']['choices'])
 
+    def test_stated_filters_reconstruct_scope_without_claiming_slicer_state(self):
+        factory,intake,native,f=self.fixture()
+        f.modify(f.slicer,lambda doc:doc['visual'].update(syncGroup={'groupName':'synthetic'}))
+        with self.assertRaises(TargetNeedsInput):confirm(factory,{'intake':intake})
+        stated={**intake,'details':{'filters':[]}}
+        confirmation=confirm(factory,{'intake':stated})
+        self.assertIn('not read',confirmation['qualification'])
+        self.assertTrue(confirmation['scope']['filters'])  # Fixed report predicates remain.
+        f.modify(f.visual,lambda doc:doc.update(filterConfig={'unknownModifier':True}))
+        with self.assertRaises(TargetNeedsInput):confirm(factory,{'intake':stated})
+
     def test_factory_returns_question_without_triage_or_model(self):
         from investigator.guided_investigator_installation import Factory
         factory=Factory.__new__(Factory)

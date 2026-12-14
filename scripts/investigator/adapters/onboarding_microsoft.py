@@ -405,7 +405,7 @@ class MicrosoftOnboarding:
             pages=[p['id'] for p in catalog.pages(report) if any(v['id']==visual['id'] for v in catalog.visuals(report,p['id']))]
             if len(pages)!=1:continue
             intake={'report':report,'page':pages[0],'visual':visual['id'],
-                    'measure':visual['measures'][0]['id'],'description':visual.get('label',visual.get('name','')),'details':{}}
+                    'measure':visual['measures'][0]['id'],'description':visual.get('label',visual.get('name','')),'details':{'filters':[]}}
             from ..ticket_target_confirmation import TargetNeedsInput
             try:confirm(self.factory,{'intake':intake})
             except TargetNeedsInput as error:

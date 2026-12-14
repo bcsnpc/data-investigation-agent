@@ -28,6 +28,9 @@ precision; never infer a tolerance. EMPTY is not zero. Return exact token ranges
 include any rounding wording. Provide visual provenance when a visual is named.
 For SOMETHING_ELSE preserve the full text and choose its nearest issue type.
 Do not invent an amount, filter, date range, hidden selection, report or cause.
+When the user explicitly says filters are cleared, retain details.filters as an
+empty array. Preserve explicitly stated filter selections there; omit it when
+the filter state is not given. This describes ticket scope, not observed UI state.
 Extract every offered field: report, page, visual, metric words, table or record,
 both compared values, dates/periods and filters, users and roles. Never emit
 NOTHING when a comparison figure or external source is explicitly stated. If a

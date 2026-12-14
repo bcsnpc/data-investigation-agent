@@ -300,7 +300,7 @@ def targets(model,measure_id,report_id=None):
                 if len(candidates)>512:raise Refusal('DEFINITION_TARGET_BOUND')
     return candidates
 
-def _extract(model, measure_id, scope, selected_target=None):
+def _extract(model, measure_id, scope, selected_target=None, *, ticket_scope=False):
     """Select a unique declared scalar visual; never combine reports or pages."""
     candidates = []
     exclusions = []
@@ -391,6 +391,12 @@ def _extract(model, measure_id, scope, selected_target=None):
                     'alternatives': alternatives,
                     'non_reproduction_limit': 'An invoked bookmark may produce the reported figure; invocation is unknown.'})
             source_visual = document.get('visual', {})
+            if ticket_scope and source_visual.get('visualType') == 'slicer':
+                # This is a reconstruction of explicitly supplied ticket filters,
+                # not a reading of saved or live interactive slicer selections.
+                # Report/page/selected-visual predicates above remain mandatory.
+                inventory.conditional(part, 'TICKET_RECONSTRUCTION_NOT_INTERACTIVE_STATE')
+                continue
             from .report_cells import ROLES
             # Filters attached to a different known visual/page are stored
             # alternatives, not active in the selected cell. Unknown containers
