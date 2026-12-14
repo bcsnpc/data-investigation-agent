@@ -28,6 +28,22 @@ def column_labels(column):
     return {v.casefold() for v in labels if v}
 
 
+def translated_labels(model,column,tables):
+    """Culture captions remain tied to the translation's explicit object."""
+    from ..model_context import assets
+    result=set()
+    for part in assets(model['context']):
+        if part['kind']!='DefinitionPart' or part['name']!='model.bim':continue
+        definition=json.loads(part.get('metadata',{}).get('content','{}')).get('model',{})
+        for culture in definition.get('cultures',[]):
+            for translation in culture.get('translations',[]):
+                obj=translation.get('object',{})
+                if (obj.get('table')==tables.get(column.get('parent_id')) and obj.get('column')==column['name']
+                        and translation.get('property')=='Caption' and isinstance(translation.get('value'),str)):
+                    result.add(translation['value'].casefold())
+    return result
+
+
 def filter_column(model,field,target):
     """Bind a ticket label to the selected page's native slicer or exact column.
 
@@ -57,7 +73,7 @@ def filter_column(model,field,target):
             for projection in projections:
                 try:column=member(model,projection['field'],'Column')
                 except (ValueError,KeyError):continue
-                aliases=column_labels(column)
+                aliases=column_labels(column)|translated_labels(model,column,tables)
                 aliases.update(str(projection[k]).casefold() for k in ('displayName','caption')
                                if isinstance(projection.get(k),str))
                 slicer=visual.get('visualType')=='slicer' and len(projections)==1
@@ -68,7 +84,7 @@ def filter_column(model,field,target):
                     named.append(column)
     if not named:
         named=[a for a in columns if not a.get('metadata',{}).get('isHidden') and
-               field.casefold() in column_labels(a)|{(tables.get(a['parent_id'],'')+'.'+a['name']).casefold()}]
+               field.casefold() in column_labels(a)|translated_labels(model,a,tables)|{(tables.get(a['parent_id'],'')+'.'+a['name']).casefold()}]
     unique={a['id']:a for a in named}
     if len(unique)==1:return next(iter(unique))
     candidates=unique or {a['id']:a for _,a in labels}

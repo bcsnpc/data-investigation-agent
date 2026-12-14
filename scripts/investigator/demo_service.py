@@ -97,19 +97,6 @@ class DemoService(Service):
         if not case.get('display'):
             retained=getattr(self,'presentations',{}).get(identity)
             if retained is not None:case['display']=deepcopy(retained)
-        if (case.get('askback_v4') and case.get('status')=='CLARIFYING' and not case.get('worker_resume_key')
-                and not case.get('saved_input_required')
-                and not case.get('answering_timeout') and time.time()-case.get('question_at',time.time())>=1800):
-            fields=case['question']['fields']
-            if fields and all(f['choices'] for f in fields):
-                case['answering_timeout']=True;self._write(identity,case)
-                answers={f['field']:f['choices'][0]['id'] for f in fields}
-                assumed='No answer arrived within 30 minutes. Continuing with the first ranked recorded candidate: '+ '; '.join(f['choices'][0]['name'] for f in fields)+'. This is an assumption.'
-                from .demo_projection import event
-                case.setdefault('progress',[]).append(event({'phase':'Assumption','value':assumed}))
-                self._write(identity,case)
-                self.reply(identity,{'question_id':case['question']['id'],'answers':answers,'text':assumed},principal,allowed)
-                case=super().get(identity,principal,allowed)
         return case
 
     def _ask(self, case, question):

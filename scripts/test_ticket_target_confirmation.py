@@ -87,6 +87,15 @@ class TargetConfirmationTests(unittest.TestCase):
         f.modify(f.slicer,caption)
         self.assertEqual(filter_column(f.model,'Sales territory',f.visual['id']),f.column['id'])
 
+    def test_model_culture_caption_keeps_its_explicit_column_binding(self):
+        from investigator.adapters.intake_candidate_scope import filter_column
+        factory,intake,native,f=self.fixture()
+        f.model['context']['model_assets'].append({'id':'model-definition','kind':'DefinitionPart',
+            'name':'model.bim','metadata':{'content':json.dumps({'model':{'cultures':[{
+                'name':'en-US','translations':[{'object':{'table':'Customers','column':'Region'},
+                    'property':'Caption','value':'Sales territory'}]}]}})}})
+        self.assertEqual(filter_column(f.model,'Sales territory',f.visual['id']),f.column['id'])
+
     def test_ambiguous_column_synonym_lists_each_candidate(self):
         from investigator.adapters.intake_candidate_scope import filter_column,FilterColumnNeedsInput
         factory,intake,native,f=self.fixture()
