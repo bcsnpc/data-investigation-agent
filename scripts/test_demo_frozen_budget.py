@@ -40,7 +40,8 @@ class FrozenBudgetTests(unittest.TestCase):
     def test_reduced_or_invalid_cap_is_refused_not_silently_raised(self):
         for amount in (0,True,3000001,None):
             with self.assertRaisesRegex(ValueError,'REMAINING_COST_BOUND'):check_frozen_case_budget(amount)
-        with self.assertRaisesRegex(ValueError,'CANNOT_RESUME_WITH_REDUCED_BUDGET'):
+        check_frozen_case_budget(2600000)
+        with self.assertRaisesRegex(ValueError,'CONTINUATION_REQUIRED'):
             frozen_budget_spec(self.spec(),2600000)
 
 if __name__=='__main__':unittest.main()

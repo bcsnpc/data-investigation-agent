@@ -3,15 +3,26 @@ from datetime import datetime,timezone
 from .estate_graph_contract import digest
 
 VERSION='estate-onboarding-v1'
-STAGES=('config','gateway_routes','access','scan','traversal','ticket_budget')
+STAGES=('config','gateway_routes','access','scan','traversal','ticket_budget','ticket_flow')
 
 
 def pins(manifest,engine):
     return {'manifest_hash':digest(manifest),'engine_hash':engine}
 
 
+def require_ticket_flow(result):
+    expected={'direct','ask_back','explicit_scope'}
+    scenarios=result.get('scenarios',[])
+    if (result.get('live_ai_calls')!=0 or result.get('estate_reads')!=0
+            or len(scenarios)!=3 or {r.get('scenario') for r in scenarios}!=expected
+            or any(r.get('status')!='PASS' or r.get('portal_final')!='COMPLETED'
+                   or r.get('same_logical_run') is not True or r.get('same_case') is not True
+                   or r.get('model_tokens_carried') is not True for r in scenarios)):
+        raise ValueError('OFFLINE_TICKET_FLOW_PROOF_REQUIRED')
+
+
 def qualify(manifest,ports,*,engine):
-    """Fail at the first stage. Never instantiate an investigator or a model client."""
+    """Fail at the first stage. Ticket flow uses only recorded, offline ports."""
     receipt={'version':VERSION,'pins':pins(manifest,engine),'created':datetime.now(timezone.utc).isoformat(),
              'status':'NOT_READY','stages':[], 'coverage':{'visuals':0,'fully_traversable':0,'gaps':[]}}
     for name in STAGES:
@@ -32,6 +43,7 @@ def qualify(manifest,ports,*,engine):
                 setup=result.pop('setup_cache')
                 require(setup,graph_hash=receipt.get('runtime_pins',{}).get('graph_snapshot_hash'))
                 receipt['ticket_setup']=setup
+            if name=='ticket_flow' and result.get('status')=='PASS':require_ticket_flow(result)
             if name in ('config','scan') and result['status']=='PASS' and hasattr(ports,'readiness_pins'):
                 receipt['runtime_pins']=ports.readiness_pins()
             receipt['stages'].append({'stage':name,**result})
@@ -68,6 +80,7 @@ def require_ready(manifest,receipt,*,engine,exceptions=()):
     stages=receipt.get('stages',[])
     if [s.get('stage') for s in stages]!=list(STAGES):raise ValueError('ONBOARDING_STAGES_INCOMPLETE')
     if any(s.get('status')!='PASS' for s in stages if s['stage']!='traversal'):raise ValueError('ONBOARDING_PREREQUISITE_FAILED')
+    require_ticket_flow(next(s for s in stages if s['stage']=='ticket_flow'))
     coverage=receipt.get('coverage',{})
     if coverage.get('visuals',0)<=0:raise ValueError('ONBOARDING_VISUAL_COVERAGE_REQUIRED')
     if receipt.get('status')=='READY' and all(s.get('status')=='PASS' for s in stages) and coverage.get('fully_traversable')==coverage['visuals'] and not coverage.get('gaps'):return
@@ -111,6 +124,13 @@ def markdown(label,receipt):
         lines+=['','Schema/endpoint cache observation: '+receipt['ticket_setup']['observed_at']+
                 '; freshness window: '+str(receipt['ticket_setup']['freshness_seconds'])+' seconds. '+
                 'The cache is bound to the exact graph and reader/routes. Native SELECT permission guards remain current and use the separate setup allowance.']
+    flow=stages.get('ticket_flow',{})
+    if flow.get('scenarios'):
+        lines+=['','## Offline portal and worker lifecycle','',
+                'Recorded model/native responses only; zero live AI calls and estate reads.','',
+                '| Scenario | Result | Same logical run |','| --- | --- | --- |']
+        for scenario in flow['scenarios']:
+            lines.append('| '+scenario['scenario']+' | '+scenario['status']+' | '+str(scenario['same_logical_run'])+' |')
     transports=stages.get('config',{}).get('model_transports',[])
     if transports:
         import json

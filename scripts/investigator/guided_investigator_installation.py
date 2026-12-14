@@ -293,16 +293,26 @@ class Factory:
                     initial_queries=initial_queries,save=save,path=path)
 
     def __call__(self,case):
+        self.last_engine=None
         from time import monotonic
-        from .ticket_target_confirmation import TargetNeedsInput
+        from .ticket_target_confirmation import TargetNeedsInput,TargetSetupBlocked
         from .ticket_setup_cache import NeedsRescan
         try:prepared=self.setup(case)
-        except (TargetNeedsInput,NeedsRescan) as question:return question
+        except (TargetNeedsInput,TargetSetupBlocked,NeedsRescan) as question:return question
         context,queries,read_tools,intake,initial_queries,save,path=(prepared[k]for k in
             ('context','queries','read_tools','intake','initial_queries','save','path'))
         triage_started=monotonic()
-        triage=self.triage_for(path,case['id']).run()
-        context['phase_timings']['triage_seconds']=max(0,monotonic()-triage_started)
+        saved_checkpoint=self.checkpoint_for(case['id']).load() if case.get('resume_checkpoint') else None
+        retained=({'context':saved_checkpoint.get('resume_context'),'triage':saved_checkpoint.get('resume_triage')}
+                  if saved_checkpoint else {})
+        if retained:
+            if not isinstance(retained.get('context'),dict) or not isinstance(retained.get('triage'),dict):
+                raise ValueError('RESUME_CONTEXT_NOT_RETAINED')
+            context=deepcopy(retained['context'])
+            triage=deepcopy(retained['triage'])
+            if context.get('target_confirmation'):queries.scope_context=context
+        else:triage=self.triage_for(path,case['id']).run()
+        if not retained:context['phase_timings']['triage_seconds']=max(0,monotonic()-triage_started)
         model=self.model_for(case['id'])
         if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
             save({'event':'DEMO_PATH','context':{k:deepcopy(context[k]) for k in ('path','layers','system_of_record') if k in context}})

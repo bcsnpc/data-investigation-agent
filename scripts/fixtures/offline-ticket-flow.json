@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-01T00:00:00+00:00",
+  "provider": "anthropic",
+  "model": "offline-recorded",
+  "rate": {"input_rate": "1", "output_rate": "1", "source": "https://example.test/offline-recording", "observed_at": "2026-11-01"},
+  "usage": {"input_tokens": 64, "output_tokens": 32},
+  "native_result": {"rows": [{"value": 0}]},
+  "ticket": "Report: {report}. Page: {page}. Visual: {visual}. The card shows 0. All filters cleared. Please check this value.",
+  "incomplete_ticket": "Report: {report}. Please check a value; I will choose the page and visual.",
+  "answer": "Page: {page}. Visual: {visual}. The card shows 0. All filters cleared.",
+  "draft": {"verdict": "not found", "cause": "The quantity was checked; its business interpretation is not established by this offline recording.", "numbers": [0], "checked": [], "evidence_ids": [], "direct_answer": "The quantity was checked. Its business interpretation is not established by this offline recording.", "verdict_class": "UNRESOLVED", "calculation_explanation": "The selected target was reconstructed with the recorded ticket scope.", "undecided": ["The business interpretation is not recorded."], "routing": "ENGINEER"},
+  "review": {"question": {"passed": true, "reason": "The recorded draft answers the recorded test scope."}, "support": {"passed": true, "reason": "The quantity refers to the recorded native result."}, "target": {"passed": true, "reason": "The explicit target is retained."}, "claims": {"passed": true, "reason": "The draft names its remaining limitation."}}
+}

@@ -18,6 +18,13 @@ class TargetNeedsInput(ValueError):
                 'question': deepcopy(self.question), 'stop': str(self)}
 
 
+class TargetSetupBlocked(ValueError):
+    """An unsupported retained definition is a setup fault, not missing user input."""
+    def run(self):
+        return {'status':'BLOCKED','business':'The supplied target and filters were retained, but their scope could not be compiled. This estate needs a setup check.',
+                'stop':str(self)}
+
+
 def confirm(factory, case):
     try:
         return _confirm(factory, case)
@@ -40,8 +47,23 @@ def confirm(factory, case):
             else:
                 field, choices = 'intake_details', []
         choices = [{'id': r['id'], 'name': r['name']} for r in choices]
-        text = ('Please choose the '+field+' before investigation starts.' if choices else
-                'Please clarify the filters and selected cell. The retained definitions do not establish this scope.')
+        reason=str(error)
+        if hasattr(error,'choices'):
+            field='filter_field';choices=deepcopy(error.choices)
+            text='Which report field does the filter '+str(error.field)+' refer to? The supplied value is retained.'
+            raise TargetNeedsInput(reason,{'question':text,'text':text,'fields':[{'field':field,'choices':choices}],'choices':choices}) from error
+        if not choices:
+            if reason=='CANDIDATE_FILTER_COLUMN_NOT_BOUND':
+                names=', '.join(str(f.get('field','')) for f in intake.get('details',{}).get('filters',[]))
+                text='Which report field does this filter refer to: '+names+'? The supplied values are retained.'
+            elif reason=='CANDIDATE_CELL_NOT_UNIQUE':
+                text='Which row, column or total in the selected visual should I check? The page and filters are retained.'
+            elif reason=='CANDIDATE_INTERACTIVE_OR_RELATIVE_SCOPE_UNESTABLISHED':
+                text='Which bookmark or highlighted selection was applied, and what exact dates does it cover? The named page and visual are retained.'
+            elif reason=='CANDIDATE_DECLARED_SCOPE_UNSUPPORTED' and 'filters' not in intake.get('details',{}):
+                text='Which filters were selected on this page? List their values, or confirm that all filters were cleared. The page and visual are retained.'
+            else:raise TargetSetupBlocked(reason) from error
+        else:text='Please choose the '+field+' before investigation starts.'
         raise TargetNeedsInput(str(error), {'question': text, 'text': text,
             'fields': [{'field': field, 'choices': choices}], 'choices': choices}) from error
 

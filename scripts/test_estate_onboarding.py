@@ -17,6 +17,10 @@ class Ports:
                 from investigator.ticket_setup_cache import build
                 from types import SimpleNamespace
                 row['setup_cache']=build(SimpleNamespace(routes={},config={}),graph_hash='graph')
+            if name=='ticket_flow':
+                row.update(live_ai_calls=0,estate_reads=0,scenarios=[{'scenario':s,'status':'PASS',
+                    'portal_final':'COMPLETED','same_case':True,'same_logical_run':True,
+                    'model_tokens_carried':True} for s in ('direct','ask_back','explicit_scope')])
             return row
         return call
 

@@ -24,8 +24,13 @@ def prepare(request, identity, *, blueprint, runner_config, transport, root,
     from demo_native_installation import rebind_capture, check_frozen_case_budget
     from ..demo_conversation import worker_text
     check_frozen_case_budget(request.get('_demo_remaining_microdollars', deployment_limits('demo').per_ticket_microdollars))
+    if request.get('_demo_remaining_microdollars',deployment_limits('demo').per_ticket_microdollars)<deployment_limits('demo').per_ticket_microdollars and not request.get('_demo_continuation'):
+        raise ValueError('TICKET_CONTINUATION_REQUIRED_FOR_REMAINING_BUDGET')
     if '@sha256:' not in image: raise ValueError('QUALIFIED_IMAGE_DIGEST_REQUIRED')
     descriptor={'text':worker_text(request), 'config_reference':'sha256:'+hashlib.sha256(canonical(blueprint)).hexdigest()}
+    if request.get('_demo_continuation'):
+        from ..ticket_continuation import validate
+        descriptor['continuation'] = validate(request['_demo_continuation'])
     if request.get('screenshot'):descriptor['screenshot']=request['screenshot']
     files=ticket_files(descriptor, blueprint)
     cfg=deepcopy(runner_config);old=cfg['run_id'];cfg['run_id']=identity;cfg['image']=image

@@ -60,15 +60,15 @@ def control_command(command, cli, resource):
 
 
 def check_frozen_case_budget(remaining):
-    """The pinned worker accepts only its default $3 allowance, not a new cap."""
+    """Validate remaining headroom. The original ledger owns the unchanged cap."""
     if type(remaining) is not int or not 0 < remaining <= deployment_limits('demo').per_ticket_microdollars:
         raise ValueError('DEMO_REMAINING_COST_BOUND')
-    if remaining != deployment_limits('demo').per_ticket_microdollars:
-        raise ValueError('DEMO_FROZEN_WORKER_CANNOT_RESUME_WITH_REDUCED_BUDGET')
 
 
 def frozen_budget_spec(spec, remaining):
     check_frozen_case_budget(remaining)
+    if remaining < deployment_limits('demo').per_ticket_microdollars and not spec.get('continuation'):
+        raise ValueError('TICKET_CONTINUATION_REQUIRED_FOR_REMAINING_BUDGET')
     # Preserve the installed spec byte-for-byte in this area. An absent diagnostic
     # override already means $3; adding a partial override breaks the worker schema.
     value = deepcopy(spec)

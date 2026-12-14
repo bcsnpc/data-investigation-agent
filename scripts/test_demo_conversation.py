@@ -95,7 +95,7 @@ class PortalTests(unittest.TestCase):
         rows=asset_catalog([{'id':'title','kind':'ReportVisual','name':'title','metadata':{'visual':{'visualType':'textbox'}}}])
         self.assertEqual(rows,[])
 
-    def test_native_reduced_budget_refuses_before_admission(self):
+    def test_unrecorded_remaining_budget_refuses_before_admission(self):
         from demo_native_installation import check_frozen_case_budget
         self.runner.clarify = lambda _: None
         self.runner.validate_remaining = check_frozen_case_budget
@@ -108,7 +108,7 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(state['status'],'CLARIFYING')
         with patch.object(self.runner,'admit',wraps=self.runner.admit) as admit:
             code,body=self.call(path+'/replies',dict(question_id=state['question']['id'],answers={},text='September'))
-            self.assertEqual(code,400);self.assertIn('CANNOT_RESUME_WITH_REDUCED_BUDGET',body.decode())
+            self.assertEqual(code,400);self.assertIn('CONTINUATION_CAPTURE_REQUIRED',body.decode())
             admit.assert_not_called()
 
     def test_engine_question_and_reply_keep_cost_cap_across_attempts(self):

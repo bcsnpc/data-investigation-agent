@@ -100,6 +100,9 @@ def restore(row, *, controls, captures, estates, image_tag):
     from investigator.demo_service import present
     body=outcome.get('result',outcome)
     if body.get('status')=='NEEDS_INPUT':
+        case['logical_request_key']=body.get('logical_request_key',run['run_id'])
+        case['continuation_source']={k:deepcopy(body[k]) for k in
+            ('status','question','intake','ticket_request_budget','physical_requests','timing') if k in body}
         # _continue accounts for previous attempts. Durable UI records omit
         # answers, so rebuild only billing metadata from the sealed capture
         # and the recorded allowance at this attempt's start.
@@ -124,6 +127,7 @@ def restore(row, *, controls, captures, estates, image_tag):
         current.update(status='CLARIFYING',result={'cost':{
             'charged_microdollars':charge if type(charge) is int and charge>=0 else remaining,
             'basis':'SEALED_ATTEMPT_CAPTURE' if type(charge) is int and charge>=0 else 'UNCERTAIN_ATTEMPT_RESERVATION'}})
+        current['result']['cost_is_cumulative']=body.get('cost_is_cumulative',False)
         question=body.get('question') or (body.get('intake') or {}).get('question')
         case['conversation']=[message for message in case['conversation']
             if message.get('role')=='user' or
@@ -139,7 +143,7 @@ def restore(row, *, controls, captures, estates, image_tag):
             # unrendered producer metadata that would rotate the ID on polls.
             fields=[]
             for field in question.get('fields',[]):
-                if field.get('field') not in ('report','page','visual','choice'):continue
+                if field.get('field') not in ('report','page','visual','choice','measure','filter_field'):continue
                 choices=[{'id':str(c['id']),'name':str(c['name']),
                           **({'detail':str(c['detail'])} if c.get('detail') else {})}
                          for c in field.get('choices',[]) if isinstance(c,dict) and c.get('id') and c.get('name')]

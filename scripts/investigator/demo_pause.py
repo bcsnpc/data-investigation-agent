@@ -12,7 +12,7 @@ def question(value, key):
     if not fields:
         choices=value.get('grounding',{}).get('choices') or value.get('choices',[])
         rows=[]
-        for c in choices[:4]:
+        for c in choices:
             name=c if isinstance(c,str) else c.get('name') or c.get('label')
             identity=digest(name) if isinstance(c,str) else c.get('identity') or c.get('id') or digest(name)
             if name: rows.append({'id':identity,'name':name})
@@ -32,12 +32,8 @@ def wait(state, case_id, value, emit, *, timeout=1800, clock=time.monotonic, sle
             if reply.get('question_key')!=key or not isinstance(reply.get('text'),str): raise ValueError('DEMO_REPLY_BINDING')
             return reply['text']
         sleep(min(5,max(0,timeout-(clock()-started))))
-    choices=[c for f in q['fields'] for c in f['choices']]
-    if not choices: return None
-    selected=choices[0]['name']
-    assumption='No answer arrived within 30 minutes. Continuing with the first ranked recorded candidate: '+selected+'. This is an assumption.'
-    emit({'phase':'Assumption','value':assumption})
-    return assumption
+    # A timeout is not a user's selection. Keep the question resumable.
+    return None
 
 
 def send(state, key, text):

@@ -611,6 +611,11 @@ that detailed timeline undecided rather than inventing a source-history cause.
             self.state={'version':'ai-investigation-v1','case_id':self.case_id,'pins':pins,'messages':[],
                         'evidence':{},'cache':{},'tools_used':self.initial_tools_used,'model_calls':0,'candidate_checks':False,
                         'pending':None,'outcome':None,'elapsed_seconds':0}
+            from .process_tape import ACTIVE
+            tape=ACTIVE.get()
+            if not (tape is not None and tape.replaying):
+                self.state['resume_context']=deepcopy(self.context)
+                self.state['resume_triage']=deepcopy(self.triage)
             self._elapsed_before=0
             self.evidence({'kind':'TRIAGE','facts':self.triage})
             if self.context.get('target_confirmation'):
@@ -785,6 +790,9 @@ that detailed timeline undecided rather than inventing a source-history cause.
         self.state['outcome']=None
         self.state['turn']=None
         self.state['demo_answer_received']=True
+        # A review of the previous question is not a review of the new answer.
+        self.state.setdefault('prior_pause_evaluations',[]).extend(self.state.get('delivery_evaluations',[]))
+        self.state['delivery_evaluations']=[]
         if hasattr(self,'_started'):
             self._elapsed_before=self.state.get('elapsed_seconds',0)
             self._started=self.clock()  # user waiting time is not investigation work
