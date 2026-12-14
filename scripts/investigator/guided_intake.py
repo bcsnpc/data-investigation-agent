@@ -544,6 +544,12 @@ def prefill(text, proposed, catalog, *, provenance=None):
             if native:
                 width=max(len(catalog.nodes[v['id']]['label']) for v in native)
                 native=[v for v in native if len(catalog.nodes[v['id']]['label'])==width]
+            elif len(named_pages)==1 and any(
+                    v['id'] not in scope_ids and mentioned(catalog.nodes[v['id']].get('label'))
+                    for v in all_visuals):
+                # No title on the chosen page matched. A different page's
+                # exact title cannot be replaced by a same-measure fallback.
+                raise ValueError('VISUAL_PROVENANCE_OUTSIDE_NAMED_PAGE')
             aliases=[v for v in scope if any(mentioned(n)for n in catalog.nodes[v['id']].get('enrichment',{}).get('synonyms',[]))]
             matches=native or aliases
             if len(matches)==1 and matches[0]['id']!=value['visual']:
