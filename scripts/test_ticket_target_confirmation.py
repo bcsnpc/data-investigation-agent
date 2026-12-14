@@ -111,6 +111,25 @@ class TargetConfirmationTests(unittest.TestCase):
             filter_column(f.model,'Area',f.visual['id'])
         self.assertEqual({c['id'] for c in caught.exception.choices},{f.column['id'],other['id']})
 
+    def test_native_linguistic_synonyms_bind_only_accepted_terms_to_exact_columns(self):
+        from investigator.adapters.intake_candidate_scope import filter_column,FilterColumnNeedsInput
+        for nested in (False,True):
+            with self.subTest(nested=nested):
+                factory,intake,native,f=self.fixture()
+                binding={'ConceptualEntity':'Customers','ConceptualProperty':'Region'}
+                entity={**({'Definition':{'Binding':binding}} if nested else {'Binding':binding}),
+                    'Terms':[{'Sales territory':{}},{'Generated area':{'State':'Generated'}},
+                             {'Rejected area':{'State':'Deleted'}},{'Guessed area':{'State':'Suggested'}}]}
+                linguistic={'Entities':{'region':entity,'wrong':{'Binding':{
+                    'ConceptualEntity':'Other table','ConceptualProperty':'Region'},'Terms':[{'Wrong table alias':{}}]}}}
+                f.model['context']['model_assets'].append({'id':'native-model-definition','kind':'DefinitionPart',
+                    'name':'model.bim','metadata':{'content':json.dumps({'model':{'cultures':[{
+                        'name':'en-US','linguisticMetadata':{'contentType':'json','content':json.dumps(linguistic)}}]}})}})
+                for label in ('Sales territory','Generated area'):
+                    self.assertEqual(filter_column(f.model,label,f.visual['id']),f.column['id'])
+                for label in ('Rejected area','Guessed area','Wrong table alias'):
+                    with self.assertRaises(FilterColumnNeedsInput):filter_column(f.model,label,f.visual['id'])
+
     def test_other_page_missing_visual_and_unknown_filter_are_not_confirmed(self):
         factory,intake,native,f=self.fixture()
         for change in ({'page':'outside'},{'visual':None},{'details':{'filters':[{'field':'unknown','value':'x'}]}}):
