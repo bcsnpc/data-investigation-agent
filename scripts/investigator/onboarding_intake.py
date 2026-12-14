@@ -24,6 +24,11 @@ def check(catalog, assets=None):
                 proposal={'version':VERSION,'report':report['id'],'page':page['id'],'visual':visual['id'],
                           'issue_type':'HOW_IS_THIS_CALCULATED','compared_with':{'kind':'NOTHING'}}
                 row={'report':report['id'],'page':page['id'],'visual':visual['id'],'title':visual['name']}
+                import re
+                if not visual['name'] or re.fullmatch(r'[a-fA-F0-9-]{12,}',visual['name']):
+                    row.update(status='NEEDS_INPUT',reason='VISUAL_TITLE_NOT_RECORDED')
+                    results.append(row)
+                    continue
                 try:
                     value=prefill(text,proposal,catalog,provenance={'visual':[selected[0],selected[-1]]})
                     resolved=value.get('intake',value.get('prefilled',value))

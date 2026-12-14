@@ -54,6 +54,13 @@ class PageScopedTests(unittest.TestCase):
         catalog.nodes['copy']['label']='Page detail'
         self.assertEqual(check(catalog)['status'],'PASS')
 
+    def test_missing_visible_title_is_reported_instead_of_naming_native_id(self):
+        catalog=self.catalog();catalog.nodes['copy']['label']='abcd'*8
+        result=check(catalog)
+        missing=next(r for r in result['results'] if r['visual']=='copy')
+        self.assertEqual(missing['status'],'NEEDS_INPUT')
+        self.assertEqual(missing['reason'],'VISUAL_TITLE_NOT_RECORDED')
+
     def test_every_question_choice_survives_projection(self):
         service=DemoService.__new__(DemoService);service._write=Mock()
         case={'id':'a'*32,'conversation':[],'saved_input_required':True}
