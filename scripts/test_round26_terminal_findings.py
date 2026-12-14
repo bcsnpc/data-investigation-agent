@@ -74,8 +74,9 @@ class TerminalTests(unittest.TestCase):
         saved=deepcopy(mapped)
         result=intake_question_outcome('It says7',mapped,resolution=None,step_costs=[],cost={})
         self.assertEqual(result['status'],'NEEDS_INPUT');self.assertEqual(mapped,saved)
-        self.assertEqual(result['business']['fields'],mapped['question']['fields'])
-        self.assertIn('Revenue',result['business']['text']);self.assertIn('Routing:',result['business']['text'])
+        self.assertEqual(result['question']['fields'],mapped['question']['fields'])
+        self.assertIsInstance(result['business'],str)
+        self.assertIn('Revenue',result['business']);self.assertIn('Routing:',result['business'])
     def test_retention_floor_is_explained_only_from_explicit_native_evidence(self):
         q=self.query();q.update(purpose='history',text='SELECT MIN(valid_from) AS earliest_available_time FROM dbo.Rows FOR SYSTEM_TIME ALL',
             result={'rows':[{'earliest_available_time':'2026-10-23T00:00:00Z'}]})
