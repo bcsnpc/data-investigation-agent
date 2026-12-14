@@ -386,6 +386,7 @@ def _run(plan,context):
                               ai_step_costs=step_costs(ai_usage),cost=budget(case_id).status(),
                               timing={'wall_seconds':time.monotonic()-started},
                               outputs={'business':result['business'],'technical':json.dumps(result.get('technical',result.get('history',{})))})
+                result=finish_ticket(result,requests)
                 context.record('guided-investigator-result',result)
                 return result
             finally:

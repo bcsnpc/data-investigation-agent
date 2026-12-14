@@ -188,8 +188,10 @@ class DemoService(Service):
                 if len(choices) != 1: raise RequestError('ANSWER_OUTSIDE_OFFERED_CHOICES')
                 selected[field['field']] = choices[0]['name']
             case['request'].update({k:v for k,v in selected.items() if k in ('report','page','visual')})
-            if reply_text.strip():
-                case['request']['text'] += '\n\nUser reply: ' + reply_text.strip()
+            clarified='; '.join(k+': '+v for k,v in selected.items() if k not in ('report','page','visual'))
+            reply_context='; '.join(v for v in (clarified,reply_text.strip()) if v)
+            if reply_context:
+                case['request']['text'] += '\n\nUser reply: ' + reply_context
                 if len(case['request']['text']) > 100000: raise RequestError('TICKET_TEXT_BOUND')
             case['conversation'].append({'role': 'user', 'text': '; '.join(k + ': ' + v for k, v in selected.items()) or reply_text.strip()})
             case['answered_once'] = True

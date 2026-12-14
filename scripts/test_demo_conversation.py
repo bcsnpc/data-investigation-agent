@@ -57,6 +57,25 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(self.call(path+'/replies', reply, HTTP_X_DIA_DEMO='')[0], 403)
         self.assertEqual(self.runner.calls, [])
 
+    def test_filter_choice_is_carried_into_worker_text(self):
+        self.runner.clarify=lambda _: {'text':'Which column does Area mean?',
+            'fields':[{'field':'filter_field','choices':[{'id':'bound-column','name':'Customers.Region'}]}]}
+        path,state=self.start()
+        self.assertEqual(self.call(path+'/replies',{'question_id':state['question']['id'],
+            'answers':{'filter_field':'bound-column'}})[0],202)
+        for _ in range(100):
+            if json.loads(self.call(path)[1])['status']=='COMPLETED':break
+            time.sleep(.01)
+        self.assertIn('filter_field: Customers.Region',worker_text(self.runner.calls[0]))
+
+    def test_expired_question_never_selects_first_choice(self):
+        path,state=self.start()
+        with patch('investigator.demo_service.time.time',return_value=time.time()+3600):
+            again=json.loads(self.call(path)[1])
+        self.assertEqual(again['status'],'CLARIFYING')
+        self.assertEqual(again['question']['id'],state['question']['id'])
+        self.assertEqual(self.runner.calls,[])
+
     def test_waiting_question_survives_service_restart(self):
         path, state = self.start()
         with patch('investigator.estate_config.validate', side_effect=deepcopy):
