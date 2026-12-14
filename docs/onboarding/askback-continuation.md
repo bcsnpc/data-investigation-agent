@@ -81,3 +81,22 @@ that the recorded synthetic query result is a real estate value.
 Release qualification, revision names and rollback points are recorded after
 the final image has passed staging. Until that evidence exists, this work does
 not declare either blocked ticket ready to resume.
+
+## Follow-up: extraction omitted the filter list
+
+A later user check exposed a gap in the first regression. The native graph's
+ordinary intake projection excluded column nodes. Its filter-column index was
+therefore empty, despite the scope compiler supporting display labels. The
+recorded extractor kept the target and number but omitted the stated filters.
+The regression had supplied a complete proposal and did not exercise that loss.
+
+The graph now projects admitted, visible semantic-column names and their
+page-scoped slicer bindings. It does not include query values or hidden/source
+columns. An explicit catalog field followed by a colon cannot silently vanish
+from the proposed filter list. Code rejects the omission and asks the extractor
+to repair it from the original ticket. Repeated extraction failure is an
+internal blocker, rather than another request for facts the person supplied.
+
+The recorded portal-to-worker regression now deliberately omits filters on the
+first extraction. It must repair that proposal, compile the retained columns,
+finish the answer, and carry all model usage within the same case budget.

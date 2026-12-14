@@ -67,6 +67,9 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 self.budget.settle(reservation,recording['usage']);model_roles.append(self.role)
                 if self.role=='INTAKE':
                     text=active['text'];proposal=deepcopy(active['proposal'])
+                    active['intake_attempts']+=1
+                    if recording.get('omit_filters_first') and active['intake_attempts']==1:
+                        proposal['details'].pop('filters',None)
                     provenance={k:span(text,selected[k]) for k in ('visual',) if k in proposal}
                     mentions=[]
                     if proposal.get('reported_figure'):
@@ -127,6 +130,7 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 if active.get('ask_back') and not continuation:
                     for k in ('page','visual','reported_figure'):proposal.pop(k,None)
                 active['proposal']=proposal
+                active['intake_attempts']=0
                 mapped=Resolver(catalog=catalog,model=model(logical_id,'INTAKE'),record=events.append).resolve(active['text'])
                 active['mapped']=mapped
                 if mapped['status']!='READY':raise AssertionError('OFFLINE_INTAKE_NOT_READY: '+json.dumps(mapped))

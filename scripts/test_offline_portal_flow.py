@@ -29,13 +29,22 @@ class FlowTests(unittest.TestCase):
             'visualType':'slicer','query':{'queryState':{'Values':{'projections':[{'field':field('dim_season','season')}]}}}}})
         extra['parent_id']=f.report['report']['id'];native.assets[extra['id']]=extra
         raw=factory.graph.intake_catalog()
+        # The real graph projection must expose these same retained columns;
+        # the first recorded extraction intentionally drops them, like the
+        # failed live trace. Code must reject it and accept the repair.
+        for key,name,asset in (('competition_name','competition_name',f.column),('season','season',season)):
+            raw['nodes'].append({'id':key,'kind':'COLUMN','label':name,
+                'properties':{'asset_id':asset['id'],'native_kind':'SemanticColumn',
+                    'filter_bindings':[{'label':'Competition Name' if key=='competition_name' else 'Season',
+                                        'page':intake['page'],'slicer':'retained-'+key}]}})
         for node in raw['nodes']:
             node['label']={'r':'Cricket Analytics','p':'Season overview','v':'Runs card','m':'Runs'}.get(node['id'],node['label'])
         catalog=Catalog(raw)
         recording=json.loads((Path(__file__).parent/'fixtures/offline-ticket-flow.json').read_text())
         recording.update(ticket='In {report}, on the {page} page, the {visual} shows 26,151. I selected Competition: Indian Premier League and Season: 2026, with all other filters cleared.',
             answer='Page: {page}. Visual: {visual}. Shows 26,151. Competition: Indian Premier League; Season: 2026; all other filters cleared.',
-            reported_figure='26151',reported_quote='26,151',filters=[{'field':'Competition','value':'Indian Premier League'},{'field':'Season','value':'2026'}])
+            reported_figure='26151',reported_quote='26,151',omit_filters_first=True,
+            filters=[{'field':'Competition','value':'Indian Premier League'},{'field':'Season','value':'2026'}])
         routes={k:{**r,'label':'Recorded model','asset_ids':[a['id'] for a in r['objects']],
                    'path_nodes':list(catalog.nodes)} for k,r in native.routes.items()}
         queries=[]
