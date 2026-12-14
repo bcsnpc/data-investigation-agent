@@ -1,5 +1,5 @@
 {
-  "execution": {"per_ticket_microdollars": 3000000},
+  "execution": {"per_ticket_microdollars": 3000000, "ticket_setup_requests": 16, "ticket_setup_freshness_seconds": 86400},
   "budgets": {
     "demo": {
       "forecast_microdollars": 4000000,

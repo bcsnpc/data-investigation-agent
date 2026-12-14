@@ -100,6 +100,9 @@ def explicit_observed_target(args, case):
 def canonical_selected_target(args,case):
     """Fill an omitted field only from the code's unique cited value match."""
     if args.get('selected_target') is not None:return args,None
+    from .ticket_target_confirmation import resolution as confirmed_resolution
+    confirmed=confirmed_resolution(args,case)
+    if confirmed:return {**args,'selected_target':confirmed['selected']}, {'basis':confirmed['basis'],'selected':confirmed['selected']}
     checks=[r['result']for r in case['evidence'].values()if r.get('tool')=='check_target_candidates']
     if not checks:
         resolution = explicit_observed_target(args, case)
@@ -122,6 +125,9 @@ def canonical_selected_target(args,case):
 def candidate_resolution(args, case):
     if not case['context'].get('candidate_inventory'):
         return None
+    from .ticket_target_confirmation import resolution as confirmed_resolution
+    confirmed=confirmed_resolution(args,case)
+    if confirmed and args.get('selected_target')==confirmed['selected']:return confirmed
     checks = [r['result'] for r in case['evidence'].values()
               if r.get('tool') == 'check_target_candidates']
     if not checks:

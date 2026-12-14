@@ -16,7 +16,7 @@ from .estate_graph_contract import canonical,digest
 class Factory:
     def __init__(self,*,state,graph,routes,native,context_for,triage_for,model_for,
                  reserve,persist,job_runs,refresh_history,security_definitions=None,
-                 checkpoint_for=None,prepare_route=None,begin_case=None,candidate_details=None,screenshot_reader=None,declared_continuations=None,associated_nodes=None,definition_for=None,model_for_step=None,investigator_cascade=False,intake_queries=None,intake_origin_checker=None,candidate_query_for=None):
+                 checkpoint_for=None,prepare_route=None,begin_case=None,candidate_details=None,screenshot_reader=None,declared_continuations=None,associated_nodes=None,definition_for=None,model_for_step=None,investigator_cascade=False,intake_queries=None,intake_origin_checker=None,candidate_query_for=None,confirm_target=None):
         self.state,self.graph,self.routes=state,graph,deepcopy(routes)
         self.native,self.context_for,self.triage_for,self.model_for=native,context_for,triage_for,model_for
         self.reserve,self.persist=reserve,persist
@@ -28,6 +28,7 @@ class Factory:
         self.intake_queries=intake_queries or (lambda case:[])
         self.intake_origin_checker=intake_origin_checker
         self.candidate_query_for=candidate_query_for
+        self.confirm_target=confirm_target
         self.declared_continuations=declared_continuations
         self.associated_nodes=associated_nodes
         self.definition_for=definition_for
@@ -205,7 +206,8 @@ class Factory:
                 edges.update({value['id']:value for edge in extra.get('edges',[])for value in [retained_edge(edge)]})
         return {**path,'nodes':list(nodes.values()),'edges':list(edges.values()),'declared_route_bridges':list(bridges.values())}
 
-    def __call__(self,case):
+    def setup(self,case):
+        """The real ticket setup path, callable without a model or data query."""
         from time import monotonic
         route_started=monotonic()
         from .worker_observation import span,record
@@ -245,6 +247,9 @@ class Factory:
             context['conclusion_contract']='question-first-v1'
             context['explicit_target']={field:deepcopy(intake[field]) for field in
                 ('report','page','visual','measure','table') if intake.get(field)}
+            if self.confirm_target:
+                confirmed=self.confirm_target(self,case)
+                if confirmed:context['target_confirmation']=confirmed
             if inventory:context['candidate_inventory']=deepcopy(inventory)
             from .query_context import sheet
             context['query_dialect_sheets']={i:{k:v for k,v in sheet(layer).items() if True}for i,layer in layers.items()}
@@ -264,6 +269,7 @@ class Factory:
                 _safe(canonical(context).encode())
             queries=Queries(layers,execute=self.native,reserve=lambda layer,key:self.reserve(case['id'],layer,key),save=save,
                             available_layers=available,restored=initial_queries)
+            if context.get('target_confirmation'):queries.scope_context=context
             def expand(extra):
                 extra.update(self.resolve_path(extra))
                 ids={n['id'] for n in extra['nodes']}
@@ -282,9 +288,21 @@ class Factory:
                 read_tools.nodes[comparison_node['id']]=deepcopy(comparison_node)
                 read_tools.visible.add(comparison_node['id'])
             read_tools.target_inventory=deepcopy(inventory) if inventory else None
-            triage_started=monotonic()
-            triage=self.triage_for(path,case['id']).run()
-            context['phase_timings']={'route_schema_seconds':max(0,triage_started-route_started),'triage_seconds':max(0,monotonic()-triage_started)}
+            context['phase_timings']={'route_schema_seconds':max(0,monotonic()-route_started)}
+        return dict(context=context,queries=queries,read_tools=read_tools,intake=intake,
+                    initial_queries=initial_queries,save=save,path=path)
+
+    def __call__(self,case):
+        from time import monotonic
+        from .ticket_target_confirmation import TargetNeedsInput
+        from .ticket_setup_cache import NeedsRescan
+        try:prepared=self.setup(case)
+        except (TargetNeedsInput,NeedsRescan) as question:return question
+        context,queries,read_tools,intake,initial_queries,save,path=(prepared[k]for k in
+            ('context','queries','read_tools','intake','initial_queries','save','path'))
+        triage_started=monotonic()
+        triage=self.triage_for(path,case['id']).run()
+        context['phase_timings']['triage_seconds']=max(0,monotonic()-triage_started)
         model=self.model_for(case['id'])
         if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1':
             save({'event':'DEMO_PATH','context':{k:deepcopy(context[k]) for k in ('path','layers','system_of_record') if k in context}})

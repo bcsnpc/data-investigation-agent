@@ -219,6 +219,10 @@ class Queries:
                           native_dispatched=True,row_count=None,result_digest=None)
             self.attempts[key]=self.attempts.get(key,0)+1
         record['duration_seconds']=max(0,self.clock()-started)
+        if getattr(self,'scope_context',None):
+            from .ticket_target_confirmation import query_proof
+            proof=query_proof(record,self.scope_context)
+            if proof:record['scope_evidence']=proof
         from .planner_recording import _safe
         from .estate_graph_contract import canonical
         _safe(canonical(record).encode())

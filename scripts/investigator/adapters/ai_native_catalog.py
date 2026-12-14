@@ -145,6 +145,8 @@ class NativeCatalog:
             result=deepcopy(route)
             result['objects']=[a for a in result['objects'] if a['id'] in self.opened[identity]]
             return result
+        from ..ticket_setup_cache import prepared
+        if prepared(self,route,self.opened[identity]):return projected()
         if route['kind']=='DAX' or (route['kind']=='SOURCE_SQL' and self.source_read is None):return projected()
         def retained_source_table(obj):
             metadata=obj['metadata'];columns=metadata.get('columns',[])

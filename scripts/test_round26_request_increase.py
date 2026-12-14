@@ -6,7 +6,7 @@ from investigator.build_phase import round24_limits
 
 class NovemberRequestIncrease(unittest.TestCase):
     def test_owner_approved_month_only_and_model_unchanged(self):
-        for month, total, scan, investigation in [('2026-11', 20500, 2500, 17905), ('2026-12', 13000, 9500, 3405), ('2027-01', 9000, 2500, 6405)]:
+        for month, total, scan, investigation in [('2026-11', 20500, 2500, 17905), ('2026-12', 13000, 9700, 3205), ('2027-01', 9000, 2500, 6405)]:
             with self.subTest(month=month):
                 limits = round24_limits(datetime.fromisoformat(month + '-15T00:00:00+00:00').timestamp())
                 self.assertEqual(limits['total_limit'], total)

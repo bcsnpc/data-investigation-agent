@@ -11,14 +11,15 @@ from urllib.parse import unquote
 from ..estate_graph_contract import digest
 
 
-def compile_scope(model, measure_id, target_id, filters=(), *, total=False):
+def compile_scope(model, measure_id, target_id, filters=(), *, total=False, ticket_scope=False):
     from . import report_predicates as predicates
     from .report_cells import roles, addresses
     from ..declared_reproduction import compose
     report=next((r for r in model['context']['reports']
                  if any(p['id']==target_id for p in r['report_definitions'])),None)
     if report is None:raise ValueError('CANDIDATE_VISUAL_DEFINITION_ABSENT')
-    declaration=predicates._extract(model,measure_id,{'report_binding':{'report_id':report['report']['id']}},target_id)
+    declaration=predicates._extract(model,measure_id,{'report_binding':{'report_id':report['report']['id']}},target_id,
+                                   ticket_scope=ticket_scope)
     if any(e['disposition']=='UNSUPPORTED'for e in declaration['inventory']['entries']):
         raise ValueError('CANDIDATE_DECLARED_SCOPE_UNSUPPORTED')
     restrictions=compose([*declaration['restrictions'],*filters])
@@ -93,7 +94,8 @@ def plan(native,catalog,target,proposal,*,measure_id=None,total=False):
             raise ValueError('CANDIDATE_FILTER_COLUMN_NOT_BOUND')
         filters.append({'field_id':column,'operator':'IN','values':f['value']if isinstance(f['value'],list)else[f['value']]})
     compiled=compile_scope(pinned,measure_id,targets[0]['id'],filters,
-                           total=total or bool(re.search(r'\b(?:grand total|total row|total cell|matrix total)\b',proposal.get('description',''),re.I)))
+                           total=total or bool(re.search(r'\b(?:grand total|total row|total cell|matrix total)\b',proposal.get('description',''),re.I)),
+                           ticket_scope='filters' in details)
     # Route preparation needs the compiled measure and predicate members, not
     # the visual's graph ID. Bind against the same model, then expose only
     # graph nodes belonging to those exact native references.

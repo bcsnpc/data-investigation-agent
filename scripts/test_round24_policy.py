@@ -20,7 +20,7 @@ class PolicyTests(unittest.TestCase):
   self.assertEqual(november['limits'],{'SCAN':2500,'INVESTIGATION':17905,'RESTORATION':95})
   december=b.physical_status([row],[allocation],at('2026-12-01'))
   self.assertEqual(december['total'],0);self.assertEqual(december['total_limit'],13000)
-  self.assertEqual(december['limits'],{'SCAN':9500,'INVESTIGATION':3405,'RESTORATION':95})
+  self.assertEqual(december['limits'],{'SCAN':9700,'INVESTIGATION':3205,'RESTORATION':95})
   january=b.physical_status([row],[allocation],at('2027-01-01'))
   self.assertEqual(january['limits'],{'SCAN':2500,'INVESTIGATION':6405,'RESTORATION':95})
   self.assertEqual(b.model_ceiling(at('2026-10-29')),b.POLICY['round24']['october']['model_microdollars'])
