@@ -54,6 +54,11 @@ are also aliases. A caption on another page cannot override the selected page.
 Unknown labels list the page's bound columns; ambiguous labels list all matching
 columns. The CRK-01 wording is an offline regression only, never a routing rule.
 
+Native model-culture linguistic schemas also supply synonyms. Each accepted term
+must bind explicitly to that table and column. Suggested and deleted terms do
+not grant a match. Both native JSON binding shapes are supported, following
+[the native synonym reader](https://github.com/TabularEditor/TabularEditor/blob/master/TOMWrapper/TOMWrapper/SynonymHelper.cs).
+
 Ambiguous fields ask a specific question. Missing cell coordinates ask for the
 cell. Unsupported retained definitions produce a setup blocker rather than
 repeatedly asking the user for facts already supplied. Read-only enforcement,

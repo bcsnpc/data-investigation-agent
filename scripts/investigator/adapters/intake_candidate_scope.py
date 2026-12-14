@@ -29,13 +29,33 @@ def column_labels(column):
 
 
 def translated_labels(model,column,tables):
-    """Culture captions remain tied to the translation's explicit object."""
+    """Culture captions and accepted linguistic terms keep explicit bindings."""
     from ..model_context import assets
     result=set()
     for part in assets(model['context']):
         if part['kind']!='DefinitionPart' or part['name']!='model.bim':continue
         definition=json.loads(part.get('metadata',{}).get('content','{}')).get('model',{})
         for culture in definition.get('cultures',[]):
+            linguistic=culture.get('linguisticMetadata',{})
+            if isinstance(linguistic,dict):
+                linguistic=(linguistic.get('content',linguistic) if str(linguistic.get('contentType','json')).casefold()=='json' else {})
+            if isinstance(linguistic,str):
+                try:linguistic=json.loads(linguistic)
+                except json.JSONDecodeError:linguistic={}
+            if isinstance(linguistic,dict):
+                entities=linguistic.get('Entities',{})
+                for entity in entities.values() if isinstance(entities,dict) else ():
+                    if not isinstance(entity,dict) or entity.get('State') in ('Deleted','Suggested'):continue
+                    declared=entity.get('Definition',{})
+                    binding=entity.get('Binding',declared.get('Binding',{}) if isinstance(declared,dict) else {})
+                    if binding!={'ConceptualEntity':tables.get(column.get('parent_id')),
+                                 'ConceptualProperty':column['name']}:continue
+                    declared_terms=entity.get('Terms',[])
+                    for terms in declared_terms if isinstance(declared_terms,list) else ():
+                        if not isinstance(terms,dict):continue
+                        for term,properties in terms.items():
+                            if isinstance(properties,dict) and properties.get('State') not in ('Deleted','Suggested'):
+                                result.add(term.casefold())
             for translation in culture.get('translations',[]):
                 obj=translation.get('object',{})
                 if (obj.get('table')==tables.get(column.get('parent_id')) and obj.get('column')==column['name']
