@@ -1,4 +1,4 @@
-"""Code-only portal/worker protocol check with recorded external responses.
+"""Code-only portal/worker protocol smoke with synthetic external responses.
 
 The caller supplies the estate's real retained catalog, selected native target,
 routes and scope compiler. All model and query I/O is replaced at the installed
@@ -212,4 +212,4 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 'charged_before_reply':initial_cost,'charged_final':final_cost,
                 'request_budget':deepcopy(active['last_budget'])})
         return {'status':'PASS','estate':estate,'scenarios':receipts,'live_ai_calls':0,'estate_reads':0,
-                'external_io':'RECORDED_MODEL_AND_QUERY_PORTS','model_roles':model_roles}
+                'external_io':'SYNTHETIC_PROTOCOL_PORTS_NOT_LIVE_CAPTURE','model_roles':model_roles}

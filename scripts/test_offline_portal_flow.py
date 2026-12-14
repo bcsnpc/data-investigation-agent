@@ -1,4 +1,4 @@
-"""Full recorded-response ticket lifecycle through the real portal and worker."""
+"""Synthetic protocol smoke; real captured regressions are tested separately."""
 from pathlib import Path
 import json
 import unittest
@@ -7,7 +7,7 @@ from investigator.guided_intake import Catalog
 
 
 class FlowTests(unittest.TestCase):
-    def test_crk01_display_filter_wording_through_portal_and_worker(self):
+    def test_synthetic_display_filter_wording_through_portal_and_worker(self):
         from test_ticket_target_confirmation import TargetConfirmationTests
         from test_declared_predicate_adapter import field
         from copy import deepcopy

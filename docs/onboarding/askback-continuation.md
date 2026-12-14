@@ -68,8 +68,9 @@ query validation, row caps and graph scope remain mandatory.
 
 `offline_portal_flow.check` uses the actual portal API, intake resolver, case
 store, worker factory, investigator, query validator, evaluator, delivery checks
-and answer projection. External model and query responses come from an explicit
-offline recording. No deployed ticket is submitted and no estate is queried.
+and answer projection. Its external responses are synthetic protocol examples,
+not recordings of actual tickets. No deployed ticket is submitted and no estate
+is queried. This smoke check alone does not establish live-ticket readiness.
 
 Each estate's onboarding includes a `ticket_flow` stage using its qualified
 native catalog, routes and a compilable visual. It checks direct completion,
@@ -97,9 +98,11 @@ from the proposed filter list. Code rejects the omission and asks the extractor
 to repair it from the original ticket. Repeated extraction failure is an
 internal blocker, rather than another request for facts the person supplied.
 
-The recorded portal-to-worker regression now deliberately omits filters on the
-first extraction. It must repair that proposal, compile the retained columns,
-finish the answer, and carry all model usage within the same case budget.
+The synthetic protocol regression deliberately omits filters on the first
+extraction. Its manufactured repair tests the protocol, not the actual model's
+ability to repair. Separate encrypted fixtures retain the unedited actual intake
+responses and their hashes. The real omitted-filter response must fail the
+completeness check; the actual response retaining filters must pass it.
 
 A second gap affected the reply itself. The portal retained an interim live
 mailbox key after the worker finished with a durable NEEDS_INPUT capture. It
@@ -107,3 +110,25 @@ sent the answer to a mailbox with no running consumer, then showed the saved
 question again. Durable pauses now clear that key, including when replying to
 an older saved case. The offline flows publish an interim mailbox question
 before returning the saved pause, so every estate tests this transition too.
+
+## Actual-capture coverage and remaining gap
+
+The job execution history contains actual intake responses for both failed
+CRK-01 attempts, but no CRK-01 investigator responses. A separate regression uses
+the actual saved CRK-01 pause: it waits until the worker has finished, posts a
+reply through the portal API, and proves a new running worker receives it with
+the original logical request and request counters. It does not manufacture a
+final answer at the end of that missing recording.
+
+Ticket 13 supplies eight actual investigator responses, seven query attempts
+and one evaluator response. Today's real loop can consume these offline.
+However, the normal capture is projected and partial, rather than a byte-exact
+replay tape. Its retained evidence identifiers do not all reproduce under a
+fresh replay. The check explicitly records the unresolved evidence-reference
+boundary instead of changing citations or inventing repair output.
+
+Consequently these tests cannot establish full actual-response end-to-end
+readiness for either blocked run. That remains an explicit release limitation.
+The fixture is encrypted to keep private synthetic-estate answer material out
+of the public repository. CI supplies the decryption key from its secret store;
+tests must never print decrypted packets, responses or the key.
