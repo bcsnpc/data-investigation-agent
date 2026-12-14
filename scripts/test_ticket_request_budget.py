@@ -31,22 +31,30 @@ class TicketBudgetTests(unittest.TestCase):
         self.assertEqual(budget.used['investigation'],0)
 
     def test_real_sql_protocol_separates_permission_and_quantity_commands(self):
+        import json,sys,tempfile
+        from pathlib import Path
+        from investigator.physical_reads import run
         budget=self.budget()
-        def child():
-            frame=_scope.get()
-            self.assertFalse(frame['first'])
-            for kind in ('sql_identity','sql_database_permissions','sql_object_permissions','sql_quantity'):
-                frame['meter'](kind,lambda:None)
-            return {'rows':[]}
-        self.assertEqual(budget.query('SOURCE_SQL',child),{'rows':[]})
-        self.assertEqual(budget.used,{'setup':4,'investigation':1})
-        self.assertEqual(len(self.shared),5)  # Connection + guards + one query.
+        with tempfile.TemporaryDirectory() as folder:
+            child=Path(folder)/'native_protocol.py'
+            child.write_text('''import json,sys
+json.loads(sys.stdin.readline())
+for kind in ('sql_identity','sql_database_permissions','sql_object_permissions','sql_quantity'):
+ print(json.dumps({'physical_read':'REQUEST','kind':kind}),flush=True)
+ assert sys.stdin.readline().strip()=='ALLOW'
+ print(json.dumps({'physical_read':'DONE','kind':kind,'status':'AVAILABLE'}),flush=True)
+print(json.dumps({'status':'AVAILABLE'}),flush=True)
+''')
+            result=budget.query('SOURCE_SQL',lambda:run([sys.executable,str(child)],input='{}',timeout=5))
+        self.assertEqual(json.loads(result.stdout)['status'],'AVAILABLE')
+        self.assertEqual(budget.used,{'setup':3,'investigation':1})
+        self.assertEqual(len(self.shared),4)
 
     def test_failed_connection_is_reserved_before_any_child_command(self):
         budget=self.budget()
         def connect():raise ConnectionError('connection failed before identity')
         with self.assertRaises(ConnectionError):budget.query('SOURCE_SQL',connect)
-        self.assertEqual(budget.used,{'setup':1,'investigation':0})
+        self.assertEqual(budget.used,{'setup':0,'investigation':1})
         self.assertEqual(self.shared,['reserved'])
 
     def test_failure_is_charged_and_phase_does_not_leak(self):

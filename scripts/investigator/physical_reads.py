@@ -57,9 +57,10 @@ def guard_scope(record):
 
 
 @contextmanager
-def scope(meter, *, reserve_first=True):
+def scope(meter, *, reserve_first=True, reserve_quantity=False):
     if type(reserve_first) is not bool:raise ValueError('PHYSICAL_FIRST_RESERVATION_BOOLEAN_REQUIRED')
-    state={'first':reserve_first,'meter':meter,'first_report':None}
+    if type(reserve_quantity) is not bool:raise ValueError('PHYSICAL_QUANTITY_RESERVATION_BOOLEAN_REQUIRED')
+    state={'first':reserve_first,'quantity_reserved':reserve_quantity,'meter':meter,'first_report':None}
     token=_scope.set(state)
     try: yield state
     finally: _scope.reset(token)
@@ -219,7 +220,10 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
                 if cacheable:
                     established=str(uuid4())
                 return {'status':'AVAILABLE','request_kind':kind,'guard_receipt':established}
-            if state['first']:
+            if kind=='sql_quantity' and state['quantity_reserved']:
+                state['quantity_reserved']=False
+                send()  # This data operation was reserved before connecting.
+            elif state['first']:
                 state['first']=False
                 state['first_report']={'status':'UNCERTAIN','request_kind':kind}
                 state['first_report']=send()

@@ -58,7 +58,12 @@ class TicketRequests:
     def query(self, kind, operation):
         with self.investigation():
             if kind in ('SOURCE_SQL', 'FABRIC_SQL'):
-                return self.sql(operation)
+                from .physical_reads import scope
+                # Reserve the model's data-query attempt before connection.
+                # Its one SELECT is prepaid; every permission/identity command
+                # still asks separately against setup before it executes.
+                with scope(self.physical,reserve_first=False,reserve_quantity=True):
+                    return self.physical('investigation_query',operation)
             return self.physical('investigation_query', operation)
 
     def snapshot(self):
