@@ -40,7 +40,7 @@ The versioned deployment configuration sets a fixed 16-request setup allowance a
 
 Qualified endpoint identities and schemas are stored in the readiness receipt. It pins their graph snapshot, reader/configuration and native route/object bindings. It contains no query rows, tokens or credentials. A ticket verifies the original observation's age and exact graph hash before intake/model work. Reading a cache never renews its timestamp. Missing/stale facts or changed graph/reader bindings return: "This estate needs re-scan before another investigation can start."
 
-The real Factory.setup path restores schemas without native estate reads. SQL permission and identity commands still run under the actual reader immediately before a SELECT and consume setup slots. Existing within-run, credential-sensitive guard reuse is preserved. The actual SQL quantity command consumes one investigation slot. The child protocol asks for admission before every command; the enclosing wrapper is no longer additionally charged as a quantity query. DAX requests consume investigation slots. Failed or uncertain attempts remain charged.
+The real Factory.setup path restores schemas without native estate reads. SQL permission and identity commands still run under the actual reader immediately before a SELECT and consume setup slots. Existing within-run, credential-sensitive guard reuse is preserved. Opening a SQL transport reserves a setup request before connection, including failed connections. The actual SQL quantity command consumes one investigation slot. The child protocol asks for admission before every command; the enclosing wrapper is no longer additionally charged as a quantity query. DAX requests consume investigation slots. Failed or uncertain attempts remain charged.
 
 An explicitly selected report, page, visual and measure are checked against native containment before the investigator is created. The existing declared-scope compiler composes saved restrictions and the ticket's supplied filters into a recreation query. Unsupported or ambiguous targets fail before investigation rather than receiving an invented scope. This establishes the ticket's reconstruction, not the live browser's interactive state.
 
@@ -50,7 +50,7 @@ Only a successful, cited, non-truncated execution of that exact compiled recreat
 
 After traversal, onboarding takes up to three deterministic data-visual samples, including the longest retained path, and runs Factory.setup with no AI and no investigation query. It records actual setup requests, the setup limit, investigation requests used and the full investigation allowance remaining. A cache miss or unexpected estate read fails this stage. Static presentation visuals do not substitute for data samples.
 
-Post-deploy rechecks can take a fresh same-engine readiness receipt with --setup-readiness-cache. Manifest, engine, graph, metadata references, readers, routes and original observation age must match. Access is explicitly labelled REUSED_QUALIFIED_SETUP_PROOF. The original timestamp is retained. Ticket SELECT guards remain current. This is not a new native access observation and cannot renew stale proof. The regular traversal readability cache still requires original native receipts and never supplies values to tickets.
+Post-deploy rechecks can take a fresh qualified readiness receipt with --setup-readiness-cache. The setup-contract version, manifest, graph, metadata references, readers, routes and original observation age must match. The source engine hash is retained as provenance; unrelated engine edits do not invalidate metadata facts. Current setup, query compilers and graph checks still run, and the new readiness receipt is pinned to current code. Ticket admission cannot use an older engine receipt. Access is explicitly labelled REUSED_QUALIFIED_SETUP_PROOF. The original timestamp is retained. Ticket SELECT guards remain current. This is not a new native access observation and cannot renew stale proof. The regular traversal readability cache still requires original native receipts and never supplies values to tickets.
 
 ## Before / after contract
 
@@ -64,3 +64,4 @@ Post-deploy rechecks can take a fresh same-engine readiness receipt with --setup
 | Native query permission enforcement | Current reader | Current reader; separate setup allowance |
 
 Live code-only sample counts and deployment/rollback references are recorded in the readiness reports and release PR. These are setup qualification results, not an answer to a ticket.
+

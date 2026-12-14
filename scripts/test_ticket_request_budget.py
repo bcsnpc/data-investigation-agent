@@ -39,8 +39,15 @@ class TicketBudgetTests(unittest.TestCase):
                 frame['meter'](kind,lambda:None)
             return {'rows':[]}
         self.assertEqual(budget.query('SOURCE_SQL',child),{'rows':[]})
-        self.assertEqual(budget.used,{'setup':3,'investigation':1})
-        self.assertEqual(len(self.shared),4)  # No extra wrapper/query charge.
+        self.assertEqual(budget.used,{'setup':4,'investigation':1})
+        self.assertEqual(len(self.shared),5)  # Connection + guards + one query.
+
+    def test_failed_connection_is_reserved_before_any_child_command(self):
+        budget=self.budget()
+        def connect():raise ConnectionError('connection failed before identity')
+        with self.assertRaises(ConnectionError):budget.query('SOURCE_SQL',connect)
+        self.assertEqual(budget.used,{'setup':1,'investigation':0})
+        self.assertEqual(self.shared,['reserved'])
 
     def test_failure_is_charged_and_phase_does_not_leak(self):
         budget=self.budget()

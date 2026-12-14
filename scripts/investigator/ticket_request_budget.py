@@ -50,7 +50,10 @@ class TicketRequests:
         # The child asks before *each* command. Do not also charge its wrapper
         # as a data query or consume a query slot for the first permission check.
         with scope(self.physical, reserve_first=False):
-            return operation()
+            # Establishing a connection can fail before the child sends its
+            # first command receipt. Reserve it before opening the transport;
+            # it is setup, never an investigation query or a free retry.
+            return self.physical('sql_connection',operation)
 
     def query(self, kind, operation):
         with self.investigation():

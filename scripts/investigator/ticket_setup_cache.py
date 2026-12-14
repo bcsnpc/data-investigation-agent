@@ -70,6 +70,24 @@ def install(native, cache, *, graph_hash, now=None):
     native.ticket_setup_cache = deepcopy(cache)
 
 
+def require_readiness(manifest, receipt, *, runtime_pins, now=None):
+    """Reuse facts only under their original proof and unchanged setup contract.
+
+    A new readiness receipt is still qualified and pinned to current code. This
+    does not admit a ticket under an older engine or renew an observation.
+    """
+    from .estate_onboarding import require_ready
+    source_engine=receipt.get('pins',{}).get('engine_hash')
+    if (not isinstance(source_engine,str) or len(source_engine)!=64
+            or any(c not in '0123456789abcdef' for c in source_engine)):
+        raise ValueError('SETUP_REUSE_SOURCE_ENGINE_REQUIRED')
+    require_ready(manifest,receipt,engine=source_engine)
+    if receipt.get('runtime_pins')!=runtime_pins:
+        raise ValueError('SETUP_REUSE_RUNTIME_PINS_CHANGED')
+    require(receipt.get('ticket_setup'),graph_hash=runtime_pins['graph_snapshot_hash'],now=now)
+    return source_engine
+
+
 def prepared(native, route, selected):
     if not getattr(native, 'ticket_setup_cache', None):
         return False

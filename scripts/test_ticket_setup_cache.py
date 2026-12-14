@@ -7,6 +7,26 @@ from investigator.ticket_setup_cache import build,install,require,prepared,Needs
 
 
 class SetupCacheTests(unittest.TestCase):
+    def test_reused_setup_proof_keeps_original_engine_and_time_and_exact_runtime(self):
+        from investigator.estate_onboarding import qualify,require_ready
+        from investigator.ticket_setup_cache import require_readiness
+        from test_estate_onboarding import Ports
+        receipt=qualify({},Ports(),engine='a'*64)
+        original=deepcopy(receipt)
+        pins=receipt['runtime_pins']
+        self.assertEqual(require_readiness({},receipt,runtime_pins=pins),'a'*64)
+        self.assertEqual(receipt,original)
+        # Current ticket readiness remains engine-pinned; reusable metadata
+        # facts do not authorize running that ticket under a different engine.
+        with self.assertRaisesRegex(ValueError,'LATEST_MATCHING'):
+            require_ready({},receipt,engine='b'*64)
+        for changed in ({**pins,'route_policy_hash':'changed'}, {**pins,'graph_snapshot_hash':'changed'}):
+            with self.assertRaisesRegex(ValueError,'RUNTIME_PINS_CHANGED'):
+                require_readiness({},receipt,runtime_pins=changed)
+        with self.assertRaisesRegex(ValueError,'LATEST_MATCHING'):
+            require_readiness({'changed':True},receipt,runtime_pins=pins)
+        receipt['ticket_setup']['version']='unknown'
+        with self.assertRaises(NeedsRescan):require_readiness({},receipt,runtime_pins=pins)
     def test_missing_selected_schema_is_a_plain_early_stop_not_a_model_turn(self):
         from investigator.guided_investigator_installation import Factory
         factory=Factory.__new__(Factory)
