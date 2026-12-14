@@ -22,6 +22,8 @@ class RestoreTests(unittest.TestCase):
             controls.release.assert_called_with(attempt)
         # Check status/reopen preserves the question ID and all choices.
         saved={**question,'id':'stable'}
+        captures.outcome.return_value={'result':{'status':'NEEDS_INPUT','intake':{'question':{
+            **question,'fields':[{**question['fields'][0],'producer_metadata':'not rendered'}]}}}}
         controls.get.side_effect=lambda key: {'question':saved,'conversation':[
             {'role':'user','text':'Question'},{'role':'assistant','text':'[object Object]'},
             {'role':'assistant','text':{'internal':'not an answer'}}]} if key.startswith('ui:') else {'run_id':'run','execution_name':'execution','image':'pinned'}

@@ -111,6 +111,16 @@ def restore(row, *, controls, captures, estates, image_tag):
         # Preserve the displayed question ID across refresh/check-status so a
         # reply in another tab cannot silently answer a different question.
         if isinstance(question,dict) and question.get('text'):
+            # Compare the same allowlisted shape _ask persists, rather than
+            # unrendered producer metadata that would rotate the ID on polls.
+            fields=[]
+            for field in question.get('fields',[]):
+                if field.get('field') not in ('report','page','visual','choice'):continue
+                choices=[{'id':str(c['id']),'name':str(c['name']),
+                          **({'detail':str(c['detail'])} if c.get('detail') else {})}
+                         for c in field.get('choices',[]) if isinstance(c,dict) and c.get('id') and c.get('name')]
+                if choices:fields.append({'field':field['field'],'choices':choices})
+            question={**question,'fields':fields}
             previous=ui.get('question') or {}
             if previous.get('text')==question['text'] and previous.get('fields')==question.get('fields',[]):
                 case['question']=previous
