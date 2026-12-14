@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 from urllib.parse import quote
 from investigator.guided_intake import Catalog
-from investigator.ticket_target_confirmation import confirm,query_proof,resolution,TargetNeedsInput
+from investigator.ticket_target_confirmation import confirm,query_proof,resolution,TargetNeedsInput,TargetSetupBlocked
 from investigator.estate_graph_contract import digest
 
 
@@ -39,6 +39,78 @@ class TargetConfirmationTests(unittest.TestCase):
         self.assertEqual(confirmed['native_addresses']['page'],'native-page')
         self.assertEqual(confirmed['intake_hash'],digest(intake))
 
+    def test_display_filter_label_uses_its_page_slicer_column_without_value_translation(self):
+        factory,intake,native,f=self.fixture()
+        f.modify(f.slicer,lambda doc:doc['visual'].update(visualContainerObjects={'title':[
+            {'properties':{'text':{'expr':{'Literal':{'Value':"'Area Name'"}}}}}]}))
+        supplied={**intake,'details':{'filters':[{'field':'Area','value':'North'}]}}
+        result=confirm(factory,{'intake':supplied})
+        self.assertTrue(any(r['values']==['North'] for r in result['scope']['filters']))
+        self.assertEqual(supplied['details']['filters'][0],{'field':'Area','value':'North'})
+
+    def test_same_filter_label_on_other_page_does_not_steal_binding(self):
+        factory,intake,native,f=self.fixture()
+        f.modify(f.slicer,lambda doc:doc['visual'].update(visualContainerObjects={'title':[
+            {'properties':{'text':{'expr':{'Literal':{'Value':"'Area Name'"}}}}}]}))
+        other=f.part('definition/pages/elsewhere/visuals/slicer/visual.json',
+            {'visual':{'visualType':'slicer','visualContainerObjects':{'title':[
+                {'properties':{'text':{'expr':{'Literal':{'Value':"'Area Name'"}}}}}]},
+                'query':{'queryState':{'Values':{'projections':[{'field':{'Column':{
+                    'Expression':{'SourceRef':{'Entity':'Unknown'}},'Property':'outside'}}}]}}}}})
+        other['parent_id']=f.report['report']['id'];native.assets[other['id']]=other
+        value=confirm(factory,{'intake':{**intake,'details':{'filters':[{'field':'Area','value':'North'}]}}})
+        self.assertTrue(any(r['values']==['North'] for r in value['scope']['filters']))
+
+    def test_retained_column_display_names_captions_and_synonyms_bind(self):
+        from investigator.adapters.intake_candidate_scope import filter_column
+        for key,value in [('displayName','Sales area'),('caption','Sales area'),('synonyms',['Sales area'])]:
+            factory,intake,native,f=self.fixture()
+            column=next(a for a in f.model['context']['model_assets']
+                        if a['kind']=='SemanticColumn' and a['name']=='Region')
+            column.setdefault('metadata',{})[key]=value
+            self.assertEqual(filter_column(f.model,'Sales area',f.visual['id']),column['id'])
+
+    def test_unknown_label_names_bound_candidates(self):
+        from investigator.adapters.intake_candidate_scope import filter_column,FilterColumnNeedsInput
+        factory,intake,native,f=self.fixture()
+        with self.assertRaises(FilterColumnNeedsInput) as caught:
+            filter_column(f.model,'Unknown label',f.visual['id'])
+        self.assertTrue(caught.exception.choices)
+        self.assertTrue(all('.' in choice['name'] for choice in caught.exception.choices))
+
+    def test_visual_projection_caption_resolves_to_native_column(self):
+        from investigator.adapters.intake_candidate_scope import filter_column
+        factory,intake,native,f=self.fixture()
+        def caption(doc):
+            projection=doc['visual']['query']['queryState']['Values']['projections'][0]
+            projection['displayName']='Sales territory'
+        f.modify(f.slicer,caption)
+        self.assertEqual(filter_column(f.model,'Sales territory',f.visual['id']),f.column['id'])
+
+    def test_model_culture_caption_keeps_its_explicit_column_binding(self):
+        from investigator.adapters.intake_candidate_scope import filter_column
+        factory,intake,native,f=self.fixture()
+        f.model['context']['model_assets'].append({'id':'model-definition','kind':'DefinitionPart',
+            'name':'model.bim','metadata':{'content':json.dumps({'model':{'cultures':[{
+                'name':'en-US','translations':[{'object':{'table':'Customers','column':'Region'},
+                    'property':'Caption','value':'Sales territory'}]}]}})}})
+        self.assertEqual(filter_column(f.model,'Sales territory',f.visual['id']),f.column['id'])
+
+    def test_ambiguous_column_synonym_lists_each_candidate(self):
+        from investigator.adapters.intake_candidate_scope import filter_column,FilterColumnNeedsInput
+        factory,intake,native,f=self.fixture()
+        f.column['metadata']['synonyms']=['Area']
+        other={**deepcopy(f.column),'id':'another-region','name':'Alternative region'}
+        f.model['context']['model_assets'].append(other)
+        from test_declared_predicate_adapter import field
+        part=f.part('definition/pages/p/visuals/alternative/visual.json',{'visual':{
+            'visualType':'slicer','query':{'queryState':{'Values':{'projections':[
+                {'field':field('Customers','Alternative region')}]}}}}})
+        part['parent_id']=f.report['report']['id']
+        with self.assertRaises(FilterColumnNeedsInput) as caught:
+            filter_column(f.model,'Area',f.visual['id'])
+        self.assertEqual({c['id'] for c in caught.exception.choices},{f.column['id'],other['id']})
+
     def test_other_page_missing_visual_and_unknown_filter_are_not_confirmed(self):
         factory,intake,native,f=self.fixture()
         for change in ({'page':'outside'},{'visual':None},{'details':{'filters':[{'field':'unknown','value':'x'}]}}):
@@ -66,7 +138,7 @@ class TargetConfirmationTests(unittest.TestCase):
         self.assertIn('not read',confirmation['qualification'])
         self.assertTrue(confirmation['scope']['filters'])  # Fixed report predicates remain.
         f.modify(f.visual,lambda doc:doc.update(filterConfig={'unknownModifier':True}))
-        with self.assertRaises(TargetNeedsInput):confirm(factory,{'intake':stated})
+        with self.assertRaises(TargetSetupBlocked):confirm(factory,{'intake':stated})
 
     def test_factory_returns_question_without_triage_or_model(self):
         from investigator.guided_investigator_installation import Factory

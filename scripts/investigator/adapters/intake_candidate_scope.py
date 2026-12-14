@@ -11,6 +11,87 @@ from urllib.parse import unquote
 from ..estate_graph_contract import digest
 
 
+class FilterColumnNeedsInput(ValueError):
+    def __init__(self,field,choices):
+        super().__init__('CANDIDATE_FILTER_COLUMN_AMBIGUOUS' if choices else 'CANDIDATE_FILTER_COLUMN_NOT_BOUND')
+        self.field,self.choices=field,choices
+
+
+def column_labels(column):
+    """Only aliases actually retained in the semantic definition."""
+    labels={column['name']}
+    metadata=column.get('metadata',{})
+    for key in ('displayName','display_name','caption','synonyms'):
+        value=metadata.get(key)
+        if isinstance(value,str):labels.add(value)
+        elif isinstance(value,list):labels.update(v for v in value if isinstance(v,str))
+    return {v.casefold() for v in labels if v}
+
+
+def translated_labels(model,column,tables):
+    """Culture captions remain tied to the translation's explicit object."""
+    from ..model_context import assets
+    result=set()
+    for part in assets(model['context']):
+        if part['kind']!='DefinitionPart' or part['name']!='model.bim':continue
+        definition=json.loads(part.get('metadata',{}).get('content','{}')).get('model',{})
+        for culture in definition.get('cultures',[]):
+            for translation in culture.get('translations',[]):
+                obj=translation.get('object',{})
+                if (obj.get('table')==tables.get(column.get('parent_id')) and obj.get('column')==column['name']
+                        and translation.get('property')=='Caption' and isinstance(translation.get('value'),str)):
+                    result.add(translation['value'].casefold())
+    return result
+
+
+def filter_column(model,field,target):
+    """Bind a ticket label to the selected page's native slicer or exact column.
+
+    Values are never translated or looked up. An ambiguous label stays a choice;
+    same-named fact columns or slicers on other pages cannot replace it.
+    """
+    from .report_predicates import member
+    from ..model_context import assets
+    columns=[a for a in assets(model['context']) if a['kind']=='SemanticColumn']
+    direct=[a for a in columns if a['id']==field]
+    if len(direct)==1:return direct[0]['id']
+    tables={a['id']:a['name'] for a in assets(model['context']) if a['kind']=='SemanticTable'}
+    named=[];labels=[]
+    for report in model['context']['reports']:
+        parts=report['report_definitions']
+        chosen=next((p for p in parts if p['id']==target),None)
+        if not chosen:continue
+        page=chosen['name'].split('/visuals/',1)[0]+'/visuals/'
+        for part in parts:
+            if not part['name'].startswith(page) or not part['name'].endswith('/visual.json'):continue
+            doc=json.loads(part['metadata']['content']);visual=doc.get('visual',{})
+            title=visual.get('visualContainerObjects',doc.get('visualContainerObjects',{})).get('title',[])
+            label=next((t.get('properties',{}).get('text',{}).get('expr',{}).get('Literal',{}).get('Value','').strip("'") for t in title),'')
+            states=visual.get('query',{}).get('queryState',{})
+            projections=[p for state in states.values() if isinstance(state,dict)
+                         for p in state.get('projections',[])]
+            for projection in projections:
+                try:column=member(model,projection['field'],'Column')
+                except (ValueError,KeyError):continue
+                aliases=column_labels(column)|translated_labels(model,column,tables)
+                aliases.update(str(projection[k]).casefold() for k in ('displayName','caption')
+                               if isinstance(projection.get(k),str))
+                slicer=visual.get('visualType')=='slicer' and len(projections)==1
+                if slicer and label:aliases.add(label.casefold())
+                labels.append((label,column))
+                words=lambda value:set(re.findall(r'\w+',value.replace('_',' ').casefold()))
+                if field.casefold() in aliases or (slicer and words(field) and words(field)<=words(label)):
+                    named.append(column)
+    if not named:
+        named=[a for a in columns if not a.get('metadata',{}).get('isHidden') and
+               field.casefold() in column_labels(a)|translated_labels(model,a,tables)|{(tables.get(a['parent_id'],'')+'.'+a['name']).casefold()}]
+    unique={a['id']:a for a in named}
+    if len(unique)==1:return next(iter(unique))
+    candidates=unique or {a['id']:a for _,a in labels}
+    choices=[{'id':a['id'],'name':tables.get(a['parent_id'],'')+'.'+a['name']} for a in candidates.values()]
+    raise FilterColumnNeedsInput(field,choices)
+
+
 def compile_scope(model, measure_id, target_id, filters=(), *, total=False, ticket_scope=False):
     from . import report_predicates as predicates
     from .report_cells import roles, addresses
@@ -90,8 +171,7 @@ def plan(native,catalog,target,proposal,*,measure_id=None,total=False):
     filters=[]
     for f in details.get('filters',[]):
         column=catalog.nodes.get(f['field'],{}).get('properties',{}).get('asset_id',f['field'])
-        if not any(a['id']==column and a['kind']=='SemanticColumn'for a in assets):
-            raise ValueError('CANDIDATE_FILTER_COLUMN_NOT_BOUND')
+        column=filter_column(pinned,column,targets[0]['id'])
         filters.append({'field_id':column,'operator':'IN','values':f['value']if isinstance(f['value'],list)else[f['value']]})
     compiled=compile_scope(pinned,measure_id,targets[0]['id'],filters,
                            total=total or bool(re.search(r'\b(?:grand total|total row|total cell|matrix total)\b',proposal.get('description',''),re.I)),

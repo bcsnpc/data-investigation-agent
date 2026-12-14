@@ -78,7 +78,12 @@ class TicketBudget:
             rows=self.state.sql(db,"SELECT charged FROM state_reservations WHERE account LIKE ? AND "+selector+'=?'+settled,
                                 ('model-microdollars:%',self.case_id)).fetchall()
         # Per-ticket does not reset when a long-running case crosses UTC month.
-        return sum((amount(row[0]) for row in rows),Decimal(0))
+        total=sum((amount(row[0]) for row in rows),Decimal(0))
+        if getattr(self,'strict_ticket_limit',False) and self.actual_usage_limit is not None:
+            pending=self.state.sql(db,"SELECT charged,detail FROM state_reservations WHERE (account LIKE ? OR account LIKE ?) AND "+selector+"=? AND status='RESERVED'",
+                ('model-microdollars:%','provider-%-microdollars:%',self.case_id)).fetchall()
+            total+=sum((max(amount(row[0]),amount(json.loads(row[1]).get('maximum_commitment_microdollars',row[0]))) for row in pending),Decimal(0))
+        return total
 
     def reserve(self,body,*,input_tokens_upper_bound=None):
         if body.get('model')!=self.rate.model:raise SpendHold('MODEL_DIFFERS_FROM_RATE_CARD')
@@ -123,6 +128,8 @@ class TicketBudget:
             committed=pending_exposure(self.state,db,account)
             if amount(snapshot['charged'])+committed+maximum>monthly_ceiling:raise SpendHold('MONTHLY_MODEL_EXHAUSTED')
             charged=self._charged(db,account)
+            if getattr(self,'strict_ticket_limit',False) and charged+maximum>(self.actual_usage_limit or TICKET_MODEL_MICRODOLLARS):
+                raise SpendHold('TICKET_MODEL_EXHAUSTED')
             if ((self.actual_usage_limit is not None and charged>=self.actual_usage_limit)
                     or (self.actual_usage_limit is None and charged+bound>TICKET_MODEL_MICRODOLLARS)):
                 raise SpendHold('TICKET_MODEL_EXHAUSTED')
@@ -143,7 +150,7 @@ class TicketBudget:
             if case_available<=0:raise SpendHold('TICKET_MODEL_EXHAUSTED')
             from .build_phase import model_ceiling
             monthly_available=min(amount(snapshot['ceiling'])-(0 if self.purpose=='GRADING' else amount(snapshot['protected'])),self._ceiling())-amount(snapshot['charged'])
-            available=monthly_available if self.actual_usage_limit is not None else min(case_available,monthly_available)
+            available=monthly_available if self.actual_usage_limit is not None and not getattr(self,'strict_ticket_limit',False) else min(case_available,monthly_available)
         result=min(requested,int((available-inputs*self.rate.input_rate)/self.rate.output_rate))
         if result<512:raise SpendHold('TICKET_MODEL_EXHAUSTED')
         return result

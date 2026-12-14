@@ -408,9 +408,9 @@ class MicrosoftOnboarding:
             if len(pages)!=1:continue
             intake={'report':report,'page':pages[0],'visual':visual['id'],
                     'measure':visual['measures'][0]['id'],'description':visual.get('label',visual.get('name','')),'details':{'filters':[]}}
-            from ..ticket_target_confirmation import TargetNeedsInput
+            from ..ticket_target_confirmation import TargetNeedsInput,TargetSetupBlocked
             try:confirm(self.factory,{'intake':intake})
-            except TargetNeedsInput as error:
+            except (TargetNeedsInput,TargetSetupBlocked) as error:
                 excluded.append({'visual':visual['id'],'reason':str(error),
                                  'qualification':'Needs a cell or scope choice; not an unfiltered sample.'})
                 continue
@@ -419,6 +419,7 @@ class MicrosoftOnboarding:
         ranked.sort(key=lambda row:(row[0],row[1]))
         if not ranked:raise ValueError('TICKET_BUDGET_NO_DATA_VISUAL_SAMPLE')
         selected={row[1]:row for row in (ranked[0],ranked[len(ranked)//2],ranked[-1])}
+        self.ticket_flow_sample=deepcopy(ranked[0][2])
         samples=[]
         for _,visual,intake in selected.values():
             before=self.meter.used
@@ -434,3 +435,21 @@ class MicrosoftOnboarding:
         return {'status':'PASS','samples':samples,'setup_cache':cache,'scope_choices_required':excluded,
                 'security_recheck':'CURRENT_NATIVE_PERMISSION_GUARDS_BEFORE_EACH_SELECT',
                 'graph_hash':graph_hash}
+
+    def ticket_flow(self):
+        """Real portal/case/engine flow; recorded I/O, estate's qualified bindings."""
+        from copy import deepcopy
+        from ..guided_intake import Catalog
+        from ..offline_portal_flow import check
+        intake=deepcopy(self.ticket_flow_sample)
+        before=self.meter.used
+        prepared=self.factory.setup({'id':'onboarding-flow:'+digest(intake),
+            'estate':self.spec['graph']['estate'],'intake':intake})
+        result=check(estate=self.spec['graph']['estate'],
+            catalog=Catalog(self.factory.graph.intake_catalog()),intake=intake,
+            routes=deepcopy(self.factory.routes),candidate_query=self.native.candidate_query,
+            context_for=lambda *_:deepcopy(prepared['context']),path=prepared['context']['path'],
+            allowed=self.factory.graph.allowed,investigation_limit=self.ticket_limit)
+        if self.meter.used!=before:raise ValueError('OFFLINE_TICKET_FLOW_USED_NATIVE_READ')
+        result['visual']=intake['visual']
+        return result

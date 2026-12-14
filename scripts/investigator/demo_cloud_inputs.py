@@ -16,12 +16,15 @@ def canonical(value):
 
 def ticket_files(descriptor, blueprint):
     expected='sha256:'+hashlib.sha256(canonical(blueprint)).hexdigest()
-    if set(descriptor)-{'text','screenshot','config_reference'} or descriptor.get('config_reference')!=expected:
+    if set(descriptor)-{'text','screenshot','config_reference','continuation'} or descriptor.get('config_reference')!=expected:
         raise ValueError('TICKET_CONFIG_REFERENCE_DIFFERS')
     if not isinstance(descriptor.get('text'),str) or not 0<len(descriptor['text'])<=150000:
         raise ValueError('TICKET_TEXT_BOUND')
     ticket={'text':descriptor['text']}
     spec=deepcopy(blueprint['spec']);files={}
+    if 'continuation' in descriptor:
+        from investigator.ticket_continuation import validate
+        spec['continuation'] = validate(descriptor['continuation'])
     if descriptor.get('screenshot'):
         raw=base64.b64decode(descriptor['screenshot'],validate=True)
         if len(raw)>9000000 or not raw.startswith((b'\x89PNG\r\n\x1a\n',b'\xff\xd8\xff')):

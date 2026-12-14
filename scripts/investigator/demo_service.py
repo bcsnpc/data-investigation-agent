@@ -87,6 +87,7 @@ def present(outcome):
                 explanation=body.get('business') or body.get('outputs', {}).get('business') or body.get('explanation', ''),
                 evidence=evidence, handoff=body.get('technical') or body.get('outputs', {}).get('technical') or body.get('handoff', ''),
                 wall_seconds=body.get('timing', {}).get('wall_seconds'), cost=body.get('cost'), model_calls=body.get('model_calls'),
+                cost_is_cumulative=body.get('cost_is_cumulative',False),
                 source_capture_seal=outcome.get('capture_seal'), status=body.get('status'))
 
 
@@ -96,19 +97,6 @@ class DemoService(Service):
         if not case.get('display'):
             retained=getattr(self,'presentations',{}).get(identity)
             if retained is not None:case['display']=deepcopy(retained)
-        if (case.get('askback_v4') and case.get('status')=='CLARIFYING' and not case.get('worker_resume_key')
-                and not case.get('saved_input_required')
-                and not case.get('answering_timeout') and time.time()-case.get('question_at',time.time())>=1800):
-            fields=case['question']['fields']
-            if fields and all(f['choices'] for f in fields):
-                case['answering_timeout']=True;self._write(identity,case)
-                answers={f['field']:f['choices'][0]['id'] for f in fields}
-                assumed='No answer arrived within 30 minutes. Continuing with the first ranked recorded candidate: '+ '; '.join(f['choices'][0]['name'] for f in fields)+'. This is an assumption.'
-                from .demo_projection import event
-                case.setdefault('progress',[]).append(event({'phase':'Assumption','value':assumed}))
-                self._write(identity,case)
-                self.reply(identity,{'question_id':case['question']['id'],'answers':answers,'text':assumed},principal,allowed)
-                case=super().get(identity,principal,allowed)
         return case
 
     def _ask(self, case, question):
@@ -117,7 +105,7 @@ class DemoService(Service):
             raise RequestError('CLARIFICATION_QUESTION_REQUIRED')
         fields = []
         for field in question.get('fields', []):
-            if field.get('field') not in ('report', 'page', 'visual', 'choice'): continue
+            if field.get('field') not in ('report', 'page', 'visual', 'choice','measure','filter_field'): continue
             choices = [{'id': str(c['id']), 'name': str(c['name']), **({'detail':str(c['detail'])} if c.get('detail') else {})} for c in field.get('choices', [])
                        if isinstance(c, dict) and c.get('id') and c.get('name')]
             if choices: fields.append({'field': field['field'], 'choices': choices})
@@ -145,11 +133,22 @@ class DemoService(Service):
         if question:
             with self.lock: self._ask(case, question)
             return
-        spent = sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case.get('attempts', []))
+        attempts=case.get('attempts', [])
+        cumulative=[a['result']['cost']['charged_microdollars'] for a in attempts
+            if a.get('result',{}).get('cost_is_cumulative') and a.get('result',{}).get('cost')]
+        spent = max(cumulative) if cumulative else sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in attempts)
         from .admission_policy import deployment_limits
         limit = deployment_limits('demo').per_ticket_microdollars
         if spent >= limit: raise RequestError('CASE_ACTUAL_COST_LIMIT_REACHED')
+        if case.get('continuation_source'):
+            from .ticket_continuation import from_capture
+            try:
+                case['continuation']=from_capture(case['continuation_source'],
+                    request_key=case['logical_request_key'],answer=case.pop('continuation_answer'))
+            except (ValueError,KeyError) as error:raise RequestError(str(error)) from None
         check_budget = getattr(self.live_runner, 'validate_remaining', None)
+        if spent and callable(check_budget) and not case.get('continuation'):
+            raise RequestError('TICKET_CONTINUATION_CAPTURE_REQUIRED')
         try:
             if check_budget: check_budget(limit - spent)
         except ValueError as error: raise RequestError(str(error)) from None
@@ -189,11 +188,14 @@ class DemoService(Service):
                 if len(choices) != 1: raise RequestError('ANSWER_OUTSIDE_OFFERED_CHOICES')
                 selected[field['field']] = choices[0]['name']
             case['request'].update({k:v for k,v in selected.items() if k in ('report','page','visual')})
-            if reply_text.strip():
-                case['request']['text'] += '\n\nUser reply: ' + reply_text.strip()
+            clarified='; '.join(k+': '+v for k,v in selected.items() if k not in ('report','page','visual'))
+            reply_context='; '.join(v for v in (clarified,reply_text.strip()) if v)
+            if reply_context:
+                case['request']['text'] += '\n\nUser reply: ' + reply_context
                 if len(case['request']['text']) > 100000: raise RequestError('TICKET_TEXT_BOUND')
             case['conversation'].append({'role': 'user', 'text': '; '.join(k + ': ' + v for k, v in selected.items()) or reply_text.strip()})
             case['answered_once'] = True
+            case['continuation_answer']=reply_text.strip() or '; '.join(k+': '+v for k,v in selected.items())
             case.pop('saved_input_required',None)
             if case.get('worker_resume_key'):
                 responder = getattr(self.live_runner,'reply',None)
@@ -298,13 +300,20 @@ class DemoService(Service):
         Thread(target=heartbeat, daemon=True).start()
         try:
             run_request = {**case['request'], '_demo_remaining_microdollars': case.get('remaining_microdollars', deployment_limits('demo').per_ticket_microdollars)}
+            if case.get('continuation'):run_request['_demo_continuation']=deepcopy(case['continuation'])
             run_request['_log_channel']=case.get('log_channel','not_recorded')
             raw = self.live_runner.run(run_request, case_id=execution_id or case['id'], emit=emit)
             body = raw.get('result', raw)
             if body.get('status') == 'NEEDS_INPUT':
+                if body.get('logical_request_key'):
+                    case['logical_request_key']=body['logical_request_key']
+                    case['continuation_source']={k:deepcopy(body[k]) for k in
+                        ('status','question','intake','ticket_request_budget','physical_requests','timing') if k in body}
                 question = body.get('question') or body.get('intake', {}).get('question')
                 if isinstance(question, dict):
-                    case['attempts'][-1].update(status='CLARIFYING', result=present(raw))
+                    projected=present(raw)
+                    projected['cost_is_cumulative']=body.get('cost_is_cumulative',False)
+                    case['attempts'][-1].update(status='CLARIFYING', result=projected)
                     case['saved_input_required']=True
                     with self.lock: self._ask(case, question)
                     return
@@ -318,7 +327,8 @@ class DemoService(Service):
             status = 'INTERRUPTED' if result.get('status') in ('INTERRUPTED', 'FAILED', 'HELD') else 'COMPLETED'
             case.update(status=status, result=result)
             case['attempts'][-1].update(status=status, result=deepcopy(result))
-            result['conversation_cost_microdollars'] = sum((a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case['attempts'])
+            charges=[(a.get('result', {}).get('cost') or {}).get('charged_microdollars', 0) for a in case['attempts']]
+            result['conversation_cost_microdollars'] = max(charges) if result.get('cost_is_cumulative') else sum(charges)
             case['conversation'].append({'role': 'assistant', 'text': result['explanation']})
             # Recording is the exact projected result plus the authentic progress log.
             recording = dict(request={**case['request'], 'mode': 'replay'}, result=result,

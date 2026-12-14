@@ -111,6 +111,37 @@ class Cases:
         if value['estate']!=self.estate:raise PermissionError('CASE_OUTSIDE_ESTATE')
         return deepcopy(value)
 
+    def resume(self, identity, *, intake, source, answer, question_hash):
+        """Continue a saved question under the original case identity and ledger.
+
+        A checkpoint keeps its original target/context and receives the answer as
+        a message. A pre-engine question re-admits the newly clarified intake.
+        The CAS prevents two replies from dispatching the same pause twice.
+        """
+        saved=self.state.get(self.namespace,identity);case=saved['body']
+        if case['estate']!=self.estate or case['status']!='NEEDS_INPUT':
+            raise StateConflict('CASE_NOT_WAITING_FOR_REPLY')
+        if digest(case['outcome'].get('question'))!=question_hash:
+            raise StateConflict('CASE_QUESTION_CHANGED')
+        from .investigator_checkpoint import SharedStore
+        checkpoint=SharedStore(self.state,'ai-query:'+identity,resume=True).load()
+        if checkpoint is not None:
+            if checkpoint.get('outcome',{}).get('status')!='NEEDS_INPUT' or checkpoint.get('pending'):
+                raise StateConflict('CASE_CHECKPOINT_NOT_AT_QUESTION')
+            case['resume_checkpoint']=True
+            case['resume_answer']=answer
+        else:
+            resolved=admit(intake,Catalog.from_graph(self.graph))
+            if source is not None and source.get('kind')!='FORM':
+                from .guided_text_resolver import Resolver
+                checked=Resolver(catalog=Catalog.from_graph(self.graph),model=None,record=lambda _:None).check(
+                    source['text'],{'proposal':intake,'provenance':source['provenance'],'figure_mentions':source['figure_mentions']})
+                if checked['status']!='READY':raise ValueError('CLARIFIED_INTAKE_NOT_READY')
+            case.update(intake=resolved,source=deepcopy(source) if source else {'kind':'FORM'})
+        case['status']='QUEUED'
+        self.state.put(self.namespace,identity,case,revision=saved['revision'])
+        return self.run(identity)
+
     def run(self,identity):
         if self.state.mode=='live':
             from .round23_calendar import require_live_window
@@ -125,9 +156,14 @@ class Cases:
         try:
             engine=self.engine_factory(deepcopy(claimed))
             outcome=engine.run()
+            if claimed.get('resume_checkpoint'):
+                if outcome.get('status')!='NEEDS_INPUT' or not callable(getattr(engine,'resume_answer',None)):
+                    raise ValueError('CASE_CHECKPOINT_RESUME_REQUIRED')
+                outcome=engine.resume_answer(claimed['resume_answer'])
             if not isinstance(outcome,dict) or not outcome.get('status') or not outcome.get('business'):
                 raise ValueError('ENGINE_MUST_DELIVER_BUSINESS_OUTCOME')
             finished={**claimed,'status':outcome['status'],'outcome':outcome}
+            finished.pop('resume_checkpoint',None);finished.pop('resume_answer',None)
         except Exception as error:
             # Private checkpoints retain precise native/model diagnostics.
             # This lifecycle row does not echo arbitrary exception payloads.

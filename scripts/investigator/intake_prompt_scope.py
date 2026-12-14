@@ -2,6 +2,30 @@
 from copy import deepcopy
 
 
+def filter_columns(catalog,text):
+    """Native semantic names for filter extraction; no query rows or values."""
+    from .intake_candidates import explicit_names
+    explicit=explicit_names(catalog,text)
+    prefixes=set()
+    if explicit.get('report'):
+        for page in catalog.pages(explicit['report']):
+            for visual in catalog.visuals(explicit['report'],page['id']):
+                for measure in visual.get('measures',[]):
+                    asset=catalog.nodes[measure['id']].get('properties',{}).get('asset_id','')
+                    if '/table/' in asset:prefixes.add(asset.split('/table/',1)[0]+'/')
+    result=[]
+    for node in catalog.nodes.values():
+        props=node.get('properties',{})
+        if node.get('kind')!='COLUMN' or props.get('native_kind')!='SemanticColumn' or props.get('hidden'):
+            continue
+        if prefixes and not any(props.get('asset_id','').startswith(p) for p in prefixes):continue
+        parents=[catalog.nodes[e['source']] for e in catalog.edges
+            if e['target']==node['id'] and e['source'] in catalog.nodes and e['kind']=='CONTAINS']
+        result.append({'id':node['id'],'name':node['label'],
+                       'table':next((p['label'] for p in parents if p['kind']=='TABLE'),None)})
+    return result
+
+
 def project(catalog,text):
     from .intake_candidates import explicit_names
     explicit=explicit_names(catalog,text)
@@ -21,6 +45,6 @@ def project(catalog,text):
     selected.update(r['id']for r in catalog.sources())
     nodes=[{k:deepcopy(n[k])for k in ('id','kind','label','enrichment')if k in n}
            for n in catalog.nodes.values()if n['id']in selected]
-    return {'candidate_names':nodes,'containment':[deepcopy(e)for e in catalog.edges if e['source']in selected and e['target']in selected],
+    return {'candidate_names':nodes,'filter_columns':filter_columns(catalog,text),'containment':[deepcopy(e)for e in catalog.edges if e['source']in selected and e['target']in selected],
         'report_index':catalog.reports(),'candidate_reports_exhaustive':len(reports)<=3,
         'lookup':'Use lookup_intake_catalog for full retained names/containment. Shortlists never prove uniqueness.'}

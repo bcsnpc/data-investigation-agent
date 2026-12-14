@@ -1,0 +1,78 @@
+# Ask-back continuation and scope checks
+
+Work branch: `fix/askback-budget-continuation`, based on main `ca6d939fe542801334dafcb04801f9d2519d78e8`.
+
+## Root causes
+
+The demo launcher required the entire original ticket allowance. It rejected a
+reply after intake had spent any of that allowance. Restoring a saved question
+also discarded the link to the logical worker case. Merely accepting a smaller
+number would have let a new worker identity reset its other counters.
+
+Intake retained filter labels and values, but the scope compiler accepted only
+bound native column IDs. The initial intake catalog did not include filter
+columns. A binding failure was then presented as a vague request for filters
+and a selected cell, even when both had already been supplied.
+
+## Continuation contract
+
+The portal builds an internal continuation envelope from the verified saved
+capture. Public API callers cannot submit this envelope. It includes the
+original logical request key, exact saved-question hash, used setup and
+investigation request counts, active-work time and the user's answer.
+
+A stopped container needs a new physical job execution to run code again. This
+is a continuation of the original investigation, not a new ticket or allowance.
+It keeps the same logical case and model-ledger identity. An active worker can
+instead receive the answer through the existing mailbox.
+
+The worker claims a saved pause with compare-and-swap. Duplicate answers and
+unknown interruptions fail closed. Request counters begin at their previous
+values. The model ledger retains previous charges and recorded token usage;
+continuation reservations must fit the original remaining dollar ceiling.
+Existing per-call token bounds remain in force. There is no separate aggregate
+per-ticket token ceiling in the current deployment policy; the shared dollar
+ledger bounds token spend. Active work uses the original deadline. Waiting for
+a person neither resets nor consumes that clock.
+
+An investigator checkpoint retains its evidence, query cache, turns, original
+context and triage. A question before the investigator starts re-admits the
+clarified intake under the original logical case. A timeout does not select a
+choice on the user's behalf.
+
+## Filter binding
+
+The intake name index includes visible native semantic columns. The scope
+compiler resolves a supplied filter ID directly, or a display label through the
+selected page's native slicer declaration. An unambiguous abbreviated slicer
+label can use that same native binding. Qualified native column names remain
+available. Literal filter values are preserved; values are never guessed or
+translated to keys.
+
+Retained projection captions and column display names, captions and synonyms
+are also aliases. A caption on another page cannot override the selected page.
+Unknown labels list the page's bound columns; ambiguous labels list all matching
+columns. The CRK-01 wording is an offline regression only, never a routing rule.
+
+Ambiguous fields ask a specific question. Missing cell coordinates ask for the
+cell. Unsupported retained definitions produce a setup blocker rather than
+repeatedly asking the user for facts already supplied. Read-only enforcement,
+query validation, row caps and graph scope remain mandatory.
+
+## Permanent offline checks
+
+`offline_portal_flow.check` uses the actual portal API, intake resolver, case
+store, worker factory, investigator, query validator, evaluator, delivery checks
+and answer projection. External model and query responses come from an explicit
+offline recording. No deployed ticket is submitted and no estate is queried.
+
+Each estate's onboarding includes a `ticket_flow` stage using its qualified
+native catalog, routes and a compilable visual. It checks direct completion,
+ask-back followed by continuation, and an explicit page/visual/filter scope
+that must not ask again. CI also runs the protocol check with synthetic native
+metadata for every configured estate. These are lifecycle checks, not proof
+that the recorded synthetic query result is a real estate value.
+
+Release qualification, revision names and rollback points are recorded after
+the final image has passed staging. Until that evidence exists, this work does
+not declare either blocked ticket ready to resume.

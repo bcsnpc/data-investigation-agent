@@ -86,13 +86,13 @@ class PauseTests(unittest.TestCase):
         self.assertEqual(resume(state,cases,'original',engine,'North')['status'],'ANSWERED')
         state.put.assert_called_once_with('case-table','original',{'id':'original','status':'ANSWERED','intake':{'picked':'native'},'outcome':engine.resume_answer.return_value},revision=3)
         cases.submit.assert_not_called()
-    def test_timeout_uses_recorded_candidate_and_emits_assumption(self):
+    def test_timeout_preserves_question_without_inventing_user_choice(self):
         state=Mock();state.get.side_effect=KeyError;clock=[0];events=[]
         def sleep(seconds):clock[0]+=seconds
         answer=wait(state,'case',{'question':'Which report?','choices':['Revenue / North','Revenue / South']},events.append,
                     timeout=1800,clock=lambda:clock[0],sleep=sleep)
-        self.assertIn('Revenue / North',answer);self.assertIn('assumption',answer)
-        self.assertEqual(events[-1]['phase'],'Assumption');self.assertEqual(len(events[0]['value']['fields'][0]['choices']),2)
+        self.assertIsNone(answer)
+        self.assertEqual([e['phase'] for e in events],['Question']);self.assertEqual(len(events[0]['value']['fields'][0]['choices']),2)
 
     def test_free_text_mailbox_reply_bound_to_exact_question_and_idempotent(self):
         state=Mock();saved={}

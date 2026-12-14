@@ -1,6 +1,7 @@
 """Installed cloud entry point for IntakeRequest/1 and AI-authored queries."""
 import json
 import time
+from copy import deepcopy
 from pathlib import Path
 from datetime import datetime,timezone
 from cloud_investigator import reference,PathCollector
@@ -15,12 +16,14 @@ def model_budget_purpose(step):
 def intake_question_outcome(text, mapped, *, resolution, step_costs, cost,physical_requests=0):
     """Keep the original text bound even when no intake has been admitted."""
     from investigator.terminal_findings import attach
-    value=attach({'status':'NEEDS_INPUT','business':mapped.get('question','A named choice is needed before investigation.')},
+    question=mapped.get('question')
+    sentence=(question.get('text') or question.get('question')) if isinstance(question,dict) else question
+    value=attach({'status':'NEEDS_INPUT','business':sentence or 'A named choice is needed before investigation.'},
                  candidates=mapped.get('candidate_checks',()))
     business=value['business']
     return {'status':'NEEDS_INPUT','ticket':{'text':text},'business':business,'investigation_report':value.get('investigation_report',{}),
             'outputs':{'business':business,'technical':json.dumps(mapped)},
-            'intake':mapped,'intake_resolution':resolution,'ai_step_costs':step_costs,
+            'intake':mapped,**({'question':deepcopy(question)} if isinstance(question,dict) else {}),'intake_resolution':resolution,'ai_step_costs':step_costs,
             'cost':cost,'physical_requests':physical_requests}
 
 
@@ -45,8 +48,11 @@ def specification(options):
         raise ValueError('GUIDED_RUNNER_OPTIONS')
     value=json.loads(reference(options['spec'],maximum=500000).read_bytes())
     required={'version','ticket','assets','graph','reasoning','max_requests'}
-    if not isinstance(value,dict) or not required<=set(value)<=required|{'collector','screenshots','diagnostic_budget','diagnostic_prompt_cache','ai_routing','intake_cascade','intake_strategy','investigator_cascade','regression_flags'} or value['version']!='guided-investigation/1':
+    if not isinstance(value,dict) or not required<=set(value)<=required|{'collector','screenshots','diagnostic_budget','diagnostic_prompt_cache','ai_routing','intake_cascade','intake_strategy','investigator_cascade','regression_flags','continuation'} or value['version']!='guided-investigation/1':
         raise ValueError('GUIDED_RUNNER_SPECIFICATION')
+    if 'continuation' in value:
+        from investigator.ticket_continuation import validate
+        validate(value['continuation'])
     from investigator.regression_features import validate as validate_features
     validate_features(value.get('regression_flags',{}))
     if 'intake_cascade' in value and type(value['intake_cascade'])is not bool:raise ValueError('INTAKE_CASCADE_BOOLEAN_REQUIRED')
@@ -110,6 +116,10 @@ def _run(plan,context):
     require_live_window()
     started=time.monotonic();phases=[]
     spec=specification(plan['options']);manifest=load(plan['manifest'])
+    from investigator.ticket_continuation import Clock
+    continuation=spec.get('continuation')
+    ticket_clock=Clock(used=continuation['elapsed_seconds'] if continuation else 0)
+    ticket_clock.check()
     config=configuration(manifest)
     state=configured_state()
     if state is None or state.backend!='postgresql':raise ValueError('GUIDED_SHARED_STATE_REQUIRED')
@@ -214,16 +224,33 @@ def _run(plan,context):
                 actual_usage_limit=spec.get('diagnostic_budget',{}).get('actual_usage_limit_microdollars',3000000))
         return budgets[key]
     def model(case_id,step='INVESTIGATOR'):
-        return provider_client(ai_configuration(step),budget=budget(case_id,step),record=record,
+        selected_budget=budget(case_id,step)
+        if continuation:setattr(selected_budget,'strict_ticket_limit',True)
+        client=provider_client(ai_configuration(step),budget=selected_budget,record=record,
                       diagnostic_prompt_cache=spec.get('diagnostic_prompt_cache',True))
+        class TimedModel:
+            def __getattr__(self,name):return getattr(client,name)
+            def complete(self,*args,**kwargs):
+                ticket_clock.check()
+                return client.complete(*args,**kwargs)
+        return TimedModel()
     request_key=plan.get('run_id',getattr(context,'run_id',root.name))
+    from investigator.ticket_continuation import Session
+    session=None if legacy_replay else Session(state,estate=graph_spec['estate'],request_key=request_key,continuation=continuation)
+    if session:
+        request_key=session.request_key
+        session.clock=ticket_clock
     from investigator.estate_graph_contract import digest
     case_id='guided:'+digest([graph_spec['estate'],request_key])
+    finish_ticket=lambda output,requests=None:session.finish(output,requests) if session else output
     pending_intake = None
     pending_inventory = None
     initial_intake_queries=[]
     candidate_binding=None
     operational_admission = None
+    prior_case=session.checkpoint_case() if session else None
+    if prior_case:
+        submitted={'intake':deepcopy(prior_case['intake']),'source':deepcopy(prior_case['source'])}
     if set(submitted)=={'text'} and screenshot_attachment is None:
         from investigator.operational_intake import admit as admit_operational
         admission = admit_operational(submitted, {'candidates': list(catalog.nodes.values())})
@@ -240,8 +267,8 @@ def _run(plan,context):
                     'resolution':intake_resolution,'confidence':mapped.get('resolution_confidence')})
             if mapped['status']!='READY':
                 if not legacy_replay:
-                    return intake_question_outcome(submitted['text'],mapped,resolution=intake_resolution,
-                        step_costs=step_costs(ai_usage),cost=budget(case_id).status())
+                    return finish_ticket(intake_question_outcome(submitted['text'],mapped,resolution=intake_resolution,
+                        step_costs=step_costs(ai_usage),cost=budget(case_id).status()))
                 from investigator.intake_candidates import enumerate_targets,explicit_names
                 from investigator.guided_intake import VERSION,SCHEMA
                 proposal={key:value for key,value in (mapped.get('prefilled')or{}).items()if key in SCHEMA['properties']}
@@ -279,7 +306,8 @@ def _run(plan,context):
         meter=Meter(state,{'environment':manifest['environment']},spec['max_requests'],reporting_mirror=False,enforce_limit=True)
         from investigator.ticket_request_budget import TicketRequests,SETUP_LIMIT
         setup_meter=None if legacy_replay else Meter(state,{'environment':manifest['environment']},SETUP_LIMIT,reporting_mirror=False,enforce_limit=True)
-        requests=None if legacy_replay else TicketRequests(meter,spec['max_requests'],setup_meter=setup_meter,record=record)
+        requests=None if legacy_replay else TicketRequests(meter,spec['max_requests'],setup_meter=setup_meter,record=record,
+            initial_used=continuation['requests'] if continuation else None,check=ticket_clock.check)
         def physical(kind,call):
             if meter.used>=spec['max_requests']:raise UsageHold('GUIDED_PHYSICAL_CAP_REACHED')
             return meter(call)
@@ -358,6 +386,7 @@ def _run(plan,context):
                               ai_step_costs=step_costs(ai_usage),cost=budget(case_id).status(),
                               timing={'wall_seconds':time.monotonic()-started},
                               outputs={'business':result['business'],'technical':json.dumps(result.get('technical',result.get('history',{})))})
+                result=finish_ticket(result,requests)
                 context.record('guided-investigator-result',result)
                 return result
             finally:
@@ -395,19 +424,25 @@ def _run(plan,context):
     try:
         with guard_scope(record):
             cases=Cases(state=state,graph=graph,estate=graph_spec['estate'],engine_factory=factory)
+            investigated=time.monotonic()
             with span(record,'case_admission',estate=graph_spec['estate']):
                 if pending_inventory:
                     queued=cases.submit_candidates(request_key=request_key,intake=submitted['intake'],
                         inventory=pending_inventory,source=submitted['source'])
+                elif session:
+                    result=session.dispatch(cases,submitted)
+                    queued={'id':result['id']}
                 else:queued=cases.submit({'request_key':request_key,**submitted})
-            investigated=time.monotonic();result=cases.run(queued['id'])
+            if not session or pending_inventory:result=cases.run(queued['id'])
             phases.append({'phase':'triage-and-investigation','seconds':time.monotonic()-investigated})
         outcome=result['outcome']
         if __import__('os').environ.get('DIA_DEMO_PROGRESS') == '1' and outcome.get('status') == 'NEEDS_INPUT':
             from investigator.demo_pause import wait,resume
             engine=getattr(factory,'last_engine',None)
             if engine is not None and outcome.get('question'):
+                wait_started=ticket_clock.clock()
                 answer=wait(state,queued['id'],outcome['question'],lambda event:context.progress({'demo_event':event}))
+                ticket_clock.exclude_wait(wait_started)
                 if answer is not None:
                     outcome=resume(state,cases,queued['id'],engine,answer)
         if 'investigation_report'not in outcome:
@@ -425,6 +460,7 @@ def _run(plan,context):
                 'budget_before':meter.before,'budget_after':meter.usage.snapshot(),
                 'cost':budget(case_id).status(),'timing':{**outcome.get('timing',{}),'wall_seconds':time.monotonic()-started,'phases':phases},
                 'outputs':{'business':outcome['business'],'technical':json.dumps(outcome.get('technical',outcome.get('handoff',{})),ensure_ascii=False)}}
+        output=finish_ticket(output,requests)
         context.record('guided-investigator-result',output)
         return output
     finally:

@@ -15,13 +15,16 @@ _phase = ContextVar('ticket_request_phase', default='setup')
 
 
 class TicketRequests:
-    def __init__(self, meter, investigation_limit, *, setup_meter=None, record=lambda _: None):
+    def __init__(self, meter, investigation_limit, *, setup_meter=None, record=lambda _: None, initial_used=None, check=lambda: None):
         if type(investigation_limit) is not int or not 1 <= investigation_limit <= 100:
             raise ValueError('GUIDED_PHYSICAL_REQUEST_BOUND')
         self.meter, self.record = meter, record
         self.setup_meter = setup_meter or meter
         self.limits = {'setup': SETUP_LIMIT, 'investigation': investigation_limit}
-        self.used = {'setup': 0, 'investigation': 0}
+        self.used = dict(initial_used) if initial_used is not None else {'setup': 0, 'investigation': 0}
+        if set(self.used) != set(self.limits) or any(type(v) is not int or not 0 <= v <= self.limits[k] for k,v in self.used.items()):
+            raise ValueError('TICKET_PRIOR_REQUEST_COUNTS_INVALID')
+        self.check = check
         self.lock = RLock()
 
     @contextmanager
@@ -33,6 +36,7 @@ class TicketRequests:
             _phase.reset(token)
 
     def physical(self, kind, operation):
+        self.check()
         lane = ('investigation' if _phase.get() == 'investigation'
                 and kind in ('sql_quantity', 'investigation_query') else 'setup')
         with self.lock:
