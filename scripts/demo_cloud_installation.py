@@ -100,6 +100,30 @@ def restore(row, *, controls, captures, estates, image_tag):
     from investigator.demo_service import present
     body=outcome.get('result',outcome)
     if body.get('status')=='NEEDS_INPUT':
+        # _continue accounts for previous attempts. Durable UI records omit
+        # answers, so rebuild only billing metadata from the sealed capture
+        # and the recorded allowance at this attempt's start.
+        from investigator.admission_policy import deployment_limits
+        limit=deployment_limits('demo').per_ticket_microdollars
+        remaining=case.get('remaining_microdollars',limit)
+        charge=(body.get('cost') or {}).get('charged_microdollars')
+        attempts=case.setdefault('attempts',[])
+        current=next((a for a in attempts if a.get('execution_id')==execution_id),None)
+        if current is None:
+            current={'execution_id':execution_id};attempts.append(current)
+        previous=[a for a in attempts if a is not current]
+        prior=limit-remaining if type(remaining) is int and 0<=remaining<=limit else limit
+        if previous:
+            for a in previous:a.pop('result',None)
+            # An explicitly labelled aggregate of earlier case spend, not an
+            # invented per-model charge. Original captures remain unchanged.
+            previous[0]['result']={'cost':{'charged_microdollars':prior,'basis':'RETAINED_PRIOR_CASE_SPEND'}}
+        elif prior:
+            # Inconsistent retained history must not grant another allowance.
+            charge=limit
+        current.update(status='CLARIFYING',result={'cost':{
+            'charged_microdollars':charge if type(charge) is int and charge>=0 else remaining,
+            'basis':'SEALED_ATTEMPT_CAPTURE' if type(charge) is int and charge>=0 else 'UNCERTAIN_ATTEMPT_RESERVATION'}})
         question=body.get('question') or (body.get('intake') or {}).get('question')
         case['conversation']=[message for message in case['conversation']
             if message.get('role')=='user' or

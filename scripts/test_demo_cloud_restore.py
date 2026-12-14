@@ -33,6 +33,23 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(case['conversation'],[{'role':'user','text':'Question'}])
         captures.transport.start.assert_not_called()
 
+    def test_input_restore_preserves_case_spend_without_replaying_models(self):
+        from investigator.admission_policy import deployment_limits
+        limit=deployment_limits('demo').per_ticket_microdollars
+        identity='a'*32;attempt='b'*32
+        row={'id':identity,'estate':'practice','requester_name':'Owner','requester_object_id':'owner',
+             'status':'RUNNING','started_at':'2026-12-04T06:26:13Z','ticket_text':'Question','result_reference':'native:'+attempt}
+        ui={'remaining_microdollars':limit-13,'attempts':[{'execution_id':'c'*32},{'execution_id':attempt}]}
+        controls=Mock();controls.get.side_effect=lambda key:ui if key.startswith('ui:') else {'run_id':'run','execution_name':'execution','image':'pinned'}
+        captures=Mock();captures.progress.return_value=[]
+        captures.transport.status.return_value={'properties':{'status':'Failed'}}
+        captures.outcome.return_value={'result':{'status':'NEEDS_INPUT','cost':{'charged_microdollars':7},
+             'intake':{'question':{'text':'Which visual?','fields':[]}}}}
+        case=restore(row,controls=controls,captures=captures,estates={},image_tag='pinned')
+        self.assertEqual(sum(a['result']['cost']['charged_microdollars']for a in case['attempts']),20)
+        self.assertEqual(case['status'],'CLARIFYING')
+        captures.transport.start.assert_not_called()
+
     def test_startup_failure_without_final_capture_is_not_an_answer(self):
         row={'id':'a'*32,'estate':'practice','requester_name':'Owner','requester_object_id':'owner',
              'status':'FAILED','started_at':'2026-12-04T06:26:13Z','ticket_text':'Question','result_reference':'native:'+'b'*32}
