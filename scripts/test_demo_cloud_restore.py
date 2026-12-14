@@ -22,10 +22,13 @@ class RestoreTests(unittest.TestCase):
             controls.release.assert_called_with(attempt)
         # Check status/reopen preserves the question ID and all choices.
         saved={**question,'id':'stable'}
-        controls.get.side_effect=lambda key: {'question':saved} if key.startswith('ui:') else {'run_id':'run','execution_name':'execution','image':'pinned'}
+        controls.get.side_effect=lambda key: {'question':saved,'conversation':[
+            {'role':'user','text':'Question'},{'role':'assistant','text':'[object Object]'},
+            {'role':'assistant','text':{'internal':'not an answer'}}]} if key.startswith('ui:') else {'run_id':'run','execution_name':'execution','image':'pinned'}
         case=restore(row,controls=controls,captures=captures,estates={},image_tag='pinned')
         self.assertEqual(case['question'],saved)
         self.assertNotIn('_cloud_question',case)
+        self.assertEqual(case['conversation'],[{'role':'user','text':'Question'}])
         captures.transport.start.assert_not_called()
 
     def test_startup_failure_without_final_capture_is_not_an_answer(self):

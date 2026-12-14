@@ -101,6 +101,9 @@ def restore(row, *, controls, captures, estates, image_tag):
     body=outcome.get('result',outcome)
     if body.get('status')=='NEEDS_INPUT':
         question=body.get('question') or (body.get('intake') or {}).get('question')
+        case['conversation']=[message for message in case['conversation']
+            if message.get('role')=='user' or
+            isinstance(message.get('text'),str) and message['text']!='[object Object]']
         case.pop('result',None)
         case.pop('worker_resume_key',None)
         case['status']='CLARIFYING'
