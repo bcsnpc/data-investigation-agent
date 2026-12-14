@@ -397,7 +397,7 @@ class MicrosoftOnboarding:
         visuals=[v for report in catalog.reports() for page in catalog.pages(report['id'])
                  for v in catalog.visuals(report['id'],page['id']) if v.get('measures')]
         # Fixed deterministic sample, including the longest retained path.
-        ranked=[]
+        ranked=[];excluded=[]
         for visual in visuals:
             reports=catalog.reports_for(visual['id'])
             if len(reports)!=1:continue
@@ -406,6 +406,12 @@ class MicrosoftOnboarding:
             if len(pages)!=1:continue
             intake={'report':report,'page':pages[0],'visual':visual['id'],
                     'measure':visual['measures'][0]['id'],'description':visual.get('label',visual.get('name','')),'details':{}}
+            from ..ticket_target_confirmation import TargetNeedsInput
+            try:confirm(self.factory,{'intake':intake})
+            except TargetNeedsInput as error:
+                excluded.append({'visual':visual['id'],'reason':str(error),
+                                 'qualification':'Needs a cell or scope choice; not an unfiltered sample.'})
+                continue
             size=len(self.factory.target_path(intake)['nodes'])
             ranked.append((size,visual['id'],intake))
         ranked.sort(key=lambda row:(row[0],row[1]))
@@ -423,6 +429,6 @@ class MicrosoftOnboarding:
             if prepared['queries'].records:raise ValueError('TICKET_SETUP_USED_INVESTIGATION_QUERY')
             samples.append({'visual':visual,'setup_used':used,'setup_limit':SETUP_LIMIT,
                             'investigation_used':0,'investigation_remaining':self.ticket_limit})
-        return {'status':'PASS','samples':samples,'setup_cache':cache,
+        return {'status':'PASS','samples':samples,'setup_cache':cache,'scope_choices_required':excluded,
                 'security_recheck':'CURRENT_NATIVE_PERMISSION_GUARDS_BEFORE_EACH_SELECT',
                 'graph_hash':graph_hash}
