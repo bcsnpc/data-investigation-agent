@@ -364,7 +364,11 @@ class MicrosoftOnboarding:
         self.assets=merge(collected,installed)
         # Discard the pre-scan route cache. The same admitted graph is loaded again.
         self.native=None;self.factory=None;self._catalog()
-        return {'status':'PASS','source':'NATIVE_SCAN','objects':len(self.native.assets),'exceptions':scan_exceptions}
+        from ..onboarding_intake import check
+        from ..guided_intake import Catalog
+        intake=check(Catalog(self.factory.graph.intake_catalog()),self.native.assets)
+        return {'status':'PASS','source':'NATIVE_SCAN','objects':len(self.native.assets),'exceptions':scan_exceptions,
+                'intake_check':intake}
     def traversal(self):
         from ..onboarding_traversal import traverse
         from ..onboarding_visual_plan import plans

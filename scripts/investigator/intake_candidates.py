@@ -23,6 +23,8 @@ def explicit_names(catalog,text):
                for n in catalog.nodes.values() if n.get('kind') == kind
                and (within is None or n['id'] in within) and n.get('label')
                and re.search(r'(?<!\w)' + re.escape(n['label']) + r'(?!\w)', text, re.I)]
+        if field=='page' and result.get('report'):
+            named=catalog.named_pages(text,result['report'])
         if named:
             longest=max(len(r.get('matched_name')or r['name'])for r in named)
             named=[r for r in named if len(r.get('matched_name')or r['name'])==longest]

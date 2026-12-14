@@ -96,6 +96,13 @@ def markdown(label,receipt):
     if 'traversal' not in stages:lines+=['','Visual coverage: not measured. Traversal did not run.','']
     else:lines+=['',f"Fully traversable visuals: {c['fully_traversable']} / {c['visuals']}.",'']
     for g in c['gaps']:lines.append('- '+g['visual']+' / '+g['layer']+': '+g['reason'])
+    intake=stages.get('scan',{}).get('intake_check')
+    if intake:
+        lines+=['','## Page-scoped intake (code only)','',
+                f"Resolved {intake['resolved']} / {intake['checked']} data visuals; zero model calls and native data queries."]
+        for row in intake['results']:
+            if row['status']!='PASS':
+                lines.append('- '+row['report']+' / '+row['page']+' / '+row['visual']+': '+str(row['reason']))
     ticket=stages.get('ticket_budget',{})
     if ticket.get('samples'):
         lines+=['','## Ticket setup budget','','| Visual | Setup requests | Setup limit | Investigation requests used | Investigation allowance left |','| --- | ---: | ---: | ---: | ---: |']

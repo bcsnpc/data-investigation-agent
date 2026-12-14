@@ -98,6 +98,27 @@ def restore(row, *, controls, captures, estates, image_tag):
         controls.release(execution_id)
         return case
     from investigator.demo_service import present
+    body=outcome.get('result',outcome)
+    if body.get('status')=='NEEDS_INPUT':
+        question=body.get('question') or (body.get('intake') or {}).get('question')
+        case.pop('result',None)
+        case.pop('worker_resume_key',None)
+        case['status']='CLARIFYING'
+        case['saved_input_required']=True
+        # Preserve the displayed question ID across refresh/check-status so a
+        # reply in another tab cannot silently answer a different question.
+        if isinstance(question,dict) and question.get('text'):
+            previous=ui.get('question') or {}
+            if previous.get('text')==question['text'] and previous.get('fields')==question.get('fields',[]):
+                case['question']=previous
+            else:
+                case.pop('question',None)
+                case['_cloud_question']=question
+        else:
+            case.pop('question',None)
+            case['_cloud_question']={'text':'The saved run needs more information before investigation can continue. Please describe the report, page and visual.','fields':[]}
+        controls.release(execution_id)
+        return case
     from investigator.demo_projection import estate_graph
     result=present(outcome);result['display']['graph']=estate_graph(result['display']['graph'],estates[row['estate']])
     result['display']['image_tag']=image_tag

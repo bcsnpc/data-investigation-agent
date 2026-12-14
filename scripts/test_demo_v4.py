@@ -198,6 +198,30 @@ class BrowserNavigationTests(unittest.TestCase):
     def submit(self):
         self.page.locator('#text').fill(self.setup.submitted['text']);self.page.locator('#submit').click()
 
+    def test_terminal_input_question_all_choices_search_and_refresh(self):
+        self.setup.runner.clarify=lambda _:None
+        choices=[{'id':str(i),'name':f'Visual option {i}'} for i in range(15)]
+        question={'text':'Choose the visual to check.','fields':[{'field':'visual','choices':choices}]}
+        calls=[]
+        def run(request,*,case_id,emit):
+            calls.append(case_id)
+            return {'status':'NEEDS_INPUT','intake':{'question':question},'ticket':{}}
+        self.setup.runner.run=run
+        self.submit();self.page.locator('#ask').wait_for()
+        case_url=self.page.url
+        self.assertEqual(self.page.locator('#statustx').inner_text(),'Waiting for your answer')
+        self.assertEqual(self.page.locator('#ask .opt').count(),15)
+        self.assertTrue(self.page.locator('#ask .choice-list').evaluate('(e)=>getComputedStyle(e).overflowY==="auto"'))
+        self.page.get_by_role('searchbox',name='Search visual options').fill('option 14')
+        self.assertEqual(self.page.locator('#ask .opt:visible').count(),1)
+        self.page.locator('#ask .opt:visible').click()
+        self.page.reload(wait_until='networkidle');self.page.locator('#ask').wait_for()
+        self.assertEqual(self.page.url,case_url)
+        self.assertEqual(self.page.locator('#ask .opt').count(),15)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(len(self.posts),1)
+        self.assertEqual(self.errors,[])
+
     def completed(self):
         self.page.locator('#developers').wait_for(state='attached',timeout=15000)
 
