@@ -5,6 +5,7 @@ from investigator.estate_onboarding import qualify,require_ready,STAGES
 
 class Ports:
     def __init__(self,fail=None):self.calls=[];self.fail=fail
+    def readiness_pins(self):return {'graph_snapshot_hash':'graph'}
     def __getattr__(self,name):
         if name not in STAGES:raise AttributeError(name)
         def call():
@@ -12,6 +13,10 @@ class Ports:
             if name==self.fail:return {'status':'FAIL','reason':'MISSING_NATIVE_ROUTE'}
             row={'status':'PASS'}
             if name=='traversal':row['coverage']={'visuals':2,'fully_traversable':2,'gaps':[]}
+            if name=='ticket_budget':
+                from investigator.ticket_setup_cache import build
+                from types import SimpleNamespace
+                row['setup_cache']=build(SimpleNamespace(routes={},config={}),graph_hash='graph')
             return row
         return call
 
@@ -30,9 +35,17 @@ class ReadinessTests(unittest.TestCase):
         r=qualify({'environment':'shared'},Ports(),engine='one')
         for m,e in [({},'one'),({'environment':'shared'},'two')]:
             with self.assertRaisesRegex(ValueError,'LATEST_MATCHING'):require_ready(m,r,engine=e)
+
+    def test_ticket_budget_stage_cannot_be_skipped_or_hide_failed_traversal(self):
+        r=qualify({},Ports(),engine='code')
+        r['stages'].pop()
+        with self.assertRaisesRegex(ValueError,'STAGES_INCOMPLETE'):require_ready({},r,engine='code')
+        r=qualify({},Ports(),engine='code')
+        next(s for s in r['stages'] if s['stage']=='traversal')['status']='FAIL'
+        with self.assertRaisesRegex(ValueError,'BLOCKING_GAPS_REMAIN'):require_ready({},r,engine='code')
     def test_source_gap_cannot_be_waived_by_a_config_exception(self):
         r=qualify({},Ports(),engine='code');gap={'visual':'Visual','layer':'SOURCE','reason':'SCOPE_NOT_COMPILED'}
-        r['status']='NOT_READY';r['stages'][-1]['status']='FAIL';r['coverage']={'visuals':2,'fully_traversable':1,'gaps':[gap]}
+        r['status']='NOT_READY';next(s for s in r['stages']if s['stage']=='traversal')['status']='FAIL';r['coverage']={'visuals':2,'fully_traversable':1,'gaps':[gap]}
         with self.assertRaises(ValueError):require_ready({},r,engine='code')
         with self.assertRaisesRegex(ValueError,'BLOCKING_GAPS_REMAIN'):
             require_ready({},r,engine='code',exceptions=[{**gap,'acceptance_reason':'Source scope is outside this demonstration.'}])

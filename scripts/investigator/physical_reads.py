@@ -57,8 +57,9 @@ def guard_scope(record):
 
 
 @contextmanager
-def scope(meter):
-    state={'first':True,'meter':meter,'first_report':None}
+def scope(meter, *, reserve_first=True):
+    if type(reserve_first) is not bool:raise ValueError('PHYSICAL_FIRST_RESERVATION_BOOLEAN_REQUIRED')
+    state={'first':reserve_first,'meter':meter,'first_report':None}
     token=_scope.set(state)
     try: yield state
     finally: _scope.reset(token)

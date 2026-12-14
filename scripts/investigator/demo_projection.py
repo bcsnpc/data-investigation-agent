@@ -38,13 +38,16 @@ def query(row, context):
     objects = {o['id']: o for x in context.get('layers', {}).values() for o in x.get('objects', []) if o.get('id')}
     names = [native_name(objects[a]) for a in row.get('asset_ids', []) if a in objects]
     container=context.get('layers',{}).get(row.get('layer'),{}).get('label','')
+    from .ticket_target_confirmation import query_proof
+    proof=query_proof(row,context)
     return dict(id=row.get('id'), kind='DAX' if re.match(r'\s*(EVALUATE|DEFINE)', row.get('text', ''), re.I) else 'SQL',
                 layer=label, native_layer=row.get('layer'), object=plain(' / '.join(dict.fromkeys([container,*names]))) or label,
                 text=row.get('executed_text') or row.get('text'), duration_seconds=row.get('duration_seconds'),
                 rows=deepcopy(rows[:5]) if isinstance(rows, list) else [],
                 row_count=row.get('row_count', len(rows) if isinstance(rows, list) else None),
                 status=row.get('status'), error_class=row.get('error_type'), error=plain(row.get('error')),
-                purpose=row.get('purpose'), asset_ids=row.get('asset_ids', []), read_only=True)
+                purpose=row.get('purpose'), asset_ids=row.get('asset_ids', []), read_only=True,
+                **({'scope_evidence':proof} if proof else {}))
 
 
 def definitions(case):
@@ -193,6 +196,7 @@ def presentation(body):
     for index,item in enumerate(projected[:-1]):
         if item.get('error_class'):item['next']='Next captured read: '+projected[index+1]['object']+'.'
     return dict(graph=graph(context, rows), queries=projected, definitions=definitions(case),
+                ticket_scope=deepcopy((context.get('target_confirmation')or{}).get('scope')),
                 target_definitions=target, conclusion=deepcopy(body.get('conclusion')),
                 proof_checks=deepcopy((body.get('delivery_evaluation') or {}).get('checks',{})),
                 business=body.get('business') or body.get('outputs', {}).get('business'),

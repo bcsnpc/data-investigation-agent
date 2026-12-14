@@ -613,6 +613,15 @@ that detailed timeline undecided rather than inventing a source-history cause.
                         'pending':None,'outcome':None,'elapsed_seconds':0}
             self._elapsed_before=0
             self.evidence({'kind':'TRIAGE','facts':self.triage})
+            if self.context.get('target_confirmation'):
+                confirmed=self.context['target_confirmation']
+                self.evidence(deepcopy(confirmed))
+                self.state['candidate_checks']=True
+                self.state['messages'].append({'role':'user','content':canonical({
+                    'confirmed_ticket_target':confirmed,
+                    'instruction':'Target identity and ticket filters were compiled before investigation. '
+                        'Run the supplied recreation query to prove its quantity; then trace the cause. '
+                        'This is not a captured live visual value.'})})
             from .retained_definition_evidence import references
             definitions=[{'evidence_id':self.evidence(reference),**reference}
                          for reference in references(self.context)]

@@ -1,0 +1,51 @@
+import unittest
+from copy import deepcopy
+from datetime import datetime,timezone,timedelta
+from types import SimpleNamespace
+from unittest.mock import Mock
+from investigator.ticket_setup_cache import build,install,require,prepared,NeedsRescan,FRESHNESS_SECONDS
+
+
+class SetupCacheTests(unittest.TestCase):
+    def fixture(self):
+        route={'kind':'SOURCE_SQL','dialect':'T-SQL','container':'source',
+               'asset_ids':['table'],'database':'records','objects':[
+                   {'id':'table','metadata':{'name':'Entries','schema_name':'app','type_desc':'USER_TABLE'}}]}
+        return SimpleNamespace(config={'sql':{'auth':{'mode':'managed_identity','client_id':'reader'}},
+                                       'storage':{'database':'ephemeral'}},routes={'route':route},assets={
+            'column':{'id':'column','parent_id':'table','kind':'SqlColumn',
+                      'metadata':{'name':'units','data_type':'int'}}})
+
+    def test_schema_is_retained_without_native_read_or_credentials(self):
+        native=self.fixture();cache=build(native,graph_hash='graph')
+        self.assertEqual(cache['routes']['route']['objects']['table']['columns'][0]['name'],'units')
+        self.assertNotIn('config',str(cache));self.assertNotIn('client_id',str(cache))
+        install(native,cache,graph_hash='graph')
+        self.assertTrue(prepared(native,native.routes['route'],{'table'}))
+        with self.assertRaisesRegex(NeedsRescan,'SELECTED_SCHEMA_MISSING'):
+            prepared(native,native.routes['route'],{'unknown'})
+
+    def test_stale_future_and_changed_graph_are_refused_without_refresh(self):
+        now=datetime.now(timezone.utc);native=self.fixture();cache=build(native,graph_hash='graph',observed_at=now.isoformat())
+        original=deepcopy(cache)
+        require(cache,graph_hash='graph',now=now+timedelta(seconds=FRESHNESS_SECONDS))
+        for at in (now-timedelta(seconds=1),now+timedelta(seconds=FRESHNESS_SECONDS+1)):
+            with self.assertRaises(NeedsRescan):require(cache,graph_hash='graph',now=at)
+        with self.assertRaisesRegex(NeedsRescan,'GRAPH_CHANGED'):require(cache,graph_hash='other')
+        self.assertEqual(cache,original)
+
+    def test_reader_or_route_change_needs_rescan(self):
+        native=self.fixture();cache=build(native,graph_hash='graph')
+        native.config['sql']['auth']['client_id']='different-reader'
+        with self.assertRaisesRegex(NeedsRescan,'READER_OR_ROUTE_CHANGED'):install(native,cache,graph_hash='graph')
+
+    def test_ephemeral_inventory_location_does_not_change_reader_binding(self):
+        native=self.fixture();cache=build(native,graph_hash='graph');native.config['storage']['database']='other-ephemeral'
+        install(native,cache,graph_hash='graph')
+
+    def test_unknown_schema_is_not_filled_with_guessed_columns(self):
+        native=self.fixture();native.assets={};cache=build(native,graph_hash='graph');install(native,cache,graph_hash='graph')
+        with self.assertRaisesRegex(NeedsRescan,'SELECTED_SCHEMA_MISSING'):prepared(native,native.routes['route'],{'table'})
+
+
+if __name__=='__main__':unittest.main()

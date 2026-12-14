@@ -116,7 +116,25 @@ def _run(plan,context):
     from investigator.installed_usage_preflight import require_policy
     require_policy(state,manifest)
     from investigator.estate_onboarding import require_installed_ready
-    require_installed_ready(state,manifest,spec=spec)
+    from investigator.ticket_setup_cache import require as require_setup,install as install_setup,NeedsRescan,MESSAGE as rescan_message
+    from investigator.process_tape import ACTIVE as active_tape
+    legacy_replay=bool(active_tape.get() is not None and active_tape.get().replaying)
+    readiness=None
+    if not legacy_replay:
+        try:
+            readiness=require_installed_ready(state,manifest,spec=spec)
+            require_setup((readiness or {}).get('ticket_setup'),
+                          graph_hash=(readiness or {}).get('runtime_pins',{}).get('graph_snapshot_hash'))
+        except (NeedsRescan,ValueError) as error:
+            if not isinstance(error,NeedsRescan) and str(error) not in (
+                'LATEST_MATCHING_ONBOARDING_REQUIRED','LATEST_RUNTIME_ONBOARDING_REQUIRED',
+                'ONBOARDING_STAGES_INCOMPLETE','ONBOARDING_PREREQUISITE_FAILED'):
+                raise
+            result={'status':'BLOCKED','business':rescan_message,
+                    'stop':'ESTATE_RESCAN_REQUIRED','physical_requests':0,
+                    'outputs':{'business':rescan_message,'technical':'ESTATE_RESCAN_REQUIRED'}}
+            context.record('guided-investigator-result',result)
+            return result
     if manifest.get('recording',{}).get('tape_class','EXACT')!='EXACT':
         raise ValueError('GUIDED_PROJECTED_STORAGE_NOT_INSTALLED_NO_RAW_FALLBACK')
     root=Path(context.root);root.mkdir(parents=True,exist_ok=True)
@@ -221,6 +239,9 @@ def _run(plan,context):
             record({'event':'GUIDED_INTAKE_ADMISSION','status':mapped['status'],
                     'resolution':intake_resolution,'confidence':mapped.get('resolution_confidence')})
             if mapped['status']!='READY':
+                if not legacy_replay:
+                    return intake_question_outcome(submitted['text'],mapped,resolution=intake_resolution,
+                        step_costs=step_costs(ai_usage),cost=budget(case_id).status())
                 from investigator.intake_candidates import enumerate_targets,explicit_names
                 from investigator.guided_intake import VERSION,SCHEMA
                 proposal={key:value for key,value in (mapped.get('prefilled')or{}).items()if key in SCHEMA['properties']}
@@ -256,14 +277,19 @@ def _run(plan,context):
                     'target_names': {key: catalog.nodes[identity]['label'] for key, identity in selected.items()
                                      if key in ('report', 'page', 'visual', 'measure', 'table') and identity in catalog.nodes}})
         meter=Meter(state,{'environment':manifest['environment']},spec['max_requests'],reporting_mirror=False,enforce_limit=True)
+        from investigator.ticket_request_budget import TicketRequests,SETUP_LIMIT
+        setup_meter=None if legacy_replay else Meter(state,{'environment':manifest['environment']},SETUP_LIMIT,reporting_mirror=False,enforce_limit=True)
+        requests=None if legacy_replay else TicketRequests(meter,spec['max_requests'],setup_meter=setup_meter,record=record)
         def physical(kind,call):
             if meter.used>=spec['max_requests']:raise UsageHold('GUIDED_PHYSICAL_CAP_REACHED')
             return meter(call)
         def metered(call):
+            if requests:return requests.physical('metadata_read',call)
             with scope(physical):return physical('guided-native',call)
         def sql_read(settings,database,request):
             from fabric_sql_surface import read
-            return metered(lambda:read(settings,database,request))
+            operation=lambda:read(settings,database,request)
+            return requests.sql(operation) if requests else metered(operation)
         from metadata_auth import MetadataHttp
         http=MetadataHttp(metadata_tokens(config),meter=metered)
         endpoint_cache={}
@@ -279,11 +305,18 @@ def _run(plan,context):
         from run_source_diagnostic import transport as source_transport
         native_catalog=NativeCatalog.from_graph(graph,assets=assets,configuration=config,
                                       endpoint=endpoint,sql_read=sql_read,record=record,
-                                      source_read=lambda settings,q:metered(lambda:source_transport(settings,q)))
+                                      source_read=lambda settings,q:requests.sql(lambda:source_transport(settings,q)) if requests else metered(lambda:source_transport(settings,q)))
+        if requests:
+            install_setup(native_catalog,readiness['ticket_setup'],graph_hash=readiness['runtime_pins']['graph_snapshot_hash'])
+            record({'event':'TICKET_SETUP_CACHE','graph_hash':readiness['ticket_setup']['graph_hash'],
+                    'observed_at':readiness['ticket_setup']['observed_at'],
+                    'freshness_seconds':readiness['ticket_setup']['freshness_seconds']})
         native=NativeQueries(native_catalog.routes)
         from investigator.adapters.guided_security import Security
         security=Security(assets=assets,nodes=list(native_catalog.graph_nodes.values()),http=http)
-        def execute_native(layer,bound,**kwargs):return metered(lambda:native(layer,bound,**kwargs))
+        def execute_native(layer,bound,**kwargs):
+            operation=lambda:native(layer,bound,**kwargs)
+            return requests.query(native.routes[layer]['kind'],operation) if requests else metered(operation)
         # Factory updates this installed registry after a native schema lookup.
         execute_native.routes=native.routes
         ledger=FactLedger(state);fact_ports={}
@@ -321,13 +354,15 @@ def _run(plan,context):
                 from investigator.delivery_evaluator import evaluate_native
                 result=evaluate_native(model(case_id,'EVALUATOR'),submitted,result)
                 record({'event':'DELIVERY_EVALUATION','route':'NATIVE_OPERATIONAL','evaluations':result['delivery_evaluations']})
-                result.update(ticket=submitted, physical_requests=meter.used,
+                result.update(ticket=submitted, physical_requests=meter.used+(setup_meter.used if setup_meter else 0),
                               ai_step_costs=step_costs(ai_usage),cost=budget(case_id).status(),
                               timing={'wall_seconds':time.monotonic()-started},
                               outputs={'business':result['business'],'technical':json.dumps(result.get('technical',result.get('history',{})))})
                 context.record('guided-investigator-result',result)
                 return result
-            finally:meter.close()
+            finally:
+                meter.close()
+                if setup_meter:setup_meter.close()
         def screenshot_reader(case_id,checksum):
             with span(record,'screenshot_read',estate=graph_spec['estate']):
                 if checksum not in spec.get('screenshots',{}):raise ValueError('SCREENSHOT_ATTACHMENT_NOT_INSTALLED')
@@ -338,6 +373,7 @@ def _run(plan,context):
             from investigator.guided_intake_candidates import check_origin
             return check_origin(origin,intake,actual_catalog,candidate_binding)
         factory=Factory(state=state,graph=graph,routes=native_catalog.routes,native=execute_native,
+            confirm_target=__import__('investigator.ticket_target_confirmation',fromlist=['confirm']).confirm if requests else None,
             intake_queries=lambda case:initial_intake_queries if candidate_binding and any(case['intake'].get(k)and case['intake'][k]==candidate_binding['intake'].get(k)for k in ('measure','report','table'))else[],
             intake_origin_checker=check_candidate_origin,
             context_for=native_catalog.context,candidate_query_for=native_catalog.candidate_query,triage_for=triage,model_for=model,
@@ -384,9 +420,13 @@ def _run(plan,context):
             outcome['business']='Assumption: '+candidate_binding['resolution_assumption']+' '+outcome['business']
         output={**outcome,'ticket':submitted['intake'],'case_id':queued['id'],
                 'intake_resolution':intake_resolution,'ai_step_costs':step_costs(ai_usage),
-                'physical_requests':meter.used,'budget_before':meter.before,'budget_after':meter.usage.snapshot(),
+                'physical_requests':meter.used+(setup_meter.used if setup_meter else 0),
+                **({'ticket_request_budget':requests.snapshot()} if requests else {}),
+                'budget_before':meter.before,'budget_after':meter.usage.snapshot(),
                 'cost':budget(case_id).status(),'timing':{**outcome.get('timing',{}),'wall_seconds':time.monotonic()-started,'phases':phases},
                 'outputs':{'business':outcome['business'],'technical':json.dumps(outcome.get('technical',outcome.get('handoff',{})),ensure_ascii=False)}}
         context.record('guided-investigator-result',output)
         return output
-    finally:meter.close()
+    finally:
+        meter.close()
+        if setup_meter:setup_meter.close()

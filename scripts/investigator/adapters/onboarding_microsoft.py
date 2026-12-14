@@ -5,8 +5,9 @@ from ..estate_graph_contract import digest
 
 
 class MicrosoftOnboarding:
-    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None,read_reuse=None,read_reuse_entries=None):
+    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None,read_reuse=None,read_reuse_entries=None,ticket_limit=None,setup_readiness=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
+        self.ticket_limit=spec.get('max_requests') if ticket_limit is None else ticket_limit
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
         import os
         self.http_identity=http_identity or os.environ.get('DIA_GATEWAY_HTTP_IDENTITY')
@@ -15,6 +16,7 @@ class MicrosoftOnboarding:
         self.workspace_permissions=workspace_permissions
         self.read_reuse=read_reuse
         self.read_reuse_entries=read_reuse_entries
+        self.setup_readiness=setup_readiness
     def config(self):
         from ..estate_manifest import validate
         from ..installed_usage_preflight import require_policy
@@ -22,6 +24,13 @@ class MicrosoftOnboarding:
         self.manifest=validate(self.manifest)
         require_policy(self.state,self.manifest)
         self.configuration=configuration(self.manifest)
+        if self.setup_readiness:
+            from ..estate_onboarding import require_ready,engine_hash
+            from ..ticket_setup_cache import require
+            require_ready(self.manifest,self.setup_readiness,engine=engine_hash())
+            pins=self.readiness_pins()
+            if self.setup_readiness.get('runtime_pins')!=pins:raise ValueError('SETUP_REUSE_RUNTIME_PINS_CHANGED')
+            require(self.setup_readiness.get('ticket_setup'),graph_hash=pins['graph_snapshot_hash'])
         ids={a['id'] for a in self.assets}
         declared={a['asset_id'] for a in self.manifest['layers']+self.manifest['resources']}
         if not declared<=ids:return {'status':'FAIL','reason':'CONFIG_DECLARED_ASSET_NOT_IN_RETAINED_SCAN'}
@@ -179,6 +188,9 @@ class MicrosoftOnboarding:
         self.native=NativeCatalog.from_graph(graph,assets=self.assets,configuration=self.configuration,endpoint=endpoint,
             sql_read=lambda config,database,query:self._metered(lambda:read(config,database,query)),
             source_read=lambda config,query:self._metered(lambda:transport(config,query)),record=lambda _:None)
+        if self.setup_readiness:
+            from ..ticket_setup_cache import install
+            install(self.native,self.setup_readiness['ticket_setup'],graph_hash=self.readiness_pins()['graph_snapshot_hash'])
         raw_reader=NativeQueries(self.native.routes)
         def reader(*args,**kwargs):return self._metered(lambda:raw_reader(*args,**kwargs))
         reader.routes=raw_reader.routes
@@ -214,6 +226,16 @@ class MicrosoftOnboarding:
 
     def access(self):
         self._catalog()
+        if self.setup_readiness:
+            from copy import deepcopy
+            from ..ticket_setup_cache import require
+            require(self.setup_readiness['ticket_setup'],graph_hash=self.readiness_pins()['graph_snapshot_hash'])
+            result=deepcopy(next(s for s in self.setup_readiness['stages'] if s['stage']=='access'))
+            result.update(execution='REUSED_QUALIFIED_SETUP_PROOF',
+                          source_receipt_hash=digest(self.setup_readiness),
+                          observed_at=self.setup_readiness['ticket_setup']['observed_at'],
+                          qualification='No new native access assertion. Same-engine, graph, reader and routes; native ticket SELECT guards remain current.')
+            return result
         from ..investigative_queries import validate
         from ..onboarding_probes import table_query
         checks=[];probed=set()
@@ -354,3 +376,53 @@ class MicrosoftOnboarding:
                 nodes=list(self.native.graph_nodes.values()),configuration=self.configuration)
         def plan(catalog,target):return plans(self.native,catalog,target)
         return traverse(self.factory,self.native,self.manifest,self.reader,default_plan=plan,read_reuse=self.read_reuse)
+
+    def ticket_budget(self):
+        """Exercise the actual Factory.setup path with all estate reads refused."""
+        from copy import deepcopy
+        from ..ticket_setup_cache import build,install
+        from ..ticket_target_confirmation import confirm
+        from ..ticket_request_budget import SETUP_LIMIT
+        from ..guided_intake import Catalog
+        if type(self.ticket_limit)is not int or not 1<=self.ticket_limit<=100:
+            raise ValueError('TICKET_INVESTIGATION_ALLOWANCE_INVALID')
+        graph_hash=self.readiness_pins()['graph_snapshot_hash']
+        cache=build(self.native,graph_hash=graph_hash,
+                    observed_at=self.setup_readiness['ticket_setup']['observed_at'] if self.setup_readiness else None)
+        install(self.native,cache,graph_hash=graph_hash)
+        self.factory.registry=deepcopy(self.native.routes)
+        self.factory.confirm_target=confirm
+        self.factory.candidate_query_for=self.native.candidate_query
+        catalog=Catalog(self.factory.graph.intake_catalog())
+        visuals=[v for report in catalog.reports() for page in catalog.pages(report['id'])
+                 for v in catalog.visuals(report['id'],page['id']) if v.get('measures')]
+        # Fixed deterministic sample, including the longest retained path.
+        ranked=[]
+        for visual in visuals:
+            reports=catalog.reports_for(visual['id'])
+            if len(reports)!=1:continue
+            report=reports[0]['id']
+            pages=[p['id'] for p in catalog.pages(report) if any(v['id']==visual['id'] for v in catalog.visuals(report,p['id']))]
+            if len(pages)!=1:continue
+            intake={'report':report,'page':pages[0],'visual':visual['id'],
+                    'measure':visual['measures'][0]['id'],'description':visual.get('label',visual.get('name','')),'details':{}}
+            size=len(self.factory.target_path(intake)['nodes'])
+            ranked.append((size,visual['id'],intake))
+        ranked.sort(key=lambda row:(row[0],row[1]))
+        if not ranked:raise ValueError('TICKET_BUDGET_NO_DATA_VISUAL_SAMPLE')
+        selected={row[1]:row for row in (ranked[0],ranked[len(ranked)//2],ranked[-1])}
+        samples=[]
+        for _,visual,intake in selected.values():
+            before=self.meter.used
+            prepared=self.factory.setup({'id':'onboarding-setup:'+digest(intake),
+                                         'estate':self.spec['graph']['estate'],'intake':intake})
+            used=self.meter.used-before
+            if used:raise ValueError('TICKET_SETUP_UNEXPECTED_NATIVE_READ')
+            if not prepared['context'].get('target_confirmation'):
+                raise ValueError('TICKET_SCOPE_NOT_CONFIRMED_BEFORE_INVESTIGATION')
+            if prepared['queries'].records:raise ValueError('TICKET_SETUP_USED_INVESTIGATION_QUERY')
+            samples.append({'visual':visual,'setup_used':used,'setup_limit':SETUP_LIMIT,
+                            'investigation_used':0,'investigation_remaining':self.ticket_limit})
+        return {'status':'PASS','samples':samples,'setup_cache':cache,
+                'security_recheck':'CURRENT_NATIVE_PERMISSION_GUARDS_BEFORE_EACH_SELECT',
+                'graph_hash':graph_hash}

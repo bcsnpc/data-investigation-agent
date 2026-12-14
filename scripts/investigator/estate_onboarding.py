@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 from .estate_graph_contract import digest
 
 VERSION='estate-onboarding-v1'
-STAGES=('config','gateway_routes','access','scan','traversal')
+STAGES=('config','gateway_routes','access','scan','traversal','ticket_budget')
 
 
 def pins(manifest,engine):
@@ -27,6 +27,11 @@ def qualify(manifest,ports,*,engine):
                 receipt['coverage']=coverage
                 if coverage['fully_traversable']!=coverage['visuals'] or coverage.get('gaps'):
                     result['status']='FAIL'
+            if name=='ticket_budget' and result.get('status')=='PASS':
+                from .ticket_setup_cache import require
+                setup=result.pop('setup_cache')
+                require(setup,graph_hash=receipt.get('runtime_pins',{}).get('graph_snapshot_hash'))
+                receipt['ticket_setup']=setup
             if name in ('config','scan') and result['status']=='PASS' and hasattr(ports,'readiness_pins'):
                 receipt['runtime_pins']=ports.readiness_pins()
             receipt['stages'].append({'stage':name,**result})
@@ -62,10 +67,10 @@ def require_ready(manifest,receipt,*,engine,exceptions=()):
         raise ValueError('ONBOARDING_STATUS_INVALID')
     stages=receipt.get('stages',[])
     if [s.get('stage') for s in stages]!=list(STAGES):raise ValueError('ONBOARDING_STAGES_INCOMPLETE')
-    if any(s.get('status')!='PASS' for s in stages[:-1]):raise ValueError('ONBOARDING_PREREQUISITE_FAILED')
+    if any(s.get('status')!='PASS' for s in stages if s['stage']!='traversal'):raise ValueError('ONBOARDING_PREREQUISITE_FAILED')
     coverage=receipt.get('coverage',{})
     if coverage.get('visuals',0)<=0:raise ValueError('ONBOARDING_VISUAL_COVERAGE_REQUIRED')
-    if receipt.get('status')=='READY' and stages[-1].get('status')=='PASS' and coverage.get('fully_traversable')==coverage['visuals'] and not coverage.get('gaps'):return
+    if receipt.get('status')=='READY' and all(s.get('status')=='PASS' for s in stages) and coverage.get('fully_traversable')==coverage['visuals'] and not coverage.get('gaps'):return
     accepted={}
     for row in exceptions:
         if set(row)!={'visual','layer','reason','acceptance_reason'} or not isinstance(row['acceptance_reason'],str) or not row['acceptance_reason'].strip():
@@ -91,6 +96,14 @@ def markdown(label,receipt):
     if 'traversal' not in stages:lines+=['','Visual coverage: not measured. Traversal did not run.','']
     else:lines+=['',f"Fully traversable visuals: {c['fully_traversable']} / {c['visuals']}.",'']
     for g in c['gaps']:lines.append('- '+g['visual']+' / '+g['layer']+': '+g['reason'])
+    ticket=stages.get('ticket_budget',{})
+    if ticket.get('samples'):
+        lines+=['','## Ticket setup budget','','| Visual | Setup requests | Setup limit | Investigation requests used | Investigation allowance left |','| --- | ---: | ---: | ---: | ---: |']
+        for sample in ticket['samples']:
+            lines.append('| '+sample['visual']+' | '+str(sample['setup_used'])+' | '+str(sample['setup_limit'])+' | '+str(sample['investigation_used'])+' | '+str(sample['investigation_remaining'])+' |')
+        lines+=['','Schema/endpoint cache observation: '+receipt['ticket_setup']['observed_at']+
+                '; freshness window: '+str(receipt['ticket_setup']['freshness_seconds'])+' seconds. '+
+                'The cache is bound to the exact graph and reader/routes. Native SELECT permission guards remain current and use the separate setup allowance.']
     transports=stages.get('config',{}).get('model_transports',[])
     if transports:
         import json

@@ -70,6 +70,14 @@ def ticket_limit_microdollars():
     return value
 
 
+def ticket_setup_limits():
+    values=deployment_configuration()['execution']
+    requests=values['ticket_setup_requests'];freshness=values['ticket_setup_freshness_seconds']
+    if type(requests)is not int or not 1<=requests<=32:raise ValueError('TICKET_SETUP_REQUEST_CONFIG_INVALID')
+    if type(freshness)is not int or not 60<=freshness<=86400:raise ValueError('TICKET_SETUP_FRESHNESS_CONFIG_INVALID')
+    return requests,freshness
+
+
 def deployment_limits(channel):
     result=BudgetLimits.parse(deployment_configuration()['budgets'][channel])
     if result.per_ticket_microdollars>ticket_limit_microdollars():raise ValueError('CHANNEL_EXCEEDS_EXECUTION_LIMIT')
