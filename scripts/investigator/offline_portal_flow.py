@@ -137,6 +137,13 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 result=session.dispatch(cases,{'intake':mapped['intake'],'source':mapped['source']})
                 out=deepcopy(result['outcome'])
                 active['outcome']=out
+                if out.get('status')=='NEEDS_INPUT':
+                    # Real workers publish an interim mailbox question before
+                    # finishing with the durable NEEDS_INPUT capture. That key
+                    # must not survive as a reply target after execution ends.
+                    emit({'phase':'Question','value':{**deepcopy(out['question']),
+                        'text':out['question'].get('text',out['question'].get('question')),
+                        'resume_key':'recorded-mailbox-no-longer-running'}})
                 out.update(logical_request_key=key,cost_is_cumulative=True,
                     cost=model(logical_id).budget.status(),physical_requests=sum(active['requests'].used.values()),
                     ticket_request_budget=active['requests'].snapshot())

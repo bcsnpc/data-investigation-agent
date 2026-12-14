@@ -113,6 +113,7 @@ class DemoService(Service):
         case['question_at'] = time.time()
         case['askback_v4'] = True
         if question.get('resume_key'): case['worker_resume_key'] = question['resume_key']
+        else:case.pop('worker_resume_key',None)
         case['status'] = 'CLARIFYING'
         case.setdefault('conversation', []).append({'role': 'assistant', 'text': question['text']})
         case.pop('result', None)
@@ -196,6 +197,9 @@ class DemoService(Service):
             case['conversation'].append({'role': 'user', 'text': '; '.join(k + ': ' + v for k, v in selected.items()) or reply_text.strip()})
             case['answered_once'] = True
             case['continuation_answer']=reply_text.strip() or '; '.join(k+': '+v for k,v in selected.items())
+            # A finished NEEDS_INPUT execution has no mailbox consumer. Older
+            # saved cases can retain the interim question's mailbox key.
+            if case.get('saved_input_required'):case.pop('worker_resume_key',None)
             case.pop('saved_input_required',None)
             if case.get('worker_resume_key'):
                 responder = getattr(self.live_runner,'reply',None)

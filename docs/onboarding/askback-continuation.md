@@ -100,3 +100,10 @@ internal blocker, rather than another request for facts the person supplied.
 The recorded portal-to-worker regression now deliberately omits filters on the
 first extraction. It must repair that proposal, compile the retained columns,
 finish the answer, and carry all model usage within the same case budget.
+
+A second gap affected the reply itself. The portal retained an interim live
+mailbox key after the worker finished with a durable NEEDS_INPUT capture. It
+sent the answer to a mailbox with no running consumer, then showed the saved
+question again. Durable pauses now clear that key, including when replying to
+an older saved case. The offline flows publish an interim mailbox question
+before returning the saved pause, so every estate tests this transition too.
