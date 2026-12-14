@@ -26,7 +26,8 @@ class MicrosoftOnboarding:
         self.configuration=configuration(self.manifest)
         if self.setup_readiness:
             from ..ticket_setup_cache import require_readiness
-            require_readiness(self.manifest,self.setup_readiness,runtime_pins=self.readiness_pins())
+            from ..estate_onboarding import engine_hash
+            require_readiness(self.manifest,self.setup_readiness,runtime_pins=self.readiness_pins(),engine=engine_hash())
         ids={a['id'] for a in self.assets}
         declared={a['asset_id'] for a in self.manifest['layers']+self.manifest['resources']}
         if not declared<=ids:return {'status':'FAIL','reason':'CONFIG_DECLARED_ASSET_NOT_IN_RETAINED_SCAN'}
@@ -231,7 +232,7 @@ class MicrosoftOnboarding:
                           source_receipt_hash=digest(self.setup_readiness),
                           source_engine_hash=self.setup_readiness['pins']['engine_hash'],
                           observed_at=self.setup_readiness['ticket_setup']['observed_at'],
-                          qualification='No new native access assertion. Same setup-contract version, graph, reader and routes; native ticket SELECT guards remain current.')
+                          qualification='No new native access assertion. Same engine, setup-contract version, graph, reader and routes; native ticket SELECT guards remain current.')
             return result
         from ..investigative_queries import validate
         from ..onboarding_probes import table_query
