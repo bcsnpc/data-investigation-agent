@@ -1,4 +1,4 @@
-"""Code-only portal/worker protocol check with recorded external responses.
+"""Code-only portal/worker protocol smoke with synthetic external responses.
 
 The caller supplies the estate's real retained catalog, selected native target,
 routes and scope compiler. All model and query I/O is replaced at the installed
@@ -67,6 +67,9 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 self.budget.settle(reservation,recording['usage']);model_roles.append(self.role)
                 if self.role=='INTAKE':
                     text=active['text'];proposal=deepcopy(active['proposal'])
+                    active['intake_attempts']+=1
+                    if recording.get('omit_filters_first') and active['intake_attempts']==1:
+                        proposal['details'].pop('filters',None)
                     provenance={k:span(text,selected[k]) for k in ('visual',) if k in proposal}
                     mentions=[]
                     if proposal.get('reported_figure'):
@@ -127,12 +130,20 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 if active.get('ask_back') and not continuation:
                     for k in ('page','visual','reported_figure'):proposal.pop(k,None)
                 active['proposal']=proposal
+                active['intake_attempts']=0
                 mapped=Resolver(catalog=catalog,model=model(logical_id,'INTAKE'),record=events.append).resolve(active['text'])
                 active['mapped']=mapped
                 if mapped['status']!='READY':raise AssertionError('OFFLINE_INTAKE_NOT_READY: '+json.dumps(mapped))
                 result=session.dispatch(cases,{'intake':mapped['intake'],'source':mapped['source']})
                 out=deepcopy(result['outcome'])
                 active['outcome']=out
+                if out.get('status')=='NEEDS_INPUT':
+                    # Real workers publish an interim mailbox question before
+                    # finishing with the durable NEEDS_INPUT capture. That key
+                    # must not survive as a reply target after execution ends.
+                    emit({'phase':'Question','value':{**deepcopy(out['question']),
+                        'text':out['question'].get('text',out['question'].get('question')),
+                        'resume_key':'recorded-mailbox-no-longer-running'}})
                 out.update(logical_request_key=key,cost_is_cumulative=True,
                     cost=model(logical_id).budget.status(),physical_requests=sum(active['requests'].used.values()),
                     ticket_request_budget=active['requests'].snapshot())
@@ -201,4 +212,4 @@ def check(*,estate,catalog,intake,routes,candidate_query,context_for,recording=N
                 'charged_before_reply':initial_cost,'charged_final':final_cost,
                 'request_budget':deepcopy(active['last_budget'])})
         return {'status':'PASS','estate':estate,'scenarios':receipts,'live_ai_calls':0,'estate_reads':0,
-                'external_io':'RECORDED_MODEL_AND_QUERY_PORTS','model_roles':model_roles}
+                'external_io':'SYNTHETIC_PROTOCOL_PORTS_NOT_LIVE_CAPTURE','model_roles':model_roles}

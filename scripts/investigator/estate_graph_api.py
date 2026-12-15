@@ -65,8 +65,23 @@ class GraphAPI:
         kinds={'REPORT','PAGE','VISUAL','MEASURE','SOURCE','TABLE','VIEW','MODEL','PIPELINE','COPY_ACTIVITY','NOTEBOOK','REFRESH_SCHEDULE'}
         if include_slicers:kinds.add('SLICER')
         nodes=[{'id':n['id'],'kind':n['kind'],'label':n['label'],'owner':n['owner'],
-                'properties':{k:v for k,v in n['properties'].items() if k in ('workspace','last_activity','asset_id','system_of_record')}}
-               for n in retained['nodes'] if n['id'] in self.allowed and n['kind'] in kinds]
+                'properties':{k:v for k,v in n['properties'].items() if k in ('workspace','last_activity','asset_id','system_of_record','native_kind','hidden')}}
+               for n in retained['nodes'] if n['id'] in self.allowed and
+               (n['kind'] in kinds or (n['kind'] in ('COLUMN','CALCULATED_COLUMN') and
+                n['properties'].get('native_kind')=='SemanticColumn' and not n['properties'].get('hidden')))]
+        # Preserve page-scoped slicer bindings even though controls are not
+        # selectable data visuals in the ordinary intake catalog.
+        sources={n['id']:n for n in retained['nodes'] if n['id'] in self.allowed}
+        pages={e['target']:e['source'] for e in retained['edges'] if e['kind']=='CONTAINS'
+               and sources.get(e['source'],{}).get('kind')=='PAGE'}
+        bound={}
+        for edge in retained['edges']:
+            slicer=sources.get(edge['source'],{})
+            if edge['kind']=='COMPUTED_FROM' and slicer.get('kind')=='SLICER':
+                bound.setdefault(edge['target'],[]).append({'label':slicer['label'],
+                    'page':pages.get(slicer['id']),'slicer':slicer['id']})
+        for node in nodes:
+            if node['id'] in bound:node['properties']['filter_bindings']=bound[node['id']]
         # Names only, from already-admitted native containment. Do not add
         # column values, infer a join, or issue another catalog/data read.
         columns={n['id']:n['label'] for n in retained['nodes']

@@ -16,13 +16,14 @@ def filter_columns(catalog,text):
     result=[]
     for node in catalog.nodes.values():
         props=node.get('properties',{})
-        if node.get('kind')!='COLUMN' or props.get('native_kind')!='SemanticColumn' or props.get('hidden'):
+        if node.get('kind') not in ('COLUMN','CALCULATED_COLUMN') or props.get('native_kind')!='SemanticColumn' or props.get('hidden'):
             continue
         if prefixes and not any(props.get('asset_id','').startswith(p) for p in prefixes):continue
         parents=[catalog.nodes[e['source']] for e in catalog.edges
             if e['target']==node['id'] and e['source'] in catalog.nodes and e['kind']=='CONTAINS']
         result.append({'id':node['id'],'name':node['label'],
-                       'table':next((p['label'] for p in parents if p['kind']=='TABLE'),None)})
+                       'table':next((p['label'] for p in parents if p['kind']=='TABLE'),None),
+                       'slicer_bindings':deepcopy(props.get('filter_bindings',[]))})
     return result
 
 

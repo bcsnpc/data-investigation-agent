@@ -69,6 +69,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      DIA_RECORDED_TICKET_FIXTURE_KEY: ${{ secrets.DIA_RECORDED_TICKET_FIXTURE_KEY }}
+      DIA_REQUIRE_CAPTURED_FLOWS: '1'
       DIA_LIVE_ACCESS_DISABLED: '1'
       PYTHONWARNINGS: ignore::ResourceWarning
     steps:
@@ -80,6 +82,14 @@ jobs:
         run: pip install -r scripts/requirements-lineage.txt -r scripts/requirements-llm.txt -r scripts/requirements-replay.txt -r scripts/requirements-cloud-worker.txt -r scripts/requirements-fabric-tests.txt -r scripts/requirements-tracing.txt -r scripts/requirements-workspace.txt
       - name: Complete repository regression at the image source revision, with live access disabled
         run: python -m pytest -q -p no:cacheprovider scripts --junitxml="$RUNNER_TEMP/full-repository.xml" --durations=20
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: cloud-worker-code-image
+          path: ${{ runner.temp }}/image
+      - name: Real captured-response regressions inside the built image without network
+        run: |
+          docker load -i "$RUNNER_TEMP/image/dia-offline.tar"
+          docker run --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=256m --tmpfs /app/.local:rw,nosuid,nodev,noexec,size=256m,uid=10001,gid=10001 -e DIA_RECORDED_TICKET_FIXTURE_KEY -e DIA_REQUIRE_CAPTURED_FLOWS --entrypoint python dia-offline:${{ github.sha }} -m unittest discover -s scripts -p test_captured_ticket_flows.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

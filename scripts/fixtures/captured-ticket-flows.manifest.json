@@ -1,0 +1,15 @@
+{
+  "version": "captured-ticket-fixtures/1",
+  "encryption": "Fernet over zlib",
+  "ciphertext_sha256": "8f9f6253cf170fa38e1c056fe04456bb0de60cff66d8a577c7de5c6d6f0f000d",
+  "plaintext_sha256": "2adebc10626b8469d5a225152f25bb17c2680a6c7cac8f0a179932dc329c76f7",
+  "intake_response_counts": [
+    3,
+    1,
+    2
+  ],
+  "ticket13_investigator_responses": 8,
+  "ticket13_evaluator_responses": 1,
+  "crk01_investigator_responses": 0,
+  "coverage": "NORMAL captures; partial; no invented missing model outputs. Answer data stays encrypted."
+}

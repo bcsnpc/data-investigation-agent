@@ -12,6 +12,7 @@ import subprocess
 
 PUBLIC_CODE_POLICIES = frozenset({'scripts/investigator/trace_error_gates.json','apps/demo-kit/run-trace-code-history.json','apps/demo-kit/inspector-code.json','config/deployment/admission.json','scripts/investigator/build_phase_policy.json','infra/scripts/WorkerResponseBounds.json',
     'scripts/fixtures/offline-ticket-flow.json',
+    'scripts/fixtures/captured-ticket-flows.enc','scripts/fixtures/captured-ticket-flows.manifest.json',
     'scripts/investigator/regression_features.json','scripts/investigator/regression_baseline_prompts.json',
     'acceptance/model_steps/intake-resolution-policy.json'})
 
