@@ -20,6 +20,13 @@ def project(case, intent):
             'Saved evidence is retained. Usage already incurred remains charged; interrupted calls are not refunded.')
     return value
 
+def release(service, attempt):
+    runner=getattr(service,'live_runner',None)
+    reconcile=getattr(runner,'release_terminal',None)
+    if callable(reconcile):reconcile(attempt)
+    else:service.controls.release(attempt)
+
+
 def stop(service, identity, principal, allowed):
     with service.lock:
         row=service.history.get(identity)
@@ -46,7 +53,7 @@ def stop(service, identity, principal, allowed):
             intent={'confirmed':True,'requester':principal,'attempt':attempt}
             service.controls.stop_intent(identity,intent)
             service._write(identity,project(case,intent))
-            service.controls.release(attempt)
+            release(service,attempt)
             return identity
         name=run['execution_name']
         status=service.stop_transport.status(name)['properties']['status']
@@ -57,7 +64,7 @@ def stop(service, identity, principal, allowed):
                     'execution_name':name,'native_status':status}
             service.controls.stop_intent(identity,intent)
             service._write(identity,project(case,intent))
-            service.controls.release(attempt)
+            release(service,attempt)
             return identity
         intent={'confirmed':False,'requester':principal,'attempt':attempt,'execution_name':name}
         # Persist before POST. Uncertain responses are polled, not resubmitted.
@@ -73,7 +80,7 @@ def poll(service, identity, intent):
         if state in TERMINAL:
             service.controls.stop_confirmed(identity,state)
             intent={**intent,'confirmed':True,'native_status':state}
-            service.controls.release(intent['attempt'])
+            release(service,intent['attempt'])
     path=service.root/(identity+'.json')
     if path.exists():
         import json

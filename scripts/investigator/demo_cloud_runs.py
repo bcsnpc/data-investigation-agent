@@ -120,6 +120,15 @@ class CloudHarnessRunner(HarnessRunner):
                 self._claims()
             raise
 
+    def release_terminal(self, case_id):
+        # Caller has independently confirmed terminal/pre-dispatch state.
+        # Clear the same process-local hold as well as the durable exact claim.
+        with self.lock:
+            self.claims.pop(case_id,None)
+            HarnessRunner._claims(self)
+            self.controls.release(case_id)
+            if self.owned_case==case_id:self.owned_case=None
+
     def _claims(self):
         super()._claims()
         if self.owned_case and self.owned_case not in self.claims:

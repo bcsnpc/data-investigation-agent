@@ -58,6 +58,17 @@ class RunControlTests(unittest.TestCase):
                 self.assertEqual(controls.release.called,released)
                 self.assertEqual('c'*32 in runner.claims,not released)
 
+    def test_terminal_reconciliation_clears_only_the_same_local_hold(self):
+        with tempfile.TemporaryDirectory() as root:
+            controls=Mock()
+            runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:0,
+                round_start=0,admit=lambda _: {},progress=Mock())
+            runner.claims={'a'*32:1,'b'*32:2};runner.owned_case='a'*32
+            runner.release_terminal('a'*32)
+            self.assertEqual(runner.claims,{'b'*32:2})
+            self.assertIsNone(runner.owned_case)
+            controls.release.assert_called_once_with('a'*32)
+
     def test_restart_never_clears_server_claim(self):
         with tempfile.TemporaryDirectory() as root:
             controls=Mock();controls.claim.side_effect=ValueError('ACTIVE_OR_UNCERTAIN')
