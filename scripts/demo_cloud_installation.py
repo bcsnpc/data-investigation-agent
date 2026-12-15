@@ -27,9 +27,15 @@ def install(manifest, transport, *, root, bootstrap, materializer_source):
         def control(event):
             if event.get('kind')=='CLOUD_JOB_STARTED':
                 controls.started(identity,{key:event[key] for key in ('execution_name','run_id','image')})
-        return prepare(request,identity,blueprint=blueprint,runner_config=source['runner'],
-            transport=transport,root=root,bootstrap=bootstrap,materializer_source=materializer_source,
-            image=settings['image'],control=control)
+        try:
+            return prepare(request,identity,blueprint=blueprint,runner_config=source['runner'],
+                transport=transport,root=root,bootstrap=bootstrap,materializer_source=materializer_source,
+                image=settings['image'],control=control)
+        except Exception as error:
+            # Preparation can upload input, but cannot submit an Azure job.
+            from investigator.adapters.demo_cloud_launcher import BeforeStartError
+            controls.prestart_failed(identity)
+            raise BeforeStartError('TICKET_PREPARATION_FAILED') from error
     runner=CloudHarnessRunner(controls=controls,root=root,prepare=prepare_ticket,
         budget=budget.total,round_start=budget.round_start,admit=budget.admit,
         progress=lambda user,run:captures.progress(run['run_id']))
@@ -51,7 +57,8 @@ def restore(row, *, controls, captures, estates, image_tag):
     try:ui=controls.get('ui:'+row['id'])
     except KeyError:ui={}
     if not reference and ui:
-        return {**ui,'events':[],'progress':[]}
+        return {**ui,'events':[],'progress':[],
+                **({'result':ui['failure_result']} if ui.get('failure_result') else {})}
     if reference.startswith('replay:'):
         recording=captures.saved_case(reference.removeprefix('replay:'))
         from investigator.investigation_api import signature

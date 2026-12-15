@@ -51,6 +51,34 @@ class PlanTests(unittest.TestCase):
             self.assertNotIn('_log_channel',ticket)
             self.assertEqual(cfg['deployment']['cli'],[r'C:\tools\python.exe','-m','azure.cli'])
 
+    def test_resume_preparation_uses_real_transport_with_saved_counters(self):
+        from investigator.adapters.demo_cloud_transport import CloudTransport
+        from investigator.ticket_continuation import from_capture
+        body={'status':'NEEDS_INPUT','question':{'text':'Which field?'},
+              'ticket_request_budget':{'used':{'setup':2,'investigation':7}},
+              'timing':{'active_ticket_seconds':123},'physical_requests':9}
+        continuation=from_capture(body,request_key='original-run',answer='The overview')
+        account='https://testaccount.blob.core.windows.net';archive=account+'/captures/config/immutable.zip'
+        blueprint={'spec':{},'archive':{'url':archive,'sha256':'b'*64,'compressed_limit':1000,'expanded_limit':2000}}
+        policy={'identities':{'worker':{'runner_captures':[{'account_url':account,'prefix':'prior-captures','run_id':'old','max_bytes':1024}],
+                 'http':[{'method':'GET','url':archive,'purpose':'platform_blob'}]}}}
+        cfg={'run_id':'old','capture':{'account_url':account,'prefix':'prior-captures','channel':'worker'},
+             'environment':{'DIA_PLATFORM_GATEWAY_POLICY':json.dumps(policy)},'input':{'url':archive},'checks':{}}
+        session=Mock();session.request.return_value.status_code=201
+        credential=Mock();credential.get_token.return_value.token='test-token'
+        transport=CloudTransport(credential=credential,session=session,
+            job_resource='/subscriptions/1234/resourceGroups/test/providers/Microsoft.App/jobs/job-test',account='testaccount')
+        with tempfile.TemporaryDirectory() as folder,patch('investigator.adapters.demo_cloud_plan.user',return_value='worker'):
+            native,ticket=prepare({'text':'Question','_demo_continuation':continuation},'a'*32,
+                blueprint=blueprint,runner_config=cfg,transport=transport,root=folder,
+                bootstrap="try:result=run(config,next(iter(config['checks'])))",materializer_source='',
+                image='registry/image@sha256:'+'d'*64)
+        self.assertEqual(native,'worker')
+        calls=session.request.call_args_list
+        self.assertEqual(len(calls),1)
+        self.assertEqual(calls[0].args[0],'PUT')
+        self.assertEqual(json.loads(calls[0].kwargs['data'])['continuation'],continuation)
+
     def test_portal_metadata_projection_preserves_layers_without_connectors(self):
         from pathlib import Path
         from build_demo_web_context import presentation_estate

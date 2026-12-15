@@ -38,10 +38,25 @@ def stop(service, identity, principal, allowed):
             return identity
         attempt=attempts[-1]['execution_id']
         try:run=service.controls.get(attempt)
-        except KeyError:raise RequestError('EXECUTION_START_UNCERTAIN_REQUIRES_RECONCILIATION') from None
+        except KeyError:
+            try:proof=service.controls.get('prestart:'+attempt)
+            except KeyError:proof={}
+            if proof.get('confirmed_no_start') is not True:
+                raise RequestError('EXECUTION_START_UNCERTAIN_REQUIRES_RECONCILIATION') from None
+            intent={'confirmed':True,'requester':principal,'attempt':attempt}
+            service.controls.stop_intent(identity,intent)
+            service._write(identity,project(case,intent))
+            service.controls.release(attempt)
+            return identity
         name=run['execution_name']
         status=service.stop_transport.status(name)['properties']['status']
         if status in TERMINAL:
+            # A durable ask-back outlives its physical worker. Ending that
+            # conversation must persist cancellation, not merely release a claim.
+            intent={'confirmed':True,'requester':principal,'attempt':attempt,
+                    'execution_name':name,'native_status':status}
+            service.controls.stop_intent(identity,intent)
+            service._write(identity,project(case,intent))
             service.controls.release(attempt)
             return identity
         intent={'confirmed':False,'requester':principal,'attempt':attempt,'execution_name':name}

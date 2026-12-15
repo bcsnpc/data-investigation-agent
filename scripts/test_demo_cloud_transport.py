@@ -50,6 +50,25 @@ class TransportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.transport.create_input('a'*32, text='ticket', config_reference='https://untrusted/config')
 
+    def test_real_upload_preserves_validated_continuation_without_resetting_limits(self):
+        from investigator.ticket_continuation import from_capture
+        body={'status':'NEEDS_INPUT','question':{'text':'Which field?'},
+              'ticket_request_budget':{'used':{'setup':2,'investigation':7}},
+              'timing':{'active_ticket_seconds':123},'physical_requests':9}
+        continuation=from_capture(body,request_key='saved-run',answer='The overview')
+        result=self.transport.create_input('a'*32,text='Question',
+            config_reference='sha256:'+'b'*64,continuation=continuation)
+        payload=json.loads(self.session.request.call_args.kwargs['data'])
+        self.assertEqual(payload['continuation'],continuation)
+        self.assertEqual(payload['continuation']['requests']['investigation'],7)
+        self.assertIn('/captures/demo-kit/inputs/',result['url'])
+
+    def test_invalid_continuation_never_uploads(self):
+        with self.assertRaises(ValueError):
+            self.transport.create_input('a'*32,text='Question',
+                config_reference='sha256:'+'b'*64,continuation={'requests':{}})
+        self.session.request.assert_not_called()
+
     def test_failure_does_not_leak_body_or_retry_uncertain_submission(self):
         self.session.request.side_effect = RuntimeError('secret in exception')
         with self.assertRaisesRegex(RuntimeError, '^CLOUD_TRANSPORT_UNCERTAIN$'):
