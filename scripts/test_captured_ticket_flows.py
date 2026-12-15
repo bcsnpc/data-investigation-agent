@@ -66,6 +66,17 @@ class CapturedFlows(unittest.TestCase):
                 emit({'phase':'Question','value':{**deepcopy(pause['question']),
                                                  'resume_key':'closed-recorded-mailbox'}})
             else:
+                # Exercise the real cloud descriptor writer with the captured
+                # continuation, rather than a permissive runner Mock alone.
+                from investigator.adapters.demo_cloud_transport import CloudTransport
+                session=Mock();session.request.return_value.status_code=201
+                credential=Mock();credential.get_token.return_value.token='test-token'
+                transport=CloudTransport(credential=credential,session=session,
+                    job_resource='/subscriptions/1234/resourceGroups/test/providers/Microsoft.App/jobs/job-test',account='testaccount')
+                transport.create_input(case_id,text=request['text'],
+                    config_reference='sha256:'+'a'*64,continuation=request['_demo_continuation'])
+                self.assertEqual(json.loads(session.request.call_args.kwargs['data'])['continuation'],
+                                 request['_demo_continuation'])
                 entered.set();release.wait(5)
             # No missing investigator response is invented. This only proves
             # dispatch liveness at the actual captured intake pause boundary.

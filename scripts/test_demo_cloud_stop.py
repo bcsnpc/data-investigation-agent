@@ -42,6 +42,19 @@ class StopTests(unittest.TestCase):
         self.s.stop_transport.stop.assert_not_called()
         self.s.controls.release.assert_called_once_with(self.attempt)
 
+    def test_finished_worker_question_is_durably_cancelled(self):
+        self.case.update(status='CLARIFYING',question={'text':'Choose a field'})
+        self.s.history.get.return_value['status']='CLARIFYING'
+        self.s.stop_transport.status.return_value={'properties':{'status':'Succeeded'}}
+        stop(self.s,self.identity,'owner',{'estate'})
+        intent=self.records['stop:'+self.identity]
+        self.assertTrue(intent['confirmed'])
+        value=self.s._write.call_args.args[1]
+        self.assertEqual(value['status'],'INTERRUPTED')
+        self.assertNotIn('question',value)
+        self.s.stop_transport.stop.assert_not_called()
+        self.assertEqual(poll(self.s,self.identity,intent)['status'],'INTERRUPTED')
+
     def test_uncertain_stop_is_not_automatically_retried(self):
         self.s.stop_transport.stop.side_effect=RuntimeError('network')
         with self.assertRaises(RequestError):stop(self.s,self.identity,'owner',{'estate'})
@@ -53,6 +66,15 @@ class StopTests(unittest.TestCase):
         del self.records[self.attempt]
         with self.assertRaisesRegex(RequestError,'UNCERTAIN'):stop(self.s,self.identity,'owner',{'estate'})
         self.s.stop_transport.stop.assert_not_called();self.s.controls.release.assert_not_called()
+
+    def test_proven_preparation_failure_can_cancel_without_an_execution(self):
+        del self.records[self.attempt]
+        self.records['prestart:'+self.attempt]={'confirmed_no_start':True}
+        stop(self.s,self.identity,'owner',{'estate'})
+        self.assertEqual(self.s._write.call_args.args[1]['status'],'INTERRUPTED')
+        self.s.controls.release.assert_called_once_with(self.attempt)
+        self.s.stop_transport.stop.assert_not_called()
+        self.s.stop_transport.status.assert_not_called()
 
     def test_outside_estate_refused(self):
         with self.assertRaises(KeyError):stop(self.s,self.identity,'owner',{'other'})

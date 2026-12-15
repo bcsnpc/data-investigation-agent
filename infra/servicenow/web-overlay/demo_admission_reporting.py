@@ -27,7 +27,8 @@ class AdmissionReporting:
             if case.get('attempts') or case.get('status') != 'RUNNING' or code not in MESSAGES:
                 raise
             case['result'] = {'status': 'FAILED', 'admission_reason': code,
-                              'message': MESSAGES[code], 'worker_started': False}
+                              'message': MESSAGES[code], 'explanation': MESSAGES[code],
+                              'verdict': 'Not started', 'worker_started': False}
             raise RetainedRefusal(case['id']) from None
 
     def submit(self, submitted, principal, allowed):
