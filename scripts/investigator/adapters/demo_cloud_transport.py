@@ -77,7 +77,7 @@ class CloudTransport:
                                  'https://management.azure.com/.default', **kwargs)
         return response.json()
 
-    def create_input(self, identity, *, text, config_reference, screenshot=None):
+    def create_input(self, identity, *, text, config_reference, screenshot=None, continuation=None):
         if not re.fullmatch('[0-9a-f]{32}', identity):
             raise ValueError('INPUT_ID_INVALID')
         if not isinstance(text, str) or not 0 < len(text) <= 150000:
@@ -87,6 +87,9 @@ class CloudTransport:
         if not re.fullmatch('sha256:[0-9a-f]{64}', config_reference):
             raise ValueError('IMMUTABLE_CONFIG_REFERENCE_REQUIRED')
         payload = dict(text=text, config_reference=config_reference)
+        if continuation is not None:
+            from ..ticket_continuation import validate
+            payload['continuation'] = validate(continuation)
         if screenshot is not None:
             if not isinstance(screenshot, str) or len(screenshot) > 12000000:
                 raise ValueError('SCREENSHOT_BOUND')

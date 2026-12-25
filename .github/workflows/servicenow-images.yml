@@ -30,6 +30,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/sn/scripts/investigator/adapters" "$RUNNER_TEMP/sn/config/deployment"
           cp scripts/investigator/{run_trace,demo_inspector,demo_projection,ticket_target_confirmation,demo_teams_identity,demo_cloud_history,admission_policy,demo_runner,demo_service,demo_cloud_budget,demo_cloud_inputs,investigation_api}.py "$RUNNER_TEMP/sn/scripts/investigator/"
           cp scripts/investigator/demo_cloud_runs.py "$RUNNER_TEMP/sn/scripts/investigator/"
+          cp scripts/investigator/{demo_cloud_service,demo_cloud_stop,demo_admission_reporting}.py "$RUNNER_TEMP/sn/scripts/investigator/"
+          cp scripts/investigator/adapters/demo_cloud_transport.py "$RUNNER_TEMP/sn/scripts/investigator/adapters/"
           cp scripts/investigator/ticket_continuation.py "$RUNNER_TEMP/sn/scripts/investigator/"
           cp scripts/investigator/adapters/demo_cloud_plan.py scripts/investigator/adapters/demo_cloud_captures.py scripts/investigator/adapters/estate_config_schema.py "$RUNNER_TEMP/sn/scripts/investigator/adapters/"
           cp scripts/{demo_cloud_installation,demo_native_installation}.py "$RUNNER_TEMP/sn/scripts/"

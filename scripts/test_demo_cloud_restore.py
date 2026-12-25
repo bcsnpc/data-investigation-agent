@@ -4,6 +4,15 @@ from demo_cloud_installation import restore
 from investigator.adapters.demo_cloud_captures import MissingFinalCapture
 
 class RestoreTests(unittest.TestCase):
+    def test_prestart_failure_survives_web_restart_without_empty_answer(self):
+        failure={'status':'FAILED','verdict':'Not started','explanation':'Another investigation needs reconciliation.','worker_started':False}
+        controls=Mock();controls.get.return_value={'id':'a'*32,'status':'FAILED','failure_result':failure}
+        captures=Mock()
+        value=restore({'id':'a'*32},controls=controls,captures=captures,estates={},image_tag='pinned')
+        self.assertEqual(value['result'],failure)
+        captures.transport.start.assert_not_called()
+        captures.outcome.assert_not_called()
+
     def test_terminal_needs_input_restores_question_without_starting_runner(self):
         identity='a'*32;attempt='b'*32
         row={'id':identity,'estate':'practice','requester_name':'Owner','requester_object_id':'owner',

@@ -39,7 +39,10 @@ class CloudService(DemoService):
         if re.fullmatch('[0-9a-f]{32}',name) and value.get('mode')=='LIVE' and getattr(self,'live_runner',None):
             execution_id=(value.get('attempts') or [{}])[-1].get('execution_id')
             try:run=self.live_runner.controls.get(execution_id) if execution_id else None
-            except KeyError:pass
+            except KeyError:
+                # Never reopen an earlier physical attempt while its successor
+                # is being prepared or has failed before dispatch.
+                value.pop('result_reference',None);value.pop('events_reference',None)
             else:
                 if run is not None:
                     value['result_reference']='native:'+execution_id
@@ -90,6 +93,8 @@ class CloudService(DemoService):
         return stop(self,identity,principal,allowed)
 
     def run_status(self):
+        reconcile=getattr(getattr(self,'live_runner',None),'reconcile',None)
+        if callable(reconcile):reconcile()
         blocking=self.controls.blocking() if self.controls else None
         if blocking and blocking.get('estate') not in (None,*self.estates):
             blocking={'state':'RECONCILIATION_REQUIRED','case_id':None}
