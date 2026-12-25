@@ -225,6 +225,33 @@ class BrowserNavigationTests(unittest.TestCase):
     def completed(self):
         self.page.locator('#developers').wait_for(state='attached',timeout=15000)
 
+    def test_recorded_pause_shows_every_choice_search_and_refresh(self):
+        import os
+        from copy import deepcopy
+        if not os.environ.get('DIA_RECORDED_TICKET_FIXTURE_KEY'):
+            self.skipTest('Private capture key not configured')
+        from dev.captured_ticket_fixtures import load
+        pauses=load()['paused_runs']
+        part=next(p for p in pauses if len(p['outcome'].get('intake',{}).get('question',{}).get('fields',[{}])[0].get('choices',[]))>8)
+        outcome=deepcopy(part['outcome']);question=outcome['intake']['question']
+        field=next(f for f in question['fields'] if len(f.get('choices',[]))>8)
+        choices=field['choices'];calls=[]
+        self.setup.runner.clarify=lambda _:None
+        def run(*args,**kwargs):
+            calls.append(kwargs['case_id']);return deepcopy(outcome)
+        self.setup.runner.run=run
+        self.submit();self.page.locator('#ask').wait_for()
+        case_url=self.page.url
+        self.assertEqual(self.page.locator('#statustx').inner_text(),'Waiting for your answer')
+        self.assertEqual(self.page.locator('#ask .opt').count(),len(choices))
+        self.assertTrue(self.page.locator('#ask .choice-list').evaluate('(e)=>getComputedStyle(e).overflowY==="auto"'))
+        self.page.get_by_role('searchbox').fill(choices[-1].get('name') or choices[-1].get('label'))
+        self.assertGreater(self.page.locator('#ask .opt:visible').count(),0)
+        self.page.reload(wait_until='networkidle');self.page.locator('#ask').wait_for()
+        self.assertEqual(self.page.url,case_url)
+        self.assertEqual(self.page.locator('#ask .opt').count(),len(choices))
+        self.assertEqual(len(calls),1);self.assertEqual(self.errors,[])
+
     def test_saved_ratio_answer_in_browser_without_live_calls(self):
         from unittest.mock import patch
         fixture=json.loads(Path('tests/fixtures/demo-receipt-share-display.json').read_bytes())

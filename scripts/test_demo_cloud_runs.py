@@ -69,6 +69,46 @@ class RunControlTests(unittest.TestCase):
             self.assertIsNone(runner.owned_case)
             controls.release.assert_called_once_with('a'*32)
 
+    def test_stuck_claim_recovers_automatically_before_next_admission(self):
+        from investigator.demo_cloud_runs import reconcile_claim
+        for state in ('Succeeded','Failed','Stopped'):
+            with self.subTest(state=state),tempfile.TemporaryDirectory() as root:
+                records={'admission':{'case_id':'a'*32},'a'*32:{'execution_name':'old-execution'}}
+                controls=Mock();controls.get.side_effect=lambda k:records[k]
+                def release(identity):
+                    if records.get('admission',{}).get('case_id')==identity:records.pop('admission')
+                def claim(identity):
+                    if 'admission' in records:raise ValueError('ACTIVE')
+                    records['admission']={'case_id':identity}
+                controls.release.side_effect=release;controls.claim.side_effect=claim
+                transport=Mock();transport.status.return_value={'properties':{'status':state}}
+                runner=CloudHarnessRunner(controls=controls,root=root,prepare=Mock(),budget=lambda:0,
+                    round_start=0,admit=lambda _: {},progress=Mock())
+                runner.claims={'a'*32:1};runner.reconcile=lambda:reconcile_claim(runner,controls,transport)
+                runner.admit({},case_id='b'*32)
+                self.assertEqual(set(runner.claims),{'b'*32})
+                self.assertEqual(records['admission']['case_id'],'b'*32)
+                controls.release.assert_called_once_with('a'*32)
+                transport.stop.assert_not_called();runner.prepare.assert_not_called()
+
+    def test_reconciliation_keeps_active_and_uncertain_dispatches(self):
+        from investigator.demo_cloud_runs import reconcile_claim
+        for state in ('Running','Unknown',None):
+            records={'admission':{'case_id':'a'*32}}
+            if state is not None:records['a'*32]={'execution_name':'execution'}
+            controls=Mock();controls.get.side_effect=lambda k:records[k]
+            transport=Mock();transport.status.return_value={'properties':{'status':state}}
+            runner=Mock();reconcile_claim(runner,controls,transport)
+            runner.release_terminal.assert_not_called()
+
+    def test_proven_prestart_claim_recovers_without_native_stop(self):
+        from investigator.demo_cloud_runs import reconcile_claim
+        records={'admission':{'case_id':'a'*32},'prestart:'+'a'*32:{'confirmed_no_start':True}}
+        controls=Mock();controls.get.side_effect=lambda k:records[k]
+        runner=Mock();transport=Mock();reconcile_claim(runner,controls,transport)
+        runner.release_terminal.assert_called_once_with('a'*32)
+        transport.status.assert_not_called();transport.stop.assert_not_called()
+
     def test_restart_never_clears_server_claim(self):
         with tempfile.TemporaryDirectory() as root:
             controls=Mock();controls.claim.side_effect=ValueError('ACTIVE_OR_UNCERTAIN')

@@ -42,6 +42,8 @@ def install(manifest, transport, *, root, bootstrap, materializer_source):
     from investigator.demo_cloud_replies import send
     runner.reply=lambda key,text:send(connect,key,text)
     runner.image_tag=settings['image_tag']
+    from investigator.demo_cloud_runs import reconcile_claim
+    runner.reconcile=lambda:reconcile_claim(runner,controls,transport)
     from demo_native_installation import check_frozen_case_budget
     runner.validate_remaining=check_frozen_case_budget
     from investigator.demo_conversation import CatalogQuestions

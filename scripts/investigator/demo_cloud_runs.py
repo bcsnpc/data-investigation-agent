@@ -95,12 +95,33 @@ class RunControl:
             ('ui:'+case['id'],body))
 
 
+def reconcile_claim(runner, controls, transport):
+    """Recover only a physically terminal or proven pre-dispatch claim.
+
+    This clears serial admission, never usage-ledger holds or incurred charges.
+    Missing references and uncertain dispatches remain blocked.
+    """
+    from .demo_cloud_stop import TERMINAL
+    try:attempt=controls.get('admission')['case_id']
+    except KeyError:return
+    try:record=controls.get(attempt)
+    except KeyError:
+        try:proof=controls.get('prestart:'+attempt)
+        except KeyError:return
+        if proof.get('confirmed_no_start') is not True:return
+    else:
+        if transport.status(record['execution_name'])['properties']['status'] not in TERMINAL:return
+    runner.release_terminal(attempt)
+
+
 class CloudHarnessRunner(HarnessRunner):
     def __init__(self, *, controls, **kwargs):
         self.controls,self.owned_case=controls,None
+        self.reconcile=None
         super().__init__(**kwargs)
 
     def admit(self, value, *, case_id):
+        if callable(self.reconcile):self.reconcile()
         self.controls.claim(case_id)
         self.owned_case=case_id
         try:return super().admit(value,case_id=case_id)

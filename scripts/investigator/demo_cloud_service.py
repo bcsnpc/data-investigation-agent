@@ -93,6 +93,8 @@ class CloudService(DemoService):
         return stop(self,identity,principal,allowed)
 
     def run_status(self):
+        reconcile=getattr(getattr(self,'live_runner',None),'reconcile',None)
+        if callable(reconcile):reconcile()
         blocking=self.controls.blocking() if self.controls else None
         if blocking and blocking.get('estate') not in (None,*self.estates):
             blocking={'state':'RECONCILIATION_REQUIRED','case_id':None}

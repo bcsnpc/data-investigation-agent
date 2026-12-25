@@ -89,7 +89,9 @@ jobs:
       - name: Real captured-response regressions inside the built image without network
         run: |
           docker load -i "$RUNNER_TEMP/image/dia-offline.tar"
-          docker run --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=256m --tmpfs /app/.local:rw,nosuid,nodev,noexec,size=256m,uid=10001,gid=10001 -e DIA_RECORDED_TICKET_FIXTURE_KEY -e DIA_REQUIRE_CAPTURED_FLOWS --entrypoint python dia-offline:${{ github.sha }} -m unittest discover -s scripts -p test_captured_ticket_flows.py
+          for pattern in test_captured_ticket_flows.py test_demo_cloud_runs.py test_demo_cloud_stop.py; do
+            docker run --rm --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=256m --tmpfs /app/.local:rw,nosuid,nodev,noexec,size=256m,uid=10001,gid=10001 -e DIA_RECORDED_TICKET_FIXTURE_KEY -e DIA_REQUIRE_CAPTURED_FLOWS --entrypoint python dia-offline:${{ github.sha }} -m unittest discover -s scripts -p "$pattern"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
