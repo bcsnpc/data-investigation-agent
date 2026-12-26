@@ -4,6 +4,10 @@ from pathlib import Path
 
 @unittest.skipUnless(shutil.which('node'),'Node is required for the real display helper')
 class ScopeDisplayTests(unittest.TestCase):
+    def test_combined_checked_layer_and_multirow_evidence_are_not_lost(self):
+        path=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        js="const d=require("+json.dumps(str(path))+"),a=require('assert');const t=d.numberTrail({nodes:[]},[{layer:'Silver / Gold',object:'shared table',rows:[{id:1},{id:2}]}]);a.equal(t.items.length,1);a.equal(t.items[0].layer,'Silver / Gold');a.equal(t.items[0].value,null);a.equal(t.items[0].evidenceRows,2);a.match(t.summary,/no total is inferred/);"
+        subprocess.check_call(['node','-e',js])
     def label(self,q,scope=None):
         path=Path(__file__).resolve().parents[1]/'apps/demo-kit/scope-label.js'
         js='const label=require('+json.dumps(str(path))+');process.stdout.write(label('+json.dumps(q)+','+json.dumps(scope)+'));'
