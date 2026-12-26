@@ -80,7 +80,10 @@ for pattern in ('test_round26*.py','test_round27*.py','test_round28*.py'):
     TEST_MODULES += tuple(p.name for p in sorted((ROOT/'scripts').glob(pattern))
                           if p.name not in TEST_MODULES)
 TEST_MODULES += tuple(name for name in ('test_nvidia_free_provider.py','test_openrouter_provider.py','test_regression_features.py','test_round27_static_batch.py',
-                                     'test_free_dev_grading.py','test_grading_packet_transport.py')
+                                     'test_free_dev_grading.py','test_grading_packet_transport.py',
+                                     'test_managed_sql_worker.py','test_managed_worker_replay.py',
+                                     'test_ticket_request_budget.py','test_ticket_setup_cache.py',
+                                     'test_ticket_target_confirmation.py')
                       if name not in TEST_MODULES)
 
 

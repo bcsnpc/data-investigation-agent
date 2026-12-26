@@ -189,6 +189,16 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
     refused_guard=False
     refusal_metadata_reads=0
     try:
+        if (tape and tape.replaying and tape.index<len(tape.events)
+                and tape.events[tape.index]['kind']=='WORKER_SEND'
+                and any(str(c).endswith('managed_sql_worker.py') for c in command)):
+            # Replay the recorded protocol, not today's selection. Old tapes
+            # have no batch flag; new tapes must retain it byte-for-byte.
+            import base64
+            prior=json.loads(base64.b64decode(tape.events[tape.index]['body']))
+            if isinstance(prior,dict) and prior.get('guarded_query_batch') is True:
+                payload['guarded_query_batch']=True
+                input=json.dumps(payload)
         child.stdin.write(input+'\n');child.stdin.flush()
         while True:
             raw=line();message=json.loads(raw)
