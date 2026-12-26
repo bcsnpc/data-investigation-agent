@@ -530,7 +530,8 @@ def quantity_query(model, measure_id, restrictions):
         if restriction['operator']=='DATE_RANGE' and typ not in ('string','date','dateTime','datetime'):
             raise Refusal('RENDER_DATE_COLUMN_TYPE_'+str(typ))
         for value in restriction['values']:
-            if restriction['operator']=='DATE_RANGE' or typ in ('date','dateTime','datetime'):
+            if value is None and restriction['operator']=='IN':rendered='BLANK()'
+            elif restriction['operator']=='DATE_RANGE' or typ in ('date','dateTime','datetime'):
                 from datetime import date
                 try:day=date.fromisoformat(value)
                 except (ValueError,TypeError):raise Refusal('RENDER_VALUE_TYPE_'+str(typ)) from None

@@ -23,6 +23,7 @@ class FilterShapes(unittest.TestCase):
     def test_single_list_and_different_columns_preserve_all_predicates(self):
         key = self.column['id']
         self.assertIn('TREATAS', self.query([predicate(key, 'North')]))
+        self.assertIn('BLANK()', self.query([predicate(key, None)]))
         self.assertIn('"South"', self.query([predicate(key, ['North', 'South'])]))
         other = deepcopy(self.column); other.update(id=key+'other', name='Other')
         self.f.model['context']['model_assets'].append(other)
@@ -36,6 +37,8 @@ class FilterShapes(unittest.TestCase):
         query = self.query([predicate(key, {'between':[2, 8]}), predicate(key, [3, 7])])
         self.assertIn('>=2', query); self.assertIn('<=8', query)
         self.assertIn('TREATAS({3,7}', query)
+        self.column['metadata']['dataType']='double'
+        self.assertIn('<=8.5',self.query([predicate(key,{'between':[2,8.5]})]))
 
     def test_date_range_includes_entire_last_day_for_timestamps_and_iso_text(self):
         for typ in ('dateTime', 'string'):
@@ -52,6 +55,11 @@ class FilterShapes(unittest.TestCase):
         self.assertIn('DATE(2024,2,28)', query); self.assertNotIn('TODAY', query)
         with self.assertRaisesRegex(ValueError, 'SAVED_ANCHOR'):
             predicate(self.column['id'], {'relative_date':{'unit':'day','count':3,'direction':'past'}})
+        for unit in ('week','month','year'):
+            for direction in ('past','future'):
+                query=self.query([predicate(self.column['id'],{'relative_date':{
+                    'anchor':'2024-03-01','unit':unit,'count':1,'direction':direction}})])
+                self.assertIn('KEEPFILTERS',query);self.assertNotIn('TODAY',query)
 
     def test_invalid_unknown_or_reversed_shapes_fail_closed(self):
         for value in ({'from':'2024-03-01','to':'2024-02-01'}, {'between':[1]}, {'not':'North'}):

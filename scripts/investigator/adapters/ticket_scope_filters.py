@@ -40,7 +40,7 @@ def date_column(model, target):
 
 def relative_range(value):
     """Rolling window includes its supplied saved anchor, never the wall clock."""
-    if set(value) != {'anchor', 'unit', 'count', 'direction'}:
+    if not isinstance(value,dict) or set(value) != {'anchor', 'unit', 'count', 'direction'}:
         raise ValueError('CANDIDATE_RELATIVE_DATE_REQUIRES_SAVED_ANCHOR_UNIT_COUNT_DIRECTION')
     anchor = date.fromisoformat(value['anchor'])
     count = value['count']
@@ -78,7 +78,11 @@ def predicate(column, value, *, calendar=False):
         calendar=calendar or all(isinstance(v,str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',v) for v in bounds)
         if calendar:
             bounds = [date.fromisoformat(v).isoformat() for v in bounds]
-        if any(type(v) not in (int, float, str) for v in bounds) or type(bounds[0]) != type(bounds[1]) or bounds[0] > bounds[1]:
+        numeric=all(type(v) in (int,float) for v in bounds)
+        from math import isfinite
+        if (any(type(v) not in (int,float,str) for v in bounds)
+                or not numeric and type(bounds[0])!=type(bounds[1])
+                or numeric and not all(isfinite(v) for v in bounds) or bounds[0]>bounds[1]):
             raise ValueError('CANDIDATE_RANGE_INVALID')
         return {'field_id': column, 'operator': 'DATE_RANGE' if calendar else 'BETWEEN', 'values': bounds}
     return {'field_id': column, 'operator': 'IN', 'values': value if isinstance(value, list) else [value]}
