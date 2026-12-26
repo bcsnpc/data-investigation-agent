@@ -7,7 +7,7 @@ FROM mcr.microsoft.com/dotnet/runtime:8.0-bookworm-slim AS xmla-runtime
 
 FROM python:3.13-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DIA_LIVE_ACCESS_DISABLED=1
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unixodbc libgssapi-krb5-2 libicu72 \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git nodejs unixodbc libgssapi-krb5-2 libicu72 \
     && curl --fail --silent --show-error --location https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb -o /tmp/microsoft.deb \
     && dpkg -i /tmp/microsoft.deb \
     && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \

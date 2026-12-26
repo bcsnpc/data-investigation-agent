@@ -515,18 +515,24 @@ def quantity_query(model, measure_id, restrictions):
         table = by_id.get(asset.get('parent_id'))
         if not table or table['kind'] != 'SemanticTable': raise Refusal('TABLE_BINDING')
         return "'" + table['name'].replace("'", "''") + "'[" + asset['name'].replace(']', ']]') + ']'
-    terms, paths = [], set()
+    terms, paths = [], {}
     for restriction in restrictions:
-        if restriction['operator'] != 'IN': raise Refusal('RENDER_OPERATOR_' + str(restriction['operator']))
+        if restriction['operator'] not in ('IN','BETWEEN','DATE_RANGE'): raise Refusal('RENDER_OPERATOR_' + str(restriction['operator']))
         column = by_id.get(restriction['field_id'])
         if not column or column['kind'] != 'SemanticColumn': raise Refusal('COLUMN_BINDING')
         path = reference(column)
-        if path.casefold() in paths: raise Refusal('DUPLICATE_NATIVE_COLUMN_PATH')
-        paths.add(path.casefold())
+        # Separate predicates on the same column are conjuncts, not replacements.
+        if path.casefold() in paths and paths[path.casefold()]!=column['id']:
+            raise Refusal('DUPLICATE_NATIVE_COLUMN_PATH')
+        paths[path.casefold()]=column['id']
         values = []
         typ = column.get('metadata', {}).get('dataType')
         for value in restriction['values']:
-            if typ == 'string' and type(value) is str: rendered = '"' + value.replace('"', '""') + '"'
+            if restriction['operator']=='DATE_RANGE' or typ in ('date','dateTime','datetime'):
+                from datetime import date
+                day=date.fromisoformat(value)
+                rendered=f'DATE({day.year},{day.month},{day.day})'
+            elif typ == 'string' and type(value) is str: rendered = '"' + value.replace('"', '""') + '"'
             elif typ == 'boolean' and type(value) is bool: rendered = 'TRUE()' if value else 'FALSE()'
             elif typ == 'int64' and type(value) is int: rendered = str(value)
             elif typ in ('double', 'decimal') and type(value) in (int, float):
@@ -535,8 +541,19 @@ def quantity_query(model, measure_id, restrictions):
             else: raise Refusal('RENDER_VALUE_TYPE_' + str(typ))
             values.append(rendered)
         # A constructor-free empty relation stays a filter; never omit it.
-        terms.append('TREATAS({' + ','.join(values) + '},' + path + ')' if values
-                     else 'FILTER(VALUES(' + path + '),FALSE())')
+        if restriction['operator'] in ('BETWEEN','DATE_RANGE'):
+            if len(values)!=2:raise Refusal('RANGE_BOUND_COUNT')
+            left=path
+            if restriction['operator']=='DATE_RANGE':
+                from datetime import timedelta
+                end=date.fromisoformat(restriction['values'][1])+timedelta(days=1)
+                values[1]=f'DATE({end.year},{end.month},{end.day})'
+                if typ=='string':left='DATEVALUE('+path+')'
+            terms.append('KEEPFILTERS(FILTER(VALUES('+path+'),'+left+'>='+values[0]+'&&'+left+
+                         ('<' if restriction['operator']=='DATE_RANGE' else '<=')+values[1]+'))')
+        else:
+            terms.append('TREATAS({' + ','.join(values) + '},' + path + ')' if values
+                         else 'FILTER(VALUES(' + path + '),FALSE())')
     expression = reference(measure)
     if terms: expression = 'CALCULATE(' + expression + ',' + ','.join(terms) + ')'
     query = 'EVALUATE ROW("quantity",' + expression + ')'

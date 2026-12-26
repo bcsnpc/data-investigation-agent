@@ -5,7 +5,7 @@ from ..estate_graph_contract import digest
 
 
 class MicrosoftOnboarding:
-    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None,read_reuse=None,read_reuse_entries=None,ticket_limit=None,setup_readiness=None):
+    def __init__(self,manifest,spec,assets,*,state,gateway,scan_config=None,http_identity=None,collector=None,scan_run=None,workspace_permissions=None,read_reuse=None,read_reuse_entries=None,ticket_limit=None,setup_readiness=None,setup_schema_cache=None):
         self.manifest,self.spec,self.assets=manifest,spec,assets
         self.ticket_limit=spec.get('max_requests') if ticket_limit is None else ticket_limit
         self.state,self.gateway,self.scan_config=state,gateway,scan_config
@@ -17,6 +17,7 @@ class MicrosoftOnboarding:
         self.read_reuse=read_reuse
         self.read_reuse_entries=read_reuse_entries
         self.setup_readiness=setup_readiness
+        self.setup_schema_cache=setup_schema_cache
     def config(self):
         from ..estate_manifest import validate
         from ..installed_usage_preflight import require_policy
@@ -185,9 +186,10 @@ class MicrosoftOnboarding:
         self.native=NativeCatalog.from_graph(graph,assets=self.assets,configuration=self.configuration,endpoint=endpoint,
             sql_read=lambda config,database,query:self._metered(lambda:read(config,database,query)),
             source_read=lambda config,query:self._metered(lambda:transport(config,query)),record=lambda _:None)
-        if self.setup_readiness:
+        if self.setup_readiness or self.setup_schema_cache:
             from ..ticket_setup_cache import install
-            install(self.native,self.setup_readiness['ticket_setup'],graph_hash=self.readiness_pins()['graph_snapshot_hash'])
+            cache=self.setup_readiness['ticket_setup'] if self.setup_readiness else self.setup_schema_cache
+            install(self.native,cache,graph_hash=self.readiness_pins()['graph_snapshot_hash'])
         raw_reader=NativeQueries(self.native.routes)
         def reader(*args,**kwargs):return self._metered(lambda:raw_reader(*args,**kwargs))
         reader.routes=raw_reader.routes
@@ -390,7 +392,8 @@ class MicrosoftOnboarding:
             raise ValueError('TICKET_INVESTIGATION_ALLOWANCE_INVALID')
         graph_hash=self.readiness_pins()['graph_snapshot_hash']
         cache=build(self.native,graph_hash=graph_hash,
-                    observed_at=self.setup_readiness['ticket_setup']['observed_at'] if self.setup_readiness else None)
+                    observed_at=(self.setup_readiness['ticket_setup']['observed_at'] if self.setup_readiness else
+                                 self.setup_schema_cache['observed_at'] if self.setup_schema_cache else None))
         install(self.native,cache,graph_hash=graph_hash)
         before_investigation(self.native)
         self.factory.registry=deepcopy(self.native.routes)

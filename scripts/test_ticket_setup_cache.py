@@ -7,6 +7,18 @@ from investigator.ticket_setup_cache import build,install,require,prepared,Needs
 
 
 class SetupCacheTests(unittest.TestCase):
+    def test_schema_only_onboarding_reuse_never_skips_permission_audit(self):
+        from investigator.adapters.onboarding_microsoft import MicrosoftOnboarding
+        from unittest.mock import patch
+        ports=MicrosoftOnboarding({}, {}, [],state=None,gateway=None,setup_schema_cache={'schema':'only'})
+        ports._catalog=Mock()
+        ports.permission_inventory=Mock(return_value={'status':'FAIL','audits':[], 'exceptions':[]})
+        ports.reader=Mock(side_effect=AssertionError('A failed permission audit must prevent SELECT'))
+        with patch('investigator.adapters.workspace_permission_sources.check',return_value={'status':'PASS'}):
+            result=ports.access()
+        self.assertEqual(result['status'],'FAIL')
+        ports.permission_inventory.assert_called_once();ports.reader.assert_not_called()
+
     def test_reused_setup_proof_keeps_original_engine_and_time_and_exact_runtime(self):
         from investigator.estate_onboarding import qualify,require_ready
         from investigator.ticket_setup_cache import require_readiness

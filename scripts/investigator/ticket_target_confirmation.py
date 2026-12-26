@@ -58,7 +58,7 @@ def confirm(factory, case):
                 text='Which report field does this filter refer to: '+names+'? The supplied values are retained.'
             elif reason=='CANDIDATE_CELL_NOT_UNIQUE':
                 text='Which row, column or total in the selected visual should I check? The page and filters are retained.'
-            elif reason=='CANDIDATE_INTERACTIVE_OR_RELATIVE_SCOPE_UNESTABLISHED':
+            elif reason=='CANDIDATE_INTERACTIVE_OR_RELATIVE_SCOPE_UNESTABLISHED' or reason.startswith('CANDIDATE_RELATIVE_DATE_'):
                 text='Which bookmark or highlighted selection was applied, and what exact dates does it cover? The named page and visual are retained.'
             elif reason=='CANDIDATE_DECLARED_SCOPE_UNSUPPORTED' and 'filters' not in intake.get('details',{}):
                 text='Which filters were selected on this page? List their values, or confirm that all filters were cleared. The page and visual are retained.'
