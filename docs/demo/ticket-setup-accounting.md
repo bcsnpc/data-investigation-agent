@@ -10,6 +10,8 @@ Each managed SQL investigation now uses one database command. That command check
 
 The command consumes one investigation request. Connection retries also consume investigation requests. Failed attempts stay charged. The 40-request investigation cap and 16-request setup cap are unchanged. Separate-command SQL controls and historical replay keep their existing protocol.
 
+Requested current history and security evidence use that same investigation allowance. Each HTTP request is charged separately, including pagination and failed requests. A model's request for current job history is not a reason to rescan the estate or spend its setup allowance.
+
 New cache receipts also bind the reader's scope independently of a versioned credential. A new version of the same credential can reuse the schema facts without changing their observation time. The reader identity, vault, credential name, graph and native query routes remain bound. Existing receipts keep their original exact binding until onboarding upgrades them. Deployment readiness and current token/permission checks remain required.
 
 The portal displays the scope proof retained by the worker. It does not import or execute the query compiler when restoring a saved result. Missing or mismatched proof is displayed without a scope-confirmed badge.

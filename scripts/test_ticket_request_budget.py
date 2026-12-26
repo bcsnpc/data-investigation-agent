@@ -82,6 +82,17 @@ print(json.dumps({'status':'AVAILABLE'}),flush=True)
                 budget.physical('sql_connection_retry',lambda:self.fail('must not retry'))
         self.assertEqual(budget.used,{'setup':0,'investigation':40})
 
+    def test_current_history_and_security_http_use_investigation_not_setup(self):
+        from metadata_auth import MetadataHttp
+        budget=self.budget();tokens=Mock();tokens.get_token.return_value='memory-only-token'
+        http=MetadataHttp(tokens,meter=budget.evidence)
+        http._send=Mock(return_value={'status_code':200,'text':{'value':[]}})
+        for _ in range(40):http('workspaces/synthetic/items/synthetic/connections')
+        with self.assertRaisesRegex(UsageHold,'GUIDED_PHYSICAL_CAP_REACHED'):
+            http('workspaces/synthetic/items/synthetic/connections')
+        self.assertEqual(http._send.call_count,40)
+        self.assertEqual(budget.used,{'setup':0,'investigation':40})
+
     def test_repeated_guarded_queries_and_connection_retries_leave_setup_untouched(self):
         import json,sys,tempfile
         from pathlib import Path

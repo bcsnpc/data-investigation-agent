@@ -70,6 +70,14 @@ class TicketRequests:
                     return self.physical('investigation_query',operation)
             return self.physical('investigation_query', operation)
 
+    def evidence(self, operation):
+        """A requested current-history/security read is investigation evidence.
+
+        It is not estate setup or a scan. The HTTP adapter calls this once per
+        physical request, including pagination and failed attempts.
+        """
+        return self.query('METADATA_EVIDENCE', operation)
+
     def snapshot(self):
         return {'version': 'ticket-requests/1', 'limits': dict(self.limits),
                 'used': dict(self.used)}
