@@ -36,9 +36,11 @@ p.queries[1].rows[0]['[Inbound Fraction]']=null;
 a.equal(d.recreatedMetric(p.graph,p.queries).value,null);
 delete p.queries[1].rows[0]['[Inbound Fraction]'];
 a.equal(d.recreatedMetric(p.graph,p.queries),null);
-a.equal(d.numberTrail(p.graph,p.queries).items.length,0);
+// Keep the checked model layer, without substituting a different measure's value.
+let checked=d.numberTrail(p.graph,p.queries).items;
+a.equal(checked.length,1);a.equal(checked[0].layer,'Model');a.equal(checked[0].value,null);a.ok(checked[0].evidenceRows>0);
 a.equal(d.comparisonSummary(p.graph,p.queries).model,null);
-p.graph.edges=[];a.equal(d.numberTrail(p.graph,p.queries).items.length,0);
+p.graph.edges=[];checked=d.numberTrail(p.graph,p.queries).items;a.equal(checked.length,1);a.equal(checked[0].value,null);
 a.deepEqual(d.answerContent({display:{conclusion:{direct_answer:'Unproven 0.99.'},queries:[]}}).lead,[]);
 """.replace('SOURCE',json.dumps(str(root/'apps/demo-kit/v4.js'))).replace('FIXTURE',json.dumps(str(root/'tests/fixtures/demo-receipt-share-display.json')))
         result=subprocess.run(['node','-e',script],capture_output=True,text=True)
