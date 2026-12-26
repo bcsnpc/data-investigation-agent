@@ -527,6 +527,8 @@ def quantity_query(model, measure_id, restrictions):
         paths[path.casefold()]=column['id']
         values = []
         typ = column.get('metadata', {}).get('dataType')
+        if restriction['operator']=='DATE_RANGE' and typ not in ('string','date','dateTime','datetime'):
+            raise Refusal('RENDER_DATE_COLUMN_TYPE_'+str(typ))
         for value in restriction['values']:
             if restriction['operator']=='DATE_RANGE' or typ in ('date','dateTime','datetime'):
                 from datetime import date

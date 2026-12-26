@@ -57,6 +57,9 @@ class FilterShapes(unittest.TestCase):
         for value in ({'from':'2024-03-01','to':'2024-02-01'}, {'between':[1]}, {'not':'North'}):
             with self.assertRaises(ValueError): predicate(self.column['id'], value, calendar='from' in value)
         with self.assertRaises(ValueError): compose([{'field_id':'x','operator':'OR','values':[1]}])
+        self.column['metadata']['dataType']='int64'
+        with self.assertRaisesRegex(ValueError,'RENDER_DATE_COLUMN_TYPE'):
+            self.query([predicate(self.column['id'],{'from':'2024-02-01','to':'2024-02-02'},calendar=True)])
 
     def test_multiple_date_columns_never_pick_first(self):
         self.column['metadata']['dataType'] = 'dateTime'
