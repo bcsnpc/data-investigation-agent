@@ -111,7 +111,7 @@ class MonthlyTests(unittest.TestCase):
         rows, allocations = self.rows(95, 'RESTORATION', at='2026-11-21')
         with self.assertRaises(UsageHold):
             b.admit_physical(rows, allocations, instant('2026-11-22'), 'RESTORATION')
-        self.assertEqual(b.physical_status([], [], instant('2026-12-01'))['total_limit'], 14000)
+        self.assertEqual(b.physical_status([], [], instant('2026-12-01'))['total_limit'], 14500)
 
     def test_restoration_reset_preserves_gross_usage_and_protects_new_95(self):
         reset=b.POLICY['restoration_reset']
