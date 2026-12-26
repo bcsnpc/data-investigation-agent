@@ -32,7 +32,8 @@ def date_column(model, target):
         candidates = {a['id']: a for a in columns
                       if a.get('metadata', {}).get('dataType', '').lower() in ('date', 'datetime')}
     if len(candidates) != 1:
-        raise FilterColumnNeedsInput('Date', [{'id': a['id'], 'name': a['name']}
+        tables={a['id']:a['name'] for a in assets(model['context']) if a['kind']=='SemanticTable'}
+        raise FilterColumnNeedsInput('Date', [{'id': a['id'], 'name': tables.get(a.get('parent_id'),'')+'.'+a['name']}
                                               for a in candidates.values()])
     return next(iter(candidates))
 
