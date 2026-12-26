@@ -115,7 +115,7 @@ def filter_column(model,field,target):
 def compile_scope(model, measure_id, target_id, filters=(), *, total=False, ticket_scope=False):
     from . import report_predicates as predicates
     from .report_cells import roles, addresses
-    from ..declared_reproduction import compose
+    from .ticket_scope_filters import compose
     report=next((r for r in model['context']['reports']
                  if any(p['id']==target_id for p in r['report_definitions'])),None)
     if report is None:raise ValueError('CANDIDATE_VISUAL_DEFINITION_ABSENT')
@@ -128,7 +128,7 @@ def compile_scope(model, measure_id, target_id, filters=(), *, total=False, tick
     columns,_=roles(model,document)
     mode='TOTAL'if columns and total else'KEYED'if columns else'UNGROUPED'
     scope={'target_visual':{'target_id':target_id,'measure_id':measure_id,'mode':mode},
-           'filters':[{'column_id':r['field_id'],'operator':'in','values':r['values']}for r in restrictions]}
+           'filters':[{'column_id':r['field_id'],'operator':r['operator'].lower(),'values':r['values']}for r in restrictions]}
     cells=addresses(model,document,target_id,measure_id,scope)
     if len(cells)!=1:raise ValueError('CANDIDATE_CELL_NOT_UNIQUE')
     return {'query':predicates.quantity_query(model,measure_id,restrictions),
@@ -142,10 +142,13 @@ def plan(native,catalog,target,proposal,*,measure_id=None,total=False):
     from .estate_graph_static import StaticGraph
     from types import SimpleNamespace
     node=catalog.nodes[target];kind=node['kind'];details=proposal.get('details')or{}
-    if any(details.get(k)for k in ('date_range','approximate_date','record','users','roles')):
+    if any(details.get(k)for k in ('record','users','roles')):
         raise ValueError('CANDIDATE_STATED_SCOPE_NOT_COMPILED')
-    if re.search(r'\b(?:clicked|bookmark|highlighted|selected row|yesterday|last week|last month|this month)\b',proposal.get('description',''),re.I):
+    relative=any(isinstance(f.get('value'),dict) and 'relative_date' in f['value'] for f in details.get('filters',[]))
+    if re.search(r'\b(?:clicked|bookmark|highlighted|selected row)\b',proposal.get('description',''),re.I):
         raise ValueError('CANDIDATE_INTERACTIVE_OR_RELATIVE_SCOPE_UNESTABLISHED')
+    if not (relative or details.get('date_range')) and re.search(r'\b(?:yesterday|last week|last month|this month)\b',proposal.get('description',''),re.I):
+        raise ValueError('CANDIDATE_RELATIVE_DATE_REQUIRES_EXACT_DATES_OR_SAVED_ANCHOR')
     reports=catalog.reports_for(target)
     if kind=='REPORT':reports=[{'id':target}]
     if len(reports)!=1:raise ValueError('CANDIDATE_REPORT_PARENT_NOT_UNIQUE')
@@ -192,7 +195,18 @@ def plan(native,catalog,target,proposal,*,measure_id=None,total=False):
     for f in details.get('filters',[]):
         column=catalog.nodes.get(f['field'],{}).get('properties',{}).get('asset_id',f['field'])
         column=filter_column(pinned,column,targets[0]['id'])
-        filters.append({'field_id':column,'operator':'IN','values':f['value']if isinstance(f['value'],list)else[f['value']]})
+        from .ticket_scope_filters import predicate
+        filters.append(predicate(column,f['value'],calendar=(
+            next(a for a in assets if a['id']==column).get('metadata',{}).get('dataType','').lower() in ('date','datetime'))))
+    if details.get('date_range'):
+        from .ticket_scope_filters import date_column,predicate
+        filters.append(predicate(date_column(pinned,targets[0]['id']),details['date_range'],calendar=True))
+    if details.get('approximate_date'):
+        from datetime import date
+        from .ticket_scope_filters import date_column,predicate
+        try:day=date.fromisoformat(details['approximate_date']).isoformat()
+        except ValueError:raise ValueError('CANDIDATE_RELATIVE_DATE_REQUIRES_EXACT_DATES_OR_SAVED_ANCHOR') from None
+        filters.append(predicate(date_column(pinned,targets[0]['id']),{'from':day,'to':day},calendar=True))
     compiled=compile_scope(pinned,measure_id,targets[0]['id'],filters,
                            total=total or bool(re.search(r'\b(?:grand total|total row|total cell|matrix total)\b',proposal.get('description',''),re.I)),
                            ticket_scope='filters' in details)

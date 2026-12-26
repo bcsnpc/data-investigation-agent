@@ -83,7 +83,7 @@ TEST_MODULES += tuple(name for name in ('test_nvidia_free_provider.py','test_ope
                                      'test_free_dev_grading.py','test_grading_packet_transport.py',
                                      'test_managed_sql_worker.py','test_managed_worker_replay.py','test_guarded_sql_fail_closed.py',
                                      'test_ticket_request_budget.py','test_ticket_setup_cache.py',
-                                     'test_ticket_target_confirmation.py')
+                                     'test_ticket_target_confirmation.py','test_ticket_scope_shapes.py')
                       if name not in TEST_MODULES)
 
 

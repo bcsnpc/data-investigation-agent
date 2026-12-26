@@ -101,8 +101,9 @@ class CompilerTests(unittest.TestCase):
         query=quantity_query(model,'measure',[restriction('Facts.status',['2026-09-15'])])
         self.assertIn('"2026-09-15"',query)
         field['metadata']['dataType']='dateTime'
+        self.assertIn('DATE(2026,9,15)',quantity_query(model,'measure',[restriction('Facts.status',['2026-09-15'])]))
         with self.assertRaisesRegex(Refusal,'RENDER_VALUE_TYPE_dateTime'):
-            quantity_query(model,'measure',[restriction('Facts.status',['2026-09-15'])])
+            quantity_query(model,'measure',[restriction('Facts.status',['not a date'])])
 
     def test_generated_queries_pass_existing_sql_gateway_without_new_ast_nodes(self):
         from investigator.live_gateway import validate_sql,_object

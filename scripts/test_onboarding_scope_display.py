@@ -4,6 +4,10 @@ from pathlib import Path
 
 @unittest.skipUnless(shutil.which('node'),'Node is required for the real display helper')
 class ScopeDisplayTests(unittest.TestCase):
+    def test_combined_checked_layer_and_multirow_evidence_are_not_lost(self):
+        path=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
+        js="const d=require("+json.dumps(str(path))+"),a=require('assert');const t=d.numberTrail({nodes:[]},[{layer:'Silver / Gold',object:'shared table',rows:[{id:1},{id:2}]}]);a.equal(t.items.length,1);a.equal(t.items[0].layer,'Silver / Gold');a.equal(t.items[0].value,null);a.equal(t.items[0].evidenceRows,2);a.match(t.summary,/no total is inferred/);"
+        subprocess.check_call(['node','-e',js])
     def label(self,q,scope=None):
         path=Path(__file__).resolve().parents[1]/'apps/demo-kit/scope-label.js'
         js='const label=require('+json.dumps(str(path))+');process.stdout.write(label('+json.dumps(q)+','+json.dumps(scope)+'));'
@@ -16,6 +20,14 @@ class ScopeDisplayTests(unittest.TestCase):
         script=Path(__file__).resolve().parents[1]/'apps/demo-kit/v4.js'
         js="const d=require("+json.dumps(str(script))+"),a=require('assert'); const g={nodes:[{id:'m',asset_id:'metric',kind:'MEASURE',label:'Count'},{id:'v',kind:'VISUAL',label:'Count card'}],edges:[{source:'v',target:'m'}]}; const q={layer:'Model',purpose:'recreate',asset_ids:['metric'],text:'EVALUATE ROW(\"value\",[Count])',result:{rows:[{value:23}]}};let t=d.numberTrail(g,[q],null,{});a.equal(t.items.find(x=>x.layer==='Report'),undefined);a.equal(t.items.find(x=>x.layer==='Model').scopeLabel,'Unfiltered model total');t=d.numberTrail(g,[q],3,{});a.equal(t.items.find(x=>x.layer==='Report').value,3);a.equal(t.items.find(x=>x.layer==='Report').scopeLabel,'Reported by user');"
         subprocess.check_call(['node','-e',js])
+
+    def test_copied_choice_objects_compare_by_content(self):
+        from copy import deepcopy
+        scope={'target':'visual','measure':'quantity','filters':[],
+               'ask_back_choice':{'report':'report','page':'page','visual':'visual'}}
+        self.assertEqual(self.label({'scope_evidence':{'verified':True,**deepcopy(scope)}},scope),'Selected report scope')
+        changed=deepcopy(scope);changed['ask_back_choice']['page']='different'
+        self.assertIn('not confirmed',self.label({'scope_evidence':{'verified':True,**changed}},scope))
 
     def test_exact_target_measure_filters_and_ask_back_required(self):
         scope={'target':'visual','measure':'quantity','filters':[{'column':'region','values':['West']}],'ask_back_choice':'chosen-visual'}
