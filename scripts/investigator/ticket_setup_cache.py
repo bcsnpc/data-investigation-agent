@@ -110,11 +110,8 @@ def before_investigation(native):
     if not cache:raise NeedsRescan('TICKET_SETUP_NOT_QUALIFIED')
     for key,route in native.routes.items():
         if route['kind']=='DAX':continue
-        config=route.get('config',native.config)
-        reader=(config.get('sql',{}).get('auth',{}) if route['kind']=='SOURCE_SQL'
-                else config.get('fabric',{}).get('sql_reader',{}))
-        if reader.get('mode') not in ('managed_identity','federated_reader','key_vault_user_cache'):
-            raise NeedsRescan('TICKET_SQL_GUARDED_WORKER_NOT_CONFIGURED')
+        from .adapters.ticket_setup_cache import require_guarded_worker
+        require_guarded_worker(route,native.config)
         cached=cache['routes'].get(key,{})
         if not cached.get('database'):
             raise NeedsRescan('TICKET_SETUP_ROUTE_IDENTITY_MISSING')

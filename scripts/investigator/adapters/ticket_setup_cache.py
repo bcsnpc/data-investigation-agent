@@ -5,6 +5,14 @@ from ..admission_policy import ticket_setup_limits
 from ..ticket_setup_cache import VERSION,FRESHNESS_SECONDS,NeedsRescan,binding
 
 
+def require_guarded_worker(route,configuration):
+    config=route.get('config',configuration)
+    reader=(config.get('sql',{}).get('auth',{}) if route['kind']=='SOURCE_SQL'
+            else config.get('fabric',{}).get('sql_reader',{}))
+    if reader.get('mode') not in ('managed_identity','federated_reader','key_vault_user_cache'):
+        raise NeedsRescan('TICKET_SQL_GUARDED_WORKER_NOT_CONFIGURED')
+
+
 def retained_columns(native, obj):
     columns = obj['metadata'].get('columns')
     if columns:
