@@ -401,6 +401,11 @@ def _run(plan,context):
         def check_candidate_origin(origin,intake,actual_catalog):
             from investigator.guided_intake_candidates import check_origin
             return check_origin(origin,intake,actual_catalog,candidate_binding)
+        def begin_case():
+            if requests:
+                from investigator.ticket_setup_cache import before_investigation
+                before_investigation(native_catalog)
+            native_catalog.opened.clear()
         factory=Factory(state=state,graph=graph,routes=native_catalog.routes,native=execute_native,
             confirm_target=__import__('investigator.ticket_target_confirmation',fromlist=['confirm']).confirm if requests else None,
             intake_queries=lambda case:initial_intake_queries if candidate_binding and any(case['intake'].get(k)and case['intake'][k]==candidate_binding['intake'].get(k)for k in ('measure','report','table'))else[],
@@ -408,7 +413,7 @@ def _run(plan,context):
             context_for=native_catalog.context,candidate_query_for=native_catalog.candidate_query,triage_for=triage,model_for=model,
             model_for_step=model,
             investigator_cascade=spec.get('investigator_cascade',False),
-            prepare_route=native_catalog.prepare,begin_case=native_catalog.opened.clear,candidate_details=native_catalog.candidate_details,
+            prepare_route=native_catalog.prepare,begin_case=begin_case,candidate_details=native_catalog.candidate_details,
             screenshot_reader=screenshot_reader,
             security_definitions=security,
             declared_continuations=native_catalog.declared_continuations,

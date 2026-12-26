@@ -382,7 +382,7 @@ class MicrosoftOnboarding:
     def ticket_budget(self):
         """Exercise the actual Factory.setup path with all estate reads refused."""
         from copy import deepcopy
-        from ..ticket_setup_cache import build,install
+        from ..ticket_setup_cache import build,install,before_investigation
         from ..ticket_target_confirmation import confirm
         from ..ticket_request_budget import SETUP_LIMIT
         from ..guided_intake import Catalog
@@ -392,6 +392,7 @@ class MicrosoftOnboarding:
         cache=build(self.native,graph_hash=graph_hash,
                     observed_at=self.setup_readiness['ticket_setup']['observed_at'] if self.setup_readiness else None)
         install(self.native,cache,graph_hash=graph_hash)
+        before_investigation(self.native)
         self.factory.registry=deepcopy(self.native.routes)
         self.factory.confirm_target=confirm
         self.factory.candidate_query_for=self.native.candidate_query

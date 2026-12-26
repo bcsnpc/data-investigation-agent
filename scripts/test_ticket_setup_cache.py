@@ -79,5 +79,23 @@ class SetupCacheTests(unittest.TestCase):
         native=self.fixture();native.assets={};cache=build(native,graph_hash='graph');install(native,cache,graph_hash='graph')
         with self.assertRaisesRegex(NeedsRescan,'SELECTED_SCHEMA_MISSING'):prepared(native,native.routes['route'],{'table'})
 
+    def test_missing_route_identity_is_refused_before_any_investigator_turn(self):
+        from investigator.ticket_setup_cache import before_investigation
+        native=self.fixture();cache=build(native,graph_hash='graph')
+        install(native,cache,graph_hash='graph');before_investigation(native)
+        native.ticket_setup_cache['routes']['route'].pop('database')
+        with self.assertRaisesRegex(NeedsRescan,'ROUTE_IDENTITY_MISSING'):
+            before_investigation(native)
+
+    def test_cache_install_never_resolves_or_records_rotating_credentials(self):
+        native=self.fixture();cache=build(native,graph_hash='graph')
+        native.source_read=Mock(side_effect=AssertionError('No credential or native read during cache install'))
+        native.endpoint=Mock(side_effect=AssertionError('No metadata read during cache install'))
+        original=deepcopy(cache)
+        install(native,cache,graph_hash='graph')
+        self.assertEqual(cache,original)
+        native.source_read.assert_not_called();native.endpoint.assert_not_called()
+        self.assertNotIn('client_id',str(cache));self.assertNotIn('secret_version',str(cache))
+
 
 if __name__=='__main__':unittest.main()

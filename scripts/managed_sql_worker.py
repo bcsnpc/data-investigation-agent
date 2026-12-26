@@ -38,6 +38,29 @@ TYPES = {str:'String', int:'Int64', float:'Double', Decimal:'Decimal', bool:'Boo
          datetime.datetime:'DateTime', datetime.date:'DateTime', bytes:'Byte[]'}
 
 
+def guarded_command(payload, query, values):
+    """One server command: enforce current permissions before any data SELECT.
+
+    These are exactly the existing predicates, not an onboarding permission
+    cache. Object names and database identity remain bound parameters. THROW
+    prevents the data statement from executing when any guard fails.
+    """
+    database_predicate=DB_GUARD.replace('SELECT COUNT(*), MIN(permission_name)', 'SELECT 1')
+    object_predicate=OBJECT_GUARD.split('\n',1)[1].replace('SELECT COUNT(*), MIN(permission_name)', 'SELECT 1')
+    statements=["SET NOCOUNT ON;",
+        "IF NULLIF(SUSER_SNAME(), '') IS NULL OR DB_NAME() <> ? THROW 51000, 'DIA_SQL_IDENTITY_REFUSED', 1;",
+        "IF EXISTS ("+database_predicate+") THROW 51001, 'DIA_SQL_DATABASE_PERMISSION_REFUSED', 1;",
+        'DECLARE @guard_object nvarchar(776);']
+    parameters=[payload['database']]
+    for obj in payload['read_only_objects']:
+        statements += ['SET @guard_object = ?;',
+            "IF EXISTS ("+object_predicate+") THROW 51002, 'DIA_SQL_OBJECT_PERMISSION_REFUSED', 1;"]
+        parameters.append(obj)
+    # The identity result is internal and consumed before the bounded result.
+    statements += [IDENTITY+';', query]
+    return '\n'.join(statements),parameters+values
+
+
 class ReadOnlyGuardRefused(ValueError):
     """Bounded own-session evidence, without driver text or query contents."""
     def __init__(self,kind,identity,database,row):
@@ -188,14 +211,16 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
         progress['stage'] = 'query'
         cursor = connection.cursor()
         try:
-            protocol.before('sql_identity')
-            cursor.execute(IDENTITY)
-            identity = cursor.fetchone()
-            if not identity or cursor.fetchone() is not None or cursor.nextset():
-                raise ValueError('Invalid identity response')
-            if identity[1] != payload['database'] or not identity[0]:
-                raise ValueError('Database/identity binding failed')
-            protocol.done('sql_identity')
+            batched=payload.get('guarded_query_batch') is True and not control
+            if not batched:
+                protocol.before('sql_identity')
+                cursor.execute(IDENTITY)
+                identity = cursor.fetchone()
+                if not identity or cursor.fetchone() is not None or cursor.nextset():
+                    raise ValueError('Invalid identity response')
+                if identity[1] != payload['database'] or not identity[0]:
+                    raise ValueError('Database/identity binding failed')
+                protocol.done('sql_identity')
             if control == 'SELF_REPORT':
                 return {'status':'REACHABLE','login_name':str(identity[0]),'database_name':str(identity[1])}
             if control=='PERMISSION_AUDIT':
@@ -204,8 +229,9 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
                 protocol.before('metadata_read');provenance=sources(cursor,None);protocol.done('metadata_read')
                 return {'status':'PERMISSION_AUDIT','login_name':str(identity[0]),'database_name':str(identity[1]),
                         'effective':effective,'sources':provenance}
-            for kind, obj, query, args in [('sql_database_permissions', None, DB_GUARD, [])] + [
-                    ('sql_object_permissions', obj, OBJECT_GUARD, [obj]) for obj in payload['read_only_objects']]:
+            guards=[] if batched else [('sql_database_permissions', None, DB_GUARD, [])] + [
+                    ('sql_object_permissions', obj, OBJECT_GUARD, [obj]) for obj in payload['read_only_objects']]
+            for kind, obj, query, args in guards:
                 if protocol.before(kind, obj, guard=True):
                     cursor.execute(query, *args)
                     row = cursor.fetchone()
@@ -228,7 +254,13 @@ def execute(payload, *, connect=None, tokens=None, protocol=None, progress=None)
                 query = ("SELECT q.*, SUSER_SNAME() AS __surface_identity, DB_NAME() AS __surface_object, "
                          "LEFT(@@VERSION, CHARINDEX(' (', @@VERSION) - 1) AS __surface_engine FROM (" + query + ') AS q')
             protocol.before('sql_quantity')
+            if batched:query,values=guarded_command(payload,query,values)
             cursor.execute(query, *values)
+            if batched:
+                identity=cursor.fetchone()
+                if (not identity or len(identity)!=2 or cursor.fetchone() is not None
+                        or identity[1]!=payload['database'] or not identity[0] or not cursor.nextset()):
+                    raise ValueError('Guarded command identity/result binding failed')
             protocol.done('sql_quantity')
             if not columns:
                 columns=[col[0] for col in (cursor.description[:-3] if fabric else cursor.description)]

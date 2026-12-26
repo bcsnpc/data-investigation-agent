@@ -118,6 +118,13 @@ def _run(command, *, input, timeout, fallback=None, **kwargs):
         return worker_run(command,input=input,timeout=timeout,fallback=fallback,**kwargs)
     command=list(command)+(['-Metered'] if any(str(c).endswith('.ps1') for c in command) else ['--metered'])
     payload=json.loads(input)
+    if (state['quantity_reserved'] and not (replay and replay.replaying)
+            and any(str(c).endswith('managed_sql_worker.py') for c in command)):
+        # Ticket SQL uses one native round trip containing the unchanged
+        # server-side guards and the admitted SELECT. Historical tapes retain
+        # their original protocol and bytes.
+        payload['guarded_query_batch']=True
+        input=json.dumps(payload)
     # Credential fingerprint stays in memory only, never in receipts.
     def secret_connection():
         credential=payload.get('access_token','')

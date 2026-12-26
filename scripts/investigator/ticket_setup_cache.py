@@ -97,3 +97,24 @@ def prepared(native, route, selected):
         if not selected <= set(cached.get('objects', {})):
             raise NeedsRescan('TICKET_SETUP_SELECTED_SCHEMA_MISSING')
     return True
+
+
+def before_investigation(native):
+    """Check cached route identities and supported workers without native I/O.
+
+    Factory.setup prepares every object on the selected path before turn one;
+    prepared() requires its schema in this same cache. Unrelated unqueryable
+    objects do not become ticket prerequisites or gain query authority.
+    """
+    cache=getattr(native,'ticket_setup_cache',None)
+    if not cache:raise NeedsRescan('TICKET_SETUP_NOT_QUALIFIED')
+    for key,route in native.routes.items():
+        if route['kind']=='DAX':continue
+        config=route.get('config',native.config)
+        reader=(config.get('sql',{}).get('auth',{}) if route['kind']=='SOURCE_SQL'
+                else config.get('fabric',{}).get('sql_reader',{}))
+        if reader.get('mode') not in ('managed_identity','federated_reader','key_vault_user_cache'):
+            raise NeedsRescan('TICKET_SQL_GUARDED_WORKER_NOT_CONFIGURED')
+        cached=cache['routes'].get(key,{})
+        if not cached.get('database'):
+            raise NeedsRescan('TICKET_SETUP_ROUTE_IDENTITY_MISSING')

@@ -38,7 +38,7 @@ class TicketRequests:
     def physical(self, kind, operation):
         self.check()
         lane = ('investigation' if _phase.get() == 'investigation'
-                and kind in ('sql_quantity', 'investigation_query') else 'setup')
+                and kind in ('sql_quantity', 'investigation_query', 'sql_connection_retry') else 'setup')
         with self.lock:
             if self.used[lane] >= self.limits[lane]:
                 reason = ('GUIDED_PHYSICAL_CAP_REACHED' if lane == 'investigation'
