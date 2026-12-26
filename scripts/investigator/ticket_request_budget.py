@@ -38,7 +38,7 @@ class TicketRequests:
     def physical(self, kind, operation):
         self.check()
         lane = ('investigation' if _phase.get() == 'investigation'
-                and kind in ('sql_quantity', 'investigation_query') else 'setup')
+                and kind in ('sql_quantity', 'investigation_query', 'sql_connection_retry') else 'setup')
         with self.lock:
             if self.used[lane] >= self.limits[lane]:
                 reason = ('GUIDED_PHYSICAL_CAP_REACHED' if lane == 'investigation'
@@ -69,6 +69,14 @@ class TicketRequests:
                 with scope(self.physical,reserve_first=False,reserve_quantity=True):
                     return self.physical('investigation_query',operation)
             return self.physical('investigation_query', operation)
+
+    def evidence(self, operation):
+        """A requested current-history/security read is investigation evidence.
+
+        It is not estate setup or a scan. The HTTP adapter calls this once per
+        physical request, including pagination and failed attempts.
+        """
+        return self.query('METADATA_EVIDENCE', operation)
 
     def snapshot(self):
         return {'version': 'ticket-requests/1', 'limits': dict(self.limits),

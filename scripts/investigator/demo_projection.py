@@ -38,8 +38,10 @@ def query(row, context):
     objects = {o['id']: o for x in context.get('layers', {}).values() for o in x.get('objects', []) if o.get('id')}
     names = [native_name(objects[a]) for a in row.get('asset_ids', []) if a in objects]
     container=context.get('layers',{}).get(row.get('layer'),{}).get('label','')
-    from .ticket_target_confirmation import query_proof
-    proof=query_proof(row,context)
+    # The sealed worker result already contains the compiler's proof. Display
+    # must not import the engine/compiler or retrospectively re-run it.
+    from .ticket_target_confirmation import recorded_query_proof
+    proof=recorded_query_proof(row,context)
     return dict(id=row.get('id'), kind='DAX' if re.match(r'\s*(EVALUATE|DEFINE)', row.get('text', ''), re.I) else 'SQL',
                 layer=label, native_layer=row.get('layer'), object=plain(' / '.join(dict.fromkeys([container,*names]))) or label,
                 text=row.get('executed_text') or row.get('text'), duration_seconds=row.get('duration_seconds'),

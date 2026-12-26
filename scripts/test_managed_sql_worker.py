@@ -74,6 +74,49 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.connection.timeout,30)
         self.connection.close.assert_called_once()
 
+    def test_guarded_ticket_command_has_one_round_trip_and_all_existing_predicates(self):
+        class BatchCursor(Cursor):
+            def execute(self,query,*values):
+                self.calls.append((query,values))
+                self.rows=[('reader','synthetic')];self.first=True
+                return self
+            def nextset(self):
+                if self.first:
+                    self.first=False;self.rows=[(7,)];self.description=[('value',int)]
+                    return True
+                return False
+        self.payload['guarded_query_batch']=True
+        sink=io.StringIO();cursor=BatchCursor()
+        result=self.run_worker(cursor,protocol=worker.Protocol(True,io.StringIO('ALLOW\n'),sink))
+        self.assertEqual(result['rows'],[{'value':'7'}])
+        self.assertTrue(result['read_only_verified'])
+        self.assertEqual(len(cursor.calls),1)
+        text,args=cursor.calls[0]
+        self.assertEqual(args,('synthetic','dbo.synthetic'))
+        # Database identity is exact even on a case-insensitive SQL database.
+        self.assertIn('DB_NAME() IS NULL',text)
+        self.assertIn('CONVERT(varbinary(256), DB_NAME())',text)
+        self.assertNotIn('dbo.synthetic',text.split(worker.IDENTITY)[0])
+        self.assertIn(worker.DB_GUARD.replace('SELECT COUNT(*), MIN(permission_name)','SELECT 1'),text)
+        self.assertIn(worker.OBJECT_GUARD.split('\n',1)[1].replace('SELECT COUNT(*), MIN(permission_name)','SELECT 1'),text)
+        self.assertLess(text.index('THROW 51002'),text.index(worker.IDENTITY))
+        self.assertLess(text.index(worker.IDENTITY),text.index(self.payload['query']))
+        self.assertEqual([e['kind']for e in map(json.loads,sink.getvalue().splitlines())
+                          if e['physical_read']=='REQUEST'],['sql_quantity'])
+
+    def test_guarded_command_permission_refusal_never_returns_data(self):
+        class DeniedCursor(Cursor):
+            def execute(self,query,*values):
+                self.calls.append((query,values))
+                raise RuntimeError('42000','DIA_SQL_OBJECT_PERMISSION_REFUSED (51002)')
+        self.payload['guarded_query_batch']=True
+        with self.assertRaises(RuntimeError):self.run_worker(DeniedCursor())
+        self.assertEqual(len(self.cursor.calls),1)
+        # Native checks are in the command before the user statement, not
+        # deferred until the client has already received the result rows.
+        text,_=self.cursor.calls[0]
+        self.assertLess(text.index('THROW 51002'),text.index(self.payload['query']))
+
     def test_established_guard_reuse_issues_only_identity_and_quantity(self):
         self.run_worker(protocol=worker.Protocol(True,io.StringIO('ALLOW\nREUSE\nREUSE\nALLOW\n'),io.StringIO()))
         self.assertEqual(len(self.cursor.calls),2)

@@ -125,6 +125,22 @@ def query_proof(query, context):
             'intake_hash': confirmation['intake_hash']}
 
 
+def recorded_query_proof(query, context):
+    """Project a retained proof without executing the compiler in the portal."""
+    confirmation=context.get('target_confirmation')
+    proof=query.get('scope_evidence')
+    if (not isinstance(confirmation,dict) or not isinstance(proof,dict)
+            or query.get('status')!='SUCCEEDED' or query.get('truncated')
+            or query.get('purpose')!='recreate' or query.get('layer')!=confirmation['layer']
+            or proof.get('verified') is not True
+            or proof.get('basis')!='EXACT_COMPILED_TICKET_RECONSTRUCTION'
+            or proof.get('intake_hash')!=confirmation['intake_hash']
+            or proof.get('native_addresses')!=confirmation['native_addresses']
+            or any(proof.get(k)!=v for k,v in confirmation['scope'].items())):
+        return None
+    return deepcopy(proof)
+
+
 def resolution(args, case):
     confirmation = case['context'].get('target_confirmation')
     if not confirmation or confirmation['intake_hash'] != digest(case['intake']):

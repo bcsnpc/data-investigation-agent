@@ -39,6 +39,26 @@ class TargetConfirmationTests(unittest.TestCase):
         self.assertEqual(confirmed['native_addresses']['page'],'native-page')
         self.assertEqual(confirmed['intake_hash'],digest(intake))
 
+    def test_portal_uses_saved_scope_proof_without_importing_the_engine(self):
+        import sys
+        from unittest.mock import patch
+        from investigator.ticket_target_confirmation import recorded_query_proof
+        from investigator.demo_projection import query as display
+        confirmation={'layer':'model','intake_hash':'hash','native_addresses':{'visual':'native-visual'},
+            'scope':{'target':'visual','measure':'measure','filters':[],'ask_back_choice':{'page':'page'}}}
+        proof={**deepcopy(confirmation['scope']),'verified':True,
+            'basis':'EXACT_COMPILED_TICKET_RECONSTRUCTION',
+            'native_addresses':confirmation['native_addresses'],'intake_hash':'hash'}
+        context={'target_confirmation':confirmation,'layers':{'model':{'dialect':'DAX','objects':[]}}}
+        row={'id':'evidence','layer':'model','status':'SUCCEEDED','purpose':'recreate',
+             'text':'EVALUATE ROW("value", 1)','scope_evidence':proof,'result':{'rows':[{'value':1}]}}
+        with patch.dict(sys.modules,{'investigator.investigative_queries':None}):
+            self.assertEqual(display(row,context)['scope_evidence'],proof)
+            self.assertNotIn('scope_evidence',display({**row,'scope_evidence':None},context))
+        for changed in ({'intake_hash':'other'},{'verified':False},{'target':'other'},
+                        {'filters':[{'field':'different'}]}):
+            self.assertIsNone(recorded_query_proof({**row,'scope_evidence':{**proof,**changed}},context))
+
     def test_display_filter_label_uses_its_page_slicer_column_without_value_translation(self):
         factory,intake,native,f=self.fixture()
         f.modify(f.slicer,lambda doc:doc['visual'].update(visualContainerObjects={'title':[

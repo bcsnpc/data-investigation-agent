@@ -55,7 +55,10 @@ def require(cache, *, graph_hash, now=None):
 
 def install(native, cache, *, graph_hash, now=None):
     require(cache, graph_hash=graph_hash, now=now)
-    if cache.get('binding_hash') != binding(native):
+    from .adapters.ticket_setup_cache import reader_scope_binding
+    matches=(cache['reader_scope_hash']==reader_scope_binding(native) if 'reader_scope_hash'in cache
+             else cache.get('binding_hash')==binding(native))
+    if not matches:
         raise NeedsRescan('TICKET_SETUP_READER_OR_ROUTE_CHANGED')
     for key, cached in cache['routes'].items():
         route = native.routes.get(key)
@@ -97,3 +100,21 @@ def prepared(native, route, selected):
         if not selected <= set(cached.get('objects', {})):
             raise NeedsRescan('TICKET_SETUP_SELECTED_SCHEMA_MISSING')
     return True
+
+
+def before_investigation(native):
+    """Check cached route identities and supported workers without native I/O.
+
+    Factory.setup prepares every object on the selected path before turn one;
+    prepared() requires its schema in this same cache. Unrelated unqueryable
+    objects do not become ticket prerequisites or gain query authority.
+    """
+    cache=getattr(native,'ticket_setup_cache',None)
+    if not cache:raise NeedsRescan('TICKET_SETUP_NOT_QUALIFIED')
+    for key,route in native.routes.items():
+        if route['kind']=='DAX':continue
+        from .adapters.ticket_setup_cache import require_guarded_worker
+        require_guarded_worker(route,native.config)
+        cached=cache['routes'].get(key,{})
+        if not cached.get('database'):
+            raise NeedsRescan('TICKET_SETUP_ROUTE_IDENTITY_MISSING')

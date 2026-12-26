@@ -319,7 +319,10 @@ def _run(plan,context):
             operation=lambda:read(settings,database,request)
             return requests.sql(operation) if requests else metered(operation)
         from metadata_auth import MetadataHttp
-        http=MetadataHttp(metadata_tokens(config),meter=metered)
+        metadata_identity=metadata_tokens(config)
+        http=MetadataHttp(metadata_identity,meter=metered)
+        evidence_meter=lambda call:requests.evidence(call) if requests else metered(call)
+        evidence_http=MetadataHttp(metadata_identity,meter=evidence_meter)
         endpoint_cache={}
         def endpoint(container):
             if container['id'] not in endpoint_cache:
@@ -341,7 +344,7 @@ def _run(plan,context):
                     'freshness_seconds':readiness['ticket_setup']['freshness_seconds']})
         native=NativeQueries(native_catalog.routes)
         from investigator.adapters.guided_security import Security
-        security=Security(assets=assets,nodes=list(native_catalog.graph_nodes.values()),http=http)
+        security=Security(assets=assets,nodes=list(native_catalog.graph_nodes.values()),http=evidence_http)
         def execute_native(layer,bound,**kwargs):
             operation=lambda:native(layer,bound,**kwargs)
             return requests.query(native.routes[layer]['kind'],operation) if requests else metered(operation)
@@ -362,11 +365,14 @@ def _run(plan,context):
                 settings=collector_config.get('sql_configs',{}).get(route.get('reader'))
                 if settings is None:raise ValueError('FACT_DECLARED_SQL_READER_ABSENT')
                 if settings['fabric']['sql_reader']['server']!=route['connection']:raise ValueError('FACT_SQL_DECLARED_CONNECTION_DIFFERS')
+                if requests:
+                    from fabric_sql_surface import read
+                    return requests.query('FABRIC_SQL',lambda:read(settings,route['database'],request))
                 return sql_read(settings,route['database'],request)
-            refresh_http=(RefreshHttp(collector_config['refresh_authentication'],collector_config['subjects'],meter=metered)
+            refresh_http=(RefreshHttp(collector_config['refresh_authentication'],collector_config['subjects'],meter=evidence_meter)
                 if 'refresh_authentication' in collector_config else None)
             history_reader=SubjectHistory(subjects=collector_config['subjects'],allowed=graph.allowed,
-                http=http,retain=retained_history,sql=history_sql,refresh_http=refresh_http,
+                http=evidence_http,retain=retained_history,sql=history_sql,refresh_http=refresh_http,
                 now=lambda:datetime.now(timezone.utc).isoformat(),ledger=ledger,estate=graph_spec['estate'])
         def history(node,kinds):
             if history_reader:return history_reader(node,kinds)
@@ -401,6 +407,11 @@ def _run(plan,context):
         def check_candidate_origin(origin,intake,actual_catalog):
             from investigator.guided_intake_candidates import check_origin
             return check_origin(origin,intake,actual_catalog,candidate_binding)
+        def begin_case():
+            if requests:
+                from investigator.ticket_setup_cache import before_investigation
+                before_investigation(native_catalog)
+            native_catalog.opened.clear()
         factory=Factory(state=state,graph=graph,routes=native_catalog.routes,native=execute_native,
             confirm_target=__import__('investigator.ticket_target_confirmation',fromlist=['confirm']).confirm if requests else None,
             intake_queries=lambda case:initial_intake_queries if candidate_binding and any(case['intake'].get(k)and case['intake'][k]==candidate_binding['intake'].get(k)for k in ('measure','report','table'))else[],
@@ -408,7 +419,7 @@ def _run(plan,context):
             context_for=native_catalog.context,candidate_query_for=native_catalog.candidate_query,triage_for=triage,model_for=model,
             model_for_step=model,
             investigator_cascade=spec.get('investigator_cascade',False),
-            prepare_route=native_catalog.prepare,begin_case=native_catalog.opened.clear,candidate_details=native_catalog.candidate_details,
+            prepare_route=native_catalog.prepare,begin_case=begin_case,candidate_details=native_catalog.candidate_details,
             screenshot_reader=screenshot_reader,
             security_definitions=security,
             declared_continuations=native_catalog.declared_continuations,
