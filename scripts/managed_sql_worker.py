@@ -48,7 +48,9 @@ def guarded_command(payload, query, values):
     database_predicate=DB_GUARD.replace('SELECT COUNT(*), MIN(permission_name)', 'SELECT 1')
     object_predicate=OBJECT_GUARD.split('\n',1)[1].replace('SELECT COUNT(*), MIN(permission_name)', 'SELECT 1')
     statements=["SET NOCOUNT ON;",
-        "IF NULLIF(SUSER_SNAME(), '') IS NULL OR DB_NAME() <> ? THROW 51000, 'DIA_SQL_IDENTITY_REFUSED', 1;",
+        "IF NULLIF(SUSER_SNAME(), '') IS NULL OR DB_NAME() IS NULL OR "
+        "CONVERT(varbinary(256), DB_NAME()) <> CONVERT(varbinary(256), CONVERT(nvarchar(128), ?)) "
+        "THROW 51000, 'DIA_SQL_IDENTITY_REFUSED', 1;",
         "IF EXISTS ("+database_predicate+") THROW 51001, 'DIA_SQL_DATABASE_PERMISSION_REFUSED', 1;",
         'DECLARE @guard_object nvarchar(776);']
     parameters=[payload['database']]

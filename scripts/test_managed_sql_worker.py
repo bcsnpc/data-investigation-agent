@@ -93,6 +93,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(cursor.calls),1)
         text,args=cursor.calls[0]
         self.assertEqual(args,('synthetic','dbo.synthetic'))
+        # Database identity is exact even on a case-insensitive SQL database.
+        self.assertIn('DB_NAME() IS NULL',text)
+        self.assertIn('CONVERT(varbinary(256), DB_NAME())',text)
         self.assertNotIn('dbo.synthetic',text.split(worker.IDENTITY)[0])
         self.assertIn(worker.DB_GUARD.replace('SELECT COUNT(*), MIN(permission_name)','SELECT 1'),text)
         self.assertIn(worker.OBJECT_GUARD.split('\n',1)[1].replace('SELECT COUNT(*), MIN(permission_name)','SELECT 1'),text)
