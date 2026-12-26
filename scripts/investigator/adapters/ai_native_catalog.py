@@ -140,6 +140,12 @@ class NativeCatalog:
                 # model component. Further objects need explicit lineage.
                 selected={a['id']for a in route['objects']if a['id']in inputs|homes|measures
                     or a['kind']=='SemanticColumn'and a.get('parent_id')in inputs}
+        if not read_schema and getattr(self,'ticket_setup_cache',None):
+            # Authority/permission inventory needs endpoint and object names,
+            # not a query schema. Do not open these objects for later SELECTs.
+            result=deepcopy(route)
+            result['objects']=[a for a in result['objects'] if a['id'] in selected]
+            return result
         self.opened[identity].update(selected)
         def projected():
             result=deepcopy(route)

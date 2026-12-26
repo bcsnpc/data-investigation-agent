@@ -7,6 +7,26 @@ from investigator.ticket_setup_cache import build,install,require,prepared,Needs
 
 
 class SetupCacheTests(unittest.TestCase):
+    def test_cached_metadata_preparation_cannot_open_or_admit_an_unqualified_select(self):
+        from collections import defaultdict
+        from investigator.adapters.ai_native_catalog import NativeCatalog
+        native=NativeCatalog.__new__(NativeCatalog)
+        native.routes={'route':{'kind':'SOURCE_SQL','database':'records','objects':[
+            {'id':'qualified','metadata':{'name':'Entries'}},
+            {'id':'unqualified','metadata':{'name':'Other'}}]}}
+        native.object_nodes=lambda identity:{identity}
+        native.opened=defaultdict(set)
+        native.ticket_setup_cache={'routes':{'route':{'objects':{'qualified':{}}}}}
+        native.source_read=Mock(side_effect=AssertionError('No native read is allowed'))
+        metadata=native.prepare('route',read_schema=False)
+        self.assertEqual({a['id']for a in metadata['objects']},{'qualified','unqualified'})
+        self.assertEqual(native.opened,{})
+        selected=native.prepare('route',{'qualified'})
+        self.assertEqual([a['id']for a in selected['objects']],['qualified'])
+        with self.assertRaisesRegex(NeedsRescan,'SELECTED_SCHEMA_MISSING'):
+            native.prepare('route',{'unqualified'})
+        native.source_read.assert_not_called()
+
     def test_schema_only_onboarding_reuse_never_skips_permission_audit(self):
         from investigator.adapters.onboarding_microsoft import MicrosoftOnboarding
         from unittest.mock import patch
