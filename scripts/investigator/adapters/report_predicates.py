@@ -530,7 +530,8 @@ def quantity_query(model, measure_id, restrictions):
         for value in restriction['values']:
             if restriction['operator']=='DATE_RANGE' or typ in ('date','dateTime','datetime'):
                 from datetime import date
-                day=date.fromisoformat(value)
+                try:day=date.fromisoformat(value)
+                except (ValueError,TypeError):raise Refusal('RENDER_VALUE_TYPE_'+str(typ)) from None
                 rendered=f'DATE({day.year},{day.month},{day.day})'
             elif typ == 'string' and type(value) is str: rendered = '"' + value.replace('"', '""') + '"'
             elif typ == 'boolean' and type(value) is bool: rendered = 'TRUE()' if value else 'FALSE()'
