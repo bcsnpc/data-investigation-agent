@@ -55,7 +55,10 @@ def require(cache, *, graph_hash, now=None):
 
 def install(native, cache, *, graph_hash, now=None):
     require(cache, graph_hash=graph_hash, now=now)
-    if cache.get('binding_hash') != binding(native):
+    from .adapters.ticket_setup_cache import reader_scope_binding
+    matches=(cache['reader_scope_hash']==reader_scope_binding(native) if 'reader_scope_hash'in cache
+             else cache.get('binding_hash')==binding(native))
+    if not matches:
         raise NeedsRescan('TICKET_SETUP_READER_OR_ROUTE_CHANGED')
     for key, cached in cache['routes'].items():
         route = native.routes.get(key)

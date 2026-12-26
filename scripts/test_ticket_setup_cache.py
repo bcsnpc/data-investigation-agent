@@ -97,5 +97,34 @@ class SetupCacheTests(unittest.TestCase):
         native.source_read.assert_not_called();native.endpoint.assert_not_called()
         self.assertNotIn('client_id',str(cache));self.assertNotIn('secret_version',str(cache))
 
+    def test_versioned_credential_rotation_preserves_schema_but_not_identity_or_vault_changes(self):
+        from test_managed_sql_worker import AUTH
+        native=self.fixture()
+        reference={'vault_url':'https://synthetic-vault.vault.azure.net','secret_name':'reader-cache',
+                   'secret_version':'a'*32,'identity':deepcopy(AUTH)}
+        native.config['sql']['auth']={'mode':'key_vault_user_cache','tenant_id':AUTH['tenant_id'],
+            'client_id':AUTH['client_id'],'principal_id':AUTH['principal_id'],
+            'account':'reader@synthetic.invalid','scope':'https://database.windows.net/.default','reference':reference}
+        from investigator.adapters.vault_user_cache import validate
+        validate(native.config['sql']['auth'])
+        cache=build(native,graph_hash='graph');original=deepcopy(cache)
+        reference['secret_version']='b'*32
+        install(native,cache,graph_hash='graph')
+        self.assertEqual(cache,original)  # Rotation cannot renew the clock.
+        for field,value in (('vault_url','https://other-vault.vault.azure.net'),('secret_name','other-cache')):
+            prior=reference[field];reference[field]=value
+            with self.assertRaisesRegex(NeedsRescan,'READER_OR_ROUTE_CHANGED'):
+                install(native,cache,graph_hash='graph')
+            reference[field]=prior
+        native.config['sql']['auth']['client_id']='44444444-4444-4444-4444-444444444444'
+        with self.assertRaisesRegex(NeedsRescan,'READER_OR_ROUTE_CHANGED'):
+            install(native,cache,graph_hash='graph')
+
+    def test_legacy_cache_keeps_its_exact_binding_until_onboarding_upgrades_it(self):
+        native=self.fixture();cache=build(native,graph_hash='graph');cache.pop('reader_scope_hash')
+        install(native,cache,graph_hash='graph')
+        native.config['sql']['auth']['client_id']='other-reader'
+        with self.assertRaises(NeedsRescan):install(native,cache,graph_hash='graph')
+
 
 if __name__=='__main__':unittest.main()

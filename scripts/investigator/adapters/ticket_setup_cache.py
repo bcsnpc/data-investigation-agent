@@ -5,6 +5,21 @@ from ..admission_policy import ticket_setup_limits
 from ..ticket_setup_cache import VERSION,FRESHNESS_SECONDS,NeedsRescan,binding
 
 
+def reader_scope_binding(native):
+    """Credential versions are not schema, identity or data-route authority."""
+    from types import SimpleNamespace
+    from .managed_identity import validate_secret_reference
+    def public_scope(value):
+        if isinstance(value,dict):
+            if set(value)=={'vault_url','secret_name','secret_version','identity'}:
+                validate_secret_reference(value)
+                return {k:public_scope(v) for k,v in value.items() if k!='secret_version'}
+            return {k:public_scope(v)for k,v in value.items()}
+        if isinstance(value,list):return [public_scope(v)for v in value]
+        return value
+    return binding(SimpleNamespace(config=public_scope(native.config),routes=native.routes))
+
+
 def require_guarded_worker(route,configuration):
     config=route.get('config',configuration)
     reader=(config.get('sql',{}).get('auth',{}) if route['kind']=='SOURCE_SQL'
@@ -63,6 +78,6 @@ def build(native, *, graph_hash, observed_at=None):
         routes[key] = {'database': database, 'objects': objects}
     return {'version': VERSION, 'observed_at': observed_at or datetime.now(timezone.utc).isoformat(),
             'freshness_seconds': FRESHNESS_SECONDS, 'setup_limit':ticket_setup_limits()[0], 'graph_hash': graph_hash,
-            'binding_hash': binding(native), 'routes': routes,
+            'binding_hash': binding(native), 'reader_scope_hash': reader_scope_binding(native), 'routes': routes,
             'security_basis': 'QUALIFIED_READINESS_PLUS_CURRENT_NATIVE_QUERY_GUARDS'}
 
