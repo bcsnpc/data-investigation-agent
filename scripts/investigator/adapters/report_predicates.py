@@ -516,15 +516,18 @@ def quantity_query(model, measure_id, restrictions):
         if not table or table['kind'] != 'SemanticTable': raise Refusal('TABLE_BINDING')
         return "'" + table['name'].replace("'", "''") + "'[" + asset['name'].replace(']', ']]') + ']'
     terms, paths = [], {}
+    enumerated_paths=set()
     for restriction in restrictions:
         if restriction['operator'] not in ('IN','BETWEEN','DATE_RANGE'): raise Refusal('RENDER_OPERATOR_' + str(restriction['operator']))
         column = by_id.get(restriction['field_id'])
         if not column or column['kind'] != 'SemanticColumn': raise Refusal('COLUMN_BINDING')
         path = reference(column)
         # Separate predicates on the same column are conjuncts, not replacements.
-        if path.casefold() in paths and paths[path.casefold()]!=column['id']:
+        if (path.casefold() in paths and paths[path.casefold()]!=column['id']
+                or restriction['operator']=='IN' and path.casefold() in enumerated_paths):
             raise Refusal('DUPLICATE_NATIVE_COLUMN_PATH')
         paths[path.casefold()]=column['id']
+        if restriction['operator']=='IN':enumerated_paths.add(path.casefold())
         values = []
         typ = column.get('metadata', {}).get('dataType')
         if restriction['operator']=='DATE_RANGE' and typ not in ('string','date','dateTime','datetime'):
